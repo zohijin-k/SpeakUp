@@ -55,7 +55,10 @@ function leaveWorkspace() {
   window.dispatchEvent(new Event('workspaceleave'));
   current = null;
   document.documentElement.hidden = true;
-  location.replace('/create-project.html');
+  const target = location.pathname.endsWith('english.html') ? 'english' :
+    location.pathname.endsWith('dashboard.html') ? 'dashboard' : '';
+  location.replace('/create-project.html' + (target ? '?return=' + target + '&exam=' +
+    (new URLSearchParams(location.search).get('exam') === 'opic' ? 'opic' : 'toeic') : ''));
 }
 
 if (!current && !location.pathname.endsWith('create-project.html')) {

@@ -1,0 +1,14 @@
+PASS uploadForAnalysis -> /analyze -> Whisper [
+  [
+    'en',
+    'en',
+    2,
+    'I usually take the train to work because it is cheaper than driving, last Friday I missed the train and took a taxi.'
+  ],
+  [
+    'ko',
+    'ko',
+    2,
+    'I usually take the train to work because it is cheaper than driving Last Friday I missed the train and took a taxi'
+  ]
+]

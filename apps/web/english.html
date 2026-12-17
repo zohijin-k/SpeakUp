@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>영어 말하기 · SpeakUp</title>
+    <script>
+      document.documentElement.dataset.theme = localStorage.getItem('speakup-theme') || 'light';
+    </script>
+    <link rel="stylesheet" href="/src/brand.css" />
+    <link rel="stylesheet" href="/src/workspace.css" />
+  </head>
+  <body>
+    <main class="desk">
+      <header class="rail">
+        <a class="brand" href="index.html"><span class="brand-badge">S</span> SpeakUp</a>
+        <a href="dashboard.html#english">내 기록 및 복습</a>
+        <button class="btn" id="theme" aria-label="테마 전환">◐</button>
+      </header>
+      <section class="lesson">
+        <div class="lesson-head">
+          <h1 id="exam">영어 말하기</h1>
+          <div class="switches" id="policy" hidden>
+            <button aria-pressed="true" id="drill">자유 연습</button
+            ><button aria-pressed="false" id="timed">실전 연습</button>
+          </div>
+        </div>
+        <div class="work">
+          <section class="question">
+            <div class="switches" id="items"></div>
+            <p id="prompt" lang="en"></p>
+            <div id="time">00:00</div>
+          </section>
+          <section class="answer">
+            <div class="switches" id="tabs" hidden>
+              <button data-tab="coach">피드백</button><button data-tab="text">내 답변</button
+              ><button data-tab="signals">음성 측정</button>
+            </div>
+            <div id="data" tabindex="0"></div>
+          </section>
+        </div>
+        <footer class="transport">
+          <div id="notice" role="status">문항을 불러오고 있습니다.</div>
+          <div id="actions"></div>
+        </footer>
+      </section>
+    </main>
+    <script type="module" src="/src/english.ts"></script>
+  </body>
+</html>

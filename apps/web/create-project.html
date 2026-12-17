@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/brand.css" />
+    <link rel="stylesheet" href="/src/workspace.css" />
   </head>
   <body class="session-setup-page">
     <main class="session-setup-shell">
@@ -20,7 +21,7 @@
           <div class="brand-badge">S</div>
           <div class="brand-copy">
             <strong>SpeakUp</strong>
-            <span>AI agent 세션 준비</span>
+            <span>일반 스피킹</span>
           </div>
         </a>
         <button type="button" class="btn btn-ghost" style="display:none" hidden id="logout-btn">로그아웃</button>
@@ -29,15 +30,15 @@
       </nav>
 
       <section class="session-choice" aria-label="세션 시작 방식">
-        <button type="button" class="btn btn-primary" data-mode-choice="new">세션 시작하기</button>
-        <button type="button" class="btn btn-ghost" data-mode-choice="existing">기존 세션으로 시작하기</button>
+        <button type="button" class="btn btn-primary" data-mode-choice="new">새 세션</button>
+        <button type="button" class="btn btn-ghost" data-mode-choice="existing">기존 세션</button>
       </section>
 
       <section class="session-wizard-card" aria-live="polite">
         <div class="wizard-header">
           <div>
             <span class="eyebrow">AI Agent Session</span>
-            <h1 id="wizard-title">로그인하고 세션을 준비하세요</h1>
+            <h1 id="wizard-title">로그인 또는 회원가입</h1>
             <p id="wizard-copy">세션을 저장하고 이어서 연습하려면 먼저 계정을 확인합니다.</p>
           </div>
           <div class="wizard-steps" aria-label="세션 준비 단계">
@@ -199,6 +200,7 @@
 
       function render() {
         const key = currentPanelKey();
+        document.querySelector('.session-choice').hidden = !activeUser;
         if (!activeUser) mode = 'new';
         panels.forEach((panel) => panel.classList.toggle('is-active', panel.dataset.step === key));
         pills.forEach((pill) => pill.classList.toggle('is-current', Number(pill.dataset.stepPill) === step && mode === 'new'));
@@ -206,10 +208,10 @@
         document.getElementById('logout-btn').style.display = activeUser ? '' : 'none';
         userChip.textContent = activeUser ? `${activeUser.display_name} · ${activeUser.email}` : '로그인이 필요합니다';
         const titles = {
-          0: ['로그인하고 세션을 준비하세요', '계정 기준으로 세션과 리포트를 저장합니다.'],
-          1: ['세션에서 할 연습을 정하세요', '세션 이름을 정하면 그 내용을 기준으로 AI agent가 연습 맥락을 잡습니다.'],
-          2: ['실시간 집중 포커스를 선택하세요', '선택한 항목만 AI agent가 우선적으로 관찰하고 코칭합니다.'],
-          existing: ['기존 세션으로 이어서 시작하세요', '이전 목표와 포커스를 가져와 같은 흐름으로 연습합니다.'],
+          0: ['로그인 또는 회원가입', '계정 기준으로 세션과 리포트를 저장합니다.'],
+          1: ['무엇을 연습할까요?', '세션 이름을 정하면 그 내용을 기준으로 AI agent가 연습 맥락을 잡습니다.'],
+          2: ['집중할 항목 선택', '선택한 항목만 AI agent가 우선적으로 관찰하고 코칭합니다.'],
+          existing: ['세션 이어서 연습하기', '이전 목표와 포커스를 가져와 같은 흐름으로 연습합니다.'],
         };
         const [nextTitle, nextCopy] = titles[key];
         title.textContent = nextTitle;
@@ -232,6 +234,9 @@
             ? await signupUser(email, password, displayNameInput.value.trim() || email.split('@')[0])
             : await loginUser(email, password);
 
+          const params = new URLSearchParams(location.search);
+          if (params.get('return') === 'english') return location.replace('english.html?exam=' + (params.get('exam') === 'opic' ? 'opic' : 'toeic'));
+          if (params.get('return') === 'dashboard') return location.replace('dashboard.html');
           step = 1;
           await loadExistingSessions();
           render();

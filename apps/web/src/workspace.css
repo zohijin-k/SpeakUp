@@ -1,0 +1,908 @@
+/* Shared screen geometry. Print keeps the continuous report. */
+@media screen {
+  :root {
+    --bg: #f5f5f7;
+    --bg-soft: #efeff2;
+    --card-strong: #fafafa;
+    --border: #dddde2;
+    --ink-muted: #5d5b69;
+    --ink-faint: #696775;
+    --pad: clamp(14px, 2vw, 28px);
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    --bg: #16161a;
+    --bg-soft: #29292f;
+    --card: #202025;
+    --card-strong: #25252c;
+    --ink-faint: #b6b6c1;
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  body,
+  html.agent-session-shell,
+  body.agent-session-page,
+  body.session-setup-page {
+    margin: 0;
+    min-height: 0;
+    height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    overflow: visible;
+  }
+  body {
+    overflow-wrap: anywhere;
+  }
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+  h1,
+  .wizard-header h1,
+  .page-heading h1,
+  .report-header h1 {
+    font-size: clamp(21px, 2vw, 28px);
+    line-height: 1.3;
+  }
+  p {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  a {
+    color: inherit;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 3px solid #638be2;
+    outline-offset: 2px;
+  }
+  .btn,
+  .switches button,
+  .loading-note button {
+    font: 500 15px var(--font-body);
+    min-height: 42px;
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    white-space: normal;
+    box-shadow: none;
+  }
+  :is(.btn, .switches button):not(:disabled):hover {
+    border-color: var(--ink-muted);
+    transform: none;
+  }
+  body .btn.btn-primary,
+  .switches button[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+  button:is(.icon-btn, .theme-toggle, #theme) {
+    width: 42px;
+    padding: 0;
+    flex: none;
+    font-size: 18px;
+  }
+  :is(.field, .agent-chat-input) :is(input, textarea),
+  .existing-select {
+    font-size: 16px;
+    min-height: 44px;
+    background: var(--card-strong);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  .brand-badge {
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .desk,
+  main.dashboard-shell,
+  .container.app-shell:not(.page-center),
+  main.session-setup-shell,
+  #practice-root.agent-session-shell {
+    width: min(100%, 1360px);
+    height: 100dvh;
+    min-height: 0;
+    padding: var(--pad);
+    margin: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+    overflow: visible;
+  }
+  .rail,
+  .lesson-head,
+  .transport,
+  .dashboard-shell .dashboard-nav,
+  .session-setup-nav,
+  .agent-topbar,
+  .topbar.app-nav {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    flex-direction: row;
+    width: 100%;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .rail > a:not(.brand) {
+    margin-left: auto;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .home {
+    align-self: center;
+    justify-self: center;
+    width: min(100%, 800px);
+    padding-bottom: 4vh;
+  }
+  .home h1 {
+    font-size: clamp(24px, 3vw, 36px);
+    margin-bottom: 30px;
+    letter-spacing: -0.05em;
+  }
+  .home nav,
+  .work,
+  .history-data {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+  }
+  .home a {
+    padding: clamp(18px, 3.4vh, 34px) var(--pad);
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    text-decoration: none;
+    gap: 8px;
+  }
+  .home a + a {
+    border-top: 1px solid var(--border);
+  }
+  .home a:hover {
+    background: var(--bg-soft);
+    border-radius: 14px;
+  }
+  .home a:after,
+  #projects a:after,
+  #attempts a:after {
+    content: '→';
+    font-size: 20px;
+  }
+  .home strong {
+    font-size: 20px;
+  }
+  .home span {
+    color: var(--ink-muted);
+    font-size: 15px;
+  }
+  .lesson {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 18px;
+    min-height: 0;
+  }
+  .lesson-head {
+    min-height: 44px;
+  }
+  .switches,
+  .dashboard-nav nav.switches,
+  #actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .switches button {
+    font-size: 15px;
+    background: transparent;
+    border-color: transparent;
+  }
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(360px, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .question,
+  .answer {
+    padding: var(--pad);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+  }
+  .answer {
+    border-left: 1px solid var(--border);
+  }
+  #prompt {
+    margin: auto 0;
+    font: 550 clamp(24px, 2.4vw, 36px)/1.38 var(--font-body);
+    letter-spacing: -0.024em;
+    color: var(--ink);
+    max-width: 32ch;
+    overflow: auto;
+  }
+  #time {
+    font: 500 clamp(28px, 4vw, 52px) var(--font-mono);
+    letter-spacing: -0.05em;
+  }
+  #time audio {
+    width: 100%;
+    display: block;
+  }
+  #data {
+    overflow: auto;
+    line-height: 1.7;
+    overscroll-behavior: contain;
+  }
+  #data p {
+    white-space: pre-line;
+    margin: 6px 0 20px;
+    font-size: 16px;
+  }
+  #data summary {
+    font-weight: 600;
+  }
+  .transport {
+    min-height: 48px;
+  }
+  #notice {
+    color: var(--ink-muted);
+    font-size: 15px;
+    max-height: 10dvh;
+    overflow: auto;
+  }
+  #actions {
+    flex: none;
+  }
+  #actions .btn-primary {
+    min-width: 146px;
+  }
+  .dashboard-nav .brand {
+    margin-right: auto;
+  }
+  .history-data,
+  .report-main,
+  .next-goals ol,
+  .wizard-error,
+  .existing-session-detail,
+  .agent-chat-feed,
+  .agent-session-list,
+  #modal-feedback {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+  .history-data {
+    padding: var(--pad);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .history-data h1 {
+    margin-bottom: 20px;
+  }
+  .history-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  .history-columns h2 {
+    margin-bottom: 16px;
+  }
+  :is(#projects, #attempts, #recent-sessions) a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+    text-decoration: none;
+    padding: 16px 4px;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+  :is(#projects, #attempts, #recent-sessions) a:hover {
+    text-decoration: underline;
+  }
+  #recent-sessions a span {
+    flex: 1;
+  }
+  #recent-sessions a em {
+    flex: none;
+  }
+  main.session-setup-shell {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    justify-items: center;
+  }
+  .session-setup-nav {
+    max-width: 1060px;
+  }
+  .session-user-chip {
+    order: -1;
+    max-height: 48px;
+    overflow: auto;
+    border: none;
+    background: none;
+    margin: 0;
+  }
+  .session-setup-nav .brand {
+    order: -2;
+    margin-right: auto;
+  }
+  .session-choice {
+    margin-top: 2vh;
+  }
+  .session-wizard-card {
+    grid-row: 3;
+    width: min(100%, 780px);
+    min-height: 0;
+    align-self: center;
+    padding: var(--pad);
+    grid-template-rows: auto auto auto auto;
+    gap: 16px;
+  }
+  .wizard-header .eyebrow,
+  .focus-intro,
+  .wizard-steps,
+  .session-name-helper,
+  .wizard-header p,
+  .progress-steps,
+  .report-header .eyebrow {
+    display: none;
+  }
+  .wizard-header h1 {
+    margin: 0;
+  }
+  .wizard-panel.is-active {
+    min-height: 0;
+    gap: 16px;
+  }
+  .wizard-error {
+    max-height: 10dvh;
+    margin: 0;
+    color: var(--warning);
+  }
+  .existing-session-detail {
+    max-height: 25dvh;
+  }
+  .focus-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .focus-grid .chip,
+  .chip-group .chip {
+    font-size: 15px;
+    min-height: 42px;
+  }
+  .container.app-shell.page-center {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    padding: var(--pad);
+    display: grid;
+    place-items: center;
+  }
+  .page-center .screen {
+    display: grid;
+    gap: 16px;
+    max-width: 100%;
+    padding: var(--pad);
+  }
+  .page-center .page-heading {
+    margin: 0;
+  }
+  .loading-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .loading-note button {
+    flex: none;
+  }
+  .loading-note span {
+    max-height: 12dvh;
+    overflow: auto;
+  }
+  .report-layout {
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr) 298px;
+    min-height: 0;
+  }
+  .report-main {
+    display: block;
+    padding: var(--pad);
+    height: 100%;
+  }
+  .report-main > * + * {
+    margin-top: 16px;
+  }
+  .report-main .card,
+  .next-goals {
+    box-shadow: none;
+    background: var(--card);
+  }
+  .report-layout .side-panel {
+    min-height: 0;
+    display: block;
+  }
+  .side-panel .next-goals {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 14px;
+    max-height: 100%;
+    height: 100%;
+  }
+  .next-goals ol {
+    margin: 0;
+  }
+  .next-goals .actions {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .next-goals .btn {
+    width: 100%;
+  }
+  #report-subtitle,
+  #page-title {
+    white-space: normal;
+    max-height: 44px;
+    overflow: auto;
+    display: block;
+  }
+  #video-modal[open] {
+    background: var(--card);
+    color: var(--ink);
+    width: min(94vw, 760px);
+    max-height: 94dvh;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  #modal-video:not(audio) {
+    width: 100%;
+    height: 40dvh;
+    object-fit: contain;
+  }
+  #modal-feedback {
+    max-height: 20dvh;
+  }
+  #modal-moment-meta {
+    max-height: 9dvh;
+    overflow: auto;
+    margin-right: 40px;
+  }
+  #video-modal .modal-controls {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  #video-modal .modal-controls .btn {
+    padding: 8px;
+  }
+  #practice-root.agent-session-shell {
+    max-width: 1680px;
+  }
+  #agent-grid,
+  .agent-center,
+  .agent-center .practice-main-panel {
+    overflow: visible;
+    min-height: 0;
+    height: 100%;
+    gap: 12px;
+  }
+  .agent-center {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .agent-session-statusbar {
+    min-height: 0;
+  }
+  .agent-session-statusbar .live-coach-toast {
+    position: static;
+    transform: none;
+    width: 100%;
+    max-height: 10dvh;
+    overflow: auto;
+    white-space: normal;
+  }
+  .live-coach-toast strong {
+    white-space: normal;
+    overflow: visible;
+  }
+  .agent-center .practice-main-panel {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    padding: 14px;
+  }
+  .agent-center #live-panel {
+    height: 100%;
+    min-height: 0;
+  }
+  #focus-inline {
+    display: flex;
+    flex-wrap: wrap;
+    max-height: 9dvh;
+    overflow: auto;
+  }
+  #mode-label {
+    flex: none;
+  }
+  #live-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: nowrap;
+    justify-content: center;
+  }
+  #live-controls .btn {
+    width: auto;
+    flex: 1;
+    max-width: 200px;
+    min-width: 0;
+    padding-inline: 6px;
+  }
+  #live-hud {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #live-hud .hud-card {
+    padding: 9px;
+  }
+  #agent-grid.is-left-collapsed .left,
+  #agent-grid.is-right-collapsed .right {
+    display: none;
+  }
+  #agent-grid.is-left-collapsed .agent-center {
+    grid-column: 2;
+  }
+  #agent-grid .agent-sidebar {
+    height: 100%;
+    min-height: 0;
+    overflow: visible;
+  }
+  .agent-chat-panel {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .agent-sidebar-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .agent-sidebar-head .btn {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+  .agent-chat-input {
+    display: flex;
+    align-items: center;
+  }
+  .agent-chat-input input {
+    flex: 1;
+  }
+  .agent-chat-input button {
+    flex: none;
+    width: 44px;
+    padding: 6px;
+  }
+  .agent-bubble p,
+  .agent-session-item strong,
+  .agent-session-item span {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    display: block;
+    font-size: 14px;
+  }
+  #live-panel #status {
+    max-height: 30%;
+    overflow: auto;
+    white-space: normal;
+  }
+  #live-panel:has(#recovery:not([hidden])) .record-badge {
+    display: none;
+  }
+  #live-panel #recovery {
+    align-content: start;
+    padding-top: 6%;
+  }
+  @media (max-width: 1180px) {
+    #agent-grid {
+      position: relative;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #agent-grid.is-left-collapsed .agent-center,
+    .agent-center {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    #agent-grid .agent-sidebar {
+      position: absolute;
+      inset: 0 0 80px auto;
+      width: min(100%, 390px);
+      height: auto;
+      z-index: 10;
+      box-shadow: 0 8px 24px #0002;
+    }
+    #agent-grid .agent-sidebar.left {
+      inset: 0 auto 80px 0;
+    }
+    .report-layout {
+      grid-template-columns: minmax(0, 1fr) 240px;
+    }
+  }
+  @media (max-width: 850px) {
+    .work {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .answer {
+      border: 0;
+      border-top: 1px solid var(--border);
+    }
+    .question,
+    .answer {
+      gap: 10px;
+    }
+    #prompt {
+      font-size: 22px;
+    }
+    .report-layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+    .next-goals .actions {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .next-goals .btn {
+      font-size: 14px;
+      padding: 7px;
+    }
+    .report-layout .next-goals {
+      grid-template-rows: auto;
+      padding: 0;
+      border: none;
+      background: none;
+    }
+    .history-columns {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 620px) {
+    .rail,
+    .lesson-head,
+    .transport,
+    .agent-topbar,
+    .session-setup-nav,
+    .dashboard-nav {
+      gap: 8px;
+    }
+    .rail .brand {
+      font-size: 16px;
+    }
+    .home a {
+      grid-template-columns: 1fr auto;
+    }
+    .home a:after {
+      grid-area: 1/2/3/3;
+    }
+    .home span {
+      grid-column: 1;
+    }
+    .lesson {
+      gap: 10px;
+    }
+    .lesson-head,
+    .transport {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .lesson-head h1 {
+      font-size: 20px;
+    }
+    .switches button {
+      padding: 8px 10px;
+      flex: 1;
+    }
+    #actions .btn {
+      flex: 1;
+    }
+    #prompt {
+      font-size: 20px;
+    }
+    .question,
+    .answer {
+      padding: 12px;
+    }
+    #time audio {
+      height: 40px;
+    }
+    .dashboard-shell .dashboard-nav {
+      flex-wrap: wrap;
+    }
+    .dashboard-nav nav {
+      order: 4;
+      flex-basis: 100%;
+    }
+    .session-user-chip,
+    .session-setup-nav .brand-copy span,
+    .agent-topbar .brand-copy span {
+      display: none;
+    }
+    .session-wizard-card {
+      gap: 12px;
+    }
+    .focus-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .auth-grid {
+      grid-template-columns: 1fr;
+    }
+    .wizard-actions,
+    .wizard-footer,
+    .session-choice {
+      flex-direction: row;
+      flex-wrap: nowrap;
+    }
+    .session-choice .btn,
+    .wizard-actions .btn,
+    .wizard-footer .btn {
+      padding-inline: 10px;
+      width: auto;
+    }
+    .report-layout .next-goals .actions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .report-header,
+    .coaching-summary-grid,
+    .report-scores,
+    .axis-cards,
+    .expert-metrics-grid,
+    .growth-grid,
+    .habit-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .report-header {
+      display: grid;
+    }
+    .report-scores {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .report-scores .score-box {
+      padding: 8px;
+    }
+    .report-scores .value {
+      font-size: 20px;
+    }
+    .agent-topbar-actions {
+      gap: 5px;
+    }
+    #practice-root .agent-topbar .brand {
+      flex: 1;
+    }
+    #practice-root .agent-topbar-actions {
+      width: auto;
+      flex: none;
+    }
+    #practice-root .agent-topbar-actions button {
+      display: flex;
+    }
+    .agent-center .practice-main-panel {
+      padding: 10px;
+    }
+    .mode-picker .btn {
+      display: grid;
+      gap: 4px;
+      text-align: left;
+      justify-content: start;
+    }
+    #live-hud .hud-card {
+      padding: 6px;
+    }
+    #live-hud .hud-card strong {
+      font-size: 16px;
+    }
+    #live-hud .hud-card span {
+      font-size: 13px;
+    }
+  }
+}
+@media screen {
+  .field .chip input[type='checkbox'] {
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    inset: 50% auto auto 50%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .chip:focus-within {
+    outline: 2px solid var(--ink);
+  }
+  #live-hud .hud-card {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+  }
+  #live-hud .meter {
+    margin-top: 2px;
+  }
+  #practice-root .practice-agent-head {
+    flex-direction: row;
+    align-items: center;
+  }
+  #mode-label {
+    background: transparent;
+    color: var(--ink);
+    border: 0;
+    padding: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  #live-panel .mode-picker .btn {
+    min-height: 52px;
+    padding: 12px 16px;
+  }
+  #live-panel .mode-picker small {
+    font-size: 14px;
+  }
+  .agent-session-statusbar .live-coach-toast {
+    pointer-events: auto;
+  }
+  .agent-sidebar.right .agent-chat-panel {
+    border: none;
+    padding: 0;
+  }
+  #practice-root .agent-sidebar.left .agent-sidebar-head {
+    justify-content: space-between;
+  }
+  @media (max-width: 620px) {
+    #focus-inline .mini-pill {
+      padding: 4px 7px;
+      font-size: 13px;
+    }
+    #practice-root .practice-agent-head {
+      gap: 6px;
+    }
+  }
+}

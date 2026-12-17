@@ -1,0 +1,8 @@
+BEGIN fast
+STT fast 저는 오늘 아침 일찍 집을 나와, 친구와 함께 차를 타고, 산에 가서, 곧도 보고, 새로 갔습니다. 4.5
+STT fast 지금이 길을 줍다라 가면 집합 큰 길 옆에 작은 가기가 하나 더 있습니다 4.5
+ANSWER {"mode":"fast","source":"text","q":"제 발표 속도는 어떤가요?","evidence":{"intent":"pace","follow_up":false,"windows":2,"seconds":9,"words":29,"wpm":193.3,"band":"빠름"},"message":"최근 발화 9.0초에 29어절로 평균 분당 193.3어절입니다. 앱의 권장 범위는 분당 110~170어절이며 평균 속도 판정은 빠름입니다. 발표할 때 의미 단위를 자연스럽게 끊어 말해보세요. 예를 들어, '이번 주말에 계획한 일은...'처럼 단어가 아닌 의미가 완성된 부분을 쉼표로 구분해 말해보세요."}
+UI exact match, intercepted TTS arguments only fast text ko-KR
+ANSWER {"mode":"fast","source":"text","q":"그럼 방금 조언을 구체적인 예시로 보여 주세요.","evidence":{"intent":"pace","follow_up":true,"windows":2,"seconds":9,"words":29,"wpm":193.3,"band":"빠름"},"message":"최근 발화 9.0초에 29어절로 평균 분당 193.3어절입니다. 앱의 권장 범위는 분당 110~170어절이며 평균 속도 판정은 빠름입니다. 발표 속도를 빠르게 하지 않도록 하려면, '오늘은 / 제가 좋아하는 장소를 / 소개하겠습니다.'처럼 의미 단위가 완성된 부분을 쉼표 대신 / 기호로 구분해 말해보세요. 이때는 단어가 아닌 의미 단위를 자연스럽게 끊어 읽어보는 것이 중요합니다."}
+UI exact match, intercepted TTS arguments only fast text ko-KR
+PASS fast

@@ -1,0 +1,314 @@
+import './theme';
+import { getActiveUser } from './app-api';
+import { analysis, save, load, type Attempt } from './drills';
+import { review } from './english-review';
+import { requestDevices, deviceError } from './practice/devices';
+import { record } from './recorder/canvas-record';
+import { formatClock } from './clock';
+
+interface Policy {
+  label: string;
+  prepare: number;
+  limit: number | null;
+  items: { id: string; title: string; prompt: string; scaffold: string }[];
+}
+type State =
+  | 'ready'
+  | 'permission'
+  | 'preparing'
+  | 'starting'
+  | 'recording'
+  | 'ending'
+  | 'pending'
+  | 'evaluating'
+  | 'results'
+  | 'error';
+const params = new URLSearchParams(location.search);
+const exam = params.get('exam') === 'opic' ? 'opic' : 'toeic';
+const el = (id: string) => document.getElementById(id)!;
+const actions = el('actions'),
+  data = el('data'),
+  notice = el('notice'),
+  tabs = el('tabs');
+const player = new Audio();
+player.controls = true;
+let state: State = 'ready',
+  policy: Policy,
+  index = 0,
+  timed = false;
+let active: AbortController | undefined,
+  writer: ReturnType<typeof record>,
+  ticker = 0;
+const question = () => policy.items[index];
+function button(label: string, handler: () => void, primary = false) {
+  const b = document.createElement('button');
+  b.className = primary ? 'btn btn-primary' : 'btn btn-ghost';
+  b.textContent = label;
+  b.onclick = handler;
+  actions.append(b);
+  return b;
+}
+function transition(next: State, message: string) {
+  state = next;
+  document.body.dataset.state = state;
+  notice.textContent = message;
+  actions.replaceChildren();
+  data.replaceChildren();
+  tabs.hidden = next !== 'results';
+  el('policy').hidden = next !== 'ready';
+  el('items')
+    .querySelectorAll('button')
+    .forEach((b, i) => {
+      b.disabled = state !== 'ready';
+      b.setAttribute('aria-pressed', String(i === index));
+    });
+  el('prompt').textContent =
+    timed && ['ready', 'permission'].includes(state) ? '시작하면 질문이 공개됩니다.' : question().prompt;
+}
+function release() {
+  clearInterval(ticker);
+  active?.abort();
+  active = undefined;
+}
+function reset(position = index) {
+  player.pause();
+  if (player.src) URL.revokeObjectURL(player.src);
+  player.removeAttribute('src');
+  index = position;
+  history.replaceState(null, '', '?exam=' + exam);
+  el('time').textContent = '00:00';
+  transition('ready', '마이크만 사용합니다. 녹음과 결과는 이 브라우저에 저장됩니다.');
+  el('drill').setAttribute('aria-pressed', String(!timed));
+  el('timed').setAttribute('aria-pressed', String(timed));
+  const timing = policy.limit
+    ? '준비 ' + policy.prepare + '초 후 자동 녹음 · 답변 ' + policy.limit + '초'
+    : '준비 없이 녹음 · 직접 종료';
+  const title = document.createElement('h2');
+  title.textContent = timed ? '한 문항 진행 방식' : '녹음 안내';
+  const description = document.createElement('p');
+  description.textContent =
+    (timed
+      ? timing + '\n종료 후에만 피드백을 제공합니다.'
+      : '원하는 만큼 생각한 후 녹음하세요. 답변을 마치면 피드백을 요청할 수 있습니다.') +
+    (!timed || !policy.limit ? '\n앱의 녹음 한도는 10분입니다.' : '');
+  data.append(title, description);
+  if (!timed) {
+    const hint = document.createElement('details'),
+      summary = document.createElement('summary');
+    summary.textContent = '답변 틀 보기';
+    hint.append(summary, question().scaffold);
+    data.append(hint);
+  }
+  button(timed ? '실전 시작' : '녹음 시작', start, true);
+}
+function fail(error: unknown) {
+  release();
+  transition('error', deviceError(error, 'voice'));
+  button('다시 준비', () => reset(), true);
+}
+function countdown(seconds: number, done: () => void, elapsed = false) {
+  const start = performance.now();
+  const update = () => {
+    const passed = Math.floor((performance.now() - start) / 1000);
+    el('time').textContent = formatClock(elapsed ? passed : Math.max(0, seconds - passed));
+    if (passed >= seconds) {
+      clearInterval(ticker);
+      done();
+    }
+  };
+  ticker = window.setInterval(update, 100);
+  update();
+}
+async function start() {
+  if (state !== 'ready') return;
+  transition('permission', '마이크 연결 중');
+  const session = (active = new AbortController());
+  try {
+    const { mic } = await requestDevices('voice', session.signal, () =>
+      fail(new Error('마이크 연결이 끊겼습니다.')),
+    );
+    function begin() {
+      if (session.signal.aborted) return;
+      transition('starting', '녹음 시작 중');
+      try {
+        writer = record({ mode: 'voice' }, mic, session.signal, fail);
+        transition('recording', '녹음 중');
+        data.textContent = timed ? '답변을 마치면 종료하세요.' : '녹음을 끝낸 후 내 답변을 들을 수 있습니다.';
+        button('답변 종료', finish, true);
+        const limit = timed ? policy.limit : null;
+        countdown(limit ?? 600, finish, !limit);
+      } catch (e) {
+        fail(e);
+      }
+    }
+    if (timed && policy.prepare) {
+      transition('preparing', '준비 중 · 시간이 끝나면 녹음이 시작됩니다.');
+      button('취소', () => {
+        release();
+        reset();
+      });
+      countdown(policy.prepare, begin);
+    } else begin();
+  } catch (e) {
+    if (!session.signal.aborted) fail(e);
+  }
+}
+async function finish() {
+  if (state !== 'recording') return;
+  clearInterval(ticker);
+  transition('ending', '녹음 저장 중');
+  const session = active!;
+  try {
+    const { media } = await writer.finish();
+    if (session.signal.aborted) return;
+    release();
+    const item: Attempt = {
+      id: crypto.randomUUID(),
+      exam,
+      question: question().id,
+      title: policy.label + ' · ' + question().title,
+      created: Date.now(),
+      audio: media,
+    };
+    await persist(item);
+  } catch (e) {
+    if (!session.signal.aborted) fail(e);
+  }
+}
+async function persist(item: Attempt) {
+  try {
+    await save(item);
+    history.replaceState(null, '', '?exam=' + exam + '&id=' + item.id);
+    if (item.result) show(item);
+    else if (timed) await evaluate(item);
+    else pending(item);
+  } catch {
+    transition('error', '저장 공간을 확인하세요. 이 화면에서 다시 저장할 수 있습니다.');
+    button('저장 재시도', () => persist(item), true);
+  }
+}
+function playback(item: Attempt) {
+  if (player.src) URL.revokeObjectURL(player.src);
+  player.src = URL.createObjectURL(item.audio);
+  el('time').replaceChildren(player);
+}
+function pending(item: Attempt, message = '녹음이 저장됐습니다.') {
+  transition('pending', message);
+  playback(item);
+  button('다시 연습', () => reset());
+  button('피드백 요청', () => evaluate(item), true);
+}
+async function evaluate(item: Attempt) {
+  transition('evaluating', '음성과 답변 분석 중');
+  player.pause();
+  const form = new FormData();
+  form.append('owner', getActiveUser()!.id);
+  form.append('audio', item.audio, 'answer.webm');
+  form.append('question', item.question);
+  try {
+    const response = await fetch('/api/english', {
+      method: 'POST',
+      body: form,
+      signal: AbortSignal.timeout(240000),
+    });
+    if (!response.ok) throw Error(String(response.status));
+    item.result = analysis.parse(await response.json());
+    await persist(item);
+  } catch (error) {
+    pending(
+      item,
+      error instanceof Error && error.message === '503'
+        ? '로컬 Whisper 설정을 확인해 주세요.'
+        : '분석 실패 · 녹음은 보관했습니다. 다시 요청해 주세요.',
+    );
+  }
+}
+async function retryModel(item: Attempt) {
+  const retry = item.result!.feedback!.retry!;
+  const form = new FormData();
+  form.append('question', item.question);
+  form.append('text', retry.text);
+  form.append('token', retry.token);
+  transition('evaluating', '기존 전사로 AI 근거 확인 중');
+  try {
+    const response = await fetch('/api/english/retry', {
+      method: 'POST',
+      body: form,
+      signal: AbortSignal.timeout(35000),
+    });
+    if (!response.ok) throw Error(String(response.status));
+    const feedback = analysis.shape.feedback.parse(await response.json());
+    await persist({ ...item, result: { ...item.result!, feedback } });
+  } catch (e) {
+    show(item);
+    notice.prepend(
+      e instanceof Error && e.message === '403' ? '근거가 만료됐습니다. ' : '기존 결과를 유지했습니다. ',
+    );
+    if (e instanceof Error && e.message === '403') {
+      notice.replaceChildren('근거 만료 · ', button('녹음 재분석', () => evaluate(item)));
+    }
+  }
+}
+function show(item: Attempt) {
+  transition('results', '이 브라우저에 저장됨');
+  playback(item);
+  const controls = tabs.querySelectorAll('button');
+  controls.forEach(
+    (b) =>
+      (b.onclick = () => {
+        controls.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+        review(item.result!, b.dataset.tab!);
+      }),
+  );
+  controls[0].click();
+  if (item.result?.feedback?.retry) {
+    const retry = button('AI 재시도', () => retryModel(item));
+    notice.replaceChildren(retry);
+  }
+  button('다음 문항', () => reset((index + 1) % policy.items.length));
+  button('다시 연습', () => reset(), true);
+}
+window.addEventListener('beforeunload', (e) => {
+  if (active) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+for (const event of ['workspaceleave', 'pagehide'])
+  window.addEventListener(event, () => {
+    player.pause();
+    release();
+  });
+async function init() {
+  policy = (await (await fetch('/api/english')).json())[exam];
+  el('exam').textContent = policy.label;
+  el('drill').onclick = () => {
+    timed = false;
+    reset();
+  };
+  el('timed').onclick = () => {
+    timed = true;
+    reset();
+  };
+  policy.items.forEach((q, i) => {
+    const b = document.createElement('button');
+    b.textContent = q.title;
+    b.onclick = () => reset(i);
+    el('items').append(b);
+  });
+  const id = params.get('id');
+  if (!id) return reset();
+  const item = await load(id);
+  if (!item || item.exam !== exam || !policy.items.some((q) => q.id === item.question)) {
+    reset();
+    notice.textContent = '이 계정에서 답변을 찾지 못했습니다.';
+    return;
+  }
+  index = policy.items.findIndex((q) => q.id === item.question);
+  if (item.result) show(item);
+  else pending(item);
+}
+init().catch(() => {
+  notice.textContent = '문항이나 기록을 불러오지 못했습니다.';
+  button('다시 시도', () => location.reload());
+});

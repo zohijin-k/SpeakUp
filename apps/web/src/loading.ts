@@ -273,7 +273,9 @@ async function run() {
     }
     setStatus('분석을 마무리하지 못했어요.');
     if (noteEl) {
-      noteEl.textContent = detail + ' ';
+      const reason = document.createElement('span');
+      reason.textContent = detail;
+      noteEl.replaceChildren(reason);
       const button = document.createElement('button');
       button.textContent = '다시 시도';
       button.onclick = () => location.reload();

@@ -1,0 +1,29 @@
+Chrome 159.0.8154.107
+1 /api/auth/me 401
+1 /api/auth/me 401
+1 /api/coach/agent-feedback 200
+agent {"evidence":{"intent":"general","follow_up":false},"message":"안녕하세요. 대중교통 발표를 시작할 때는 먼저 발표의 목적과 중요성을 명확히 전달하는 것이 좋습니다. 예를 들어, '오늘은 대중교통이 우리 일상생활에서 차지하는 역할과 그 변화가 사회에 미치는 영향에 대해 이야기해 보려고 합니다.'라고 시작하면, 청중이 발표의 방향성을 이해할 수 있습니다. 이는 발표의 핵심을 명확히 하여 청중의 관심을 유도하는 데 도움이 됩니다.","tone":"critique"}
+manual 세션을 준비했습니다. 말 속도, 필러 표현, 침묵 구간에 대해 궁금한 점을 물어보면 바로 답할게요.
+
+발표를 어떻게 시작하면 좋을까요?
+
+00:00
+
+안녕하세요. 대중교통 발표를 시작할 때는 먼저 발표의 목적과 중요성을 명확히 전달하는 것이 좋습니다. 예를 들어, '오늘은 대중교통이 우리 일상생활에서 차지하는 역할과 그 변화가 사회에 미치는 영향에 대해 이야기해 보려고 합니다.'라고 시작하면, 청중이 발표의 방향성을 이해할 수 있습니다. 이는 발표의 핵심을 명확히 하여 청중의 관심을 유도하는 데 도움이 됩니다.
+1 /session/start 200
+1 /transcribe 200
+1 /api/coach/agent-feedback 200
+agent {"evidence":null,"message":"오~ 그 부분 진짜 그래, 발표 속도를 잘 조절하면 청중이 더 집중할 수 있어요!","tone":"praise"}
+1 /transcribe 200
+record 00:05 00:15 { ws: 2, frames: 80, fallback: 2 }
+1 /analyze 200
+1 /session/end 200
+reload during AI
+1 /session/end 200
+report AI 종합 리포트 · 분석 구간 13.2초 기준 평균 분당 77.2어절. 평균 속도가 앱의 권장 범위 하한인 분당 110어절보다 낮습니다. 7.5~13.2초 전사에서 필러 후보 4개. 규칙 분석에서 이 구간에 필러 후보가 집중됐습니다. 전사문은 자동 인식 결과입니다. 내용의 정확성이나 청중 반응은 평가하지 않았습니다. 영상 추적 자료가 충분하지 않아 비언어 해석을 보류했습니다. { uploads: 1 }
+evidence 1 [{"id":"pace_slow.link","source":"aggregates.avg_wpm","value":77.15582450832072,"unit":"wpm","evidence_t":[0,13.22],"observation":"분석 구간 13.2초 기준 평균 분당 77.2어절","interpretation":"평균 속도가 앱의 권장 범위 하한인 분당 110어절보다 낮습니다.","suggestion":"문장 끝과 다음 문장 첫 단어를 이어 읽으며 간격을 조금씩 줄여 보세요.","positive":false},{"id":"fillers.review","source":"events[0].metrics.filler_count","value":4,"unit":"count","evidence_t":[7.46,13.22],"observation":"7.5~13.2초 전사에서 필러 후보 4개","interpretation":"규칙 분석에서 이 구간에 필러 후보가 집중됐습니다.","suggestion":"해당 구간을 듣고 실제로 불필요한 말만 뺀 뒤 다시 말해 보세요.","positive":false}]
+1 /convert/mp4 200
+PASS printed evidence, no hidden cards 1 2
+1 /api/auth/me 401
+B dashboard and media isolated
+PASS 1 {"stages":{"recording":{"status":"complete"},"media":{"status":"complete"},"stt":{"status":"complete"},"signals":{"status":"complete"},"rules":{"status":"complete"},"ai":{"status":"complete"},"save":{"status":"complete"}},"uploads":1,"frames":82,"ws":2,"fallback":2,"mp4":435608,"pdf":523272,"segments":3,"events":2,"score":56.4}

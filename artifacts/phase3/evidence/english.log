@@ -1,0 +1,23 @@
+PASS voice only, on-demand coaching, failure and reload
+response 200
+{"text":"I think companies should let people work from home because it saves time. For example, I do not have to drive to the office.","words":[{"word":" I","start":0,"end":0.16,"prob":0.9570965766906738},{"word":" think","start":0.16,"end":0.34,"prob":0.9981631636619568},{"word":" companies","start":0.34,"end":0.78,"prob":0.9946715235710144},{"word":" should","start":0.78,"end":1.06,"prob":0.9993133544921875},{"word":" let","start":1.06,"end":1.24,"prob":0.9984097480773926},{"word":" people","start":1.24,"end":1.58,"prob":0.9991055130958557},{"word":" work","start":1.58,"end":1.86,"prob":0.9965806603431702},{"word":" from","start":1.86,"end":2.08,"prob":0.9960739612579346},{"word":" home","start":2.08,"end":2.32,"prob":0.9998167157173157},{"word":" because","start":2.32,"end":2.64,"prob":0.9982171654701233},{"word":" it","start":2.64,"end":2.84,"prob":0.9890100359916687},{"word":" saves","start":2.84,"end":3.1,"prob":0.9964727759361267},{"word":" time.","start":3.1,"end":3.52,"prob":0.9995612502098083},{"word":" For","start":3.9,"end":4.06,"prob":0.9821377992630005},{"word":" example,","start":4.06,"end":4.58,"prob":0.9986279010772705},{"word":" I","start":4.94,"end":5.06,"prob":0.9740853905677795},{"word":" do","start":5.06,"end":5.22,"prob":0.9959321618080139},{"word":" not","start":5.22,"end":5.42,"prob":0.9991094470024109},{"word":" have","start":5.42,"end":5.62,"prob":0.9994995594024658},{"word":" to","start":5.62,"end":5.78,"prob":0.9993613362312317},{"word":" drive","start":5.78,"end":6,"prob":0.9972593784332275},{"word":" to","start":6,"end":6.22,"prob":0.9990407824516296},{"word":" the","start":6.22,"end":6.34,"prob":0.9983548521995544},{"word":" office.","start":6.34,"end":6.66,"prob":0.9966527819633484}],"gaps":[],"uncertain":[],"confidence":0.994,"wpm":211,"fillers":[],"metrics":{"seconds":6.84,"quiet":[],"pitch":6,"volume":-15.6,"emphasis":5.8},"feedback":{"topic":["companies","home","office","work"],"markers":{"의견":"I think","이유":"because","예시":"For example"},"links":["because","For example"],"edits":[],"revised":"I think companies should let people work from home because it saves time. For example, I do not have to drive to the office.","spoken":"I think companies should let people work from home because it saves time. For example, I don't have to drive to the office.","order":"의견 → 이유 → 예시","advice":"각 부분이 앞 문장과 어떻게 이어지는지 들으며 한 문장씩 다시 말해 보세요.","repeats":{},"distinct":22,"ai":{"의견":"I think companies should let people work from home because it saves time.","이유":"I think companies should let people work from home because it saves time.","예시":"For example, I do not have to drive to the office."},"status":"complete","scaffold":"I think working from home is ___. For example, ___."}}
+PASS grounded result, tabs, history and retry
+PASS 45s prepare, recording without coaching, TTS or intermediate upload
+PASS 60s automatic stop and evaluation
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.waitForSelector: Timeout 120000ms exceeded.
+Call log:
+[2m  - waiting for locator('body[data-state=results]') to be visible[22m
+
+    at wait (/Users/zohijin/SpeakUp/artifacts/phase3/tests/english.mjs:11:29)
+    at /Users/zohijin/SpeakUp/artifacts/phase3/tests/english.mjs:72:9 {
+  log: [
+    "  - waiting for locator('body[data-state=results]') to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.13.1

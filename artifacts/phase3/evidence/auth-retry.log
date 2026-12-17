@@ -1,0 +1,2 @@
+PASS home → login → OPIc, no interactive policy until catalog is ready
+PASS expired signature keeps transcript; successful injected model retry survives reload

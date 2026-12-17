@@ -1,0 +1,2 @@
+evidence={'intent': 'pace', 'follow_up': True, 'windows': 1, 'seconds': 9.0, 'words': 32, 'wpm': 213.3, 'band': '빠름'} message='최근 발화 9.0초에 32어절로 평균 분당 213.3어절입니다. 앱의 권장 범위는 분당 110~170어절이며 평균 속도 판정은 빠름입니다. 의미 단위로 끊어 말해 보세요. 오늘은 / 제가 좋아하는 장소를 / 소개하겠습니다.' tone='nudge'
+PASS placeholder rejected and example validated

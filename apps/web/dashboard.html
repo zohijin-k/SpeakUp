@@ -13,36 +13,33 @@
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/brand.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/src/workspace.css" />
   </head>
   <body>
     <main class="dashboard-shell">
       <aside class="dashboard-nav">
         <a class="brand" href="index.html">
           <div class="brand-badge">S</div>
-          <div class="brand-copy"><strong>SpeakUp</strong><span>Growth</span></div>
+          <div class="brand-copy"><strong>SpeakUp</strong></div>
         </a>
-        <nav>
-          <a class="is-active" href="dashboard.html"><i class="ti ti-chart-line"></i>성장 트래킹</a>
-          <a href="create-project.html"><i class="ti ti-sparkles"></i>새 연습</a>
-          <a href="report.html"><i class="ti ti-file-analytics"></i>리포트 모아보기</a>
-          <a href="#"><i class="ti ti-target"></i>목표 관리</a>
-          <a href="#"><i class="ti ti-settings"></i>환경설정</a>
+        <nav class="switches" aria-label="기록 분류">
+          <button data-view="reports" aria-pressed="true">리포트</button>
+          <button data-view="english" aria-pressed="false">영어 복습</button>
+          <button data-view="growth" aria-pressed="false">성장 추이</button>
         </nav>
+        <a href="create-project.html" class="btn btn-primary">새 연습</a>
+        <button class="btn" id="theme" aria-label="테마 전환">◐</button>
       </aside>
-
-      <section class="dashboard-main">
-        <div class="dashboard-header">
-          <div>
-            <h1>성장 트래킹이 준비되면 이곳에서 확인할 수 있어요.</h1>
-            <p>연습이 쌓이면 변화와 흐름이 자연스럽게 정리됩니다.</p>
-          </div>
-          <div class="tabs">
-            <button class="tab is-active">30일</button>
-            <button class="tab">90일</button>
-            <button class="tab">전체</button>
-          </div>
+      <section class="history-data" id="reports">
+        <h1>내 기록</h1>
+        <div class="history-columns">
+          <section><h2>일반 스피킹</h2><div id="recent-sessions"><p>저장된 리포트가 없습니다.</p></div></section>
+          <section><h2>프로젝트 이어서 연습하기</h2><div id="projects"></div></section>
         </div>
-
+      </section>
+      <section class="history-data" id="english" hidden><h1>영어 복습</h1><div id="attempts"></div></section>
+      <section class="dashboard-main history-data" id="growth" hidden>
+        <h1>성장 추이</h1>
         <section class="metric-row">
           <div class="score-box"><div class="label">Average</div><div class="value" data-metric="average">—</div><p data-metric-note="average">데이터 준비 중</p></div>
           <div class="score-box"><div class="label">Sessions</div><div class="value" data-metric="sessions">—</div><p data-metric-note="sessions">데이터 준비 중</p></div>
@@ -69,7 +66,6 @@
         <section class="card chart-card">
           <div class="panel-title">
             <h2>같은 모드·평가 항목의 점수 변화</h2>
-            <div class="chart-toggles"><button>전체</button><button>언어</button><button>준언어</button><button>비언어</button></div>
           </div>
           <canvas id="growth-chart" height="130"></canvas>
         </section>
@@ -80,20 +76,14 @@
           <div class="card habit-card" data-habit="gaze"><h2>시선 안정</h2><div class="bar-list"><i style="height: 0%"></i><i style="height: 0%"></i><i style="height: 0%"></i></div><p>데이터 준비 중</p></div>
           <div class="card habit-card" data-habit="silence"><h2>침묵 구간</h2><div class="bar-list"><i style="height: 0%"></i><i style="height: 0%"></i><i style="height: 0%"></i></div><p>데이터 준비 중</p></div>
         </section>
-      </section>
 
-      <aside class="history-side">
         <section class="card">
           <h2>같은 기준의 세션별 평균</h2>
           <div id="scenario-breakdown">
             <div class="axis-row"><span class="axis-label">연습 기록 준비 중</span><span class="axis-bar"><span class="axis-fill" style="width: 0%"></span></span><span class="axis-score">—</span></div>
           </div>
         </section>
-        <section class="card recent-list">
-          <h2>최근 세션</h2>
-          <div id="recent-sessions"><p>표시할 연습 기록이 아직 없습니다.</p></div>
-        </section>
-      </aside>
+      </section>
     </main>
     <script type="module" src="/src/dashboard-page.ts"></script>
   </body>

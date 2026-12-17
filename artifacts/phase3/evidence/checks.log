@@ -1,0 +1,3 @@
+PASS audio-only Kko ['delivery'] 49.3 ['wpm_slow', 'long_pause', 'filler_burst', 'aggregate']
+PASS audio-only Aen ['delivery'] 74.4 ['aggregate']
+PASS rubric selection and fallback ['casual', 'customer_service', 'dating', 'interview', 'presentation', 'vocal']

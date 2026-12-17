@@ -1,0 +1,17 @@
+BEGIN fast
+STT fast 저는 오늘 아침 일찍 집을 나와, 친구와 함께 차를 타고, 산에 가서, 곧도 보고, 새로 갔습니다. 4.5
+STT fast 지금이 길을 줍다라 가면 집합 큰 길 옆에 작은 가기가 하나 더 있습니다 4.5
+ANSWER {"mode":"fast","source":"text","q":"제 발표 속도는 어떤가요?","evidence":{"intent":"pace","follow_up":false,"windows":2,"seconds":9,"words":29,"wpm":193.3,"band":"빠름"},"message":"최근 발화 9.0초에 29어절로 평균 분당 193.3어절입니다. 앱의 권장 범위는 분당 110~170어절이며 평균 속도 판정은 빠름입니다. 발표할 때 의미 단위를 자연스럽게 끊어 말해 보세요. 예를 들어, '이번 주말에 계획한 일은...'처럼 문장의 의미가 완성된 부분에서 쉼표를 찍어 말을 나누는 습관을 기르면 속도가 천천히 느려집니다."}
+UI exact match, intercepted TTS arguments only fast text ko-KR
+FAIL fast AssertionError [ERR_ASSERTION]: 502
+    at verify (file:///Users/zohijin/SpeakUp/.venv/regression-semantic.mjs:122:16)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)
+    at async file:///Users/zohijin/SpeakUp/.venv/regression-semantic.mjs:156:28 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

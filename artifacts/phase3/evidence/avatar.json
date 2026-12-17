@@ -1,0 +1,125 @@
+{
+  "mode": "avatar",
+  "ws": {
+    "vision": 76,
+    "prosody": 16
+  },
+  "requests": [
+    [
+      "/api/sessions",
+      177
+    ],
+    [
+      "/api/sessions/sess_887fb3370cd5427695/messages",
+      220
+    ],
+    [
+      "/session/start",
+      208
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/sessions/sess_887fb3370cd5427695/messages",
+      174
+    ],
+    [
+      "/api/coach/agent-feedback",
+      1111
+    ],
+    [
+      "/api/coach/agent-feedback",
+      1057
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/sessions/sess_887fb3370cd5427695/messages",
+      314
+    ],
+    [
+      "/api/coach/agent-feedback",
+      1243
+    ],
+    [
+      "/api/coach/agent-feedback",
+      1285
+    ],
+    [
+      "/analyze",
+      270512
+    ],
+    [
+      "/session/end",
+      4388
+    ],
+    [
+      "/session/end",
+      119
+    ],
+    [
+      "/api/sessions",
+      6119
+    ],
+    [
+      "/convert/mp4",
+      1600307
+    ]
+  ],
+  "files": [
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "2efb00d28e39d811263441a385f1f239d80d73a62b9cef70e07f8445f5491de9"
+    },
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "d562302a6ab231a0b0c389ef576be7325f30fa5d53691fa614720dff208c2cb7"
+    },
+    {
+      "path": "/analyze",
+      "size": 269931,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "11940ff66bf517be35bffa0b78197d3587783bf3cd3de4fb59536a0fb9a7cd1a"
+    },
+    {
+      "path": "/convert/mp4",
+      "size": 1600064,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "6f0c83460509551356bacbdf037f108f8026a9272e99e0951c5a7692078fccd6"
+    }
+  ],
+  "writes": [
+    {
+      "path": "avatar",
+      "size": 1600064,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "6f0c83460509551356bacbdf037f108f8026a9272e99e0951c5a7692078fccd6"
+    },
+    {
+      "path": "audio",
+      "size": 269931,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "11940ff66bf517be35bffa0b78197d3587783bf3cd3de4fb59536a0fb9a7cd1a"
+    }
+  ],
+  "saved": "6f0c83460509551356bacbdf037f108f8026a9272e99e0951c5a7692078fccd6",
+  "mp4": "401455b879f38695d5247749301ced7d740cce0bcf36d7efacd9fade2c6a5182",
+  "models": [
+    "/avatars/cat.vrm",
+    "vision_wasm_internal.js",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "pose_landmarker_lite.task",
+    "hand_landmarker.task",
+    "face_landmarker.task"
+  ]
+}

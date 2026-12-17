@@ -11,6 +11,7 @@ aggregator /session/end body.
 
 import asyncio
 import os
+import secrets
 import subprocess
 import tempfile
 import time
@@ -45,6 +46,7 @@ from fastapi import (
 )
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+import english
 from prosody import analyze_prosody
 from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
@@ -408,6 +410,53 @@ def _to_stt_segments(whisper_segments: list) -> list[dict]:
             }
         )
     return out
+
+
+@app.get("/api/english")
+def english_catalog():
+    return english.catalog()
+
+
+@app.post("/api/english")
+def english_answer(request: Request, question: str = Form(...), owner: str = Form(...),
+                   audio: UploadFile = File(...)):
+    if owner != str(request.state.uid):
+        raise HTTPException(403, "account changed")
+    if question not in english.QUESTIONS:
+        raise HTTPException(422, "unknown prompt")
+    if stt.provider != "local":
+        raise HTTPException(503, "local Whisper required")
+    if not audio.size or audio.size > 16 * 1024 * 1024:
+        raise HTTPException(413, "invalid audio size")
+    with tempfile.TemporaryDirectory() as folder:
+        src = Path(folder) / "answer.webm"
+        wav = Path(folder) / "answer.wav"
+        src.write_bytes(audio.file.read())
+        try:
+            subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-protocol_whitelist",
+                            "file,pipe", "-f", "webm", "-i", str(src), "-map", "0:a:0",
+                            "-ar", "16000", "-ac", "1", "-t", "605", str(wav)],
+                           check=True, capture_output=True, timeout=30)
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            raise HTTPException(422, "decode failed")
+        if wav.stat().st_size > 604 * 32000:
+            raise HTTPException(413, "answer too long")
+        metrics = english.acoustic(str(wav))
+        result = stt.transcribe(str(wav), language="en")
+        return english.evaluate(question, result, metrics, owner)
+
+
+@app.post("/api/english/retry")
+def retry_english(request: Request, question: str = Form(...), text: str = Form(...),
+                  token: str = Form(...)):
+    owner = str(request.state.uid)
+    if (question not in english.QUESTIONS or len(text) > 4000 or
+            not secrets.compare_digest(token.encode(), english.signature(owner, question, text).encode())):
+        raise HTTPException(403, "invalid or expired evidence")
+    feedback = english.language(question, text, True)
+    if feedback["status"] != "complete":
+        raise HTTPException(503, "local model unavailable")
+    return feedback
 
 
 @app.post("/transcribe")

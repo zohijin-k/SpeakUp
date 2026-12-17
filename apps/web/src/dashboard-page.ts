@@ -1,3 +1,6 @@
+import './theme';
+import { getProjects } from './project-store';
+import { historyList } from './drills';
 import { modes } from './practice/mode';
 import { comparable, average, estimateSessionDuration, getDisplayAxisScores } from './report-utils';
 import { getCompletedSessions } from './session-store';
@@ -55,10 +58,38 @@ function renderChart() {
     data: {
       labels,
       datasets: [
-        { label: '전체', data: overall, borderColor: '#AFCBFF', backgroundColor: '#AFCBFF', borderWidth: 2.2, tension: 0.28 },
-        { label: '언어', data: verbal, borderColor: '#F3C9D0', borderDash: [4, 4], borderWidth: 1.8, tension: 0.28 },
-        { label: '준언어', data: prosody, borderColor: '#F6E6A8', borderDash: [4, 4], borderWidth: 1.8, tension: 0.28 },
-        { label: '비언어', data: nonverbal, borderColor: '#CDEEE7', borderDash: [4, 4], borderWidth: 1.8, tension: 0.28 },
+        {
+          label: '전체',
+          data: overall,
+          borderColor: '#AFCBFF',
+          backgroundColor: '#AFCBFF',
+          borderWidth: 2.2,
+          tension: 0.28,
+        },
+        {
+          label: '언어',
+          data: verbal,
+          borderColor: '#F3C9D0',
+          borderDash: [4, 4],
+          borderWidth: 1.8,
+          tension: 0.28,
+        },
+        {
+          label: '준언어',
+          data: prosody,
+          borderColor: '#F6E6A8',
+          borderDash: [4, 4],
+          borderWidth: 1.8,
+          tension: 0.28,
+        },
+        {
+          label: '비언어',
+          data: nonverbal,
+          borderColor: '#CDEEE7',
+          borderDash: [4, 4],
+          borderWidth: 1.8,
+          tension: 0.28,
+        },
       ],
     },
     options: {
@@ -112,7 +143,10 @@ function renderHabits() {
       // 필러/분 → 적을수록 좋음: 0회=100, 4회/분 이상=바닥
       values: metrics.map((m) => (m.fillersPerMin === null ? 0 : Math.max(8, 100 - m.fillersPerMin * 25))),
       titles: metrics.map((m) => (m.fillersPerMin === null ? '전사 없음' : `${m.fillersPerMin}회/분`)),
-      note: latest.fillersPerMin === null ? '전사 데이터가 없어요.' : `최근 세션 필러 ${latest.fillersPerMin}회/분`,
+      note:
+        latest.fillersPerMin === null
+          ? '전사 데이터가 없어요.'
+          : `최근 세션 필러 ${latest.fillersPerMin}회/분`,
     },
     {
       key: 'delivery',
@@ -125,13 +159,16 @@ function renderHabits() {
       key: 'gaze',
       values: metrics.map((m) => m.gazeScore ?? 0),
       titles: metrics.map((m) => (m.gazeScore === null ? '측정 없음' : `${Math.round(m.gazeScore)}점`)),
-      note: latest.gazeScore === null ? '시선 데이터가 없어요.' : `최근 시선 안정 ${Math.round(latest.gazeScore)}점`,
+      note:
+        latest.gazeScore === null
+          ? '시선 데이터가 없어요.'
+          : `최근 시선 안정 ${Math.round(latest.gazeScore)}점`,
     },
     {
       key: 'silence',
       // 긴 침묵 횟수 → 적을수록 좋음
-      values: metrics.map((m) => m.silenceCount === null ? 0 : Math.max(8, 100 - m.silenceCount * 18)),
-      titles: metrics.map((m) => m.silenceCount === null ? '측정 없음' : `긴 침묵 ${m.silenceCount}회`),
+      values: metrics.map((m) => (m.silenceCount === null ? 0 : Math.max(8, 100 - m.silenceCount * 18))),
+      titles: metrics.map((m) => (m.silenceCount === null ? '측정 없음' : `긴 침묵 ${m.silenceCount}회`)),
       note: latest.silenceCount === null ? '측정 없음' : `최근 세션 긴 침묵 ${latest.silenceCount}회`,
     },
   ];
@@ -174,7 +211,7 @@ function renderScenarioBreakdown() {
       const score = average(values) ?? 0;
       return `
         <div class="axis-row">
-          <span class="axis-label">${label.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span>
+          <span class="axis-label">${label.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</span>
           <span class="axis-bar"><span class="axis-fill" style="width: ${Math.round(score)}%"></span></span>
           <span class="axis-score">${Math.round(score)}</span>
         </div>
@@ -186,14 +223,14 @@ function renderScenarioBreakdown() {
 function renderRecentSessions() {
   const container = document.getElementById('recent-sessions');
   if (!container) return;
-  const sessions = getCompletedSessions().slice(0, 6);
+  const sessions = getCompletedSessions();
   if (sessions.length === 0) return;
   container.innerHTML = sessions
     .map(
       (session) => `
         <a href="report.html?session=${encodeURIComponent(session.attempt ?? session.sessionId)}">
           <i class="ti ti-clock-hour-4"></i>
-          <span>${session.mode ? modes[session.mode].label+' · ' : ''}${session.project.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span>
+          <span>${session.mode ? modes[session.mode].label + ' · ' : ''}${session.project.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</span>
           <em>${Math.round(session.report.accuracy_overall)}</em>
         </a>
       `,
@@ -205,7 +242,8 @@ function renderMetrics() {
   const sessions = getCompletedSessions();
   if (sessions.length === 0) return;
   const avgScore = average(comparable(sessions).map((session) => session.report.accuracy_overall)) ?? 0;
-  const totalMinutes = sessions.reduce((sum, session) => sum + estimateSessionDuration(session.report), 0) / 60;
+  const totalMinutes =
+    sessions.reduce((sum, session) => sum + estimateSessionDuration(session.report), 0) / 60;
   const streak = computeStreak(sessions.map((session) => session.createdAt.slice(0, 10)));
 
   setMetric('average', `${Math.round(avgScore)}`, '최근과 같은 모드·평가 항목 기준이에요.');
@@ -239,10 +277,53 @@ function safe(name: string, fn: () => void) {
 function render() {
   safe('metrics', renderMetrics);
   safe('growth-summary', renderGrowthSummary);
-  safe('chart', renderChart);
+
   safe('habits', renderHabits);
   safe('scenario', renderScenarioBreakdown);
   safe('recent', renderRecentSessions);
 }
 
 void render();
+
+function link(container: string, href: string, label: string) {
+  const a = document.createElement('a');
+  a.href = href;
+  a.textContent = label;
+  document.getElementById(container)!.append(a);
+}
+for (const project of getProjects())
+  link('projects', 'practice.html?projectId=' + encodeURIComponent(project.id), project.name);
+const attempts = document.getElementById('attempts')!;
+historyList()
+  .then((rows) => {
+    if (!rows.length) attempts.textContent = '이 브라우저에 저장된 영어 답변이 없습니다.';
+    for (const row of rows.sort((a, b) => b.created - a.created)) {
+      link(
+        'attempts',
+        'english.html?' + new URLSearchParams({ exam: row.exam, id: row.id }),
+        new Date(row.created).toLocaleString('ko-KR') +
+          ' · ' +
+          row.title +
+          (row.result ? '' : ' · 분석 대기'),
+      );
+    }
+  })
+  .catch(() => (attempts.textContent = '브라우저 저장소를 열 수 없습니다.'));
+let chartReady = false;
+const views = document.querySelectorAll<HTMLButtonElement>('[data-view]');
+function switchView() {
+  const name = location.hash.slice(1);
+  const target = ['growth', 'english'].includes(name) ? name : 'reports';
+  views.forEach((button) => {
+    const selected = button.dataset.view === target;
+    button.setAttribute('aria-pressed', String(selected));
+    document.getElementById(button.dataset.view!)!.hidden = !selected;
+  });
+  if (target === 'growth' && !chartReady) {
+    safe('chart', renderChart);
+    chartReady = true;
+  }
+}
+views.forEach((button) => (button.onclick = () => (location.hash = button.dataset.view!)));
+window.onhashchange = switchView;
+switchView();

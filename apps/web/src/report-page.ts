@@ -823,3 +823,14 @@ async function render() {
 }
 
 void render();
+
+const narrow = matchMedia('(max-width:850px)');
+function arrangeGoals() {
+  const goals = document.getElementById('next-goals-list')!;
+  const heading = goals.previousElementSibling!;
+  const mobile = document.querySelector<HTMLElement>('.mobile-goals')!;
+  mobile.hidden = !narrow.matches;
+  (narrow.matches ? mobile : document.querySelector('.next-goals')!).prepend(heading, goals);
+}
+narrow.addEventListener('change', arrangeGoals);
+arrangeGoals();

@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/brand.css" />
+    <link rel="stylesheet" href="/src/workspace.css" />
   </head>
   <body class="agent-session-page">
     <main id="practice-root" class="agent-session-shell">
@@ -24,7 +25,7 @@
           <div class="brand-badge">S</div>
           <div class="brand-copy">
             <strong id="page-title">오늘의 말하기 연습</strong>
-            <span id="session-context">AI agent 세션</span>
+            <span id="session-context">일반 스피킹</span>
           </div>
         </a>
         <div class="agent-topbar-actions">
@@ -168,18 +169,23 @@
       const leftToggle = document.getElementById('left-sidebar-toggle');
       const rightToggle = document.getElementById('right-sidebar-toggle');
 
-      leftToggle.addEventListener('click', () => {
-        grid.classList.toggle('is-left-collapsed');
-        const collapsed = grid.classList.contains('is-left-collapsed');
-        leftToggle.setAttribute('aria-label', collapsed ? '세션 사이드바 펼치기' : '세션 사이드바 접기');
-      });
-
-      rightToggle.addEventListener('click', () => {
-        grid.classList.toggle('is-right-collapsed');
-        const collapsed = grid.classList.contains('is-right-collapsed');
-        rightToggle.setAttribute('aria-label', collapsed ? 'AI agent 사이드바 펼치기' : 'AI agent 사이드바 접기');
-      });
-
+      const compact = matchMedia('(max-width: 1180px)');
+      function panels(side) {
+        for (const [name,button,label] of [['left',leftToggle,'세션'],['right',rightToggle,'코치']]) {
+          const panel = grid.querySelector('.'+name);
+          const closed = side === name ? !grid.classList.contains('is-'+name+'-collapsed') :
+            compact.matches || !!side && grid.classList.contains('is-'+name+'-collapsed');
+          grid.classList.toggle('is-'+name+'-collapsed',closed);
+          panel.inert = closed;
+          button.setAttribute('aria-expanded', String(!closed));
+          button.setAttribute('aria-label', label + (closed ? ' 열기' : ' 닫기'));
+        }
+      }
+      leftToggle.onclick = () => panels('left');
+      rightToggle.onclick = () => panels('right');
+      compact.onchange = () => panels();
+      document.addEventListener('keydown',e=>{if(e.key==='Escape'&&compact.matches) panels()});
+      panels();
       syncThemeToggle();
     </script>
     <script type="module" src="/src/practice.ts"></script>

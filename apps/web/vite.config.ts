@@ -8,6 +8,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
+        english: resolve(__dirname, 'english.html'),
         index: resolve(__dirname, 'index.html'),
         createProject: resolve(__dirname, 'create-project.html'),
         practiceSituation: resolve(__dirname, 'practice-situation.html'),

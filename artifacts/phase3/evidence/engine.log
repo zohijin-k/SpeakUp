@@ -1,0 +1,16 @@
+test_correction (__main__.Tests.test_correction) ... ok
+test_grounding (__main__.Tests.test_grounding) ... ok
+test_measurement (__main__.Tests.test_measurement) ... ok
+test_partial_and_untrusted (__main__.Tests.test_partial_and_untrusted) ... ok
+test_signals (__main__.Tests.test_signals) ... /Users/zohijin/SpeakUp/.venv/lib/python3.11/site-packages/audioread/rawread.py:16: DeprecationWarning: 'aifc' is deprecated and slated for removal in Python 3.13
+  import aifc
+/Users/zohijin/SpeakUp/.venv/lib/python3.11/site-packages/audioread/rawread.py:17: DeprecationWarning: 'audioop' is deprecated and slated for removal in Python 3.13
+  import audioop
+/Users/zohijin/SpeakUp/.venv/lib/python3.11/site-packages/audioread/rawread.py:19: DeprecationWarning: 'sunau' is deprecated and slated for removal in Python 3.13
+  import sunau
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.076s
+
+OK

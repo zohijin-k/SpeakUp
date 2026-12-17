@@ -1,0 +1,11 @@
+PASS legacy login SHA256 -> scrypt; report retained; anonymous, bad password denied
+PASS foreign reads, writes, messages, agent, analyze, start/end denied
+PASS HUD 250 ['wpm_very_high', 'filler_burst', 'gaze_lapse', 'posture_sway']
+PASS HUD 210 ['wpm_high', 'filler_burst', 'gaze_lapse', 'posture_sway']
+PASS form language 15175 en 23
+PASS form language 15175 ko 23
+PASS form language 18001 en 23
+PASS form language 18001 ko 23
+PASS duplicate end, concurrent direct question 16.62 {'evidence': {'intent': 'general', 'follow_up': False}, 'message': "안녕하세요. 발표를 시작할 때는 먼저 첫 문장을 명확하고 간결하게 설정하는 것이 중요합니다. 예를 들어, '오늘은 [주제]에 대해 함께 학습해 보려고 합니다.'와 같이 간단한 소개문으로 시작해 주세요. 이는 청중이 발표의 목적을 빠르게 파악할 수 있도록 도와줍니다. 추가로, 발표의 핵심을 1~2문장으로 요약해 보는 것도 추천합니다.", 'tone': 'critique'}
+PASS other active session remains accessible after A ends, logout closes B socket
+PASS closed attempt restart 409, revoked token 401

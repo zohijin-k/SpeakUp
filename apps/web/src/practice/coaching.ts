@@ -1,3 +1,4 @@
+import { formatClock } from '../clock';
 import type { Mode } from './mode';
 import { getActiveUser, listAgentMessages, listRemoteSessions, saveAgentMessage } from '../app-api';
 import type { LiveCoachingEvent } from '../session-store';
@@ -98,12 +99,6 @@ const AGENT_STT_CHUNK_MS = 4500;
 
 type RealtimeFocusKey = keyof typeof FOCUS_LABELS;
 
-export function formatClock(totalSeconds: number): string {
-  const safe = Math.max(0, Math.floor(totalSeconds));
-  const minutes = Math.floor(safe / 60);
-  const seconds = safe % 60;
-  return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-}
 
 export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal) {
   const { sessionId: remoteSessionId, scenario, project: projectName, situation: situationName } = context;

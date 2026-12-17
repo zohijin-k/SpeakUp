@@ -1,0 +1,106 @@
+{
+  "mode": "camera",
+  "ws": {
+    "vision": 73,
+    "prosody": 16
+  },
+  "requests": [
+    [
+      "/api/sessions",
+      177
+    ],
+    [
+      "/api/sessions/sess_80a0416f32f34a738a/messages",
+      220
+    ],
+    [
+      "/session/start",
+      208
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/sessions/sess_80a0416f32f34a738a/messages",
+      166
+    ],
+    [
+      "/api/coach/agent-feedback",
+      1103
+    ],
+    [
+      "/api/sessions/sess_80a0416f32f34a738a/messages",
+      233
+    ],
+    [
+      "/transcribe",
+      74015
+    ],
+    [
+      "/analyze",
+      1637742
+    ],
+    [
+      "/session/end",
+      4399
+    ],
+    [
+      "/session/end",
+      119
+    ],
+    [
+      "/api/sessions",
+      6062
+    ],
+    [
+      "/convert/mp4",
+      1637397
+    ]
+  ],
+  "files": [
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "918e6a7b5e162f087fc0957bcd631498e25902527d4967f085d2d3fbc486f8e4"
+    },
+    {
+      "path": "/transcribe",
+      "size": 73712,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "b098196fbfe984fb805db6eadee6df59597bc861d5c9e2d018ec7a50f83bb498"
+    },
+    {
+      "path": "/analyze",
+      "size": 1637154,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "2588bf0310b3e453a22eff41dca82e408979e0a250402398cad685a5a211a921"
+    },
+    {
+      "path": "/convert/mp4",
+      "size": 1637154,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "2588bf0310b3e453a22eff41dca82e408979e0a250402398cad685a5a211a921"
+    }
+  ],
+  "writes": [
+    {
+      "path": "original",
+      "size": 1637154,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "2588bf0310b3e453a22eff41dca82e408979e0a250402398cad685a5a211a921"
+    }
+  ],
+  "saved": "2588bf0310b3e453a22eff41dca82e408979e0a250402398cad685a5a211a921",
+  "mp4": "cf014834ba8d950f56fded8213623e3c4bf5296a0630b873c6794228788f8c25",
+  "models": [
+    "vision_wasm_internal.js",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "face_landmarker.task",
+    "pose_landmarker_lite.task",
+    "hand_landmarker.task"
+  ]
+}

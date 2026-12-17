@@ -99,6 +99,8 @@ def check_reply(message, question, info, previous):
     # A marked-up reading is an action demonstration, not an imperative.
     if info["follow_up"] and "예시" in question and "/" in message:
         groups = [norm(group) for group in message.split("/")]
+        if set(groups) & {"도입부", "주요내용", "마무리", "예문", "본문"}:
+            raise ValueError("placeholder instead of a reading example")
         if len(groups) >= 3 and all(groups) and len(set(groups)) == len(groups):
             return
         raise ValueError("invalid breath groups")

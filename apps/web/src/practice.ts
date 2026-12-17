@@ -1,5 +1,6 @@
+import { formatClock } from './clock';
 import { scoped } from './app-api';
-import { createCoaching, hydrateSessionList, formatClock } from './practice/coaching';
+import { createCoaching, hydrateSessionList } from './practice/coaching';
 import { context } from './practice/context';
 import { requestDevices, deviceError } from './practice/devices';
 import { chooseMode, measuredGoals, modes, type Mode, type PracticeState } from './practice/mode';

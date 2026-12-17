@@ -157,7 +157,7 @@ async def respond(req):
             if prior:
                 assignment += f" 앞선 조언은 「{prior}」입니다. 후속 요청은 「{question[:200]}」입니다."
             if "예시" in question or "예를" in question:
-                assignment += " 실제로 읽을 짧은 발표 예문을 인용하고 /로 끊어 읽는 예를 보여 주세요."
+                assignment += " 실제로 읽을 발표 예문 한 문장만 써 주세요. 의미가 다른 세 구절로 나누고 구절 사이마다 / 기호를 넣으세요. 예문은 ‘오늘은 / 제가 좋아하는 장소를 / 소개하겠습니다.’처럼 실제로 소리 내어 읽을 수 있어야 합니다."
             exercise = await structured(
                 Exercise,
                 task,
