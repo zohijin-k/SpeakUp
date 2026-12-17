@@ -8,7 +8,8 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
   background: var(--card);
   min-height: 0;
 }
@@ -30,7 +31,17 @@
 #head {
   border-bottom: 1px solid var(--border);
 }
+[data-state='setup'] #head {
+  justify-content: center;
+}
+#toeic .rail strong {
+  font-size: 18px;
+  letter-spacing: -.025em;
+}
 #toeic footer {
+  background: var(--card-strong);
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
   border-top: 1px solid var(--border);
 }
 #message,
@@ -81,8 +92,10 @@
 }
 #studio select {
   border: 1px solid var(--border-strong);
-  border-radius: 9px;
-  background: var(--card);
+  border-radius: 11px;
+  background: var(--card-strong);
+  font-weight: 500;
+  cursor: pointer;
   padding: 8px 14px;
   height: 42px;
 }
@@ -92,10 +105,38 @@
   gap: 6px;
   min-height: 42px;
 }
-#studio input {
+#studio input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  cursor: pointer;
+  margin: 0 2px 0 0;
+  padding: 3px;
+  width: 38px;
+  border-radius: 16px;
+  background: var(--border-strong);
+}
+#studio input[type='checkbox']::before {
+  content: '';
+  display: block;
   width: 18px;
   height: 18px;
-  accent-color: var(--accent);
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #16274b40;
+}
+#studio input:checked {
+  background: var(--accent);
+}
+#studio input:checked::before {
+  transform: translateX(14px);
+}
+#studio label {
+  flex: none;
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+#controls .btn-primary {
+  padding-inline: clamp(14px, 2.5vw, 30px);
 }
 #toeic #data.material {
   display: flex;
@@ -109,6 +150,7 @@
   font-size: 18px;
 }
 #toeic .material .prompt {
+  color: var(--ink);
   font-size: clamp(19px, 2vw, 27px);
   line-height: 1.55;
   font-weight: 500;
@@ -143,7 +185,8 @@
 #studio th {
   white-space: nowrap;
   font-weight: 600;
-  background: var(--card-strong);
+  background: var(--tint);
+  color: var(--accent);
 }
 #studio audio {
   display: block;
@@ -266,7 +309,14 @@
   overflow-wrap: anywhere;
 }
 .review-grid section:last-child {
-  background: var(--card-strong);
+  background: var(--tint);
+  border-color: transparent;
+}
+#studio .review-grid section:last-child h2 {
+  color: var(--accent);
+}
+#studio .review-grid p {
+  color: var(--ink);
 }
 #studio .review-grid h2 {
   font-size: 15px;

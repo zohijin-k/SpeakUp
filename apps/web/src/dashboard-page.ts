@@ -53,6 +53,7 @@ function renderChart() {
   const prosody = sessions.map((session) => getDisplayAxisScores(session.report).prosody ?? null);
   const nonverbal = sessions.map((session) => getDisplayAxisScores(session.report).nonverbal ?? null);
 
+  Chart.defaults.font.family = getComputedStyle(canvas).fontFamily;
   new Chart(canvas, {
     type: 'line',
     data: {
@@ -61,15 +62,15 @@ function renderChart() {
         {
           label: '전체',
           data: overall,
-          borderColor: '#AFCBFF',
-          backgroundColor: '#AFCBFF',
+          borderColor: '#2581ef',
+          backgroundColor: '#2581ef',
           borderWidth: 2.2,
           tension: 0.28,
         },
         {
           label: '언어',
           data: verbal,
-          borderColor: '#F3C9D0',
+          borderColor: '#dc657b',
           borderDash: [4, 4],
           borderWidth: 1.8,
           tension: 0.28,
@@ -77,7 +78,7 @@ function renderChart() {
         {
           label: '준언어',
           data: prosody,
-          borderColor: '#F6E6A8',
+          borderColor: '#d08d18',
           borderDash: [4, 4],
           borderWidth: 1.8,
           tension: 0.28,
@@ -85,7 +86,7 @@ function renderChart() {
         {
           label: '비언어',
           data: nonverbal,
-          borderColor: '#CDEEE7',
+          borderColor: '#11a181',
           borderDash: [4, 4],
           borderWidth: 1.8,
           tension: 0.28,
@@ -129,7 +130,7 @@ function renderGrowthSummary() {
 }
 
 // 습관 카드 — 실측 지표를 세션별 막대로 (최근 8세션, 과거→최신).
-const HABIT_BAR_COLORS = ['#AFCBFF', '#CDEEE7', '#F3C9D0', '#F6E6A8'];
+const HABIT_BAR_COLORS = ['#2581ef', '#11a181', '#dc657b', '#d08d18'];
 
 function renderHabits() {
   const sessions = getCompletedSessions().slice(0, 8).reverse();

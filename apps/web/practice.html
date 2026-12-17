@@ -12,17 +12,15 @@
       // class is the safe bet.
       document.documentElement.classList.add('agent-session-shell');
     </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
-    <link rel="stylesheet" href="/src/style.css" />
-    <link rel="stylesheet" href="/src/brand.css" />
-    <link rel="stylesheet" href="/src/workspace.css" />
+    <link rel="stylesheet" href="/src/session.css" />
+    <script type="module" src="/src/theme.ts"></script>
   </head>
   <body class="agent-session-page">
     <main id="practice-root" class="agent-session-shell">
       <header class="agent-topbar">
         <a class="brand" href="index.html" aria-label="SpeakUp 홈">
-          <div class="brand-badge">S</div>
+          <div class="brand-badge" aria-hidden="true"></div>
           <div class="brand-copy">
             <strong id="page-title">오늘의 말하기 연습</strong>
             <span id="session-context">일반 스피킹</span>
@@ -31,7 +29,7 @@
         <div class="agent-topbar-actions">
           <button type="button" class="btn icon-btn sidebar-toggle" id="left-sidebar-toggle" aria-label="세션 사이드바 접기" title="세션 사이드바"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16 M16 9l-3 3 3 3"/></svg></button>
           <button type="button" class="btn icon-btn sidebar-toggle" id="right-sidebar-toggle" aria-label="AI agent 사이드바 접기" title="AI agent 사이드바"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16 M8 9l3 3-3 3"/></svg></button>
-          <button type="button" class="btn theme-toggle mode-toggle" data-theme-toggle aria-label="테마 전환">🌙</button>
+          <button type="button" class="btn theme-toggle mode-toggle" data-theme-toggle aria-label="테마 전환"></button>
         </div>
       </header>
 
@@ -137,7 +135,6 @@
     </main>
 
     <script>
-      const themeToggle = document.querySelector('[data-theme-toggle]');
       const params = new URLSearchParams(location.search);
       const project = params.get('project') || '오늘의 말하기 연습';
       const type = params.get('type') || 'free';
@@ -153,18 +150,6 @@
       };
       document.getElementById('page-title').textContent = project;
       document.getElementById('session-context').textContent = `${typeLabel[type] || '자유 연습'} · AI agent 세션`;
-      function syncThemeToggle() {
-        const theme = document.documentElement.dataset.theme || 'light';
-        themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
-      }
-
-      themeToggle.addEventListener('click', () => {
-        const nextTheme = (document.documentElement.dataset.theme || 'light') === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = nextTheme;
-        localStorage.setItem('speakup-theme', nextTheme);
-        syncThemeToggle();
-      });
-
       const grid = document.getElementById('agent-grid');
       const leftToggle = document.getElementById('left-sidebar-toggle');
       const rightToggle = document.getElementById('right-sidebar-toggle');
@@ -186,7 +171,6 @@
       compact.onchange = () => panels();
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&compact.matches) panels()});
       panels();
-      syncThemeToggle();
     </script>
     <script type="module" src="/src/practice.ts"></script>
   </body>

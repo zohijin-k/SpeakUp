@@ -1,3 +1,4 @@
+import './theme';
 import { modes } from './practice/mode';
 import {
   average,
@@ -15,7 +16,6 @@ import { getCompletedSession, getCompletedSessions, sessionMedia } from './sessi
 
 declare const Chart: any;
 
-const themeToggle = document.querySelector('[data-theme-toggle]') as HTMLButtonElement | null;
 const retryLink = document.getElementById('retry-link') as HTMLAnchorElement | null;
 const reportHeading = document.getElementById('report-heading') as HTMLElement | null;
 const reportSubtitle = document.getElementById('report-subtitle') as HTMLElement | null;
@@ -51,20 +51,6 @@ let activeMomentTime = 0;
 let avatarMode = false;
 let activeSession: CompletedSession | null = null;
 const avatarToggleLink = document.getElementById('avatar-toggle-link') as HTMLButtonElement | null;
-
-function syncThemeToggle() {
-  if (!themeToggle) return;
-  const theme = document.documentElement.dataset.theme || 'light';
-  themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
-  themeToggle.setAttribute('aria-label', theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
-}
-
-themeToggle?.addEventListener('click', () => {
-  const nextTheme = (document.documentElement.dataset.theme || 'light') === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = nextTheme;
-  localStorage.setItem('speakup-theme', nextTheme);
-  syncThemeToggle();
-});
 
 avatarToggleLink?.addEventListener('click', async () => {
   if (!activeSession || activeSession.mode || !activeSession.avatarMediaId) return;
@@ -619,6 +605,7 @@ function renderChart(session: ReturnType<typeof getCompletedSession>) {
     momentsByIndex.set(nearestIndex, moment);
     momentData[nearestIndex] = data[nearestIndex] ?? Math.max(40, 100 + Math.min(0, moment.impact));
   });
+  Chart.defaults.font.family = getComputedStyle(canvas).fontFamily;
   new Chart(canvas, {
     type: 'line',
     data: {
@@ -627,9 +614,9 @@ function renderChart(session: ReturnType<typeof getCompletedSession>) {
         {
           label: '발화 흐름',
           data,
-          borderColor: '#AFCBFF',
-          backgroundColor: '#AFCBFF',
-          pointBackgroundColor: '#AFCBFF',
+          borderColor: '#2581ef',
+          backgroundColor: '#2581ef',
+          pointBackgroundColor: '#2581ef',
           pointRadius: 3,
           borderWidth: 2,
           tension: 0.28,
@@ -640,7 +627,7 @@ function renderChart(session: ReturnType<typeof getCompletedSession>) {
           borderColor: 'transparent',
           backgroundColor: '#2e2c3a',
           pointBackgroundColor: '#2e2c3a',
-          pointBorderColor: '#CDEEE7',
+          pointBorderColor: '#11a181',
           pointBorderWidth: 3,
           pointRadius: 7,
           pointHoverRadius: 9,
@@ -681,7 +668,6 @@ function renderChart(session: ReturnType<typeof getCompletedSession>) {
 }
 
 async function render() {
-  syncThemeToggle();
   setDownloadVideoAvailable(false);
   const params = new URLSearchParams(location.search);
   const sessions = getCompletedSessions();

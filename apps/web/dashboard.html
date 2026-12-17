@@ -8,18 +8,15 @@
       const savedTheme = localStorage.getItem('speakup-theme');
       document.documentElement.dataset.theme = savedTheme || 'light';
     </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
-    <link rel="stylesheet" href="/src/style.css" />
-    <link rel="stylesheet" href="/src/brand.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="/src/workspace.css" />
+    <link rel="stylesheet" href="/src/session.css" />
   </head>
   <body>
     <main class="dashboard-shell">
       <aside class="dashboard-nav">
         <a class="brand" href="index.html">
-          <div class="brand-badge">S</div>
+          <div class="brand-badge" aria-hidden="true"></div>
           <div class="brand-copy"><strong>SpeakUp</strong></div>
         </a>
         <nav class="switches" aria-label="기록 분류">
@@ -28,7 +25,7 @@
           <button data-view="growth" aria-pressed="false">성장 추이</button>
         </nav>
         <a href="create-project.html" class="btn btn-primary">새 연습</a>
-        <button class="btn" id="theme" aria-label="테마 전환">◐</button>
+        <button class="btn" id="theme" aria-label="테마 전환"></button>
       </aside>
       <section class="history-data" id="reports">
         <h1>내 기록</h1>

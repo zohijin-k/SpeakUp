@@ -8,24 +8,21 @@
       const savedTheme = localStorage.getItem('speakup-theme');
       document.documentElement.dataset.theme = savedTheme || 'light';
     </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
-    <link rel="stylesheet" href="/src/style.css" />
-    <link rel="stylesheet" href="/src/brand.css" />
-    <link rel="stylesheet" href="/src/workspace.css" />
+    <link rel="stylesheet" href="/src/session.css" />
   </head>
   <body>
     <main class="container app-shell page-center">
       <section class="screen loading-panel">
         <div class="topbar">
           <div class="brand">
-            <div class="brand-badge">S</div>
+            <div class="brand-badge" aria-hidden="true"></div>
             <div class="brand-copy">
               <strong>SpeakUp</strong>
               <span>AI 코칭 준비 중</span>
             </div>
           </div>
-          <button type="button" class="btn theme-toggle mode-toggle" data-theme-toggle aria-label="테마 전환">🌙</button>
+          <button type="button" class="btn theme-toggle mode-toggle" data-theme-toggle aria-label="테마 전환"></button>
         </div>
 
         <section class="progress-steps" aria-label="진행 단계">

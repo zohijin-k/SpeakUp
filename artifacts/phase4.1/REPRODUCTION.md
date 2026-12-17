@@ -58,10 +58,13 @@ bash artifacts/phase2/tests/stack.sh
 별도 터미널에서 같은 환경 변수를 설정한 후 실행한다. PostgreSQL은 테스트 전용 임시 컨테이너를 사용한다. 서버 스택 종료 시 테스트 DB를 버린다. 기존 앱 계정으로 연결하지 않는다.
 
 ```sh
+node "$d/tests/ui.mjs"
 node "$d/tests/race.mjs" after
 node "$d/tests/immediate.mjs"
 bash "$d/tests/regress.sh" journey faults layout confirm
 bash "$d/tests/legacy.sh" static boundaries failures modes
 ```
+
+화면 검증은 임시 DB를 쓰는 QA 서버 18001에서 빌드된 파일을 연다. 일반 연습 서버의 18002, 18003 포트를 기존 앱이 사용 중이면 QA용 `artifacts/phase1.1/tests/serve.sh` 사본에서 해당 포트를 URL과 실행 인자 양쪽 모두 18102, 18103으로 바꾸고 스택 스크립트 사본에서 그 경로를 사용한다. 포트가 겹치면 두 서버가 서로 다른 DB를 사용해 일반 연습 시작 요청에서 401이 발생한다. 기존 화면 300건은 `artifacts/phase3/tests/layout.mjs`에서 캡처 저장 경로만 별도로 지정해 실행했다.
 
 이전 오류 재현에는 13fa66a의 별도 작업 폴더에 tests/agent.py, tests/race.mjs를 같은 상대 경로로 복사하고 이전 코드를 빌드해 서버를 시작한다. 각 스크립트에 before를 넘긴다. agent.py는 부적합한 응답을 두 번 주입한다. 실제 로컬 응답은 비결정적이다. race.mjs는 해시 계산 직후 종료 버튼을 누르며 0ms 또는 150ms 뒤 실제 fetch로 진입한다. 세 번째 조건은 녹음 도중 1.35초에 종료한다. 같은 항목의 응답을 미리 기다리지 않는다. 모델 실행 중 코드를 수정하면 Vite가 브라우저를 다시 로드하므로 테스트와 분리한다.

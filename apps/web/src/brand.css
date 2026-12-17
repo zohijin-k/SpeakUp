@@ -6,14 +6,14 @@
   --card-strong: #FAFBFF;
   --border: #DDE3EE;
   --border-strong: #C8D0E0;
-  --ink: #2e2c3a;
+  --ink: #171d28;
   --ink-muted: #6b6880;
   --ink-faint: #9896a8;
   --ink-ghost: #C8D0E0;
-  --accent: #2e2c3a;
-  --accent-text: #F4F6FB;
+  --accent: #0066da;
+  --accent-text: #fff;
   --positive: #059669;
-  --warning: #EF4444;
+  --warning: #c52f36;
   --warning-bg: #FEF2F2;
   --positive-bg: #ECFDF5;
   --line: var(--border);
@@ -32,9 +32,9 @@
   --radius-lg: 14px;
   --radius-xl: 18px;
   --radius-pill: 9999px;
-  --font-display: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+  --font-body: "Apple SD Gothic Neo", "AppleGothic", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: var(--font-body);
 }
 
 :root[data-theme="dark"] {
@@ -44,12 +44,13 @@
   --card-strong: #2A2D36;
   --border: rgba(255, 255, 255, 0.12);
   --border-strong: rgba(255, 255, 255, 0.22);
-  --ink: #FFFFFF;
+  --ink: #f5f7fb;
+  --warning: #ff8689;
   --ink-muted: #C8D0E0;
   --ink-faint: #9896a8;
   --ink-ghost: #596173;
-  --accent: #F4F6FB;
-  --accent-text: #2e2c3a;
+  --accent: #74baff;
+  --accent-text: #071e38;
   --line: var(--border);
   --line-strong: var(--border-strong);
   --text: var(--ink);
@@ -57,8 +58,9 @@
   --primary: var(--accent);
 }
 
-* {
-  box-shadow: none !important;
+body, button, input, textarea, select, option, pre, code, kbd, samp, time {
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
 }
 
 body {

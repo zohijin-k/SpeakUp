@@ -1,3 +1,4 @@
+import './theme';
 import { uploadForAnalysis } from './audio-upload';
 import { modes } from './practice/mode';
 import { touchProject } from './project-store';
@@ -18,7 +19,6 @@ import { createAggregatorClient, finalizeSession } from './ws/client';
 type StepState = 'is-pending' | 'is-current' | 'is-complete';
 type Phase = 'video' | 'audio' | 'content' | 'done';
 
-const themeToggle = document.querySelector('[data-theme-toggle]') as HTMLButtonElement | null;
 const noteEl = document.querySelector('.loading-note') as HTMLParagraphElement | null;
 const stepsEl = document.getElementById('steps') as HTMLDivElement | null;
 const headingText = document.querySelector('.page-heading p') as HTMLParagraphElement | null;
@@ -28,20 +28,6 @@ const stepDefs = [
   { title: '음성 분석', detail: '말 속도 · 침묵 구간 분석' },
   { title: '종합 평가', detail: '측정 근거와 연습 제안 확인' },
 ];
-
-function syncThemeToggle() {
-  if (!themeToggle) return;
-  const theme = document.documentElement.dataset.theme || 'light';
-  themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
-  themeToggle.setAttribute('aria-label', theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
-}
-
-themeToggle?.addEventListener('click', () => {
-  const nextTheme = (document.documentElement.dataset.theme || 'light') === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = nextTheme;
-  localStorage.setItem('speakup-theme', nextTheme);
-  syncThemeToggle();
-});
 
 const items = stepDefs.map((step) => {
   const row = document.createElement('div');
@@ -114,7 +100,6 @@ function redirectToReport(sessionId: string) {
 }
 
 async function run() {
-  syncThemeToggle();
   const pending = getPendingAnalysis();
   if (!pending) return setStatus('진행 중인 분석이 없습니다.');
   if (pending.mode && Object.hasOwn(modes, pending.mode)) {

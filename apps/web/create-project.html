@@ -8,28 +8,26 @@
       const savedTheme = localStorage.getItem('speakup-theme');
       document.documentElement.dataset.theme = savedTheme || 'light';
     </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
-    <link rel="stylesheet" href="/src/style.css" />
-    <link rel="stylesheet" href="/src/brand.css" />
-    <link rel="stylesheet" href="/src/workspace.css" />
+    <link rel="stylesheet" href="/src/session.css" />
+    <script type="module" src="/src/theme.ts"></script>
   </head>
   <body class="session-setup-page">
     <main class="session-setup-shell">
       <nav class="session-setup-nav">
         <a class="brand" href="index.html" aria-label="SpeakUp 홈">
-          <div class="brand-badge">S</div>
+          <div class="brand-badge" aria-hidden="true"></div>
           <div class="brand-copy">
             <strong>SpeakUp</strong>
             <span>일반 스피킹</span>
           </div>
         </a>
         <button type="button" class="btn btn-ghost" style="display:none" hidden id="logout-btn">로그아웃</button>
-        <div class="session-user-chip" id="user-chip">로그인이 필요합니다</div>
-        <button type="button" class="btn theme-toggle mode-toggle" data-theme-toggle aria-label="테마 전환">🌙</button>
+        <div class="session-user-chip" id="user-chip" hidden>로그인이 필요합니다</div>
+        <button type="button" class="btn theme-toggle mode-toggle" data-theme-toggle aria-label="테마 전환"></button>
       </nav>
 
-      <section class="session-choice" aria-label="세션 시작 방식">
+      <section class="session-choice" hidden aria-label="세션 시작 방식">
         <button type="button" class="btn btn-primary" data-mode-choice="new">새 세션</button>
         <button type="button" class="btn btn-ghost" data-mode-choice="existing">기존 세션</button>
       </section>
@@ -38,7 +36,7 @@
         <div class="wizard-header">
           <div>
             <span class="eyebrow">AI Agent Session</span>
-            <h1 id="wizard-title">로그인 또는 회원가입</h1>
+            <h1 id="wizard-title">SpeakUp 로그인</h1>
             <p id="wizard-copy">세션을 저장하고 이어서 연습하려면 먼저 계정을 확인합니다.</p>
           </div>
           <div class="wizard-steps" aria-label="세션 준비 단계">
@@ -51,10 +49,6 @@
         <section class="wizard-panel is-active" data-step="0">
           <div class="auth-grid">
             <label class="field">
-              <span>이름</span>
-              <input id="display-name" type="text" placeholder="박진수" autocomplete="name" />
-            </label>
-            <label class="field">
               <span>이메일</span>
               <input id="email" type="email" placeholder="you@example.com" autocomplete="email" />
             </label>
@@ -62,16 +56,20 @@
               <span>비밀번호</span>
               <input id="password" type="password" placeholder="4자 이상" autocomplete="current-password" />
             </label>
+            <label class="field">
+              <span>이름 <small>회원가입 시 선택</small></span>
+              <input id="display-name" type="text" placeholder="표시할 이름" autocomplete="name" />
+            </label>
           </div>
           <div class="wizard-actions">
-            <button type="button" class="btn btn-ghost" id="login-btn" disabled>로그인</button>
-            <button type="button" class="btn btn-primary" id="signup-btn" disabled>회원가입 후 계속</button>
+            <button type="button" class="btn btn-primary" id="login-btn" disabled>로그인</button>
+            <button type="button" class="btn btn-ghost" id="signup-btn" disabled>회원가입 후 계속</button>
           </div>
         </section>
 
         <section class="wizard-panel" data-step="1">
           <label class="field">
-            <span>세션 명</span>
+            <span>세션 이름</span>
             <input id="project-name" type="text" placeholder="예: 최종 면접 1차 리허설" />
           </label>
           <p class="session-name-helper">
@@ -109,7 +107,7 @@
 
         <p class="wizard-error" id="wizard-error"></p>
         <div class="wizard-footer">
-          <button type="button" class="btn btn-ghost" id="prev-step">이전</button>
+          <button type="button" class="btn btn-ghost" id="prev-step" hidden>이전</button>
           <button type="button" class="btn btn-primary" id="start-session" hidden>다음</button>
         </div>
       </section>
@@ -118,7 +116,10 @@
     <script type="module">
       import { getActiveUser, listRemoteSessions, loginUser, saveRemoteSession, clearActiveUser, signupUser } from '/src/app-api.ts';
 
-      const themeToggle = document.querySelector('[data-theme-toggle]');
+      const destination = new URLSearchParams(location.search).get('return');
+      const destinations = { toeic: '토익스피킹', english: '영어 말하기', dashboard: '내 기록 및 복습' };
+      const destinationName = Object.hasOwn(destinations, destination) ? destinations[destination] : '';
+      document.querySelector('.brand-copy span').textContent = destinationName || '일반 스피킹';
       const userChip = document.getElementById('user-chip');
       const panels = [...document.querySelectorAll('[data-step]')];
       const pills = [...document.querySelectorAll('[data-step-pill]')];
@@ -149,18 +150,6 @@
       let existingSessions = [];
       const LAST_NEW_STEP = 2;
 
-      function syncThemeToggle() {
-        const theme = document.documentElement.dataset.theme || 'light';
-        themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
-      }
-
-      themeToggle.addEventListener('click', () => {
-        const nextTheme = (document.documentElement.dataset.theme || 'light') === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = nextTheme;
-        localStorage.setItem('speakup-theme', nextTheme);
-        syncThemeToggle();
-      });
-
       function setError(message = '') {
         error.textContent = message;
       }
@@ -188,6 +177,7 @@
       function syncModeButtons() {
         document.querySelectorAll('[data-mode-choice]').forEach((button) => {
           const active = button.dataset.modeChoice === mode;
+          button.setAttribute('aria-pressed', String(active));
           button.classList.toggle('btn-primary', active);
           button.classList.toggle('btn-ghost', !active);
         });
@@ -201,22 +191,24 @@
       function render() {
         const key = currentPanelKey();
         document.querySelector('.session-choice').hidden = !activeUser;
-        if (!activeUser) mode = 'new';
+        syncModeButtons();
         panels.forEach((panel) => panel.classList.toggle('is-active', panel.dataset.step === key));
         pills.forEach((pill) => pill.classList.toggle('is-current', Number(pill.dataset.stepPill) === step && mode === 'new'));
         document.getElementById('logout-btn').hidden = !activeUser;
         document.getElementById('logout-btn').style.display = activeUser ? '' : 'none';
+        userChip.hidden = !activeUser;
         userChip.textContent = activeUser ? `${activeUser.display_name} · ${activeUser.email}` : '로그인이 필요합니다';
         const titles = {
-          0: ['로그인 또는 회원가입', '계정 기준으로 세션과 리포트를 저장합니다.'],
-          1: ['무엇을 연습할까요?', '세션 이름을 정하면 그 내용을 기준으로 AI agent가 연습 맥락을 잡습니다.'],
-          2: ['집중할 항목 선택', '선택한 항목만 AI agent가 우선적으로 관찰하고 코칭합니다.'],
+          0: ['SpeakUp 로그인', destinationName ? `${destinationName} 화면으로 이동하려면 로그인하세요.` : '로그인하면 연습 기록을 저장하고 다시 볼 수 있어요.'],
+          1: ['무엇을 연습할까요?', '연습 목적을 이름에 넣으면 AI가 그 상황에 맞춰 코칭합니다.'],
+          2: ['집중할 항목 선택', '코칭을 받고 싶은 항목을 하나 이상 선택하세요.'],
           existing: ['세션 이어서 연습하기', '이전 목표와 포커스를 가져와 같은 흐름으로 연습합니다.'],
         };
         const [nextTitle, nextCopy] = titles[key];
         title.textContent = nextTitle;
         copy.textContent = nextCopy;
         prevBtn.hidden = key === '0';
+        prevBtn.textContent = key === '1' ? '홈으로' : '이전';
         startBtn.hidden = key === '0';
         startBtn.textContent = mode === 'existing' ? '선택한 세션 시작' : step < LAST_NEW_STEP ? '다음' : '세션 시작';
       }
@@ -357,8 +349,12 @@
 
       document.getElementById('logout-btn').onclick = () => clearActiveUser().catch(() => setError('로그아웃 실패. 다시 시도해주세요.'));
       document.getElementById('login-btn').addEventListener('click', () => ensureUser('login'));
+      passwordInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) ensureUser('login');
+      });
       document.getElementById('signup-btn').addEventListener('click', () => ensureUser('signup'));
       prevBtn.addEventListener('click', () => {
+        if (currentPanelKey() === '1') return location.assign('index.html');
         if (mode === 'existing') {
           mode = 'new';
           step = activeUser ? 1 : 0;
@@ -380,15 +376,12 @@
           } else {
             step = activeUser ? 1 : 0;
           }
-          syncModeButtons();
           setError('');
           render();
         });
       });
 
-      syncThemeToggle();
       syncFocus();
-      syncModeButtons();
       document.getElementById('login-btn').disabled = false;
       document.getElementById('signup-btn').disabled = false;
       void loadExistingSessions();

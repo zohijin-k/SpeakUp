@@ -8,24 +8,22 @@
       const savedTheme = localStorage.getItem('speakup-theme');
       document.documentElement.dataset.theme = savedTheme || 'light';
     </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
-    <link rel="stylesheet" href="/src/style.css" />
-    <link rel="stylesheet" href="/src/brand.css" />
-    <link rel="stylesheet" href="/src/workspace.css" />
+    <link rel="stylesheet" href="/src/session.css" />
+    <script type="module" src="/src/theme.ts"></script>
   </head>
   <body>
     <main class="container app-shell page-center">
       <section class="screen single-column" style="width:min(560px,100%);">
         <div class="topbar app-nav">
           <a class="brand" href="create-project.html" aria-label="SpeakUp 프로젝트">
-            <div class="brand-badge">S</div>
+            <div class="brand-badge" aria-hidden="true"></div>
             <div class="brand-copy">
               <strong>SpeakUp</strong>
               <span>연습 상황 입력</span>
             </div>
           </a>
-          <button type="button" class="btn theme-toggle mode-toggle" data-theme-toggle aria-label="테마 전환">🌙</button>
+          <button type="button" class="btn theme-toggle mode-toggle" data-theme-toggle aria-label="테마 전환"></button>
         </div>
 
         <section class="progress-steps" aria-label="진행 단계">
@@ -52,7 +50,6 @@
 
     <script type="module">
       import {scoped} from '/src/app-api.ts';
-      const themeToggle = document.querySelector('[data-theme-toggle]');
       const situationInput = document.getElementById('practice-situation');
       const projectContext = document.getElementById('project-context');
       const savedSituation = localStorage.getItem(scoped('speakup-practice-situation')) || '';
@@ -78,19 +75,6 @@
         situationInput.placeholder = examples[Math.floor(Math.random() * examples.length)];
       }
 
-      function syncThemeToggle() {
-        const theme = document.documentElement.dataset.theme || 'light';
-        themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
-        themeToggle.setAttribute('aria-label', theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
-      }
-
-      themeToggle.addEventListener('click', () => {
-        const nextTheme = (document.documentElement.dataset.theme || 'light') === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = nextTheme;
-        localStorage.setItem('speakup-theme', nextTheme);
-        syncThemeToggle();
-      });
-
       situationInput.addEventListener('input', () => {
         localStorage.setItem(scoped('speakup-practice-situation'), situationInput.value.trim());
       });
@@ -103,7 +87,6 @@
         location.href = next.toString();
       });
 
-      syncThemeToggle();
     </script>
   </body>
 </html>

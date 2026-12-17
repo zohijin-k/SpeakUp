@@ -1,0 +1,4 @@
+/* Keep the session base before the shared UI in both Vite dev and production. */
+@import './style.css';
+@import './brand.css';
+@import './workspace.css';
