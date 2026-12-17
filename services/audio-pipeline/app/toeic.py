@@ -5,7 +5,7 @@ import re
 from collections import Counter
 from difflib import SequenceMatcher
 
-from english import RULES, spoken_version
+from english import RULES, evaluate, spoken_version
 from toeic_bank import BANK, INTERVIEWS, OPINIONS
 
 # Facts checked against the final local photographs, in photo-N order.
@@ -93,12 +93,12 @@ PHOTOS = [
 ]
 CUES = {
     "교통수단": "bus|train|subway|walk|drive|bike|car|foot|taxi|cycle|scooter",
-    "소요 시간": "minutes?|hours?|half an hour|seconds?",
+    "소요 시간": r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|\w+ty|a few|several|an?)\s+(?:minutes?|hours?|seconds?)|half an hour",
     "최근 시점": "last|yesterday|ago|today|never|when I|recently|in [0-9]{4}|since",
     "목적지": "to (?:the |a )?\\w+|home|downtown|never",
     "빈도": "every|daily|weekly|weekends?|often|usually|sometimes|always|rarely|never|once|twice|times|days|occasionally",
     "만드는 음식": "(?:make|cook|prepare|bake) (?!at |every |on |with |for |in |daily|often|twice|once)\\w+|pasta|rice|soup|salad|eggs?|chicken|pizza|noodles",
-    "배운 대상": "mother|father|mom|dad|parents?|teacher|myself|family|friend|grandmother|videos?|online|class|youtube",
+    "배운 대상": "mother|father|mom|dad|aunt|uncle|sister|brother|parents?|teacher|myself|family|friend|grandmother|videos?|online|class|youtube",
     "장치": "laptop|computer|desktop|tablet|phone|smartphone|ipad|macbook",
     "상대": "with (?:my |a )?\\w+|friend|mother|client|boss|family|colleague",
     "장르": "fiction|novels?|romance|mystery|fantasy|history|comics?|biographies|science|nonfiction|adventure|thrillers?",
@@ -184,8 +184,10 @@ def clock_matches(text):
     pattern = (
         r"\b(1[0-9]|2[0-3]|0?[1-9]|"
         + "|".join(NUMS[1:])
-        + r")(?:[:.](\d\d)|(\d\d)(?=\s*[ap]\.?\s*m))?(?:\s*o'clock)?"
-        + r"\s*([ap]\.?\s*m\.?|in the (?:morning|afternoon|evening)|at night)?\b"
+        + r")(?:[:.](\d\d)|(\d\d)(?=\s*[ap]\.?\s*m)"
+        # Preserve the original quote when Whisper splits the minute digits.
+        + r"|[ -](\d)[ -](\d)[ -]?(?=[ap]\.?[ -]?m\b))?(?:\s*o'clock)?"
+        + r"\s*([ap]\.?[ -]?m\.?|in the (?:morning|afternoon|evening)|at night)?\b"
     )
     for m in re.finditer(pattern, text, re.IGNORECASE):
         # Skip counts in common introductions and avoid treating "one thirty" as one.
@@ -205,7 +207,9 @@ def clock_matches(text):
             re.IGNORECASE,
         ):
             continue
-        raw, minutes, compact, period = m.groups()
+        raw, minutes, compact, tens, ones, period = m.groups()
+        if tens is not None:
+            minutes = tens + ones
         h = int(raw) if raw.isdigit() else NUMS.index(raw.lower())
         suffix = "P" if h > 12 else ""
         if period:
@@ -238,8 +242,8 @@ def agrees(t, expected):
 def negated(text, start):
     return bool(
         re.search(
-            r"\b(?:not|never|isn't|won't|doesn't|is not|instead of|rather than)(?: (?:at|on|in|be|start|the)){0,4}\s*$",
-            text[:start],
+            r"\b(?:not|never|isn't|won't|doesn't|is not|instead of|rather than)(?: (?:at|on|in|be|held|scheduled|start|the)){0,4}\s*$",
+            text[:start].replace("’", "'"),
             re.IGNORECASE,
         )
     )
@@ -256,11 +260,17 @@ def schedule(q, text):
     sheet = q["sheet"]
     rows = sheet["rows"]
     checks = []
+    ambiguous = find("or|either|maybe|possibly", text)
     if q["number"] == 8:
         month, day = sheet["date"].split()
         ordinal = DATES[int(day)].replace(" ", "[ -]")
         date = rf"{month}\s+(?:the )?(?:{day}(?:st|th)?|{ordinal})|(?:{ordinal}|{day}(?:st|th)?) of {month}"
-        checks.append((sheet["date"], affirmed(date, text)))
+        dates = re.findall(
+            r"\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b(?=\s+(?:\d|the|\w+th|twenty))",
+            text,
+            re.I,
+        )
+        checks.append((sheet["date"], None if len(dates) > 1 else affirmed(date, text)))
         checks.append((sheet["venue"], affirmed(re.escape(sheet["venue"]), text)))
     elif q["number"] == 9:
         expected = rows[1][0]
@@ -314,7 +324,30 @@ def schedule(q, text):
                     ):
                         evidence = text[start:end].strip()
             checks.append((name + " · " + expected, evidence))
+    if ambiguous or (q["number"] != 8 and find("past|quarter|half", text)):
+        return [(label, None) for label, _ in checks]
     return checks
+
+
+def supported_cue(key, text):
+    match = find(CUES[key], text)
+    if not match or key not in ("사례", "이유", "주장", "선택"):
+        return match
+    if key == "주장":
+        if find("I agree", text) and find("I disagree", text):
+            return None
+        if match.lower() in {"i agree", "i disagree"}:
+            return match
+    # A bare connective is not evidence of a reason or example.
+    tail = text[text.lower().index(match.lower()) + len(match) :]
+    clause = re.split(r"[.!?;]|\bfor (?:example|instance)\b", tail, 1, flags=re.I)[0]
+    if not words(clause) or (
+        key in ("이유", "사례")
+        and len(words(clause)) < 2
+        and match.lower() in {"for example", "for instance", "because", "since"}
+    ):
+        return None
+    return match
 
 
 def requirements(q, text):
@@ -328,15 +361,33 @@ def requirements(q, text):
             suffix = "" if label == "행동" else "(?:es|s)?"
             value = None
             for clause in re.split(r"[.!?;]", text):
-                if find("not|no|never|isn't|aren't", clause):
+                if find("not|no|never|isn[’']t|aren[’']t|without", clause):
                     continue
                 hit = find(f"(?:{pat}){suffix}", clause)
                 if not hit:
                     continue
                 if label == "행동":
                     # Only credit actions accompanied by a compatible subject.
-                    subject = patterns[0] + "|he|she|they|person|someone"
-                    if not find(subject, clause[: clause.lower().index(hit.lower())]):
+                    start = clause.lower().index(hit.lower())
+                    # Require a local subject-action-object relation. Do not
+                    # borrow an object or person from a different sentence.
+                    before, after = clause[:start], clause[start + len(hit) :]
+                    subject = find(patterns[0], before)
+                    if not subject:
+                        continue
+                    between = before[
+                        before.lower().index(subject.lower()) + len(subject) :
+                    ]
+                    if not re.fullmatch(
+                        r"\s*(?:(?:wearing|in|with) (?:an? )?(?:[a-z-]+ )?(?:apron|glasses|life jackets?|uniform|hat|gloves?|vest)\s*)?(?:(?:is|are)\s*)?(?:\w+ly\s*)?",
+                        between,
+                        re.I,
+                    ):
+                        continue
+                    if not find(
+                        f"(?:{patterns[2]})(?:es|s)?",
+                        re.split(r"[,;]|\band\b", after, 1)[0],
+                    ):
                         continue
                 value = hit
                 break
@@ -349,9 +400,38 @@ def requirements(q, text):
         _, topic, *criteria = INTERVIEWS[s][n - 3]
         if n == 7:
             criteria = ["선택", "이유"]
-    return ([("주제", find(topic, text))] if n in (5, 6, 7, 11) else []) + [
-        (k, find(CUES[k], text)) for k in criteria
-    ]
+    matches = [(k, supported_cue(k, text)) for k in criteria]
+    subject = find(topic, text)
+    if not subject and n == 5 and criteria[0] in ("운동", "장르"):
+        subject = matches[0][1]
+    return [("주제", subject), *matches]
+
+
+# Restrict subject agreement to unambiguous sentence starts. This avoids
+# coordinated subjects, inverted questions and embedded subjunctives.
+EXTRA_RULES = [
+    (r"^(they|we|you) was", r"\1 were", "이 주어에는 과거형 were를 씁니다."),
+    (r"^I were", "I was", "일어난 일을 진술할 때 I의 과거형은 was입니다."),
+    (r"^(he|she|it) go", r"\1 goes", "3인칭 단수 현재형은 goes입니다."),
+    (r"^(he|she|it) like", r"\1 likes", "3인칭 단수 현재형은 likes입니다."),
+]
+for past, base in [
+    ("took", "take"),
+    ("saw", "see"),
+    ("bought", "buy"),
+    ("ate", "eat"),
+    ("made", "make"),
+    ("came", "come"),
+    ("had", "have"),
+    ("gave", "give"),
+    ("wrote", "write"),
+    ("went", "go"),
+    ("did", "do"),
+    ("ran", "run"),
+]:
+    EXTRA_RULES.append(
+        (rf"(didn['’]t|did not) {past}", rf"\1 {base}", "did 뒤에는 동사원형이 옵니다.")
+    )
 
 
 def corrections(text):
@@ -359,8 +439,21 @@ def corrections(text):
     fixed = []
     for sentence in re.split(r"(?<=[.!?])\s+", text):
         changes = []
-        for regex, replacement, reason in RULES:
+        if re.search(r'["“”‘]', sentence):
+            fixed.append(sentence)
+            continue
+        for regex, replacement, reason in RULES + EXTRA_RULES:
             for m in re.finditer(rf"\b(?:{regex})\b", sentence, re.IGNORECASE):
+                if sentence[m.end() :].startswith(("-", "–")):
+                    continue
+                if regex.startswith("(discuss") and re.match(
+                    r"\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|\w+teen|\w+ty|a|an|half|several)\b",
+                    sentence[m.end() :],
+                    re.I,
+                ):
+                    continue
+                if re.match(r"(?i)(he|she|it) have", m.group()) and m.start():
+                    continue
                 if any(a < m.end() and b > m.start() for a, b, _ in changes):
                     continue
                 if re.search(
@@ -369,13 +462,9 @@ def corrections(text):
                     re.IGNORECASE,
                 ):
                     continue
-                if re.search(
-                    r"\b(?:that|which|who|whether|what|how|why)\s+$",
-                    sentence[: m.start()],
-                    re.IGNORECASE,
-                ) and re.match("(?i)(?:he|she|it) have", m.group()):
-                    continue
-                if re.match(r"(?i)(can|could) to ", m.group()) and not re.search(
+                if re.match(
+                    r"(?i)(can|could|must|should) to ", m.group()
+                ) and not re.search(
                     r"^(?:I|we|they|you|he|she|it) $",
                     sentence[: m.start()],
                     re.IGNORECASE,
@@ -397,6 +486,9 @@ def corrections(text):
             sentence = sentence[:a] + new + sentence[b:]
         fixed.append(sentence)
     corrected = " ".join(fixed)
+    if re.search(r'["“”‘]', corrected):
+        return mandatory, optional, corrected, corrected
+    # Keep clause-final answers and comparisons ("as tall as I am") intact.
     spoken = spoken_version(corrected)
     for edit in optional:
         spoken = spoken.replace(edit["source"], edit["replacement"])
@@ -422,6 +514,18 @@ def assess(key, text, safe, metrics, words_timed):
         "coverage": None,
         "active": None,
     }
+    if n > 2 and words(safe) in (
+        ["because"],
+        ["and"],
+        ["but"],
+        ["um"],
+        ["uh"],
+        ["for", "example"],
+    ):
+        out["notes"].append(
+            "연결어나 머뭇거림만 확인했습니다. 답변을 끝까지 말해 보세요."
+        )
+        return out
     if not safe:
         out["notes"].append(
             "발화나 전사 근거가 부족합니다. 녹음과 자동 전사를 먼저 확인하세요."
@@ -460,12 +564,21 @@ def assess(key, text, safe, metrics, words_timed):
                     f"{a['word'].strip()} 뒤 {b['start'] - a['end']:.1f}초 공백 · 문장 경계와 비교하세요."
                 )
         return out
-    checks = requirements(q, safe)
+    checks = requirements(q, safe) if not partial else []
     out["checks"] = [{"label": k, "quote": v} for k, v in checks]
     if not partial:
         out["coverage"] = all(bool(v) for _, v in checks)
     grammar, style, corrected, spoken = corrections(safe)
     out.update(grammar=grammar, style=style, corrected=corrected, spoken=spoken)
+    if partial:
+        # Omitted sentences may contain a negation or reverse the stance.
+        out.update(corrected="", spoken="")
+        return out
+    if not out["coverage"] and n in (3, 4, 8, 9, 10):
+        out["spoken"] = ""
+        out["notes"].append(
+            "사진이나 일정표와 대조하지 못한 내용이 있어 추천 답변을 보류합니다."
+        )
     if n in (3, 4):
         scene = PHOTOS[(q["set"] - 1) * 2 + n - 3][0]
         out["notes"].append(
@@ -483,6 +596,16 @@ def assess(key, text, safe, metrics, words_timed):
             out["notes"].append(
                 "발화 순서 · " + " → ".join(k for _, k in sorted(sequence))
             )
+        missing = [k for k, v in checks[1:] if not v]
+        if missing:
+            out["notes"].append(
+                missing[0]
+                + " 단서를 찾지 못했습니다. 연결어 뒤에 구체적인 내용을 이어 말했는지 확인하세요."
+            )
+        elif n == 11:
+            out["notes"].append(
+                "이유가 주장을 뒷받침하고 사례가 그 이유를 보여 주는지 확인하세요. 표현 순서만으로 논리적 타당성을 판정하지 않습니다."
+            )
         if find("I agree", safe) and find("I disagree", safe):
             out["notes"].append(
                 "찬반 표현이 모두 나옵니다. 마지막까지 내 입장이 명확한지 확인하세요."
@@ -497,12 +620,16 @@ def assess(key, text, safe, metrics, words_timed):
             safe,
             re.IGNORECASE,
         )
+        and not find(
+            "go|read|run|swim|walk|cook|work|play|eat|ride|take|like|prefer|make|use",
+            safe,
+        )
         and len(tokens) < 5
     ):
         out["notes"].append(
             "짧은 구절입니다. 주어와 동사가 있는 문장으로 다시 말해 보세요."
         )
-    if out["active"] and out["active"] >= 2:
+    if out["spoken"] and out["active"] and out["active"] >= 2:
         budget = int(
             len(tokens) * q["seconds"] * 0.85 / max(out["active"], metrics["seconds"])
         )
@@ -519,3 +646,18 @@ def assess(key, text, safe, metrics, words_timed):
                 f"현재 속도로는 약 {budget}단어를 목표로 하세요. 의미가 바뀌지 않도록 직접 줄여 보세요."
             )
     return out
+
+
+def reconcile(question, first, alternate):
+    """Never stitch words, copy the prompt or replace a disagreement."""
+    if not first["uncertain"] or not first["words"]:
+        return first
+    if first["text"].casefold().split() != alternate["full_text"].casefold().split():
+        return first
+    second = evaluate(question, alternate, first["metrics"], task=assess)
+    if second["task"]["status"] != "checked" or second["uncertain"]:
+        return first
+    second["task"]["notes"].append(
+        "동일 녹음을 다시 인식해 전사 일치와 단어 신뢰도를 확인했습니다."
+    )
+    return second

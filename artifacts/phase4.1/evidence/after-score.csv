@@ -1,0 +1,71 @@
+id,status,words,sub,del,ins,lost,missing units
+s1q1,partial,55,0,0,0,0,
+s1q2,checked,52,0,0,0,0,
+s1q3,checked,12,0,0,0,0,
+s1q4,checked,11,0,0,0,0,
+s1q5,checked,7,0,0,0,0,
+s1q6,checked,7,1,0,0,0,
+s1q7,checked,8,1,0,0,0,cheaper fares
+s1q8,checked,10,0,0,0,0,
+s1q9,withheld,10,0,0,0,0,
+s1q10,withheld,16,1,0,0,0,
+s1q11,checked,18,0,0,0,0,
+s2q1,checked,50,1,0,0,0,
+s2q2,checked,49,0,0,0,0,
+s2q3,checked,11,0,0,0,0,
+s2q4,checked,14,0,0,0,0,
+s2q5,checked,5,0,0,0,0,
+s2q6,withheld,8,2,0,1,0,years ago
+s2q7,checked,9,0,0,0,0,
+s2q8,checked,10,1,0,0,0,lake studio
+s2q9,withheld,10,1,0,0,0,portrait lighting
+s2q10,partial,16,0,0,0,0,
+s2q11,checked,17,0,0,0,0,
+s3q1,partial,49,2,0,4,0,photography
+s3q2,checked,47,0,0,0,0,
+s3q3,checked,8,0,0,0,0,
+s3q4,checked,12,0,0,0,0,
+s3q5,checked,8,0,0,0,0,
+s3q6,checked,9,0,0,0,0,
+s3q7,checked,10,0,0,0,0,
+s3q8,withheld,10,3,0,0,0,pine hotel
+s3q9,withheld,10,0,0,0,0,
+s3q10,partial,16,3,0,6,0,boat ride|1 pm|5 pm
+s3q11,checked,16,0,0,0,0,
+s4q1,partial,53,1,0,0,0,
+s4q2,partial,48,1,0,0,0,gloves
+s4q3,checked,10,1,1,0,0,oven
+s4q4,checked,13,0,0,0,0,
+s4q5,checked,4,0,0,0,0,
+s4q6,checked,7,0,0,0,0,
+s4q7,checked,9,0,0,0,0,
+s4q8,checked,10,0,0,0,0,
+s4q9,withheld,10,0,0,0,0,
+s4q10,partial,16,1,0,0,0,
+s4q11,checked,16,0,0,0,0,
+s5q1,checked,48,0,0,0,0,
+s5q2,checked,55,1,0,1,0,
+s5q3,withheld,8,0,0,1,0,
+s5q4,partial,14,0,0,0,0,
+s5q5,checked,4,0,0,0,0,
+s5q6,checked,8,0,0,0,0,
+s5q7,checked,8,0,0,0,0,
+s5q8,checked,10,0,0,0,0,
+s5q9,withheld,10,0,0,4,0,10 am|not 11 am
+s5q10,partial,16,1,0,0,0,jazz concert
+s5q11,checked,17,1,0,0,0,
+h00,checked,3,0,0,0,0,
+h01,checked,5,0,0,0,0,
+h02,checked,9,0,0,0,0,
+h03,checked,11,0,0,0,0,
+h04,checked,13,0,2,0,0,
+h05,checked,8,0,0,0,0,
+h06,partial,11,1,0,0,0,
+h07,withheld,13,0,0,0,0,
+h08,checked,13,0,0,0,0,
+h09,checked,13,0,0,1,0,
+h10,checked,12,0,0,0,0,
+h11,withheld,11,3,0,0,0,harbor hall
+h12,checked,16,0,0,0,0,
+h13,withheld,1,0,0,0,0,
+h14,withheld,0,0,0,0,0,

@@ -1,0 +1,93 @@
+{
+  "mode": "voice",
+  "ws": {
+    "prosody": 15
+  },
+  "requests": [
+    [
+      "/api/sessions",
+      177
+    ],
+    [
+      "/api/sessions/sess_bc425514d2f74c8c8c/messages",
+      205
+    ],
+    [
+      "/session/start",
+      191
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/sessions/sess_bc425514d2f74c8c8c/messages",
+      158
+    ],
+    [
+      "/api/coach/agent-feedback",
+      941
+    ],
+    [
+      "/transcribe",
+      54695
+    ],
+    [
+      "/analyze",
+      250210
+    ],
+    [
+      "/session/end",
+      3210
+    ],
+    [
+      "/session/end",
+      119
+    ],
+    [
+      "/api/sessions",
+      5687
+    ]
+  ],
+  "files": [
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "ff96b2b0ff9cfc11423327cd1fd5addaf468b55be5ac753a81af9ee7a6854978"
+    },
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "24291f5a84eb4d31e4d20e3bc829c19f01c6b9793009a2940fcd60582076bf37"
+    },
+    {
+      "path": "/transcribe",
+      "size": 54392,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "0865af83e7a49cad619b10fd8f374813a4a65b2c4242a32373fcd2fc0eb65de3"
+    },
+    {
+      "path": "/analyze",
+      "size": 249629,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "4ec3896aaf0586273bf6557fd330ed8532d0b64135601920442244bd800a03ab"
+    }
+  ],
+  "writes": [
+    {
+      "path": "audio",
+      "size": 249629,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "4ec3896aaf0586273bf6557fd330ed8532d0b64135601920442244bd800a03ab"
+    }
+  ],
+  "saved": "4ec3896aaf0586273bf6557fd330ed8532d0b64135601920442244bd800a03ab",
+  "mp4": null,
+  "models": []
+}

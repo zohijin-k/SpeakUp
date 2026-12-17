@@ -1,0 +1,8 @@
+s2q10 There are two events. Street photography starts at 2.00pm. Photo, editing starts at 4.00pm. False -> True [{'label': 'Street Photography · 2:00 PM', 'quote': 'Street photography starts at 2.00pm'}, {'label': 'Photo Editing · 4:00 PM', 'quote': 'Photo, editing starts at 4.00pm'}]
+category checked partial withheld matched
+read 5 5 0 5
+photo 4 1 5 4
+interview 11 0 4 11
+schedule 4 2 9 4
+opinion 4 1 0 4
+No changes to withheld or uncertain evidence

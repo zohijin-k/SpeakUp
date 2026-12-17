@@ -1,0 +1,8 @@
+PASS denyMic 마이크 권한이 거부됐어요. 사이트 설정에서 권한을 확인해 주세요.
+PASS encoder test encoder failure
+PASS network Failed to fetch
+PASS hidden 화면 이탈로 중단했습니다.
+PASS track 마이크 연결이 끊겼습니다.
+PASS lag 타이머 지연으로 중단했습니다.
+PASS reload 새로고침 또는 창 종료
+PASS abort 사용자가 중단했습니다.

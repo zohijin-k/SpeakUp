@@ -10,6 +10,7 @@ aggregator /session/end body.
 """
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 import os
 import re
 import secrets
@@ -460,9 +461,27 @@ def english_answer(request: Request, question: str = Form(...), owner: str = For
             raise HTTPException(422, "decode failed")
         if wav.stat().st_size > 604 * 32000:
             raise HTTPException(413, "answer too long")
-        metrics = english.acoustic(str(wav))
-        result = stt.transcribe(str(wav), language="en")
-        return english.evaluate(question, result, metrics, owner, task=toeic.assess if question in toeic.BANK else None)
+        if question not in toeic.BANK:
+            metrics = english.acoustic(str(wav))
+            result = stt.transcribe(str(wav), language="en")
+            return english.evaluate(question, result, metrics, owner)
+        # Both readers use the same immutable, decoded mono file. Wait for
+        # both before its temporary directory can be removed.
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            acoustic = pool.submit(english.acoustic, str(wav))
+            result = stt.transcribe(str(wav), language="en")
+            metrics = acoustic.result()
+        grade = english.evaluate(question, result, metrics, owner, task=toeic.assess)
+        # Bound the cost of a second pass to a short clip with one weak
+        # word. Don't retry missing timing, silence, or broad uncertainty.
+        if (len(grade["uncertain"]) == 1 and grade["words"] and metrics["volume"] is not None
+                and 1 <= metrics["seconds"] <= 15 and grade["task"]["status"] != "checked"):
+            try:
+                alternate = stt.recheck_english(str(wav))
+            except (RuntimeError, ValueError, OSError):
+                return grade
+            return toeic.reconcile(question, grade, alternate)
+        return grade
 
 
 @app.post("/api/english/retry")

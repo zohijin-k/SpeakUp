@@ -28,15 +28,45 @@ export function summary(t: Take) {
 }
 export function feedback(panel: HTMLElement, r: Grade, q: Question, confirmed?: Take['confirmed']) {
   const t = confirmed?.task ?? r.task;
+  const grid = document.createElement('div');
+  grid.className = 'review-grid';
+  const block = (title: string, value: string) => {
+    const card = document.createElement('section');
+    line(card, title, value);
+    grid.append(card);
+  };
+  const missing = t.checks.filter((c) => !c.quote).map((c) => c.label);
+  const edit = t.grammar[0];
+  const focus = edit
+    ? edit.source + ' → ' + edit.replacement + ' · ' + edit.reason
+    : t.status !== 'checked'
+      ? '전사 확인 필요 · 전체 판단 보류'
+      : t.reading?.changes[0]
+        ? '원문과 대조 · ' + t.reading.changes[0]
+        : missing.length
+          ? '단서 확인 · ' + missing.join(' / ')
+          : '확인된 오류 없음 · 녹음과 대조해 보세요.';
+  block(
+    confirmed ? '내가 확인한 전사 · 텍스트 분석' : '내 답변 · 자동 전사',
+    confirmed?.text || r.text || '인식된 발화 없음',
+  );
+  block('핵심 오류와 확인할 점', focus);
+  if (q.kind === 'read') {
+    block('다시 읽을 원문', q.prompt);
+  } else if (t.status === 'checked') {
+    block('교정 문장', edit ? t.corrected : '확인된 문법 교정 없음');
+    block('추천 답변 · 내 표현 활용', t.spoken || '사진·자료와 전사를 대조한 뒤 다시 말해 보세요.');
+  }
+  panel.append(grid);
+  const details = document.createElement('details');
+  const label = document.createElement('summary');
+  label.textContent = '분석 근거와 다음 연습';
+  details.append(label);
+  panel.append(details);
+  panel = details;
   if (confirmed) {
-    line(panel, '내가 확인한 전사 · 수동 검토', confirmed.text);
-    line(
-      panel,
-      '원본 보존',
-      '전사 탭에 자동 전사를 보관합니다. 측정과 성장 통계에는 원래 분석을 사용합니다.',
-    );
+    line(panel, '원본 보존', '전사·측정 탭과 성장 통계는 원래 녹음과 자동 전사를 사용합니다.');
   } else {
-    line(panel, '실제 답변 · 자동 전사', r.text || '인식된 발화 없음');
     line(
       panel,
       '전사 신뢰도 · 단어 확률 평균',
@@ -44,6 +74,12 @@ export function feedback(panel: HTMLElement, r: Grade, q: Question, confirmed?: 
         (r.uncertain.length ? ' · 확인 필요 ' + r.uncertain.join(' ') : ''),
     );
   }
+  if (!confirmed && t.spoken)
+    line(
+      panel,
+      '전사 기반 초안',
+      '녹음과 다른 부분이 있으면 전사 탭에서 먼저 수정하세요. 문법 규칙만으로 모든 오류를 찾을 수는 없습니다.',
+    );
   if (t.reading) {
     const d = t.reading;
     line(
@@ -69,7 +105,7 @@ export function feedback(panel: HTMLElement, r: Grade, q: Question, confirmed?: 
         missing.map((c) => c.label).join(' / ') + '\n다른 표현을 썼다면 녹음과 대조하세요.',
       );
   }
-  if (t.corrected) {
+  if (t.corrected || t.grammar.length || t.style.length) {
     for (const [name, edits] of [
       ['필수 문법 교정', t.grammar],
       ['선택 표현', t.style],
@@ -82,14 +118,12 @@ export function feedback(panel: HTMLElement, r: Grade, q: Question, confirmed?: 
           .join('\n\n') || '확인된 교정 없음',
       );
     }
-    if (t.grammar.length) line(panel, '문법을 고친 답변', t.corrected);
-    line(panel, q.seconds + '초 다시 말하기 · 내 표현 활용', t.spoken);
   }
   line(panel, '다음 연습', t.notes.join('\n'));
   if (t.repeated.length) line(panel, '반복 어휘와 표현', t.repeated.join(' · '));
   line(
     panel,
-    '시간 활용',
+    '원본 녹음 · 시간 활용',
     '단어 구간 합계 ' +
       (r.task.active ?? '—') +
       '초 · 녹음 ' +

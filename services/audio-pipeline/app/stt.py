@@ -57,10 +57,26 @@ class STT:
             return self._transcribe_jeonbuk(path, language=language)
         return self._transcribe_local(path, language=language)
 
-    def _transcribe_local(self, path: str, language: str = "ko") -> dict:
+    def recheck_english(self, path: str) -> dict:
+        """Shift the decoder window, without supplying any answer text."""
+        from faster_whisper.audio import decode_audio
+        import numpy as np
+
+        samples = decode_audio(path, sampling_rate=16000)
+        pad = 4800
+        result = self._transcribe_local(np.pad(samples, (pad, 0)), "en", beam_size=1)
+        for segment in result["segments"]:
+            for item in [segment, *segment["words"]]:
+                for key in ("start", "end"):
+                    item[key] = max(0, item[key] - pad / 16000)
+        result["duration_s"] = len(samples) / 16000
+        return result
+
+    def _transcribe_local(self, path, language: str = "ko", *, beam_size=5) -> dict:
         segments_iter, info = self.model.transcribe(
             path,
             language=language,
+            beam_size=beam_size,
             word_timestamps=True,
             vad_filter=True,
             vad_parameters={"min_silence_duration_ms": 500},

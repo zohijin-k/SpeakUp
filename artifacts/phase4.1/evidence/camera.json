@@ -1,0 +1,108 @@
+{
+  "mode": "camera",
+  "ws": {
+    "vision": 74,
+    "prosody": 16
+  },
+  "requests": [
+    [
+      "/api/sessions",
+      177
+    ],
+    [
+      "/api/sessions/sess_a6e93a7bf63e440d9e/messages",
+      220
+    ],
+    [
+      "/session/start",
+      208
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/coach/agent-feedback",
+      722
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/transcribe",
+      68219
+    ],
+    [
+      "/analyze",
+      1657730
+    ],
+    [
+      "/session/end",
+      3616
+    ],
+    [
+      "/session/end",
+      119
+    ],
+    [
+      "/api/sessions",
+      6302
+    ],
+    [
+      "/convert/mp4",
+      1657385
+    ]
+  ],
+  "files": [
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "5d4d56c3bfa712e07dd02a0db880c515a9864405e6516f5908a76dec6ada7bba"
+    },
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "bf5153eed8d490162edf04c130be21195339c4560e6f743ac526053f44e09928"
+    },
+    {
+      "path": "/transcribe",
+      "size": 67916,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "9ac33e92e4f46b37521bdcd622e3510e2469ee6560ca233bec827a681dfbc1dc"
+    },
+    {
+      "path": "/analyze",
+      "size": 1657142,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "bb7ab697acacfba933d055178560a0b00f92a229d30b49430b6dfeaf7f4a9b95"
+    },
+    {
+      "path": "/convert/mp4",
+      "size": 1657142,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "bb7ab697acacfba933d055178560a0b00f92a229d30b49430b6dfeaf7f4a9b95"
+    }
+  ],
+  "writes": [
+    {
+      "path": "original",
+      "size": 1657142,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "bb7ab697acacfba933d055178560a0b00f92a229d30b49430b6dfeaf7f4a9b95"
+    }
+  ],
+  "saved": "bb7ab697acacfba933d055178560a0b00f92a229d30b49430b6dfeaf7f4a9b95",
+  "mp4": "7b9f6a2aa7575e49007be7db050786903b1c205c52db3a603719a90ef00e5d7b",
+  "models": [
+    "vision_wasm_internal.js",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "face_landmarker.task",
+    "hand_landmarker.task",
+    "pose_landmarker_lite.task"
+  ]
+}

@@ -1,0 +1,43 @@
+PASS voice live Whisper + manual Agent {
+PASS build voice [ 'mic', 'mic' ]
+PASS build camera [ 'camera+mic', 'mic' ]
+PASS build avatar [ 'avatar+mic', 'mic', 'mic' ]
+PASS comparison gated by mode and available axes [
+PASS attempt mode locked on server
+PASS stop paused, quota retry reuses avatar; missing or swapped mic fails closed
+PASS analysis 503 -> resume 410 -> mic only retry 08e03291eaaf9b8731966ed95197ed047f271a696fc02cc876e073cfee6d3ba6
+PASS denyCamera camera 카메라 또는 마이크 권한이 거부됐어요. 사이트 설정에서 권한을 확인해 주세요. {"calls":[{"audio":true,"video":true}],"recorders":[],"exposure
+PASS denyCamera avatar 카메라 또는 마이크 권한이 거부됐어요. 사이트 설정에서 권한을 확인해 주세요. {"calls":[{"audio":true,"video":true}],"recorders":[],"exposure
+PASS denyMic voice 마이크 권한이 거부됐어요. 사이트 설정에서 권한을 확인해 주세요. {"calls":[{"audio":true,"video":false}],"recorders":[],"exposures":0,"trac
+PASS vrm avatar 초기화 실패 · 아바타 모델을 불러오지 못했습니다. {"calls":[{"audio":true,"video":true}],"recorders":[],"exposures":0,"tracks":[["audio
+PASS model retry
+PASS model avatar 초기화 실패 · MediaPipe 추적 모델을 불러오지 못했습니다. {"calls":[{"audio":true,"video":true}],"recorders":[],"exposures":0,"track
+PASS lost avatar 초기화 실패 · 얼굴을 추적하지 못했습니다. 조명과 위치를 확인해 주세요. {"calls":[{"audio":true,"video":true}],"recorders":[],"exposures":0,"tr
+PASS explicit voice choice
+PASS render avatar 아바타 렌더링이 중단됐습니다. {"calls":[{"audio":true,"video":true}],"recorders":["avatar+mic","mic","mic"],"exposures":0,"t
+PASS encoder avatar test encoder failure {"calls":[{"audio":true,"video":true}],"recorders":["avatar+mic"],"exposures":0,"tracks":
+PASS async avatar 기록 중 오류가 발생했습니다. {"calls":[{"audio":true,"video":true}],"recorders":["avatar+mic","mic","mic"],"exposures":0,"tr
+PASS disconnect avatar 장치 연결이 끊겼습니다. {"calls":[{"audio":true,"video":true}],"recorders":["avatar+mic","mic","mic"],"exposures":0,"
+PASS disconnect voice 장치 연결이 끊겼습니다. {"calls":[{"audio":true,"video":false}],"recorders":["mic","mic"],"exposures":0,"tracks":[["au
+PASS disconnect camera 장치 연결이 끊겼습니다. {"calls":[{"audio":true,"video":true}],"recorders":["camera+mic","mic"],"exposures":50,"track
+PASS leave voice [ [ 'audio', 'ended' ] ]
+PASS logout avatar [ [ 'audio', 'ended' ], [ 'video', 'ended' ], [ 'video', 'ended' ] ]
+PASS isolated voice
+FAIL avatar AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'camera' !== 'avatar'
+
+    at file://./artifacts/phase4.1/.run/modes.mjs:25:14 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'camera',
+  expected: 'avatar',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+PASS isolated camera
+5:21:16 AM [vite] (client) page reload src/toeic/page.ts
+5:21:16 AM [vite] (client) page reload src/toeic/page.ts
+5:22:39 AM [vite] (client) page reload src/toeic/page.ts
+5:22:40 AM [vite] (client) page reload src/toeic/page.ts
+PASS isolated avatar

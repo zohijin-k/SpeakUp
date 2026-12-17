@@ -62,7 +62,9 @@ const all = () => runs.flatMap((r) => r.takes);
 const title = (item: Question) => item.set + '회 · ' + item.number + '번';
 const preview = new Audio();
 let urls: string[] = [];
+let refresh: ((id: string) => void) | undefined;
 function reset(view: string) {
+  refresh = undefined;
   document.body.dataset.state = view;
   preview.pause();
   surface.querySelectorAll('audio').forEach((a) => a.pause());
@@ -212,7 +214,9 @@ function menu(mode = 0, filter = 0) {
                   labels[question(t.question).kind] +
                   ' · ' +
                   (!task
-                    ? '미분석'
+                    ? jobs.has(run.id)
+                      ? '분석 중'
+                      : '미분석'
                     : task.grammar.length
                       ? '문법'
                       : task.coverage === null
@@ -224,6 +228,11 @@ function menu(mode = 0, filter = 0) {
       }
     if (!data.childElementCount) data.append(el('p', '표시할 기록이 없습니다.'));
     msg.textContent = '현재 브라우저 · 내 계정';
+    refresh = () => {
+      const scroll = data.scrollTop;
+      menu(2, filter);
+      data.scrollTop = scroll;
+    };
     controls.append(button('집중 연습', () => menu(), true));
   }
 }
@@ -264,42 +273,55 @@ async function start(items: Question[], mock: boolean) {
   controls.append(stop);
   const run = await session.execute();
   runs.unshift(run);
-  if (run.complete) await evaluate(run);
-  else show(run, 0);
-}
-let busy = false;
-async function evaluate(run: Run) {
-  if (busy) return;
-  busy = true;
-  const pending = run.takes.filter((t) => !t.result);
-  for (const [index, take] of pending.entries()) {
-    reset('analysis');
-    head.append(el('strong', '녹음 저장 완료'));
-    data.append(
-      el('h1', '답변 분석 중 · ' + (index + 1) + ' / ' + pending.length),
-      el('p', '분석이 끝나기 전에 나가도 기록에서 이어갈 수 있습니다.'),
-    );
-    msg.textContent = title(question(take.question));
-    const controller = new AbortController();
-    controls.append(button('나중에 분석', () => controller.abort()));
-    const timeout = window.setTimeout(() => controller.abort(), 120000);
-    try {
-      const form = new FormData();
-      form.set('question', take.question);
-      form.set('owner', getActiveUser()!.id);
-      form.set('audio', await audio(take.id), 'answer.webm');
-      const res = await fetch('/api/english', { method: 'POST', body: form, signal: controller.signal });
-      if (!res.ok) throw Error();
-      const result = graded.parse(await res.json());
-      await annotate(run, take, { result });
-    } catch {
-      break;
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-  busy = false;
+  if (run.complete) evaluate(run);
   show(run, 0);
+}
+// Serialize local inference while letting the learner move to another take.
+// Only the currently mounted result panel may react to a completion.
+const jobs = new Map<string, AbortController>();
+window.addEventListener('workspaceleave', () => {
+  refresh = undefined;
+  jobs.forEach((job) => job.abort());
+});
+let queue = Promise.resolve();
+let running: string | undefined;
+function evaluate(run: Run) {
+  if (jobs.has(run.id)) return;
+  const job = new AbortController();
+  jobs.set(run.id, job);
+  refresh?.(run.id);
+  queue = queue.then(async () => {
+    try {
+      job.signal.throwIfAborted();
+      running = run.id;
+      refresh?.(run.id);
+      for (const take of run.takes) {
+        if (take.result) continue;
+        job.signal.throwIfAborted();
+        const form = new FormData();
+        form.set('question', take.question);
+        form.set('owner', getActiveUser()!.id);
+        form.set('audio', await audio(take.id), 'answer.webm');
+        const res = await fetch('/api/english', {
+          method: 'POST',
+          body: form,
+          signal: AbortSignal.any([job.signal, AbortSignal.timeout(120000)]),
+        });
+        if (!res.ok) throw Error();
+        const result = graded.parse(await res.json());
+        await annotate(run, take, { result });
+        refresh?.(run.id);
+      }
+    } catch {
+      // The saved clip remains available for an explicit retry.
+    } finally {
+      running = undefined;
+      if (jobs.get(run.id) === job) {
+        jobs.delete(run.id);
+        refresh?.(run.id);
+      }
+    }
+  });
 }
 async function player(take: Take, container: HTMLElement) {
   const a = el('audio');
@@ -388,7 +410,6 @@ function show(run: Run, index: number, tab = 0) {
     return;
   }
   q = question(take.question);
-  msg.textContent = labels[q.kind] + ' · ' + (take.elapsed / 1000).toFixed(1) + '초 / ' + q.seconds + '초';
   surface.prepend(tabs(['피드백', '전사', '측정', '비교', '문제'], tab, (i) => show(run, index, i)));
   if (tab === 4) {
     material(q);
@@ -406,9 +427,43 @@ function show(run: Run, index: number, tab = 0) {
     }
   } else {
     void player(take, surface);
-    if (!take.result)
-      data.append(el('p', '아직 분석하지 못한 녹음입니다. 로컬 서버를 확인한 뒤 분석을 이어가세요.'));
-    else if (tab === 0) {
+  }
+  const retry = button('분석 계속', () => evaluate(run));
+  const defer = button('나중에 분석', () => {
+    jobs.get(run.id)?.abort();
+    jobs.delete(run.id);
+    refresh?.(run.id);
+  });
+  let rendered = false;
+  refresh = (id) => {
+    if (id !== run.id) return;
+    const pending = run.takes.filter((t) => !t.result).length;
+    const active = jobs.has(id);
+    retry.remove();
+    defer.remove();
+    if (pending) controls.prepend(active ? defer : retry);
+    if (pending && active && running !== id) msg.textContent = '저장 완료 · 분석 대기 중';
+    else if (pending && active)
+      msg.textContent =
+        '저장 완료 · 전사 및 분석 중 ' + (run.takes.length - pending + 1) + '/' + run.takes.length;
+    else msg.textContent = labels[q.kind] + ' · 녹음 ' + (take.elapsed / 1000).toFixed(1) + '초';
+    if (tab > 2 || rendered) return;
+    if (run.complete) data.replaceChildren();
+    if (!take.result) {
+      if (run.complete)
+        data.append(
+          el('h2', active ? '내 답변을 다시 들어보세요' : '녹음이 저장되어 있습니다'),
+          el(
+            'p',
+            active
+              ? '녹음을 들으며 기다리거나 다른 문제를 풀어 보세요. 결과는 기록에 저장됩니다.'
+              : '분석이 완료되지 않았습니다. 로컬 서버 연결을 확인하고 분석을 이어가세요.',
+          ),
+        );
+      return;
+    }
+    rendered = true;
+    if (tab === 0) {
       if (take.result.task.status !== 'checked' && !take.confirmed)
         data.append(button('녹음과 전사 확인', () => confirmTranscript(run, index)));
       feedback(data, take.result, q, take.confirmed);
@@ -416,8 +471,8 @@ function show(run: Run, index: number, tab = 0) {
       review(take.result, tab === 1 ? 'text' : 'signals');
       if (tab === 1) data.prepend(button('전사 확인·수정', () => confirmTranscript(run, index)));
     }
-  }
-  if (run.takes.some((t) => !t.result)) controls.append(button('분석 계속', () => evaluate(run)));
+  };
+  refresh(run.id);
   if (run.takes.length > 1)
     controls.append(button('다음 답변', () => show(run, (index + 1) % run.takes.length)));
   else
@@ -433,7 +488,8 @@ function show(run: Run, index: number, tab = 0) {
       '다시 연습',
       () => {
         timed = run.timed;
-        menu();
+        if (run.mode === 'drill') void start([q], false);
+        else menu();
       },
       true,
     ),
