@@ -1,0 +1,120 @@
+{
+  "mode": "camera",
+  "ws": {
+    "vision": 110,
+    "prosody": 24
+  },
+  "requests": [
+    [
+      "/api/sessions",
+      177
+    ],
+    [
+      "/api/sessions/TEST_SESSION/messages",
+      220
+    ],
+    [
+      "/session/start",
+      208
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/coach/agent-feedback",
+      720
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/sessions/TEST_SESSION/messages",
+      311
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/coach/agent-feedback",
+      1149
+    ],
+    [
+      "/api/sessions/TEST_SESSION/messages",
+      239
+    ],
+    [
+      "/analyze",
+      2438137
+    ],
+    [
+      "/session/end",
+      6027
+    ],
+    [
+      "/session/end",
+      119
+    ],
+    [
+      "/api/sessions",
+      7394
+    ],
+    [
+      "/convert/mp4",
+      2437792
+    ]
+  ],
+  "files": [
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "6a039161c2e380b9b81562d4635fdb1368f656f4bc2c06f8be575d019f3a34c7"
+    },
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "d739e79c8a6926387cacd6e1d1ed460bfc4617b07a88a9158eee164eac708593"
+    },
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "acb7e489ba6ecd5e2e507a038a6c488c7150188ea8f177cd3428b679ef36b877"
+    },
+    {
+      "path": "/analyze",
+      "size": 2437549,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "72b3f49b0281590a2a57791a4f701e841dc090674fd1babe9e2699ac52518251"
+    },
+    {
+      "path": "/convert/mp4",
+      "size": 2437549,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "72b3f49b0281590a2a57791a4f701e841dc090674fd1babe9e2699ac52518251"
+    }
+  ],
+  "writes": [
+    {
+      "path": "original",
+      "size": 2437549,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "72b3f49b0281590a2a57791a4f701e841dc090674fd1babe9e2699ac52518251"
+    }
+  ],
+  "saved": "72b3f49b0281590a2a57791a4f701e841dc090674fd1babe9e2699ac52518251",
+  "mp4": "a3f68ce3ad8df8cd7bd71f709f8d4df864b1c96c73ec75d799b3d31decd72373",
+  "models": [
+    "vision_wasm_internal.js",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "face_landmarker.task",
+    "hand_landmarker.task",
+    "pose_landmarker_lite.task"
+  ]
+}

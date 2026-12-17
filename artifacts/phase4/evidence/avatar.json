@@ -1,0 +1,113 @@
+{
+  "mode": "avatar",
+  "ws": {
+    "vision": 74,
+    "prosody": 16
+  },
+  "requests": [
+    [
+      "/api/sessions",
+      177
+    ],
+    [
+      "/api/sessions/TEST_SESSION/messages",
+      220
+    ],
+    [
+      "/session/start",
+      208
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/sessions/TEST_SESSION/messages",
+      167
+    ],
+    [
+      "/api/coach/agent-feedback",
+      1084
+    ],
+    [
+      "/api/sessions/TEST_SESSION/messages",
+      237
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/analyze",
+      270512
+    ],
+    [
+      "/session/end",
+      3844
+    ],
+    [
+      "/session/end",
+      119
+    ],
+    [
+      "/api/sessions",
+      6127
+    ],
+    [
+      "/convert/mp4",
+      1632631
+    ]
+  ],
+  "files": [
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "18f204aa775a8d5d453a740ad2197771ca33c080f1977514785e34835d48a2d1"
+    },
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "f791ca58c93064f03919c355877e857786b6cfd87b21ffdcb0ec519bc95051cc"
+    },
+    {
+      "path": "/analyze",
+      "size": 269931,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "6a28b0bb42915d30d69c34ca87bd4aa07dbe9b15582bb4c2f99a2d097bd146ba"
+    },
+    {
+      "path": "/convert/mp4",
+      "size": 1632388,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "77fef5bf91067869e1a0af38ec66628c0edbcb6bb8f2083bc72606832495fc32"
+    }
+  ],
+  "writes": [
+    {
+      "path": "avatar",
+      "size": 1632388,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "77fef5bf91067869e1a0af38ec66628c0edbcb6bb8f2083bc72606832495fc32"
+    },
+    {
+      "path": "audio",
+      "size": 269931,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "6a28b0bb42915d30d69c34ca87bd4aa07dbe9b15582bb4c2f99a2d097bd146ba"
+    }
+  ],
+  "saved": "77fef5bf91067869e1a0af38ec66628c0edbcb6bb8f2083bc72606832495fc32",
+  "mp4": "9f254aa35e60294b759ad480c8e19d4cbf87a3e20ba1076b968af7d87b07af66",
+  "models": [
+    "/avatars/cat.vrm",
+    "vision_wasm_internal.js",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "face_landmarker.task",
+    "hand_landmarker.task",
+    "pose_landmarker_lite.task"
+  ]
+}

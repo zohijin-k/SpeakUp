@@ -1,0 +1,1200 @@
+[
+  {
+    "id": "s1q1",
+    "original": "Welcome to the new Riverside Library. Starting this Saturday, visitors can borrow musical instruments as well as books. Please bring your library card and a photo identification document to the service desk. If you would like to try an instrument before taking it home, ask a staff member to reserve a practice room for you.",
+    "recognized": "Welcome to the new Riverside Library. Starting this Saturday, visitors can borrow musical instruments as well as books. Please bring your library card and a photo identification document to the service desk. If you would like to try an instrument before taking it home, ask a staff member to reserve a practice room for you.",
+    "confidence": 0.969,
+    "uncertain": [],
+    "wpm": 166,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [],
+    "reading": {
+      "changes": [],
+      "matched": 55,
+      "total": 55,
+      "end": true
+    }
+  },
+  {
+    "id": "s1q2",
+    "original": "Passengers traveling to Vancouver this afternoon should proceed to the east end of the terminal. Our departure gate has changed because of maintenance work near the main entrance. An airport shuttle will leave from the information desk every ten minutes. Please keep your boarding pass ready and check the monitors for updates.",
+    "recognized": "Passengers traveling to Vancouver this afternoon should proceed to the east end of the terminal. Our departure gate has changed because of maintenance work near the main entrance. An airport shuttle will leave from the information desk every 10 minutes. Please keep your boarding pass ready and check the monitors for updates.",
+    "confidence": 0.952,
+    "uncertain": [],
+    "wpm": 167,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [],
+    "reading": {
+      "changes": [],
+      "matched": 52,
+      "total": 52,
+      "end": true
+    }
+  },
+  {
+    "id": "s1q3",
+    "original": "A florist wearing an apron is arranging a bouquet on the counter.",
+    "recognized": "A florist wearing an apron is arranging a bouquet on the counter.",
+    "confidence": 0.939,
+    "uncertain": [],
+    "wpm": 199,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "인물",
+        "quote": "florist"
+      },
+      {
+        "label": "행동",
+        "quote": "arranging"
+      },
+      {
+        "label": "대상",
+        "quote": "bouquet"
+      },
+      {
+        "label": "세부 사물",
+        "quote": "apron"
+      },
+      {
+        "label": "공간",
+        "quote": "on the counter"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s1q4",
+    "original": "Two players are playing chess at a table in the park.",
+    "recognized": "two players are playing chess at a table in the park.",
+    "confidence": 0.936,
+    "uncertain": [
+      "two"
+    ],
+    "wpm": 184,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s1q5",
+    "original": "I take a train for thirty minutes.",
+    "recognized": "I take a train for 30 minutes.",
+    "confidence": 0.974,
+    "uncertain": [],
+    "wpm": null,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "train"
+      },
+      {
+        "label": "교통수단",
+        "quote": "train"
+      },
+      {
+        "label": "소요 시간",
+        "quote": "minutes"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s1q6",
+    "original": "I rode the bus to school yesterday.",
+    "recognized": "I rode the bus to school yesterday.",
+    "confidence": 0.973,
+    "uncertain": [],
+    "wpm": null,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "rode"
+      },
+      {
+        "label": "최근 시점",
+        "quote": "yesterday"
+      },
+      {
+        "label": "목적지",
+        "quote": "to school"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s1q7",
+    "original": "I prefer cheaper fares because it saves money.",
+    "recognized": "I prefer cheaper fairs because it saves money.",
+    "confidence": 0.873,
+    "uncertain": [
+      "cheaper"
+    ],
+    "wpm": 166,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s1q8",
+    "original": "It will be held on May 12 at Harbor Hall.",
+    "recognized": "It will be held on May 12th at Harbor Hall.",
+    "confidence": 0.888,
+    "uncertain": [
+      "It"
+    ],
+    "wpm": 245,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s1q9",
+    "original": "No, Solar Power starts at 10:00 AM, not 11:00 AM.",
+    "recognized": "No, solar power starts at 10.00am, not 11.00am.",
+    "confidence": 0.886,
+    "uncertain": [
+      ".00am,"
+    ],
+    "wpm": 98,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s1q10",
+    "original": "There are two events. Clean Transport starts at 1:00 PM. Energy Storage starts at 3:00 PM.",
+    "recognized": "There are two events. Clean transport starts at 1.00 pm. Energy storage starts at 3.00 pm.",
+    "confidence": 0.869,
+    "uncertain": [
+      "transport",
+      "pm."
+    ],
+    "wpm": 137,
+    "status": "partial",
+    "coverage": null,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "Clean Transport · 1:00 PM",
+        "quote": null
+      },
+      {
+        "label": "Energy Storage · 3:00 PM",
+        "quote": "Energy storage starts at 3"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s1q11",
+    "original": "I think cities should invest in parks because trees help us relax. For example, my family walks there.",
+    "recognized": "I think cities should invest in parks because trees help us relax. For example, my family walks there.",
+    "confidence": 0.956,
+    "uncertain": [
+      "because"
+    ],
+    "wpm": 147,
+    "status": "partial",
+    "coverage": null,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": null
+      },
+      {
+        "label": "주장",
+        "quote": null
+      },
+      {
+        "label": "이유",
+        "quote": null
+      },
+      {
+        "label": "사례",
+        "quote": "For example"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s2q1",
+    "original": "Looking for a fresh way to spend your Sunday morning? Visit the farmers market outside City Hall. Local growers will offer seasonal vegetables, fresh fruit, and homemade jam. Bring your own shopping bag to receive a discount at participating stands. Live music begins at noon, just across from the fountain.",
+    "recognized": "Looking for a fresh way to spend your Sunday morning, visit the farmer's market outside City Hall. Local growers will offer seasonal vegetables, fresh fruit and homemade jam. Bring your own shopping bag to receive a discount at participating stands. Live music begins at noon just across from the fountain.",
+    "confidence": 0.938,
+    "uncertain": [
+      "and",
+      "just"
+    ],
+    "wpm": 155,
+    "status": "partial",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s2q2",
+    "original": "This is a reminder that our building will undergo a safety inspection on Thursday. During the inspection, the elevators in the north wing will be unavailable. Employees who need assistance reaching their offices should contact reception by Wednesday afternoon. We appreciate your patience while we complete this important work.",
+    "recognized": "This is a reminder that our building will undergo a safety inspection on Thursday. During the inspection, the elevators in the North Wing will be unavailable. Employees who need assistance reaching their offices should contact reception by Wednesday afternoon. We appreciate your patience while we complete this important work.",
+    "confidence": 0.975,
+    "uncertain": [],
+    "wpm": 161,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [],
+    "reading": {
+      "changes": [],
+      "matched": 49,
+      "total": 49,
+      "end": true
+    }
+  },
+  {
+    "id": "s2q3",
+    "original": "A mechanic with glasses is fixing a bike in a workshop.",
+    "recognized": "A mechanic with glasses is fixing a bite in a workshop.",
+    "confidence": 0.931,
+    "uncertain": [
+      "bite"
+    ],
+    "wpm": 202,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s2q4",
+    "original": "The presenter is pointing to a graph in an office. I see a laptop.",
+    "recognized": "The presenter is pointing to a graph in an office. I see a laptop.",
+    "confidence": 0.965,
+    "uncertain": [],
+    "wpm": 207,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "인물",
+        "quote": "presenter"
+      },
+      {
+        "label": "행동",
+        "quote": "pointing"
+      },
+      {
+        "label": "대상",
+        "quote": "graph"
+      },
+      {
+        "label": "세부 사물",
+        "quote": "laptop"
+      },
+      {
+        "label": "공간",
+        "quote": "in an office"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s2q5",
+    "original": "I make soup every day.",
+    "recognized": "I make soup every day.",
+    "confidence": 0.943,
+    "uncertain": [],
+    "wpm": null,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "make"
+      },
+      {
+        "label": "빈도",
+        "quote": "every"
+      },
+      {
+        "label": "만드는 음식",
+        "quote": "make soup"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s2q6",
+    "original": "My mother taught me to cook years ago.",
+    "recognized": "My mother taught me to cook here a few days ago.",
+    "confidence": 0.727,
+    "uncertain": [
+      "taught",
+      "a",
+      "few",
+      "days"
+    ],
+    "wpm": 274,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s2q7",
+    "original": "I like my own dish because I enjoy cooking.",
+    "recognized": "I like my own dish because I enjoy cooking.",
+    "confidence": 0.973,
+    "uncertain": [],
+    "wpm": 196,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "own"
+      },
+      {
+        "label": "선택",
+        "quote": "like"
+      },
+      {
+        "label": "이유",
+        "quote": "because"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s2q8",
+    "original": "It will be held on June 18 at Lake Studio.",
+    "recognized": "It will be held on June 18th at Lake Studio.",
+    "confidence": 0.81,
+    "uncertain": [
+      "held",
+      "Studio."
+    ],
+    "wpm": 195,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s2q9",
+    "original": "No, Portrait Lighting starts at 11:00 AM, not 9:00 AM.",
+    "recognized": "No, portrait lighting starts at 1100 AM, not 900 AM.",
+    "confidence": 0.769,
+    "uncertain": [
+      "portrait",
+      "AM,"
+    ],
+    "wpm": 91,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s2q10",
+    "original": "There are two events. Street Photography starts at 2:00 PM. Photo Editing starts at 4:00 PM.",
+    "recognized": "There are two events. Street photography starts at 2.00pm. Photo, editing starts at 4.00pm.",
+    "confidence": 0.9,
+    "uncertain": [],
+    "wpm": 114,
+    "status": "checked",
+    "coverage": false,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "Street Photography · 2:00 PM",
+        "quote": null
+      },
+      {
+        "label": "Photo Editing · 4:00 PM",
+        "quote": null
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s2q11",
+    "original": "I would take a class because it helps me learn. For instance, I studied coding last year.",
+    "recognized": "I would take a class because it helps me learn, for instance, I studied coding last year.",
+    "confidence": 0.978,
+    "uncertain": [],
+    "wpm": 176,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "class"
+      },
+      {
+        "label": "주장",
+        "quote": "I would"
+      },
+      {
+        "label": "이유",
+        "quote": "because"
+      },
+      {
+        "label": "사례",
+        "quote": "for instance"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s3q1",
+    "original": "Thank you for joining our evening tour of the science museum. Our first stop will be the space gallery, where you can see a model of a lunar vehicle. Photography is welcome, but please turn off your flash. After the tour, light refreshments will be available on the terrace.",
+    "recognized": "Thank you for joining our evening tour of the Science Museum. Our first stop will be the Space Gallery, where you can see a model of a lunar vehicle. The top of the feet is welcome, but please turn off your flash. After the tour, like refreshments will be available on the terrace.",
+    "confidence": 0.931,
+    "uncertain": [
+      "feet",
+      "like"
+    ],
+    "wpm": 195,
+    "status": "partial",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s3q2",
+    "original": "Here is your morning traffic report. Heavy rain has slowed traffic on the coastal highway, especially near the tunnel. Drivers heading downtown should consider taking the bridge instead. The rain is expected to clear by lunchtime, and we will bring you another update immediately after the news.",
+    "recognized": "Here is your morning traffic report. Heavy rain has slowed traffic on the coastal highway, especially near the tunnel. Drivers heading downtown should consider taking the bridge instead. The rain is expected to clear by lunchtime, and we will bring you another update immediately after the news.",
+    "confidence": 0.972,
+    "uncertain": [],
+    "wpm": 174,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [],
+    "reading": {
+      "changes": [],
+      "matched": 47,
+      "total": 47,
+      "end": true
+    }
+  },
+  {
+    "id": "s3q3",
+    "original": "A worker is carrying a parcel between shelves.",
+    "recognized": "a worker is carrying a parcel between shelves.",
+    "confidence": 0.941,
+    "uncertain": [],
+    "wpm": 159,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "인물",
+        "quote": "worker"
+      },
+      {
+        "label": "행동",
+        "quote": "carrying"
+      },
+      {
+        "label": "대상",
+        "quote": "parcel"
+      },
+      {
+        "label": "세부 사물",
+        "quote": "shelves"
+      },
+      {
+        "label": "공간",
+        "quote": "between"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s3q4",
+    "original": "Two men in life jackets are rowing a boat on the water.",
+    "recognized": "two men in life jackets are rowing a boat on the water.",
+    "confidence": 0.929,
+    "uncertain": [
+      "two"
+    ],
+    "wpm": 234,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s3q5",
+    "original": "I use my laptop every day for meetings.",
+    "recognized": "I use my laptop every day for meetings.",
+    "confidence": 0.964,
+    "uncertain": [],
+    "wpm": 166,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "use"
+      },
+      {
+        "label": "빈도",
+        "quote": "every"
+      },
+      {
+        "label": "장치",
+        "quote": "laptop"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s3q6",
+    "original": "My last call with my boss lasted ten minutes.",
+    "recognized": "My last call with my boss lasted 10 minutes.",
+    "confidence": 0.874,
+    "uncertain": [
+      "My"
+    ],
+    "wpm": 167,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s3q7",
+    "original": "I would turn my camera off because I want privacy.",
+    "recognized": "I would turn my camera off because I want privacy.",
+    "confidence": 0.915,
+    "uncertain": [],
+    "wpm": 214,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "camera"
+      },
+      {
+        "label": "선택",
+        "quote": "would"
+      },
+      {
+        "label": "이유",
+        "quote": "because"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s3q8",
+    "original": "It will be held on July 21 at Pine Hotel.",
+    "recognized": "It will be held on July 21 at Pine Hotel.",
+    "confidence": 0.926,
+    "uncertain": [],
+    "wpm": 211,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "July 21",
+        "quote": "July 21"
+      },
+      {
+        "label": "Pine Hotel",
+        "quote": "Pine Hotel"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s3q9",
+    "original": "No, Garden Tour starts at 9:00 AM, not 10:00 AM.",
+    "recognized": "No, Garden Tour starts at 9.00am, not 10.00am.",
+    "confidence": 0.747,
+    "uncertain": [
+      "Garden",
+      "starts"
+    ],
+    "wpm": 101,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s3q10",
+    "original": "There are two events. Boat Ride starts at 1:00 PM. Cooking Class starts at 5:00 PM.",
+    "recognized": "There are two vids, Oak Ride Starks at 1.00pm, cooking class starts at 5.00pm.",
+    "confidence": 0.746,
+    "uncertain": [
+      "vids,",
+      "Oak",
+      ".00pm,",
+      "cooking"
+    ],
+    "wpm": 133,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s3q11",
+    "original": "I disagree because I use my phone to study. For example, I read books during lunch.",
+    "recognized": "I disagree because I use my phone to study. For example, I read books during lunch.",
+    "confidence": 0.972,
+    "uncertain": [],
+    "wpm": 146,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "phone"
+      },
+      {
+        "label": "주장",
+        "quote": "I disagree"
+      },
+      {
+        "label": "이유",
+        "quote": "because"
+      },
+      {
+        "label": "사례",
+        "quote": "For example"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s4q1",
+    "original": "You have reached the reservation line for the Garden Restaurant. We are closed on Mondays, but you can leave a message at any time. Please include your name, your telephone number, and the number of guests in your party. A member of our team will return your call on the next business day.",
+    "recognized": "You have reached the reservation line for the garden restaurant. We are closed on Mondays, but you can leave a message at any time. Please include your name, your telephone number, and the number of guests in your party. A member of our team will return your call on the next business day.",
+    "confidence": 0.968,
+    "uncertain": [
+      "garden"
+    ],
+    "wpm": 190,
+    "status": "partial",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s4q2",
+    "original": "Our annual neighborhood cleanup takes place next weekend. Volunteers will meet at the entrance to Maple Park and work in small groups along the river. Gloves and drinking water will be provided. Please wear comfortable shoes and arrive early enough to collect your supplies before the opening announcements.",
+    "recognized": "Our annual neighborhood cleanup takes place next weekend. Volunteers will meet at the entrance to Maple Park and work in small groups along the river. Gloves and drinking water will be provided. Please wear comfortable shoes and arrive early enough to collect your supplies before the opening announcements.",
+    "confidence": 0.962,
+    "uncertain": [
+      "neighborhood"
+    ],
+    "wpm": 155,
+    "status": "partial",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s4q3",
+    "original": "A baker is holding a tray next to an oven.",
+    "recognized": "A baker is holding a tray next to an oven.",
+    "confidence": 0.823,
+    "uncertain": [
+      "A",
+      "oven."
+    ],
+    "wpm": 226,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s4q4",
+    "original": "A lady is walking a puppy on the beach. I see a leash.",
+    "recognized": "A lady is walking a puppy on the beach. I see a leash.",
+    "confidence": 0.933,
+    "uncertain": [
+      "A"
+    ],
+    "wpm": 193,
+    "status": "partial",
+    "coverage": null,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "인물",
+        "quote": null
+      },
+      {
+        "label": "행동",
+        "quote": null
+      },
+      {
+        "label": "대상",
+        "quote": null
+      },
+      {
+        "label": "세부 사물",
+        "quote": "leash"
+      },
+      {
+        "label": "공간",
+        "quote": null
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s4q5",
+    "original": "I read novels daily.",
+    "recognized": "I read novels daily.",
+    "confidence": 0.926,
+    "uncertain": [],
+    "wpm": null,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "read"
+      },
+      {
+        "label": "장르",
+        "quote": "novels"
+      },
+      {
+        "label": "빈도",
+        "quote": "daily"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s4q6",
+    "original": "I read at home in the evening.",
+    "recognized": "I read at home in the evening.",
+    "confidence": 0.972,
+    "uncertain": [],
+    "wpm": null,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "read"
+      },
+      {
+        "label": "장소",
+        "quote": "at home"
+      },
+      {
+        "label": "시간대",
+        "quote": "evening"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s4q7",
+    "original": "I choose an electronic book because it saves space.",
+    "recognized": "I choose an electronic book because it saves space.",
+    "confidence": 0.852,
+    "uncertain": [
+      "book"
+    ],
+    "wpm": 140,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s4q8",
+    "original": "It will be held on August 14 at Cedar Center.",
+    "recognized": "It will be held on August 14th at Cedar Center.",
+    "confidence": 0.888,
+    "uncertain": [],
+    "wpm": 203,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "August 14",
+        "quote": "August 14th"
+      },
+      {
+        "label": "Cedar Center",
+        "quote": "Cedar Center"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s4q9",
+    "original": "No, Safety Training starts at 11:00 AM, not 8:00 AM.",
+    "recognized": "No, safety training starts at 11.00AM, not 8.00AM.",
+    "confidence": 0.851,
+    "uncertain": [
+      "safety",
+      ".00AM,"
+    ],
+    "wpm": 97,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s4q10",
+    "original": "There are two events. Office Tour starts at 1:00 PM. Benefits Review starts at 2:00 PM.",
+    "recognized": "There are two events. Office tour starts at 1-0-0-PM. Benefits Review starts at 2-0-0-PM.",
+    "confidence": 0.848,
+    "uncertain": [
+      "tour",
+      "-0",
+      "Review"
+    ],
+    "wpm": 103,
+    "status": "partial",
+    "coverage": null,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "Office Tour · 1:00 PM",
+        "quote": null
+      },
+      {
+        "label": "Benefits Review · 2:00 PM",
+        "quote": null
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s4q11",
+    "original": "I think durability matters because I need a sturdy chair. For example, my last chair broke.",
+    "recognized": "I think durability matters because I need a sturdy chair. For example, my last chair broke.",
+    "confidence": 0.981,
+    "uncertain": [],
+    "wpm": 166,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "durability"
+      },
+      {
+        "label": "주장",
+        "quote": "I think"
+      },
+      {
+        "label": "이유",
+        "quote": "because"
+      },
+      {
+        "label": "사례",
+        "quote": "For example"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s5q1",
+    "original": "Attention, members of the community sports center. Swimming lessons for adults will begin next month. Whether you are learning to swim or preparing for a competition, our instructors can help you reach your goals. Registration opens on Friday, and space in each class is limited to eight participants.",
+    "recognized": "Attention, members of the Community Sports Center. Swimming lessons for adults will begin next month. Whether you are learning to swim or preparing for a competition, our instructors can help you reach your goals. Registration opens on Friday and space in each class is limited to eight participants.",
+    "confidence": 0.952,
+    "uncertain": [
+      "and"
+    ],
+    "wpm": 160,
+    "status": "partial",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s5q2",
+    "original": "Before we announce the winners of this year's design competition, we would like to thank everyone who submitted a project. The judges were especially impressed by the creative use of recycled materials. All of the final entries will be on display in the lobby throughout the week, so please take a moment to explore them.",
+    "recognized": "Before we announce the winners of this year's design competition, we would like to thank everyone who submitted a project. The judges were especially impressed by the creative use of recycled materials. All of the final entries will be on display in the lobby throughout the week, so please take a moment to explore them.",
+    "confidence": 0.972,
+    "uncertain": [],
+    "wpm": 171,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [],
+    "reading": {
+      "changes": [],
+      "matched": 55,
+      "total": 55,
+      "end": true
+    }
+  },
+  {
+    "id": "s5q3",
+    "original": "Two workers are sweeping leaves outside with brooms.",
+    "recognized": "Two workers are sweeping leaves outside with brooms.",
+    "confidence": 0.849,
+    "uncertain": [
+      "Two"
+    ],
+    "wpm": 133,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s5q4",
+    "original": "The host is talking into a mic at his desk. He is wearing headphones.",
+    "recognized": "The host is talking into a mic at his desk. He is wearing headphones.",
+    "confidence": 0.956,
+    "uncertain": [],
+    "wpm": 188,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "인물",
+        "quote": "host"
+      },
+      {
+        "label": "행동",
+        "quote": "talking"
+      },
+      {
+        "label": "대상",
+        "quote": "mic"
+      },
+      {
+        "label": "세부 사물",
+        "quote": "headphones"
+      },
+      {
+        "label": "공간",
+        "quote": "at his desk"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s5q5",
+    "original": "I run every day.",
+    "recognized": "I run every day.",
+    "confidence": 0.945,
+    "uncertain": [],
+    "wpm": null,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "run"
+      },
+      {
+        "label": "운동",
+        "quote": "run"
+      },
+      {
+        "label": "빈도",
+        "quote": "every"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s5q6",
+    "original": "I ran in the park for ten minutes.",
+    "recognized": "I ran in the park for 10 minutes.",
+    "confidence": 0.954,
+    "uncertain": [],
+    "wpm": 231,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "ran"
+      },
+      {
+        "label": "장소",
+        "quote": "park"
+      },
+      {
+        "label": "소요 시간",
+        "quote": "minutes"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s5q7",
+    "original": "I prefer exercising alone because it saves time.",
+    "recognized": "I prefer exercising alone because it saves time.",
+    "confidence": 0.96,
+    "uncertain": [],
+    "wpm": 123,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "exercising"
+      },
+      {
+        "label": "선택",
+        "quote": "prefer"
+      },
+      {
+        "label": "이유",
+        "quote": "because"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s5q8",
+    "original": "It will be held on October 16 at Hill Park.",
+    "recognized": "It will be held on October 16 at Hill Park.",
+    "confidence": 0.918,
+    "uncertain": [],
+    "wpm": 210,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "October 16",
+        "quote": "October 16"
+      },
+      {
+        "label": "Hill Park",
+        "quote": "Hill Park"
+      }
+    ],
+    "reading": null
+  },
+  {
+    "id": "s5q9",
+    "original": "No, Clay Workshop starts at 10:00 AM, not 11:00 AM.",
+    "recognized": "No, Clay Workshop starts at 10.00AM, not 11.00AM.",
+    "confidence": 0.873,
+    "uncertain": [
+      ".00AM,"
+    ],
+    "wpm": 107,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s5q10",
+    "original": "There are two events. Dance Show starts at 2:00 PM. Jazz Concert starts at 5:00 PM.",
+    "recognized": "If there are two events, Dance Show starts at 2.00pm, Jazz Concert starts at 5.00pm.",
+    "confidence": 0.824,
+    "uncertain": [
+      "If",
+      "Dance"
+    ],
+    "wpm": 134,
+    "status": "withheld",
+    "coverage": null,
+    "grammar": [],
+    "checks": [],
+    "reading": null
+  },
+  {
+    "id": "s5q11",
+    "original": "I support flexible hours because they help families. For example, my friend can pick up her son.",
+    "recognized": "I support flexible hours because they help families. For example, my friend can pick up her son.",
+    "confidence": 0.982,
+    "uncertain": [],
+    "wpm": 166,
+    "status": "checked",
+    "coverage": true,
+    "grammar": [],
+    "checks": [
+      {
+        "label": "주제",
+        "quote": "flexible"
+      },
+      {
+        "label": "주장",
+        "quote": "I support"
+      },
+      {
+        "label": "이유",
+        "quote": "because"
+      },
+      {
+        "label": "사례",
+        "quote": "For example"
+      }
+    ],
+    "reading": null
+  }
+]

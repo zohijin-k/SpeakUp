@@ -1,0 +1,28 @@
+2026-12-18 04:52:20.220 Python[12623:9050396] 2026-12-18 04:52:20.220162 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+[STT] loading base device=cpu compute_type=int8
+[2026-12-18 04:52:21.044] [ctranslate2] [thread 9050396] [warning] Tip: experimental MPS backend is available and often 2x+ faster than CPU on Apple Silicon (varies by workload and hardware). Try device="mps".
+[STT] loaded in 0.4s
+s1q7.mp3 Would you prefer cheaper fairs or more frequent trains? Explain your choice. => Would you prefer cheaper fares or more frequent trains? Explain your choice.
+call-1.mp3 Below, I am calling about Green Business Forum. Can you help me plan my visit? => Hello, I am calling about Green Business Forum. Can you help me plan my visit?
+s1q10.mp3 which two business sessions can I attend after launch? And what time does each one start? => which two business sessions can I attend after lunch and what time does each one start?
+call-2.mp3 Below, I am calling about travel photography day. Can you help me plan my visit? => Hello, I am calling about travel photography day. Can you help me plan my visit?
+s2q8.mp3 on what date and at which a venue will travel photography day take place. => on what date and at which venue will travel photography day take place.
+s2q11.mp3 is it better to learn a new job by watching a colleague or by taking the class? Give reasons and an example. => is it better to learn a new job by watching a colleague or by taking a class? Give reasons and an example.
+call-3.mp3 Although I am calling about hotel guest activities, can you help me plan my visit? => Although I am calling about hotel guest activities, can you help me plan my visit?
+s3q8.mp3 on what date an aperture venue will hotel guest activities take place. => on my date and at which venue will hotel guest activities take place.
+s3q11.mp3 Do you agree that students should go away their foams during lunch breaks? Give reasons and an example. => Do you agree that students should put away their phones during lunch breaks, give reasons and an example?
+s4q7.mp3 Would you choose a printed book or an electronic book for a law-tripped explain why? => Would you choose a printed book or an electronic book for a long trip? Explain why.
+call-4.mp3 Although, I am calling about new staff orientation. Can you help me plan my visit? => Hello, I am calling about new staff orientation. Can you help me plan my visit?
+s4q9.mp3 I heard that safety training starts at AAM is that correct? Please confirm the start time. => I heard that safety training starts at 8 a.m. Is that correct? Please confirm the start time.
+s4q10.mp3 I will miss the morning orientation. Could you list the afternoon events with their stark times? => I will miss the morning orientation. Could you list the afternoon events with their start times?
+s4q11.mp3 When buying furniture is durability more important, then appearance. Explain your view with reasons and an example. => When buying furniture is durability more important than appearance, explain your view with reasons and an example.
+s5q5.mp3 luck type of exercise do you do, and how often do you do it? => What type of exercise do you do, and how often do you do it?
+s5q8.mp3 on what date and that which venue will community arts festival take place. => on what date, and at which venue will community arts festival take place.
+s5q9.mp3 I heard that Clay Workshop starts at 11 a.m. Use that correct. Please confirm the start time. => I heard that Clay Workshop starts at 11 a.m. is that correct? Please confirm the start time.
+s5q11.mp3 should employers allow workers to choose when to start their work day, give reasons, and a specific example. => should employers allow workers to choose when to start their workday, give reasons, and a specific example.
+2026-12-18 04:53:56.893 Python[13219:9055085] 2026-12-18 04:53:56.893275 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+[STT] loading base device=cpu compute_type=int8
+[2026-12-18 04:53:57.614] [ctranslate2] [thread 9055085] [warning] Tip: experimental MPS backend is available and often 2x+ faster than CPU on Apple Silicon (varies by workload and hardware). Try device="mps".
+[STT] loaded in 0.3s
+call-3.mp3 Although I am calling about hotel guest activities, can you help me plan my visit? => Hello, I am calling about hotel guest activities. Can you help me plan my visit?
+s3q8.mp3 on my date and at which venue will hotel guest activities take place. => On what date and at which venue will hotel guest activities take place?

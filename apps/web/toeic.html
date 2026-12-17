@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>토익스피킹 · SpeakUp</title>
+    <script>
+      document.documentElement.dataset.theme = localStorage.getItem('speakup-theme') || 'light';
+    </script>
+    <link rel="stylesheet" href="/src/brand.css" />
+    <link rel="stylesheet" href="/src/workspace.css" />
+    <link rel="stylesheet" href="/src/toeic/style.css" />
+  </head>
+  <body>
+    <main class="desk" id="toeic">
+      <header class="rail">
+        <a class="brand" href="index.html"><span class="brand-badge">S</span> SpeakUp</a>
+        <strong>토익스피킹</strong>
+        <button class="btn" id="theme" aria-label="테마 전환">◐</button>
+      </header>
+      <section id="studio">
+        <div id="head"></div>
+        <div id="surface"><div id="data">문제를 불러오는 중입니다.</div></div>
+        <footer>
+          <div role="status" id="message"></div>
+          <div id="controls"></div>
+        </footer>
+      </section>
+    </main>
+    <script type="module" src="/src/toeic/page.ts"></script>
+  </body>
+</html>

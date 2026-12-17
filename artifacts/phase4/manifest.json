@@ -1,0 +1,1121 @@
+{
+  "sources": {
+    "author": "SpeakUp original text, passages, questions and timetables. MIT (repository LICENSE).",
+    "picture": "Created for SpeakUp with built-in OpenAI image generation. Generated illustrations of fictional scenes, no third-party source image. Distributed with this project under its license to the extent of the contributors' rights.",
+    "audio": "Original scripts synthesized offline. Piper TTS 1.9.2 (GPL-3.0-or-later tool, not bundled), rhasspy/piper-voices en_US-ljspeech-medium (repository MIT, LJ Speech public domain). Only the output recordings are distributed with this project."
+  },
+  "questions": {
+    "s1q1": {
+      "text": "author",
+      "assets": [
+        "part-1.mp3"
+      ],
+      "criteria": {
+        "reference": "Welcome to the new Riverside Library. Starting this Saturday, visitors can borrow musical instruments as well as books. Please bring your library card and a photo identification document to the service desk. If you would like to try an instrument before taking it home, ask a staff member to reserve a practice room for you."
+      }
+    },
+    "s1q2": {
+      "text": "author",
+      "assets": [],
+      "criteria": {
+        "reference": "Passengers traveling to Vancouver this afternoon should proceed to the east end of the terminal. Our departure gate has changed because of maintenance work near the main entrance. An airport shuttle will leave from the information desk every ten minutes. Please keep your boarding pass ready and check the monitors for updates."
+      }
+    },
+    "s1q3": {
+      "text": "author",
+      "assets": [
+        "part-3.mp3",
+        "photo-0.jpg"
+      ],
+      "criteria": {
+        "scene": "a woman arranging flowers in a shop",
+        "cues": {
+          "person": "woman|lady|florist",
+          "action": "arrang(?:e|es|ing|ed)|mak(?:e|es|ing)|hold(?:s|ing)?|put(?:s|ting)?|work(?:s|ing)? with",
+          "object": "flower|bouquet|sunflower",
+          "detail": "apron|vase|scissors",
+          "space": "on the (counter|table)|behind the counter|in a (flower shop|store)"
+        }
+      }
+    },
+    "s1q4": {
+      "text": "author",
+      "assets": [
+        "photo-1.jpg"
+      ],
+      "criteria": {
+        "scene": "two people playing chess across a table",
+        "cues": {
+          "person": "two (people|players|adults)|man and a woman|woman and a man|couple",
+          "action": "play(?:s|ing)?|mov(?:e|es|ing)|sitting|seated",
+          "object": "chess|board game",
+          "detail": "table|tree|piece",
+          "space": "across from|opposite|at a table|in (a|the) park|outdoors|outside"
+        }
+      }
+    },
+    "s1q5": {
+      "text": "author",
+      "assets": [
+        "survey-1.mp3",
+        "part-5.mp3",
+        "s1q5.mp3"
+      ],
+      "criteria": {
+        "topic": "bus|train|subway|walk|drive|bike|car|foot|taxi|cycle|scooter",
+        "elements": [
+          "교통수단",
+          "소요 시간"
+        ]
+      }
+    },
+    "s1q6": {
+      "text": "author",
+      "assets": [
+        "s1q6.mp3"
+      ],
+      "criteria": {
+        "topic": "bus|took|rode|went|never",
+        "elements": [
+          "최근 시점",
+          "목적지"
+        ]
+      }
+    },
+    "s1q7": {
+      "text": "author",
+      "assets": [
+        "s1q7.mp3"
+      ],
+      "criteria": {
+        "topic": "fare|fares|cheaper|frequent|frequency|train|trains|price|often|cost",
+        "elements": [
+          "선택",
+          "이유"
+        ]
+      }
+    },
+    "s1q8": {
+      "text": "author",
+      "assets": [
+        "call-1.mp3",
+        "part-8.mp3",
+        "s1q8.mp3"
+      ],
+      "criteria": {
+        "required": [
+          "May 12",
+          "Harbor Hall"
+        ]
+      }
+    },
+    "s1q9": {
+      "text": "author",
+      "assets": [
+        "s1q9.mp3"
+      ],
+      "criteria": {
+        "correct": [
+          "10:00 AM",
+          "Solar Power"
+        ],
+        "reject": "incorrect time in prompt"
+      }
+    },
+    "s1q10": {
+      "text": "author",
+      "assets": [
+        "s1q10.mp3"
+      ],
+      "criteria": {
+        "paired": [
+          [
+            "1:00 PM",
+            "Clean Transport"
+          ],
+          [
+            "3:00 PM",
+            "Energy Storage"
+          ]
+        ]
+      }
+    },
+    "s1q11": {
+      "text": "author",
+      "assets": [
+        "part-11.mp3",
+        "s1q11.mp3"
+      ],
+      "criteria": {
+        "topic": "city|cities|money|parks|park|parking|spaces|green",
+        "elements": [
+          "주장",
+          "이유",
+          "사례"
+        ]
+      }
+    },
+    "s2q1": {
+      "text": "author",
+      "assets": [
+        "part-1.mp3"
+      ],
+      "criteria": {
+        "reference": "Looking for a fresh way to spend your Sunday morning? Visit the farmers market outside City Hall. Local growers will offer seasonal vegetables, fresh fruit, and homemade jam. Bring your own shopping bag to receive a discount at participating stands. Live music begins at noon, just across from the fountain."
+      }
+    },
+    "s2q2": {
+      "text": "author",
+      "assets": [],
+      "criteria": {
+        "reference": "This is a reminder that our building will undergo a safety inspection on Thursday. During the inspection, the elevators in the north wing will be unavailable. Employees who need assistance reaching their offices should contact reception by Wednesday afternoon. We appreciate your patience while we complete this important work."
+      }
+    },
+    "s2q3": {
+      "text": "author",
+      "assets": [
+        "part-3.mp3",
+        "photo-2.jpg"
+      ],
+      "criteria": {
+        "scene": "a man working on a red bicycle",
+        "cues": {
+          "person": "man|mechanic|guy",
+          "action": "repair(?:s|ing)?|fix(?:es|ing)?|working on|adjust(?:s|ing)?",
+          "object": "bicycle|bike|wheel|tire",
+          "detail": "tool|wrench|glasses",
+          "space": "on the wall|next to|in (a|the) (shop|workshop|garage)|beside"
+        }
+      }
+    },
+    "s2q4": {
+      "text": "author",
+      "assets": [
+        "photo-3.jpg"
+      ],
+      "criteria": {
+        "scene": "a woman presenting a chart to two seated people",
+        "cues": {
+          "person": "three (people|workers|colleagues)|woman|presenter",
+          "action": "(?:point|present|explain|show)(?:s|ing)?",
+          "object": "chart|graph|whiteboard|board",
+          "detail": "laptop|cup|notebook",
+          "space": "at (a|the) table|in (an|the) office|next to|in front of|beside"
+        }
+      }
+    },
+    "s2q5": {
+      "text": "author",
+      "assets": [
+        "survey-2.mp3",
+        "part-5.mp3",
+        "s2q5.mp3"
+      ],
+      "criteria": {
+        "topic": "cook|make|prepare|eat|bake|food",
+        "elements": [
+          "빈도",
+          "만드는 음식"
+        ]
+      }
+    },
+    "s2q6": {
+      "text": "author",
+      "assets": [
+        "s2q6.mp3"
+      ],
+      "criteria": {
+        "topic": "cook|learned|taught|started",
+        "elements": [
+          "배운 대상",
+          "최근 시점"
+        ]
+      }
+    },
+    "s2q7": {
+      "text": "author",
+      "assets": [
+        "s2q7.mp3"
+      ],
+      "criteria": {
+        "topic": "recipe|recipes|dish|dishes|create|own|cook|cooking",
+        "elements": [
+          "선택",
+          "이유"
+        ]
+      }
+    },
+    "s2q8": {
+      "text": "author",
+      "assets": [
+        "call-2.mp3",
+        "part-8.mp3",
+        "s2q8.mp3"
+      ],
+      "criteria": {
+        "required": [
+          "June 18",
+          "Lake Studio"
+        ]
+      }
+    },
+    "s2q9": {
+      "text": "author",
+      "assets": [
+        "s2q9.mp3"
+      ],
+      "criteria": {
+        "correct": [
+          "11:00 AM",
+          "Portrait Lighting"
+        ],
+        "reject": "incorrect time in prompt"
+      }
+    },
+    "s2q10": {
+      "text": "author",
+      "assets": [
+        "s2q10.mp3"
+      ],
+      "criteria": {
+        "paired": [
+          [
+            "2:00 PM",
+            "Street Photography"
+          ],
+          [
+            "4:00 PM",
+            "Photo Editing"
+          ]
+        ]
+      }
+    },
+    "s2q11": {
+      "text": "author",
+      "assets": [
+        "part-11.mp3",
+        "s2q11.mp3"
+      ],
+      "criteria": {
+        "topic": "learn|job|class|classes|colleague|coworker|training|watching|course",
+        "elements": [
+          "주장",
+          "이유",
+          "사례"
+        ]
+      }
+    },
+    "s3q1": {
+      "text": "author",
+      "assets": [
+        "part-1.mp3"
+      ],
+      "criteria": {
+        "reference": "Thank you for joining our evening tour of the science museum. Our first stop will be the space gallery, where you can see a model of a lunar vehicle. Photography is welcome, but please turn off your flash. After the tour, light refreshments will be available on the terrace."
+      }
+    },
+    "s3q2": {
+      "text": "author",
+      "assets": [],
+      "criteria": {
+        "reference": "Here is your morning traffic report. Heavy rain has slowed traffic on the coastal highway, especially near the tunnel. Drivers heading downtown should consider taking the bridge instead. The rain is expected to clear by lunchtime, and we will bring you another update immediately after the news."
+      }
+    },
+    "s3q3": {
+      "text": "author",
+      "assets": [
+        "part-3.mp3",
+        "photo-4.jpg"
+      ],
+      "criteria": {
+        "scene": "a woman carrying a box between shelves",
+        "cues": {
+          "person": "woman|lady|worker",
+          "action": "carry(?:ing)?|carries|(?:hold|walk)(?:s|ing)?|mov(?:e|es|ing)",
+          "object": "box|package|parcel|carton",
+          "detail": "shelf|shelves|rack|pallet",
+          "space": "between|on both sides|in (a|the) warehouse|down (an|the) aisle"
+        }
+      }
+    },
+    "s3q4": {
+      "text": "author",
+      "assets": [
+        "photo-5.jpg"
+      ],
+      "criteria": {
+        "scene": "two men paddling a yellow canoe",
+        "cues": {
+          "person": "two (people|men|paddlers)|men",
+          "action": "paddl(?:e|es|ing)|row(?:s|ing)?|canoeing",
+          "object": "canoe|boat",
+          "detail": "vest|life jacket|tree|paddle",
+          "space": "on (a|the) (lake|water|river)|behind|in (a|the) (boat|canoe)|outdoors"
+        }
+      }
+    },
+    "s3q5": {
+      "text": "author",
+      "assets": [
+        "survey-3.mp3",
+        "part-5.mp3",
+        "s3q5.mp3"
+      ],
+      "criteria": {
+        "topic": "meetings|meeting|call|use",
+        "elements": [
+          "빈도",
+          "장치"
+        ]
+      }
+    },
+    "s3q6": {
+      "text": "author",
+      "assets": [
+        "s3q6.mp3"
+      ],
+      "criteria": {
+        "topic": "video|call|spoke|talked|meeting",
+        "elements": [
+          "소요 시간",
+          "상대"
+        ]
+      }
+    },
+    "s3q7": {
+      "text": "author",
+      "assets": [
+        "s3q7.mp3"
+      ],
+      "criteria": {
+        "topic": "camera|on|off|meeting|privacy|video",
+        "elements": [
+          "선택",
+          "이유"
+        ]
+      }
+    },
+    "s3q8": {
+      "text": "author",
+      "assets": [
+        "call-3.mp3",
+        "part-8.mp3",
+        "s3q8.mp3"
+      ],
+      "criteria": {
+        "required": [
+          "July 21",
+          "Pine Hotel"
+        ]
+      }
+    },
+    "s3q9": {
+      "text": "author",
+      "assets": [
+        "s3q9.mp3"
+      ],
+      "criteria": {
+        "correct": [
+          "9:00 AM",
+          "Garden Tour"
+        ],
+        "reject": "incorrect time in prompt"
+      }
+    },
+    "s3q10": {
+      "text": "author",
+      "assets": [
+        "s3q10.mp3"
+      ],
+      "criteria": {
+        "paired": [
+          [
+            "1:00 PM",
+            "Boat Ride"
+          ],
+          [
+            "5:00 PM",
+            "Cooking Class"
+          ]
+        ]
+      }
+    },
+    "s3q11": {
+      "text": "author",
+      "assets": [
+        "part-11.mp3",
+        "s3q11.mp3"
+      ],
+      "criteria": {
+        "topic": "phone|phones|smartphones|student|students|lunch|break",
+        "elements": [
+          "주장",
+          "이유",
+          "사례"
+        ]
+      }
+    },
+    "s4q1": {
+      "text": "author",
+      "assets": [
+        "part-1.mp3"
+      ],
+      "criteria": {
+        "reference": "You have reached the reservation line for the Garden Restaurant. We are closed on Mondays, but you can leave a message at any time. Please include your name, your telephone number, and the number of guests in your party. A member of our team will return your call on the next business day."
+      }
+    },
+    "s4q2": {
+      "text": "author",
+      "assets": [],
+      "criteria": {
+        "reference": "Our annual neighborhood cleanup takes place next weekend. Volunteers will meet at the entrance to Maple Park and work in small groups along the river. Gloves and drinking water will be provided. Please wear comfortable shoes and arrive early enough to collect your supplies before the opening announcements."
+      }
+    },
+    "s4q3": {
+      "text": "author",
+      "assets": [
+        "part-3.mp3",
+        "photo-6.jpg"
+      ],
+      "criteria": {
+        "scene": "a baker holding a tray of bread by an oven",
+        "cues": {
+          "person": "baker|man|chef",
+          "action": "(?:bak|tak|remov)(?:e|es|ing)|hold(?:s|ing)?|put(?:s|ting)?",
+          "object": "bread|roll|bun|tray",
+          "detail": "oven|glove|hat",
+          "space": "in (a|the) (kitchen|bakery)|out of|in front of|next to"
+        }
+      }
+    },
+    "s4q4": {
+      "text": "author",
+      "assets": [
+        "photo-7.jpg"
+      ],
+      "criteria": {
+        "scene": "a woman walking a dog along the beach",
+        "cues": {
+          "person": "woman|lady|person",
+          "action": "(?:walk|lead|hold)(?:s|ing)?",
+          "object": "dog|puppy",
+          "detail": "leash|wave|ocean|sea",
+          "space": "on (a|the) beach|by the sea|along|near the water|on the sand"
+        }
+      }
+    },
+    "s4q5": {
+      "text": "author",
+      "assets": [
+        "survey-4.mp3",
+        "part-5.mp3",
+        "s4q5.mp3"
+      ],
+      "criteria": {
+        "topic": "read|reading|books|book",
+        "elements": [
+          "장르",
+          "빈도"
+        ]
+      }
+    },
+    "s4q6": {
+      "text": "author",
+      "assets": [
+        "s4q6.mp3"
+      ],
+      "criteria": {
+        "topic": "read|reading|books",
+        "elements": [
+          "장소",
+          "시간대"
+        ]
+      }
+    },
+    "s4q7": {
+      "text": "author",
+      "assets": [
+        "s4q7.mp3"
+      ],
+      "criteria": {
+        "topic": "print|printed|paper|electronic|digital|ebook|kindle|books|book",
+        "elements": [
+          "선택",
+          "이유"
+        ]
+      }
+    },
+    "s4q8": {
+      "text": "author",
+      "assets": [
+        "call-4.mp3",
+        "part-8.mp3",
+        "s4q8.mp3"
+      ],
+      "criteria": {
+        "required": [
+          "August 14",
+          "Cedar Center"
+        ]
+      }
+    },
+    "s4q9": {
+      "text": "author",
+      "assets": [
+        "s4q9.mp3"
+      ],
+      "criteria": {
+        "correct": [
+          "11:00 AM",
+          "Safety Training"
+        ],
+        "reject": "incorrect time in prompt"
+      }
+    },
+    "s4q10": {
+      "text": "author",
+      "assets": [
+        "s4q10.mp3"
+      ],
+      "criteria": {
+        "paired": [
+          [
+            "1:00 PM",
+            "Office Tour"
+          ],
+          [
+            "2:00 PM",
+            "Benefits Review"
+          ]
+        ]
+      }
+    },
+    "s4q11": {
+      "text": "author",
+      "assets": [
+        "part-11.mp3",
+        "s4q11.mp3"
+      ],
+      "criteria": {
+        "topic": "furniture|durability|durable|appearance|last|longer|design|quality|looks",
+        "elements": [
+          "주장",
+          "이유",
+          "사례"
+        ]
+      }
+    },
+    "s5q1": {
+      "text": "author",
+      "assets": [
+        "part-1.mp3"
+      ],
+      "criteria": {
+        "reference": "Attention, members of the community sports center. Swimming lessons for adults will begin next month. Whether you are learning to swim or preparing for a competition, our instructors can help you reach your goals. Registration opens on Friday, and space in each class is limited to eight participants."
+      }
+    },
+    "s5q2": {
+      "text": "author",
+      "assets": [],
+      "criteria": {
+        "reference": "Before we announce the winners of this year's design competition, we would like to thank everyone who submitted a project. The judges were especially impressed by the creative use of recycled materials. All of the final entries will be on display in the lobby throughout the week, so please take a moment to explore them."
+      }
+    },
+    "s5q3": {
+      "text": "author",
+      "assets": [
+        "part-3.mp3",
+        "photo-8.jpg"
+      ],
+      "criteria": {
+        "scene": "two workers sweeping leaves on a sidewalk",
+        "cues": {
+          "person": "two (people|workers)|man and a woman|workers",
+          "action": "(?:sweep|clean|collect|gather)(?:s|ing)?",
+          "object": "leaves|leaf|sidewalk|pavement",
+          "detail": "broom|vest|tree",
+          "space": "on (a|the) (sidewalk|street|pavement)|outside|near a building|outdoors"
+        }
+      }
+    },
+    "s5q4": {
+      "text": "author",
+      "assets": [
+        "photo-9.jpg"
+      ],
+      "criteria": {
+        "scene": "a man speaking into a microphone at a desk",
+        "cues": {
+          "person": "man|guy|speaker|host",
+          "action": "(?:speak|talk|record|broadcast)(?:s|ing)?",
+          "object": "microphone|mic",
+          "detail": "headphone|computer|monitor|screen",
+          "space": "at (his|a|the) desk|in (a|the) studio|in front of|next to"
+        }
+      }
+    },
+    "s5q5": {
+      "text": "author",
+      "assets": [
+        "survey-5.mp3",
+        "part-5.mp3",
+        "s5q5.mp3"
+      ],
+      "criteria": {
+        "topic": "exercise|workout|play|go|run|walk",
+        "elements": [
+          "운동",
+          "빈도"
+        ]
+      }
+    },
+    "s5q6": {
+      "text": "author",
+      "assets": [
+        "s5q6.mp3"
+      ],
+      "criteria": {
+        "topic": "exercise|worked|played|ran|walked|swam|spent",
+        "elements": [
+          "장소",
+          "소요 시간"
+        ]
+      }
+    },
+    "s5q7": {
+      "text": "author",
+      "assets": [
+        "s5q7.mp3"
+      ],
+      "criteria": {
+        "topic": "exercise|exercising|alone|group|friends|together|myself|others",
+        "elements": [
+          "선택",
+          "이유"
+        ]
+      }
+    },
+    "s5q8": {
+      "text": "author",
+      "assets": [
+        "call-5.mp3",
+        "part-8.mp3",
+        "s5q8.mp3"
+      ],
+      "criteria": {
+        "required": [
+          "October 16",
+          "Hill Park"
+        ]
+      }
+    },
+    "s5q9": {
+      "text": "author",
+      "assets": [
+        "s5q9.mp3"
+      ],
+      "criteria": {
+        "correct": [
+          "10:00 AM",
+          "Clay Workshop"
+        ],
+        "reject": "incorrect time in prompt"
+      }
+    },
+    "s5q10": {
+      "text": "author",
+      "assets": [
+        "s5q10.mp3"
+      ],
+      "criteria": {
+        "paired": [
+          [
+            "2:00 PM",
+            "Dance Show"
+          ],
+          [
+            "5:00 PM",
+            "Jazz Concert"
+          ]
+        ]
+      }
+    },
+    "s5q11": {
+      "text": "author",
+      "assets": [
+        "part-11.mp3",
+        "s5q11.mp3"
+      ],
+      "criteria": {
+        "topic": "employers|employees|workers|time|hours|schedule|flexible|start|work",
+        "elements": [
+          "주장",
+          "이유",
+          "사례"
+        ]
+      }
+    }
+  },
+  "files": {
+    "call-1.mp3": {
+      "source": "audio",
+      "script": "Hello, I am calling about Green Business Forum. Can you help me plan my visit?",
+      "bytes": 54118,
+      "sha256": "20851ebc3565a107f4f94f44baa50c04d67bebae9a2ab862a62468637ef11b2d"
+    },
+    "call-2.mp3": {
+      "source": "audio",
+      "script": "Hello, I am calling about Travel Photography Day. Can you help me plan my visit?",
+      "bytes": 53595,
+      "sha256": "2c03586281310c4d17dda73d22703628c650fbce21fd2fa9373fe2727a3d5395"
+    },
+    "call-3.mp3": {
+      "source": "audio",
+      "script": "Hello, I am calling about Hotel Guest Activities. Can you help me plan my visit?",
+      "bytes": 60387,
+      "sha256": "1f098190a83708a951ae8a7fd52009713dcf5585123f0d215042dbfb81000285"
+    },
+    "call-4.mp3": {
+      "source": "audio",
+      "script": "Hello, I am calling about New Staff Orientation. Can you help me plan my visit?",
+      "bytes": 55946,
+      "sha256": "b87387b795df41ebf2979c1bd9ac11c481afe0908f9ee44df156fa3f64e75b5d"
+    },
+    "call-5.mp3": {
+      "source": "audio",
+      "script": "Hello, I am calling about Community Arts Festival. Can you help me plan my visit?",
+      "bytes": 53334,
+      "sha256": "c29551c489cd2a68c0a4dfc51cd141935e9bbcb0540fd8d2cc557f9a59e9f222"
+    },
+    "part-1.mp3": {
+      "source": "audio",
+      "script": "Read the text on the screen aloud. You have forty-five seconds to prepare and forty-five seconds to read.",
+      "bytes": 64305,
+      "sha256": "3364d827769aed4de9077d83a9508a6b47316ea26bbdc448587497fcda07fa74"
+    },
+    "part-11.mp3": {
+      "source": "audio",
+      "script": "Give your opinion. You have forty-five seconds to prepare and one minute to speak.",
+      "bytes": 47848,
+      "sha256": "832506271c93f34c9c8860a7b7da5b7a06bcf30405c701290a1a8b8850c53271"
+    },
+    "part-3.mp3": {
+      "source": "audio",
+      "script": "Describe the picture in detail. You have forty-five seconds to prepare and thirty seconds to speak.",
+      "bytes": 58820,
+      "sha256": "eebf790de081cf0378ef8d8e35c4db807ccb2a0a57e3a6731f968d457d15e4b3"
+    },
+    "part-5.mp3": {
+      "source": "audio",
+      "script": "Answer three interview questions. After each question, prepare for three seconds. Speak for fifteen seconds each, then thirty seconds for the last question.",
+      "bytes": 104534,
+      "sha256": "22b1a793ede145fc2bc398f22a38686ae41d3b31f16bbf5489cedae66340b473"
+    },
+    "part-8.mp3": {
+      "source": "audio",
+      "script": "Study the information for forty-five seconds. Answer three questions after three seconds of preparation each. Speak for fifteen seconds each, then thirty seconds for the final question. You will hear the final question twice.",
+      "bytes": 138754,
+      "sha256": "9e5c8331118ab6b12fd7452dfbc8d3344f1cf0ae926d85d6d4f2b9c2c6eb745e"
+    },
+    "photo-0.jpg": {
+      "source": "picture",
+      "description": "A woman wearing a green apron arranging a bouquet of yellow flowers at a flower shop, vases on the counter",
+      "bytes": 312200,
+      "sha256": "bf854adb94be3af13c7cf87ba8bbd8fb85bce2bd15ed133301c978bda01cfb28"
+    },
+    "photo-1.jpg": {
+      "source": "picture",
+      "description": "Two adults seated opposite each other playing chess at an outdoor park table, trees in background",
+      "bytes": 266497,
+      "sha256": "d847ca47aba7bb5921046b03dcf1c24a33a3d37d30ee02d9a825becf82305f79"
+    },
+    "photo-2.jpg": {
+      "source": "picture",
+      "description": "A man with glasses repairing the front wheel of a red bicycle in a workshop with tools on wall",
+      "bytes": 261345,
+      "sha256": "f44d973082bb4b327584b31beadbe0c6c13babc8b535726b9f4dc22329dc6fdb"
+    },
+    "photo-3.jpg": {
+      "source": "picture",
+      "description": "Three adult office workers in a meeting, one standing and pointing at a whiteboard, two seated at table with a laptop",
+      "bytes": 161554,
+      "sha256": "edf0994d1a1e819e40a64a44b5d8b149757697722f31b475ff5888a586f4ef47"
+    },
+    "photo-4.jpg": {
+      "source": "picture",
+      "description": "A woman carrying a brown cardboard box between shelves in a warehouse",
+      "bytes": 188938,
+      "sha256": "dd6b286862aa25b6aef3a9da348729b4b685239ed899d3184ce6b69892f23a67"
+    },
+    "photo-5.jpg": {
+      "source": "picture",
+      "description": "Two adult men paddling a yellow canoe on a lake with trees behind",
+      "bytes": 243463,
+      "sha256": "2a8fea504952cecf4e3da5f35aeb83542a49b738e8bf111c50a63ad691b3b891"
+    },
+    "photo-6.jpg": {
+      "source": "picture",
+      "description": "A male baker wearing white removing a tray of fresh bread from an oven in a bakery",
+      "bytes": 184837,
+      "sha256": "e6ec466bf2dfb11070e6f6ecf72e2a1b93369941e1156ff907ac03a4454c4ec4"
+    },
+    "photo-7.jpg": {
+      "source": "picture",
+      "description": "A woman in a blue shirt walking a brown dog on a leash on a sandy beach with ocean behind her",
+      "bytes": 172825,
+      "sha256": "2344b14cbd0f8c3ad6af20620245d135ac158c6dc7d5f52c468997851c06a411"
+    },
+    "photo-8.jpg": {
+      "source": "picture",
+      "description": "Two adults in orange safety vests sweeping fallen leaves with brooms on a sidewalk, city buildings behind",
+      "bytes": 348981,
+      "sha256": "5e14bc2b78e83d1359e95345004e3a98a1e667165015dcc7678a876d484e3962"
+    },
+    "photo-9.jpg": {
+      "source": "picture",
+      "description": "A man wearing headphones seated at a desk speaking into a microphone in a recording studio, a computer monitor on desk",
+      "bytes": 182294,
+      "sha256": "82b6a861b30626d815c65f7e44b8d678d3e986b5517772c0754d0869d6db9ac2"
+    },
+    "s1q10.mp3": {
+      "source": "audio",
+      "script": "Which two business sessions can I attend after lunch, and what time does each one start?",
+      "bytes": 55685,
+      "sha256": "7066145712283efa09dc25265c3b5f78fafa02023b49eb74c8c8dbf6603f5cd7"
+    },
+    "s1q11.mp3": {
+      "source": "audio",
+      "script": "Should cities spend more money on public parks than on parking facilities? Support your opinion with reasons and an example.",
+      "bytes": 76844,
+      "sha256": "9930b529e69823cff1fe90f285293df0ffb84f89d84135c137e20b0a015720e0"
+    },
+    "s1q5.mp3": {
+      "source": "audio",
+      "script": "How do you usually get to work or school, and how long does it take?",
+      "bytes": 39750,
+      "sha256": "e0080383d1008b5fa90f7cfc937434dd42e4328e39711052556a44223640cde8"
+    },
+    "s1q6.mp3": {
+      "source": "audio",
+      "script": "When did you last take a bus, and where did you go?",
+      "bytes": 29562,
+      "sha256": "42360116a912017d23cbb3900845ae13ee7dc7520d67d9193fd100d5ee300127"
+    },
+    "s1q7.mp3": {
+      "source": "audio",
+      "script": "Would you prefer cheaper fares or more frequent trains? Explain your choice.",
+      "bytes": 49154,
+      "sha256": "d3e515da5c12ea059be0a64e1ca958dd977350bd19597268b032b9018986656d"
+    },
+    "s1q8.mp3": {
+      "source": "audio",
+      "script": "On what date and at which venue will Green Business Forum take place?",
+      "bytes": 41056,
+      "sha256": "207ac71076de204dc5762bb0fb849c29de77cbede65a72fb3d72258e7b0a53c5"
+    },
+    "s1q9.mp3": {
+      "source": "audio",
+      "script": "I heard that Solar Power starts at 11 AM. Is that correct? Please confirm the start time.",
+      "bytes": 61693,
+      "sha256": "0d6e7d0a64e44fdfcd71f89d05fbe93ba5120d12e56de1a741bd128fa0c97b12"
+    },
+    "s2q10.mp3": {
+      "source": "audio",
+      "script": "I can only attend in the afternoon. What are the photography topics and their starting times?",
+      "bytes": 52550,
+      "sha256": "cdeb8ebc85463469a832852154d159a0b9de0d90f27a5b66bb4793a0a4d7c84b"
+    },
+    "s2q11.mp3": {
+      "source": "audio",
+      "script": "Is it better to learn a new job by watching a colleague or by taking a class? Give reasons and an example.",
+      "bytes": 76060,
+      "sha256": "8a159bd11a41f2df395bb23737daf2cd05cc89b5fa8694f61f01040a00c4c274"
+    },
+    "s2q5.mp3": {
+      "source": "audio",
+      "script": "How often do you cook, and what do you usually make?",
+      "bytes": 32436,
+      "sha256": "a6990c9f1586bf97870ec1bfdb1bdcd63347f727915c0db315f1ce0d6dc10e26"
+    },
+    "s2q6.mp3": {
+      "source": "audio",
+      "script": "Who taught you to cook, and when did you start?",
+      "bytes": 28518,
+      "sha256": "8b9e6692f3f2a6d3f012b97659c6ff096f58c3c1bfbd9b4b9c0298f48cb8879e"
+    },
+    "s2q7.mp3": {
+      "source": "audio",
+      "script": "Do you prefer following a recipe or creating your own dish? Why?",
+      "bytes": 41056,
+      "sha256": "1249214c0d96f7b2707774205580d22418bd9c18731f4a92174e5b93946856f5"
+    },
+    "s2q8.mp3": {
+      "source": "audio",
+      "script": "On what date and at which venue will Travel Photography Day take place?",
+      "bytes": 47064,
+      "sha256": "c53ce15b07ad64a33de713f8cc9f1422cb41465e7d933b942298ff8b4daa80d4"
+    },
+    "s2q9.mp3": {
+      "source": "audio",
+      "script": "I heard that Portrait Lighting starts at 9 AM. Is that correct? Please confirm the start time.",
+      "bytes": 61432,
+      "sha256": "32c4cd18ec2bbc8cc9af00d6ecc366bb5c4072a98fc43aa61c80a406599b9261"
+    },
+    "s3q10.mp3": {
+      "source": "audio",
+      "script": "I want to reserve both afternoon activities at the hotel. What are they, and when do they begin?",
+      "bytes": 62477,
+      "sha256": "31d710727d5be5d581ebbe601a972a626571ed03fb887abae71031d5d5ddb200"
+    },
+    "s3q11.mp3": {
+      "source": "audio",
+      "script": "Do you agree that students should put away their phones during lunch breaks? Give reasons and an example.",
+      "bytes": 70052,
+      "sha256": "ce30bf03e159acfdb4054c8f2f4466737df99116031296b18de6dcd6581d8a1f"
+    },
+    "s3q5.mp3": {
+      "source": "audio",
+      "script": "How often do you attend online meetings, and which device do you use?",
+      "bytes": 43146,
+      "sha256": "6cdc8693ef459f42abe486e431d31c31c5277b24a6a8da95a87b7dfa93e805da"
+    },
+    "s3q6.mp3": {
+      "source": "audio",
+      "script": "How long was your last video call, and who was it with?",
+      "bytes": 32175,
+      "sha256": "0431cc2d9648310cb6aa9e359862b30573d3318d024a9949139c66f6cde92020"
+    },
+    "s3q7.mp3": {
+      "source": "audio",
+      "script": "Would you rather keep your camera on or off in a group meeting? Give a reason.",
+      "bytes": 37922,
+      "sha256": "59b55ac840e708f33efa67f206b15c7ca720e452afda70f34763455aa8401e7f"
+    },
+    "s3q8.mp3": {
+      "source": "audio",
+      "script": "On what date and at which venue will Hotel Guest Activities take place?",
+      "bytes": 44975,
+      "sha256": "0013be6a55f99740cf94f41a2bfb4f968b3bf97f523359ae47f439a1f29e5350"
+    },
+    "s3q9.mp3": {
+      "source": "audio",
+      "script": "I heard that Garden Tour starts at 10 AM. Is that correct? Please confirm the start time.",
+      "bytes": 58297,
+      "sha256": "b6b4ba9bfdd1d729b04c37343e2ef0f62ba104555efa7a12724ce9f480ff948e"
+    },
+    "s4q10.mp3": {
+      "source": "audio",
+      "script": "I will miss the morning orientation. Could you list the afternoon events with their start times?",
+      "bytes": 54640,
+      "sha256": "b020e1f3cd8e27d638df21e45a455ccbf66f0a2e3fcd7aa640bb37ca199028db"
+    },
+    "s4q11.mp3": {
+      "source": "audio",
+      "script": "When buying furniture, is durability more important than appearance? Explain your view with reasons and an example.",
+      "bytes": 82069,
+      "sha256": "40e0831c67722147470a5f1e6d462b7e7ea1325cc58f081375a1a7ad40a64b49"
+    },
+    "s4q5.mp3": {
+      "source": "audio",
+      "script": "What kind of books do you enjoy, and how often do you read them?",
+      "bytes": 37399,
+      "sha256": "d88a53cbfd84b0cf246e6d020d5928e1b6f24918547b7a16ea9030d32972a376"
+    },
+    "s4q6.mp3": {
+      "source": "audio",
+      "script": "Where do you usually read, and what time of day do you read there?",
+      "bytes": 35309,
+      "sha256": "b0bf75f7f034f244b30ed6b6d29e1661ed84a7951d6289208d3395fc19432ca5"
+    },
+    "s4q7.mp3": {
+      "source": "audio",
+      "script": "Would you choose a printed book or an electronic book for a long trip? Explain why.",
+      "bytes": 52811,
+      "sha256": "6e3ebbf6fb939bab33368551991e98615adf19f862d6782f8c7695d486831538"
+    },
+    "s4q8.mp3": {
+      "source": "audio",
+      "script": "On what date and at which venue will New Staff Orientation take place?",
+      "bytes": 45236,
+      "sha256": "32d0d90eca3ab56bb0623657ad67d7eba87021eb5d7a3164a06a5bcc90c924c4"
+    },
+    "s4q9.mp3": {
+      "source": "audio",
+      "script": "I heard that Safety Training starts at 8 AM. Is that correct? Please confirm the start time.",
+      "bytes": 66134,
+      "sha256": "2d837aa0fd43b8b6daef336a4e69fc5677f7b783fdc0e61783de861de1617c08"
+    },
+    "s5q10.mp3": {
+      "source": "audio",
+      "script": "What performances are scheduled for the afternoon, and when does each performance start?",
+      "bytes": 53073,
+      "sha256": "8614641983eb00053d694890422f173c26ac1451f6b22363da2f0384d8bcfc6b"
+    },
+    "s5q11.mp3": {
+      "source": "audio",
+      "script": "Should employers allow workers to choose when to start their workday? Give reasons and a specific example.",
+      "bytes": 70313,
+      "sha256": "d2558ca5ea55ebf8a3dd28ae1def97051a9cd3f38a75790b844e5e0677ec357b"
+    },
+    "s5q5.mp3": {
+      "source": "audio",
+      "script": "What type of exercise do you do, and how often do you do it?",
+      "bytes": 39750,
+      "sha256": "a4f1fb34c6d94366c571ace041fe6ff7ff961084ac53053b840b3deee5638a6c"
+    },
+    "s5q6.mp3": {
+      "source": "audio",
+      "script": "Where did you last exercise, and how much time did you spend there?",
+      "bytes": 37922,
+      "sha256": "464d326c2ef704186aeaf4d3d6ffd7c4c05bafe3ade3b12a0ff89b58adaf6638"
+    },
+    "s5q7.mp3": {
+      "source": "audio",
+      "script": "Do you prefer exercising alone or with a group? Please explain.",
+      "bytes": 39228,
+      "sha256": "482ca530d8ef4088f518ebb04aa63363f4805e0e282306afaec9cc6255e5af91"
+    },
+    "s5q8.mp3": {
+      "source": "audio",
+      "script": "On what date and at which venue will Community Arts Festival take place?",
+      "bytes": 50983,
+      "sha256": "2c41cce9f435ff06ba8286b83420cc63606df30792952a40e77be28259163fe9"
+    },
+    "s5q9.mp3": {
+      "source": "audio",
+      "script": "I heard that Clay Workshop starts at 11 AM. Is that correct? Please confirm the start time.",
+      "bytes": 66656,
+      "sha256": "f31ea30adb1c9b41cbcc77c9d940b3fe3ec195199e15dc10f224e1a400c2fcd6"
+    },
+    "survey-1.mp3": {
+      "source": "audio",
+      "script": "A city planner is interviewing you about transportation.",
+      "bytes": 36877,
+      "sha256": "898e522b241a16fd11aba56daa773f39fe4bfdbdcdf7b51952d2f8cc1a151b50"
+    },
+    "survey-2.mp3": {
+      "source": "audio",
+      "script": "A magazine is surveying readers about cooking at home.",
+      "bytes": 34003,
+      "sha256": "98384d0c8789e1a372c14afe101bdcc6f13834c45d6fbc7839b0465886930457"
+    },
+    "survey-3.mp3": {
+      "source": "audio",
+      "script": "A software company wants to learn about your online meetings.",
+      "bytes": 37660,
+      "sha256": "b2e01d142c39065915e7153b322e555eac087e18f03d454947f945aad1ee8668"
+    },
+    "survey-4.mp3": {
+      "source": "audio",
+      "script": "A bookstore is conducting a short survey about reading habits.",
+      "bytes": 40534,
+      "sha256": "9acb22e0e5cb4cbfa69754b650ba3523f63e4d45f115306fa479818b795f4524"
+    },
+    "survey-5.mp3": {
+      "source": "audio",
+      "script": "A fitness club is asking about exercise in your area.",
+      "bytes": 36354,
+      "sha256": "d8f467cfb4452d2e9fac15c4372adcc97e5cd271597073595cbf23eea163aa52"
+    }
+  }
+}

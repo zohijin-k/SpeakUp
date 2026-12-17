@@ -1,0 +1,452 @@
+import '../theme';
+import { getActiveUser } from '../app-api';
+import { formatClock } from '../clock';
+import { review } from '../english-review';
+import { asset, Session, type Stage } from './engine';
+import {
+  graded,
+  labels,
+  audio,
+  list,
+  annotate,
+  type Question,
+  type Take,
+  type Run,
+  type Kind,
+} from './store';
+import { feedback, growth, summary } from './progress';
+
+const byId = (id: string) => document.getElementById(id)!;
+const head = byId('head'),
+  surface = byId('surface'),
+  data = byId('data'),
+  controls = byId('controls'),
+  msg = byId('message');
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  e.className = cls;
+  return e;
+}
+function button(label: string, click: () => void, primary = false) {
+  const b = el('button', label, primary ? 'btn btn-primary' : 'btn');
+  b.onclick = click;
+  return b;
+}
+function tabs(names: string[], current: number, open: (i: number) => void) {
+  const group = el('div', '', 'switches');
+  names.forEach((name, i) => {
+    const b = button(name, () => open(i));
+    b.setAttribute('aria-pressed', String(i === current));
+    group.append(b);
+  });
+  return group;
+}
+function select(name: string, names: string[], idx: number, choose: (i: number) => void) {
+  const box = el('select');
+  box.setAttribute('aria-label', name);
+  names.forEach((n) => box.add(new Option(n)));
+  box.selectedIndex = idx;
+  box.onchange = () => choose(box.selectedIndex);
+  return box;
+}
+const kinds = Object.keys(labels) as Kind[];
+let bank: Question[] = [],
+  runs: Run[] = [],
+  q: Question,
+  number = 1,
+  timed = true;
+const question = (id: string) => bank.find((x) => x.id === id)!;
+const pool = () => bank.filter((x) => x.kind === q.kind);
+const all = () => runs.flatMap((r) => r.takes);
+const title = (item: Question) => item.set + '회 · ' + item.number + '번';
+const preview = new Audio();
+let urls: string[] = [];
+function reset(view: string) {
+  document.body.dataset.state = view;
+  preview.pause();
+  surface.querySelectorAll('audio').forEach((a) => a.pause());
+  urls.forEach((u) => URL.revokeObjectURL(u));
+  urls = [];
+  head.replaceChildren();
+  controls.replaceChildren();
+  msg.textContent = '';
+  data.replaceChildren();
+  data.scrollTop = 0;
+  data.className = '';
+  surface.replaceChildren(data);
+}
+function listen(src: string) {
+  preview.src = asset(src);
+  preview.play().catch(() => {
+    msg.textContent = '음원을 재생할 수 없습니다.';
+  });
+}
+function material(item: Question, stage?: Stage, mock = false) {
+  data.replaceChildren();
+  data.className = 'material';
+  if (stage === 'direction') {
+    data.append(el('h1', labels[item.kind]), el('p', '안내를 들으세요.'));
+    return;
+  }
+  if (item.image) {
+    const img = el('img');
+    img.src = asset(item.image);
+    img.alt = '묘사할 사진';
+    data.classList.add('photo');
+    data.append(el('p', item.prompt), img);
+    return;
+  }
+  if (item.sheet) {
+    const { title, date, venue, rows } = item.sheet;
+    const table = el('table');
+    for (const [time, event] of rows) {
+      const row = table.insertRow();
+      row.append(el('th', time), el('td', event));
+    }
+    data.append(el('h1', title), el('p', date + ' · ' + venue), table);
+    if (mock || stage === 'preview' || stage === 'intro') return;
+  }
+  if (item.context && !item.sheet) data.append(el('p', item.context, 'muted'));
+  if (stage !== 'intro') data.append(el('p', item.prompt, 'prompt'));
+}
+function menu(mode = 0, filter = 0) {
+  reset('setup');
+  head.append(tabs(['집중 연습', '모의고사', '기록·복습'], mode, (i) => menu(i)));
+  const bar = el('div', '', 'options');
+  surface.prepend(bar);
+  if (mode === 0) {
+    const group = pool();
+    bar.append(
+      select('유형', Object.values(labels), kinds.indexOf(q.kind), (i) => {
+        q = bank.find((x) => x.kind === kinds[i])!;
+        menu();
+      }),
+      select('문항', group.map(title), group.indexOf(q), (i) => {
+        q = group[i];
+        menu();
+      }),
+    );
+    const toggle = el('label'),
+      box = el('input');
+    box.type = 'checkbox';
+    box.checked = timed;
+    box.onchange = () => {
+      timed = box.checked;
+      menu();
+    };
+    toggle.append(box, '시간 제한');
+    bar.append(toggle);
+    material(q);
+    msg.textContent = timed
+      ? (q.sheet ? '자료 45초 · ' : '') + '준비 ' + q.prepare + '초 · 답변 ' + q.seconds + '초'
+      : '바로 녹음 · 최대 10분';
+    if (q.audio) controls.append(button('질문 듣기', () => listen(q.audio!)));
+    controls.append(button(timed ? '연습 시작' : '녹음 시작', () => start([q], false), true));
+  } else if (mode === 1) {
+    bar.append(
+      select(
+        '모의고사 회차',
+        [1, 2, 3, 4, 5].map((n) => '실전 모의고사 ' + n + '회'),
+        number - 1,
+        (i) => {
+          number = i + 1;
+          menu(1);
+        },
+      ),
+    );
+    const items = bank.filter((x) => x.set === number);
+    data.append(el('h1', '11문항 · 약 12분 + 분석'));
+    const table = el('table');
+    for (const kind of kinds) {
+      const group = items.filter((item) => item.kind === kind);
+      const row = table.insertRow();
+      row.append(
+        el('th', group.map((x) => x.number).join(' · ')),
+        el('td', labels[kind]),
+        el('td', group.map((x) => x.seconds + '초').join(' / ')),
+      );
+    }
+    data.append(
+      table,
+      el(
+        'p',
+        '안내와 질문을 듣고 녹음 표시가 켜지면 답하세요. 8~10번은 자료만 표시됩니다. 화면을 벗어나거나 새로고침하면 응시가 중단됩니다.',
+      ),
+    );
+    msg.textContent = '이 브라우저에 문항별로 저장합니다.';
+    controls.append(button('응시 시작', () => start(items, true), true));
+  } else {
+    bar.append(tabs(['전체 기록', '복습 필요', '성장 분석'], filter, (i) => menu(2, i)));
+    if (filter === 2) growth(data, runs, question);
+    else
+      for (const run of runs) {
+        const prefix =
+          run.mode === 'mock'
+            ? '모의고사 ' + question(run.questions[0]).set + '회'
+            : '집중 연습 ' + title(question(run.questions[0]));
+        const entry = (text: string, i: number) => {
+          const b = button('', () => show(run, i));
+          b.classList.add('entry');
+          b.append(el('strong', text), el('span', new Date(run.created).toLocaleString('ko-KR'), 'muted'));
+          data.append(b);
+        };
+        if (!filter)
+          entry(
+            prefix +
+              ' · ' +
+              (run.complete ? '완료' : '중단') +
+              ' ' +
+              run.takes.length +
+              '/' +
+              run.questions.length,
+            0,
+          );
+        else
+          run.takes.forEach((t, i) => {
+            const task = t.result?.task;
+            if (!task?.coverage || task.grammar.length)
+              entry(
+                title(question(t.question)) +
+                  ' · ' +
+                  labels[question(t.question).kind] +
+                  ' · ' +
+                  (!task
+                    ? '미분석'
+                    : task.grammar.length
+                      ? '문법'
+                      : task.coverage === null
+                        ? '전사 확인'
+                        : '내용 확인'),
+                i,
+              );
+          });
+      }
+    if (!data.childElementCount) data.append(el('p', '표시할 기록이 없습니다.'));
+    msg.textContent = '현재 브라우저 · 내 계정';
+    controls.append(button('집중 연습', () => menu(), true));
+  }
+}
+const stages = {
+  direction: '안내',
+  intro: '상황',
+  preview: '자료 확인',
+  listen: '질문',
+  prepare: '준비',
+  answer: '녹음 중',
+  saving: '저장 중',
+};
+async function start(items: Question[], mock: boolean) {
+  reset('loading');
+  msg.textContent = '자료와 마이크를 준비하고 있습니다.';
+  const name = el('strong'),
+    clock = el('time'),
+    status = el('span');
+  head.append(name, status, clock);
+  let last = '';
+  const session = new Session(items, mock, timed, (item, stage, seconds, play) => {
+    clock.textContent = formatClock(seconds);
+    if (last === item.id + stage + play) return;
+    last = item.id + stage + play;
+    document.body.dataset.state = stage;
+    name.textContent = title(item);
+    status.textContent = stages[stage] + (play ? ' ' + play + '/' + item.plays : '');
+    msg.textContent =
+      labels[item.kind] + ' · ' + (mock || timed ? '답변 ' + item.seconds + '초' : '최대 10분');
+    if (!mock) stop.textContent = stage === 'answer' ? '녹음 종료' : '중단';
+    stop.disabled = stage === 'saving';
+    if (stage !== 'saving') material(item, stage, mock);
+  });
+  const stop = button(mock ? '응시 중단' : '중단', () => {
+    stop.disabled = true;
+    session.stop();
+  });
+  controls.append(stop);
+  const run = await session.execute();
+  runs.unshift(run);
+  if (run.complete) await evaluate(run);
+  else show(run, 0);
+}
+let busy = false;
+async function evaluate(run: Run) {
+  if (busy) return;
+  busy = true;
+  const pending = run.takes.filter((t) => !t.result);
+  for (const [index, take] of pending.entries()) {
+    reset('analysis');
+    head.append(el('strong', '녹음 저장 완료'));
+    data.append(
+      el('h1', '답변 분석 중 · ' + (index + 1) + ' / ' + pending.length),
+      el('p', '분석이 끝나기 전에 나가도 기록에서 이어갈 수 있습니다.'),
+    );
+    msg.textContent = title(question(take.question));
+    const controller = new AbortController();
+    controls.append(button('나중에 분석', () => controller.abort()));
+    const timeout = window.setTimeout(() => controller.abort(), 120000);
+    try {
+      const form = new FormData();
+      form.set('question', take.question);
+      form.set('owner', getActiveUser()!.id);
+      form.set('audio', await audio(take.id), 'answer.webm');
+      const res = await fetch('/api/english', { method: 'POST', body: form, signal: controller.signal });
+      if (!res.ok) throw Error();
+      const result = graded.parse(await res.json());
+      await annotate(run, take, { result });
+    } catch {
+      break;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  busy = false;
+  show(run, 0);
+}
+async function player(take: Take, container: HTMLElement) {
+  const a = el('audio');
+  a.controls = true;
+  a.preload = 'metadata';
+  a.setAttribute('aria-label', '내 답변 듣기');
+  a.onplay = () =>
+    surface.querySelectorAll('audio').forEach((other) => {
+      if (other !== a) other.pause();
+    });
+  container.append(a);
+  try {
+    const blob = await audio(take.id);
+    if (!a.isConnected) return;
+    if (!blob) throw Error();
+    a.src = URL.createObjectURL(blob);
+    urls.push(a.src);
+  } catch {
+    a.replaceWith(el('p', '저장된 녹음을 열지 못했습니다.'));
+  }
+}
+function confirmTranscript(run: Run, index: number) {
+  const take = run.takes[index];
+  reset('confirm');
+  head.append(el('strong', title(q) + ' · 전사 확인'));
+  data.append(el('p', '녹음을 듣고 실제로 말한 내용만 입력하세요. 자동 전사는 그대로 보관합니다.'));
+  const input = el('textarea');
+  input.setAttribute('aria-label', '확인한 전사');
+  input.lang = 'en';
+  input.maxLength = 6000;
+  input.value = take.confirmed?.text ?? take.result!.text;
+  data.append(input);
+  void player(take, surface);
+  const cancel = button('취소', () => show(run, index, 1));
+  const submit = button(
+    '확인 후 분석',
+    async () => {
+      const text = input.value.trim();
+      if (!/[a-z]/i.test(text) || text.length > 6000) {
+        msg.textContent = '영어 답변을 6,000자 이내로 입력하세요.';
+        return;
+      }
+      submit.disabled = cancel.disabled = input.disabled = true;
+      const form = new FormData();
+      form.set('question', take.question);
+      form.set('text', text);
+      form.set('owner', getActiveUser()!.id);
+      try {
+        const res = await fetch('/api/toeic/review', {
+          method: 'POST',
+          body: form,
+          signal: AbortSignal.timeout(15000),
+        });
+        if (!res.ok) throw Error();
+        const task = graded.shape.task.parse(await res.json());
+        await annotate(run, take, { confirmed: { text, task } });
+        show(run, index);
+      } catch {
+        msg.textContent = '저장하지 못했습니다. 연결 상태와 저장 공간을 확인하세요.';
+        submit.disabled = cancel.disabled = input.disabled = false;
+      }
+    },
+    true,
+  );
+  controls.append(cancel, submit);
+}
+function show(run: Run, index: number, tab = 0) {
+  reset('result');
+  const take = run.takes[index];
+  head.append(
+    button('기록', () => menu(2)),
+    el('strong', run.complete ? '완료' : '중단'),
+  );
+  if (take)
+    head.append(
+      select(
+        '답변',
+        run.takes.map((t) => title(question(t.question))),
+        index,
+        (i) => show(run, i),
+      ),
+    );
+  if (!run.complete) data.append(el('p', run.reason));
+  if (!take) {
+    controls.append(button('돌아가기', () => menu(run.mode === 'mock' ? 1 : 0), true));
+    return;
+  }
+  q = question(take.question);
+  msg.textContent = labels[q.kind] + ' · ' + (take.elapsed / 1000).toFixed(1) + '초 / ' + q.seconds + '초';
+  surface.prepend(tabs(['피드백', '전사', '측정', '비교', '문제'], tab, (i) => show(run, index, i)));
+  if (tab === 4) {
+    material(q);
+    if (q.audio) surface.append(button('질문 듣기', () => listen(q.audio!)));
+  } else if (tab === 3) {
+    const takes = all().filter((t) => t.question === take.question);
+    for (const [i, t] of [takes.at(-1)!, takes[0]].entries()) {
+      if (i && takes.length === 1) {
+        data.append(el('p', '한 번 더 답하면 최근 시도와 비교할 수 있습니다.'));
+        break;
+      }
+      data.append(el('h2', i ? '최근 시도' : '첫 시도'));
+      void player(t, data);
+      data.append(el('p', summary(t)), el('p', t.result?.text || '전사 없음'));
+    }
+  } else {
+    void player(take, surface);
+    if (!take.result)
+      data.append(el('p', '아직 분석하지 못한 녹음입니다. 로컬 서버를 확인한 뒤 분석을 이어가세요.'));
+    else if (tab === 0) {
+      if (take.result.task.status !== 'checked' && !take.confirmed)
+        data.append(button('녹음과 전사 확인', () => confirmTranscript(run, index)));
+      feedback(data, take.result, q, take.confirmed);
+    } else {
+      review(take.result, tab === 1 ? 'text' : 'signals');
+      if (tab === 1) data.prepend(button('전사 확인·수정', () => confirmTranscript(run, index)));
+    }
+  }
+  if (run.takes.some((t) => !t.result)) controls.append(button('분석 계속', () => evaluate(run)));
+  if (run.takes.length > 1)
+    controls.append(button('다음 답변', () => show(run, (index + 1) % run.takes.length)));
+  else
+    controls.append(
+      button('다음 문제', () => {
+        const group = pool();
+        q = group[(group.indexOf(q) + 1) % group.length];
+        menu();
+      }),
+    );
+  controls.append(
+    button(
+      '다시 연습',
+      () => {
+        timed = run.timed;
+        menu();
+      },
+      true,
+    ),
+  );
+}
+try {
+  const response = await fetch('/api/toeic');
+  if (!response.ok) throw Error();
+  bank = await response.json();
+  runs = await list();
+  q = bank[0];
+  menu(location.hash === '#history' ? 2 : 0);
+} catch {
+  data.textContent = '문제 또는 기록을 열 수 없습니다. 브라우저 저장 권한과 서버 연결을 확인하세요.';
+  controls.append(button('다시 연결', () => location.reload()));
+}

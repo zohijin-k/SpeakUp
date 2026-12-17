@@ -1,0 +1,55 @@
+test_correction (__main__.Tests.test_correction) ... ok
+test_grounding (__main__.Tests.test_grounding) ... ok
+test_measurement (__main__.Tests.test_measurement) ... ok
+test_partial_and_untrusted (__main__.Tests.test_partial_and_untrusted) ... ok
+test_signals (__main__.Tests.test_signals) ... <repo>/.venv/lib/python3.11/site-packages/audioread/rawread.py:16: DeprecationWarning: 'aifc' is deprecated and slated for removal in Python 3.13
+  import aifc
+<repo>/.venv/lib/python3.11/site-packages/audioread/rawread.py:17: DeprecationWarning: 'audioop' is deprecated and slated for removal in Python 3.13
+  import audioop
+<repo>/.venv/lib/python3.11/site-packages/audioread/rawread.py:19: DeprecationWarning: 'sunau' is deprecated and slated for removal in Python 3.13
+  import sunau
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.746s
+
+OK
+PASS Phase 3 engine
+PASS signed in only, owner mismatch, unknown question and paid STT blocked
+PASS model failure retains observations, signed retry, tamper and account rejection, STT calls = 1
+PASS Phase 3 retry
+evidence={'intent': 'pace', 'follow_up': True, 'windows': 1, 'seconds': 9.0, 'words': 32, 'wpm': 213.3, 'band': '빠름'} message='최근 발화 9.0초에 32어절로 평균 분당 213.3어절입니다. 앱의 권장 범위는 분당 110~170어절이며 평균 속도 판정은 빠름입니다. 의미 단위로 끊어 말해 보세요. 오늘은 / 제가 좋아하는 장소를 / 소개하겠습니다.' tone='nudge'
+PASS placeholder rejected and example validated
+PASS Phase 3 followup
+{ total: 300, failures: 0, errors: [] }
+PASS OPIc manual stop, independent evaluation
+PASS Phase 2 boundaries
+PASS comparison gated by mode and available axes [
+PASS attempt mode locked on server
+PASS stop paused, quota retry reuses avatar; missing or swapped mic fails closed
+PASS analysis 503 -> resume 410 -> mic only retry b1dc38bec35140816dc39347c5b5e4fdea3193b8d07b0e7e4e01bf3b005c0929
+PASS Phase 2 static
+PASS voice live Whisper + manual Agent
+PASS build voice [ 'mic', 'mic' ]
+PASS build camera [ 'camera+mic', 'mic' ]
+PASS build avatar [ 'avatar+mic', 'mic', 'mic' ]
+PASS Phase 2 failures
+PASS denyCamera camera 카메라 또는 마이크 권한이 거부됐어요. 사이트 설정에서 권한을 확인해 주세요.
+PASS denyCamera avatar 카메라 또는 마이크 권한이 거부됐어요. 사이트 설정에서 권한을 확인해 주세요.
+PASS denyMic voice 마이크 권한이 거부됐어요. 사이트 설정에서 권한을 확인해 주세요.
+PASS vrm avatar 초기화 실패 · 아바타 모델을 불러오지 못했습니다.
+PASS model retry
+PASS model avatar 초기화 실패 · MediaPipe 추적 모델을 불러오지 못했습니다.
+PASS lost avatar 초기화 실패 · 얼굴을 추적하지 못했습니다. 조명과 위치를 확인해 주세요.
+PASS explicit voice choice
+PASS render avatar 아바타 렌더링이 중단됐습니다.
+PASS encoder avatar test encoder failure
+PASS async avatar 기록 중 오류가 발생했습니다.
+PASS disconnect avatar 장치 연결이 끊겼습니다.
+PASS disconnect voice 장치 연결이 끊겼습니다.
+PASS disconnect camera 장치 연결이 끊겼습니다.
+PASS leave voice [ [ 'audio', 'ended' ] ]
+PASS logout avatar [ [ 'audio', 'ended' ], [ 'video', 'ended' ], [ 'video', 'ended' ] ]
+PASS isolated voice
+PASS isolated avatar
+PASS isolated camera

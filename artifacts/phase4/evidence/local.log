@@ -1,0 +1,60 @@
+2026-12-18 05:00:39.928 Python[16144:9078697] 2026-12-18 05:00:39.928455 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+[STT] loading base device=cpu compute_type=int8
+[2026-12-18 05:00:40.871] [ctranslate2] [thread 9078697] [warning] Tip: experimental MPS backend is available and often 2x+ faster than CPU on Apple Silicon (varies by workload and hardware). Try device="mps".
+[STT] loaded in 0.4s
+s1q1 checked True
+s1q2 checked True
+s1q3 checked True
+s1q4 withheld None
+s1q5 checked True
+s1q6 checked True
+s1q7 withheld None
+s1q8 withheld None
+s1q9 withheld None
+s1q10 partial None
+s1q11 partial None
+s2q1 partial None
+s2q2 checked True
+s2q3 withheld None
+s2q4 checked True
+s2q5 checked True
+s2q6 withheld None
+s2q7 checked True
+s2q8 withheld None
+s2q9 withheld None
+s2q10 checked False
+s2q11 checked True
+s3q1 partial None
+s3q2 checked True
+s3q3 checked True
+s3q4 withheld None
+s3q5 checked True
+s3q6 withheld None
+s3q7 checked True
+s3q8 checked True
+s3q9 withheld None
+s3q10 withheld None
+s3q11 checked True
+s4q1 partial None
+s4q2 partial None
+s4q3 withheld None
+s4q4 partial None
+s4q5 checked True
+s4q6 checked True
+s4q7 withheld None
+s4q8 checked True
+s4q9 withheld None
+s4q10 partial None
+s4q11 checked True
+s5q1 partial None
+s5q2 checked True
+s5q3 withheld None
+s5q4 checked True
+s5q5 checked True
+s5q6 checked True
+s5q7 checked True
+s5q8 checked True
+s5q9 withheld None
+s5q10 withheld None
+s5q11 checked True
+PASS 55 synthetic recordings via local STT and production handler. No claim of human grading accuracy.

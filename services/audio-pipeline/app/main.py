@@ -11,6 +11,7 @@ aggregator /session/end body.
 
 import asyncio
 import os
+import re
 import secrets
 import subprocess
 import tempfile
@@ -47,6 +48,7 @@ from fastapi import (
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 import english
+import toeic
 from prosody import analyze_prosody
 from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
@@ -412,6 +414,23 @@ def _to_stt_segments(whisper_segments: list) -> list[dict]:
     return out
 
 
+@app.get("/api/toeic")
+def toeic_catalog():
+    return list(toeic.BANK.values())
+
+
+@app.post("/api/toeic/review")
+def toeic_review(request: Request, owner: str = Form(...), question: str = Form(...),
+                 text: str = Form(..., max_length=6000)):
+    """Learner-confirmed transcript only. No acoustic claims, LLM or STT retry."""
+    if owner != str(request.state.uid):
+        raise HTTPException(403, "account changed")
+    if question not in toeic.BANK or not re.search("[a-zA-Z]", text):
+        raise HTTPException(422, "invalid prompt or transcript")
+    text = text.strip()
+    return toeic.assess(question, text, text, {}, [])
+
+
 @app.get("/api/english")
 def english_catalog():
     return english.catalog()
@@ -422,7 +441,7 @@ def english_answer(request: Request, question: str = Form(...), owner: str = For
                    audio: UploadFile = File(...)):
     if owner != str(request.state.uid):
         raise HTTPException(403, "account changed")
-    if question not in english.QUESTIONS:
+    if question not in english.QUESTIONS and question not in toeic.BANK:
         raise HTTPException(422, "unknown prompt")
     if stt.provider != "local":
         raise HTTPException(503, "local Whisper required")
@@ -443,7 +462,7 @@ def english_answer(request: Request, question: str = Form(...), owner: str = For
             raise HTTPException(413, "answer too long")
         metrics = english.acoustic(str(wav))
         result = stt.transcribe(str(wav), language="en")
-        return english.evaluate(question, result, metrics, owner)
+        return english.evaluate(question, result, metrics, owner, task=toeic.assess if question in toeic.BANK else None)
 
 
 @app.post("/api/english/retry")

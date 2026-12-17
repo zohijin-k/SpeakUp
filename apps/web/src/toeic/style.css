@@ -1,0 +1,253 @@
+#toeic {
+  max-width: 1160px;
+}
+#toeic .brand {
+  text-decoration: none;
+}
+#studio {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  min-height: 0;
+}
+#head,
+#toeic footer,
+.options,
+#controls,
+#toeic .switches,
+#studio label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#head,
+#toeic footer {
+  padding: 14px var(--pad);
+  justify-content: space-between;
+}
+#head {
+  border-bottom: 1px solid var(--border);
+}
+#toeic footer {
+  border-top: 1px solid var(--border);
+}
+#message,
+.muted {
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+#studio time {
+  font: 600 clamp(26px, 4vw, 40px)/1.1 var(--font-mono);
+}
+#head span {
+  margin-left: auto;
+  font-weight: 600;
+}
+[data-state='answer'] #head span:before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  background: #df4242;
+  border-radius: 50%;
+}
+#toeic .switches {
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+#surface {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 12px;
+  padding: var(--pad);
+}
+#surface > * {
+  flex: none;
+}
+#toeic #data {
+  flex: 1;
+  min-height: 0;
+  width: min(100%, 860px);
+  margin: auto;
+  scrollbar-gutter: stable both-edges;
+}
+#studio h2 {
+  font-size: 17px;
+  line-height: 1.45;
+}
+#studio select {
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--card);
+  padding: 8px 14px;
+  height: 42px;
+}
+#studio label {
+  margin-left: auto;
+  cursor: pointer;
+  gap: 6px;
+  min-height: 42px;
+}
+#studio input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+#toeic #data.material {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  scrollbar-gutter: auto;
+  gap: 12px;
+}
+#toeic .material p {
+  margin: 0;
+  font-size: 18px;
+}
+#toeic .material .prompt {
+  font-size: clamp(19px, 2vw, 27px);
+  line-height: 1.55;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+#toeic .material table ~ .prompt {
+  font-size: 18px;
+}
+#toeic .photo {
+  text-align: center;
+}
+#toeic .photo img {
+  display: block;
+  min-height: 0;
+  flex: 1;
+  width: 100%;
+  object-fit: contain;
+}
+#studio table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px auto;
+  font-size: 17px;
+  line-height: 1.45;
+}
+#studio th,
+#studio td {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+#studio th {
+  white-space: nowrap;
+  font-weight: 600;
+  background: var(--card-strong);
+}
+#studio audio {
+  display: block;
+  width: min(100%, 860px);
+  height: 46px;
+  margin: 0 auto;
+}
+#studio .entry {
+  display: flex;
+  text-align: left;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+  justify-content: space-between;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  padding: 16px 4px;
+}
+#studio .entry:hover {
+  background: var(--card-strong);
+}
+@media (max-width: 660px), (max-height: 760px) {
+  #toeic {
+    padding: 12px;
+    gap: 10px;
+  }
+  #studio {
+    border-radius: 12px;
+  }
+  #head,
+  #toeic footer,
+  #surface {
+    padding: 12px;
+    gap: 8px;
+  }
+  #studio table {
+    font-size: 16px;
+    margin: 4px auto;
+  }
+  #studio th,
+  #studio td {
+    padding: 9px;
+  }
+  #toeic #data.material {
+    gap: 9px;
+  }
+  #toeic .material .prompt {
+    font-size: 19px;
+  }
+  #toeic .material table ~ .prompt,
+  #toeic .material p {
+    font-size: 16px;
+  }
+}
+@media (max-width: 660px) {
+  #toeic .btn,
+  #toeic .switches button,
+  #studio select {
+    padding: 8px;
+    font-size: 15px;
+  }
+  #toeic .switches,
+  #controls {
+    width: 100%;
+    gap: 4px;
+  }
+  #toeic .switches button,
+  #controls button {
+    flex: 1;
+    white-space: nowrap;
+  }
+  #toeic footer {
+    flex-direction: column;
+    align-items: start;
+  }
+  #studio label {
+    font-size: 14px;
+    gap: 2px;
+  }
+  .options {
+    gap: 4px;
+  }
+  #toeic #data {
+    scrollbar-gutter: auto;
+  }
+  #studio th,
+  #studio td {
+    padding: 8px 5px;
+  }
+  #studio time {
+    font-size: 24px;
+  }
+  #toeic .brand {
+    font-size: 17px;
+  }
+}
+#studio textarea {
+  display: block;
+  width: 100%;
+  height: max(125px, 60%);
+  resize: none;
+  border: 1px solid var(--border-strong);
+  background: var(--card-strong);
+  border-radius: 10px;
+  padding: 12px;
+  line-height: 1.6;
+}

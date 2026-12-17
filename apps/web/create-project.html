@@ -235,6 +235,7 @@
             : await loginUser(email, password);
 
           const params = new URLSearchParams(location.search);
+          if (params.get('return') === 'toeic') return location.replace('toeic.html');
           if (params.get('return') === 'english') return location.replace('english.html?exam=' + (params.get('exam') === 'opic' ? 'opic' : 'toeic'));
           if (params.get('return') === 'dashboard') return location.replace('dashboard.html');
           step = 1;

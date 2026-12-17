@@ -8,6 +8,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
+        toeic: resolve(__dirname, 'toeic.html'),
         english: resolve(__dirname, 'english.html'),
         index: resolve(__dirname, 'index.html'),
         createProject: resolve(__dirname, 'create-project.html'),

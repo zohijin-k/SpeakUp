@@ -1,0 +1,205 @@
+Started 2026-12-17T19:51:48.477Z [
+  { state: 'setup', at: 66, title: undefined },
+  { state: 'setup', at: 131, title: undefined },
+  { state: 'loading', at: 323, title: '' },
+  { state: 'direction', at: 405, title: '1회 · 1번' },
+  { state: 'prepare', at: 6775, title: '1회 · 1번' }
+]
+[
+  { state: 'setup', at: 66, title: undefined },
+  { state: 'setup', at: 131, title: undefined },
+  { state: 'loading', at: 323, title: '' },
+  { state: 'direction', at: 405, title: '1회 · 1번' },
+  { state: 'prepare', at: 6775, title: '1회 · 1번' },
+  { state: 'start', at: 51780, title: '1회 · 1번' },
+  { state: 'answer', at: 51780, title: '1회 · 1번' },
+  { state: 'stop', at: 96781, title: '1회 · 1번' },
+  { state: 'saving', at: 96782, title: '1회 · 1번' },
+  { state: 'prepare', at: 96785, title: '1회 · 2번' },
+  { state: 'start', at: 141786, title: '1회 · 2번' },
+  { state: 'answer', at: 141786, title: '1회 · 2번' },
+  { state: 'stop', at: 186791, title: '1회 · 2번' },
+  { state: 'saving', at: 186792, title: '1회 · 2번' },
+  { state: 'direction', at: 186795, title: '1회 · 3번' },
+  { state: 'prepare', at: 192589, title: '1회 · 3번' },
+  { state: 'start', at: 237593, title: '1회 · 3번' },
+  { state: 'answer', at: 237593, title: '1회 · 3번' },
+  { state: 'stop', at: 267595, title: '1회 · 3번' },
+  { state: 'saving', at: 267595, title: '1회 · 3번' },
+  { state: 'prepare', at: 267596, title: '1회 · 4번' },
+  { state: 'start', at: 312598, title: '1회 · 4번' },
+  { state: 'answer', at: 312599, title: '1회 · 4번' },
+  { state: 'stop', at: 342606, title: '1회 · 4번' },
+  { state: 'saving', at: 342607, title: '1회 · 4번' },
+  { state: 'direction', at: 342612, title: '1회 · 5번' },
+  { state: 'intro', at: 352974, title: '1회 · 5번' },
+  { state: 'listen', at: 356563, title: '1회 · 5번' },
+  { state: 'prepare', at: 360453, title: '1회 · 5번' },
+  { state: 'start', at: 363454, title: '1회 · 5번' },
+  { state: 'answer', at: 363454, title: '1회 · 5번' },
+  { state: 'stop', at: 378462, title: '1회 · 5번' },
+  { state: 'saving', at: 378463, title: '1회 · 5번' },
+  { state: 'listen', at: 378467, title: '1회 · 6번' },
+  { state: 'prepare', at: 381335, title: '1회 · 6번' },
+  { state: 'start', at: 384339, title: '1회 · 6번' },
+  { state: 'answer', at: 384339, title: '1회 · 6번' },
+  { state: 'stop', at: 399342, title: '1회 · 6번' },
+  { state: 'saving', at: 399343, title: '1회 · 6번' },
+  { state: 'listen', at: 399353, title: '1회 · 7번' },
+  { state: 'prepare', at: 403806, title: '1회 · 7번' },
+  { state: 'start', at: 406813, title: '1회 · 7번' },
+  { state: 'answer', at: 406813, title: '1회 · 7번' },
+  { state: 'stop', at: 436814, title: '1회 · 7번' },
+  { state: 'saving', at: 436815, title: '1회 · 7번' },
+  { state: 'direction', at: 436818, title: '1회 · 8번' },
+  { state: 'preview', at: 450592, title: '1회 · 8번' },
+  { state: 'intro', at: 495599, title: '1회 · 8번' },
+  { state: 'listen', at: 500362, title: '1회 · 8번' },
+  { state: 'prepare', at: 504368, title: '1회 · 8번' },
+  { state: 'start', at: 507374, title: '1회 · 8번' },
+  { state: 'answer', at: 507375, title: '1회 · 8번' },
+  { state: 'stop', at: 522382, title: '1회 · 8번' },
+  { state: 'saving', at: 522383, title: '1회 · 8번' },
+  { state: 'listen', at: 522573, title: '1회 · 9번' },
+  { state: 'prepare', at: 528661, title: '1회 · 9번' },
+  { state: 'start', at: 531662, title: '1회 · 9번' },
+  { state: 'answer', at: 531662, title: '1회 · 9번' },
+  { state: 'stop', at: 546670, title: '1회 · 9번' },
+  { state: 'saving', at: 546671, title: '1회 · 9번' },
+  { state: 'listen', at: 546676, title: '1회 · 10번' },
+  { state: 'listen', at: 551603, title: '1회 · 10번' },
+  { state: 'prepare', at: 556526, title: '1회 · 10번' },
+  { state: 'start', at: 559535, title: '1회 · 10번' },
+  { state: 'answer', at: 559535, title: '1회 · 10번' },
+  { state: 'stop', at: 589536, title: '1회 · 10번' },
+  { state: 'saving', at: 589536, title: '1회 · 10번' },
+  { state: 'direction', at: 589541, title: '1회 · 11번' },
+  { state: 'listen', at: 594236, title: '1회 · 11번' },
+  { state: 'prepare', at: 601834, title: '1회 · 11번' },
+  { state: 'start', at: 646837, title: '1회 · 11번' },
+  { state: 'answer', at: 646837, title: '1회 · 11번' },
+  { state: 'stop', at: 706837, title: '1회 · 11번' },
+  { state: 'saving', at: 706838, title: '1회 · 11번' },
+  { state: 'analysis', at: 706902, title: '녹음 저장 완료' },
+  { state: 'analysis', at: 706904, title: '녹음 저장 완료' },
+  { state: 'analysis', at: 729066, title: '녹음 저장 완료' },
+  { state: 'analysis', at: 747951, title: '녹음 저장 완료' },
+  { state: 'analysis', at: 761649, title: '녹음 저장 완료' },
+  { state: 'analysis', at: 782542, title: '녹음 저장 완료' },
+  { state: 'analysis', at: 788877, title: '녹음 저장 완료' },
+  { state: 'analysis', at: 793484, title: '녹음 저장 완료' },
+  { state: 'analysis', at: 813376, title: '녹음 저장 완료' },
+  { state: 'analysis', at: 819537, title: '녹음 저장 완료' },
+  { state: 'analysis', at: 826737, title: '녹음 저장 완료' },
+  { state: 'analysis', at: 851758, title: '녹음 저장 완료' },
+  { state: 'result', at: 877957, title: '완료' }
+] 기록
+완료
+1회 · 1번
+1회 · 2번
+1회 · 3번
+1회 · 4번
+1회 · 5번
+1회 · 6번
+1회 · 7번
+1회 · 8번
+1회 · 9번
+1회 · 10번
+1회 · 11번 실제 답변 · 자동 전사
+
+I think companies should let people work from home because it saves time. For example, I do not have to drive to the office. I think companies should let people work from home because it saves time. For example, I do not have to drive to the office. I think companies should let people work from home because it saves time. For example, I do not have to drive to the office. I think companies should let people work from home because it saves time. For example, I do not have to drive to the office. do not have to drive to the office. I think companies should let people work from home because it saves time. For example, I do not have to drive to the office. I think companies should let people work from home because it saves time. For example, I do not have to drive to the
+
+전사 신뢰도 · 단어 확률 평균
+
+97% · 확인 필요 I do
+
+다음 연습
+
+불확실한 문장은 제외했습니다. 전체 요구 충족 판단은 보류합니다.
+전사 차이는 발음 오류를 뜻하지 않습니다. 원문과 녹음을 대조하세요.
+
+반복 어휘와 표현
+
+example × 6 · have × 6 · drive × 6 · office × 5 · think × 5 · companies × 5 · should × 5 · people × 5
+
+시간 활용
+
+단어 구간 합계 36.5초 · 녹음 45초 · 201 WPM
+s1q1 {
+  prep: 45005,
+  length: 45001,
+  decoded: 45,
+  stt: 'I think companies should let people work from home because it saves time. For ex',
+  status: 'partial'
+}
+s1q2 {
+  prep: 45001,
+  length: 45005,
+  decoded: 45,
+  stt: 'saves time. For example, I do not have to drive to the office. I think companies',
+  status: 'partial'
+}
+s1q3 {
+  prep: 45004,
+  length: 30002,
+  decoded: 30,
+  stt: 'from home because it saves time. For example, I do not have to drive to the offi',
+  status: 'partial'
+}
+s1q4 {
+  prep: 45002,
+  length: 30008,
+  decoded: 30,
+  stt: 'companies should let people work from home because it saves time. For example, I',
+  status: 'partial'
+}
+s1q5 {
+  prep: 3001,
+  length: 15008,
+  decoded: 15,
+  stt: 'time. For example, I do not have to drive to the office. I think companies shoul',
+  status: 'partial'
+}
+s1q6 {
+  prep: 3004,
+  length: 15003,
+  decoded: 15,
+  stt: 'For example, I do not have to drive to the office. I think companies should let ',
+  status: 'partial'
+}
+s1q7 {
+  prep: 3007,
+  length: 30001,
+  decoded: 30,
+  stt: 'I do not have to drive to the office. I think companies should let people work f',
+  status: 'checked'
+}
+s1q8 {
+  prep: 3006,
+  length: 15008,
+  decoded: 15,
+  stt: 'work from home because it saves time, for example, I do not have to drive to the',
+  status: 'partial'
+}
+s1q9 {
+  prep: 3001,
+  length: 15008,
+  decoded: 15,
+  stt: 'Not have to drive to the office. I think companies should let people work from h',
+  status: 'partial'
+}
+s1q10 {
+  prep: 3009,
+  length: 30001,
+  decoded: 30,
+  stt: 'I think companies should let people work from home because it saves time. For ex',
+  status: 'partial'
+}
+s1q11 {
+  prep: 45003,
+  length: 60000,
+  decoded: 60,
+  stt: 'saved time. For example, I do not have to drive to the office. I think companies',
+  status: 'partial'
+}
+PASS real-time full mock, 11 independent WebMs and local STT, zero live intervention

@@ -1,0 +1,1237 @@
+[
+  {
+    "id": "s1q1",
+    "set": 1,
+    "number": 1,
+    "kind": "read",
+    "prepare": 45,
+    "seconds": 45,
+    "preview": 0,
+    "plays": 0,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "direction": "part-1.mp3",
+    "topic": "도서관 개관",
+    "prompt": "Welcome to the new Riverside Library. Starting this Saturday, visitors can borrow musical instruments as well as books. Please bring your library card and a photo identification document to the service desk. If you would like to try an instrument before taking it home, ask a staff member to reserve a practice room for you."
+  },
+  {
+    "id": "s1q2",
+    "set": 1,
+    "number": 2,
+    "kind": "read",
+    "prepare": 45,
+    "seconds": 45,
+    "preview": 0,
+    "plays": 0,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "topic": "항공편 안내",
+    "prompt": "Passengers traveling to Vancouver this afternoon should proceed to the east end of the terminal. Our departure gate has changed because of maintenance work near the main entrance. An airport shuttle will leave from the information desk every ten minutes. Please keep your boarding pass ready and check the monitors for updates."
+  },
+  {
+    "id": "s1q3",
+    "set": 1,
+    "number": 3,
+    "kind": "photo",
+    "prepare": 45,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 0,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "direction": "part-3.mp3",
+    "topic": "꽃집",
+    "image": "photo-0.jpg",
+    "prompt": "Describe the picture in detail."
+  },
+  {
+    "id": "s1q4",
+    "set": 1,
+    "number": 4,
+    "kind": "photo",
+    "prepare": 45,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 0,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "topic": "공원 체스",
+    "image": "photo-1.jpg",
+    "prompt": "Describe the picture in detail."
+  },
+  {
+    "id": "s1q5",
+    "set": 1,
+    "number": 5,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": "s1q5.mp3",
+    "direction": "part-5.mp3",
+    "topic": "출퇴근",
+    "prompt": "How do you usually get to work or school, and how long does it take?",
+    "context": "A city planner is interviewing you about transportation.",
+    "intro": "survey-1.mp3"
+  },
+  {
+    "id": "s1q6",
+    "set": 1,
+    "number": 6,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": "s1q6.mp3",
+    "topic": "출퇴근",
+    "prompt": "When did you last take a bus, and where did you go?",
+    "context": "A city planner is interviewing you about transportation."
+  },
+  {
+    "id": "s1q7",
+    "set": 1,
+    "number": 7,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 1,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s1q7.mp3",
+    "topic": "출퇴근",
+    "prompt": "Would you prefer cheaper fares or more frequent trains? Explain your choice.",
+    "context": "A city planner is interviewing you about transportation."
+  },
+  {
+    "id": "s1q8",
+    "set": 1,
+    "number": 8,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 45,
+    "plays": 1,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": "s1q8.mp3",
+    "direction": "part-8.mp3",
+    "intro": "call-1.mp3",
+    "context": "Hello, I am calling about Green Business Forum. Can you help me plan my visit?",
+    "topic": "Green Business Forum",
+    "sheet": {
+      "title": "Green Business Forum",
+      "date": "May 12",
+      "venue": "Harbor Hall",
+      "rows": [
+        [
+          "9:00 AM",
+          "Welcome Talk"
+        ],
+        [
+          "10:00 AM",
+          "Solar Power"
+        ],
+        [
+          "1:00 PM",
+          "Clean Transport"
+        ],
+        [
+          "3:00 PM",
+          "Energy Storage"
+        ]
+      ]
+    },
+    "prompt": "On what date and at which venue will Green Business Forum take place?"
+  },
+  {
+    "id": "s1q9",
+    "set": 1,
+    "number": 9,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": "s1q9.mp3",
+    "topic": "Green Business Forum",
+    "sheet": {
+      "title": "Green Business Forum",
+      "date": "May 12",
+      "venue": "Harbor Hall",
+      "rows": [
+        [
+          "9:00 AM",
+          "Welcome Talk"
+        ],
+        [
+          "10:00 AM",
+          "Solar Power"
+        ],
+        [
+          "1:00 PM",
+          "Clean Transport"
+        ],
+        [
+          "3:00 PM",
+          "Energy Storage"
+        ]
+      ]
+    },
+    "prompt": "I heard that Solar Power starts at 11 AM. Is that correct? Please confirm the start time."
+  },
+  {
+    "id": "s1q10",
+    "set": 1,
+    "number": 10,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 2,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s1q10.mp3",
+    "topic": "Green Business Forum",
+    "sheet": {
+      "title": "Green Business Forum",
+      "date": "May 12",
+      "venue": "Harbor Hall",
+      "rows": [
+        [
+          "9:00 AM",
+          "Welcome Talk"
+        ],
+        [
+          "10:00 AM",
+          "Solar Power"
+        ],
+        [
+          "1:00 PM",
+          "Clean Transport"
+        ],
+        [
+          "3:00 PM",
+          "Energy Storage"
+        ]
+      ]
+    },
+    "prompt": "Which two business sessions can I attend after lunch, and what time does each one start?"
+  },
+  {
+    "id": "s1q11",
+    "set": 1,
+    "number": 11,
+    "kind": "opinion",
+    "prepare": 45,
+    "seconds": 60,
+    "preview": 0,
+    "plays": 1,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s1q11.mp3",
+    "direction": "part-11.mp3",
+    "topic": "공원 예산",
+    "prompt": "Should cities spend more money on public parks than on parking facilities? Support your opinion with reasons and an example."
+  },
+  {
+    "id": "s2q1",
+    "set": 2,
+    "number": 1,
+    "kind": "read",
+    "prepare": 45,
+    "seconds": 45,
+    "preview": 0,
+    "plays": 0,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "direction": "part-1.mp3",
+    "topic": "동네 장터",
+    "prompt": "Looking for a fresh way to spend your Sunday morning? Visit the farmers market outside City Hall. Local growers will offer seasonal vegetables, fresh fruit, and homemade jam. Bring your own shopping bag to receive a discount at participating stands. Live music begins at noon, just across from the fountain."
+  },
+  {
+    "id": "s2q2",
+    "set": 2,
+    "number": 2,
+    "kind": "read",
+    "prepare": 45,
+    "seconds": 45,
+    "preview": 0,
+    "plays": 0,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "topic": "건물 점검",
+    "prompt": "This is a reminder that our building will undergo a safety inspection on Thursday. During the inspection, the elevators in the north wing will be unavailable. Employees who need assistance reaching their offices should contact reception by Wednesday afternoon. We appreciate your patience while we complete this important work."
+  },
+  {
+    "id": "s2q3",
+    "set": 2,
+    "number": 3,
+    "kind": "photo",
+    "prepare": 45,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 0,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "direction": "part-3.mp3",
+    "topic": "자전거 수리",
+    "image": "photo-2.jpg",
+    "prompt": "Describe the picture in detail."
+  },
+  {
+    "id": "s2q4",
+    "set": 2,
+    "number": 4,
+    "kind": "photo",
+    "prepare": 45,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 0,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "topic": "업무 회의",
+    "image": "photo-3.jpg",
+    "prompt": "Describe the picture in detail."
+  },
+  {
+    "id": "s2q5",
+    "set": 2,
+    "number": 5,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": "s2q5.mp3",
+    "direction": "part-5.mp3",
+    "topic": "요리",
+    "prompt": "How often do you cook, and what do you usually make?",
+    "context": "A magazine is surveying readers about cooking at home.",
+    "intro": "survey-2.mp3"
+  },
+  {
+    "id": "s2q6",
+    "set": 2,
+    "number": 6,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": "s2q6.mp3",
+    "topic": "요리",
+    "prompt": "Who taught you to cook, and when did you start?",
+    "context": "A magazine is surveying readers about cooking at home."
+  },
+  {
+    "id": "s2q7",
+    "set": 2,
+    "number": 7,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 1,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s2q7.mp3",
+    "topic": "요리",
+    "prompt": "Do you prefer following a recipe or creating your own dish? Why?",
+    "context": "A magazine is surveying readers about cooking at home."
+  },
+  {
+    "id": "s2q8",
+    "set": 2,
+    "number": 8,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 45,
+    "plays": 1,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": "s2q8.mp3",
+    "direction": "part-8.mp3",
+    "intro": "call-2.mp3",
+    "context": "Hello, I am calling about Travel Photography Day. Can you help me plan my visit?",
+    "topic": "Travel Photography Day",
+    "sheet": {
+      "title": "Travel Photography Day",
+      "date": "June 18",
+      "venue": "Lake Studio",
+      "rows": [
+        [
+          "8:00 AM",
+          "Camera Setup"
+        ],
+        [
+          "11:00 AM",
+          "Portrait Lighting"
+        ],
+        [
+          "2:00 PM",
+          "Street Photography"
+        ],
+        [
+          "4:00 PM",
+          "Photo Editing"
+        ]
+      ]
+    },
+    "prompt": "On what date and at which venue will Travel Photography Day take place?"
+  },
+  {
+    "id": "s2q9",
+    "set": 2,
+    "number": 9,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": "s2q9.mp3",
+    "topic": "Travel Photography Day",
+    "sheet": {
+      "title": "Travel Photography Day",
+      "date": "June 18",
+      "venue": "Lake Studio",
+      "rows": [
+        [
+          "8:00 AM",
+          "Camera Setup"
+        ],
+        [
+          "11:00 AM",
+          "Portrait Lighting"
+        ],
+        [
+          "2:00 PM",
+          "Street Photography"
+        ],
+        [
+          "4:00 PM",
+          "Photo Editing"
+        ]
+      ]
+    },
+    "prompt": "I heard that Portrait Lighting starts at 9 AM. Is that correct? Please confirm the start time."
+  },
+  {
+    "id": "s2q10",
+    "set": 2,
+    "number": 10,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 2,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s2q10.mp3",
+    "topic": "Travel Photography Day",
+    "sheet": {
+      "title": "Travel Photography Day",
+      "date": "June 18",
+      "venue": "Lake Studio",
+      "rows": [
+        [
+          "8:00 AM",
+          "Camera Setup"
+        ],
+        [
+          "11:00 AM",
+          "Portrait Lighting"
+        ],
+        [
+          "2:00 PM",
+          "Street Photography"
+        ],
+        [
+          "4:00 PM",
+          "Photo Editing"
+        ]
+      ]
+    },
+    "prompt": "I can only attend in the afternoon. What are the photography topics and their starting times?"
+  },
+  {
+    "id": "s2q11",
+    "set": 2,
+    "number": 11,
+    "kind": "opinion",
+    "prepare": 45,
+    "seconds": 60,
+    "preview": 0,
+    "plays": 1,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s2q11.mp3",
+    "direction": "part-11.mp3",
+    "topic": "직원 교육",
+    "prompt": "Is it better to learn a new job by watching a colleague or by taking a class? Give reasons and an example."
+  },
+  {
+    "id": "s3q1",
+    "set": 3,
+    "number": 1,
+    "kind": "read",
+    "prepare": 45,
+    "seconds": 45,
+    "preview": 0,
+    "plays": 0,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "direction": "part-1.mp3",
+    "topic": "박물관 투어",
+    "prompt": "Thank you for joining our evening tour of the science museum. Our first stop will be the space gallery, where you can see a model of a lunar vehicle. Photography is welcome, but please turn off your flash. After the tour, light refreshments will be available on the terrace."
+  },
+  {
+    "id": "s3q2",
+    "set": 3,
+    "number": 2,
+    "kind": "read",
+    "prepare": 45,
+    "seconds": 45,
+    "preview": 0,
+    "plays": 0,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "topic": "라디오 교통",
+    "prompt": "Here is your morning traffic report. Heavy rain has slowed traffic on the coastal highway, especially near the tunnel. Drivers heading downtown should consider taking the bridge instead. The rain is expected to clear by lunchtime, and we will bring you another update immediately after the news."
+  },
+  {
+    "id": "s3q3",
+    "set": 3,
+    "number": 3,
+    "kind": "photo",
+    "prepare": 45,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 0,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "direction": "part-3.mp3",
+    "topic": "물류 창고",
+    "image": "photo-4.jpg",
+    "prompt": "Describe the picture in detail."
+  },
+  {
+    "id": "s3q4",
+    "set": 3,
+    "number": 4,
+    "kind": "photo",
+    "prepare": 45,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 0,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "topic": "호수 카누",
+    "image": "photo-5.jpg",
+    "prompt": "Describe the picture in detail."
+  },
+  {
+    "id": "s3q5",
+    "set": 3,
+    "number": 5,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": "s3q5.mp3",
+    "direction": "part-5.mp3",
+    "topic": "온라인 회의",
+    "prompt": "How often do you attend online meetings, and which device do you use?",
+    "context": "A software company wants to learn about your online meetings.",
+    "intro": "survey-3.mp3"
+  },
+  {
+    "id": "s3q6",
+    "set": 3,
+    "number": 6,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": "s3q6.mp3",
+    "topic": "온라인 회의",
+    "prompt": "How long was your last video call, and who was it with?",
+    "context": "A software company wants to learn about your online meetings."
+  },
+  {
+    "id": "s3q7",
+    "set": 3,
+    "number": 7,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 1,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s3q7.mp3",
+    "topic": "온라인 회의",
+    "prompt": "Would you rather keep your camera on or off in a group meeting? Give a reason.",
+    "context": "A software company wants to learn about your online meetings."
+  },
+  {
+    "id": "s3q8",
+    "set": 3,
+    "number": 8,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 45,
+    "plays": 1,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": "s3q8.mp3",
+    "direction": "part-8.mp3",
+    "intro": "call-3.mp3",
+    "context": "Hello, I am calling about Hotel Guest Activities. Can you help me plan my visit?",
+    "topic": "Hotel Guest Activities",
+    "sheet": {
+      "title": "Hotel Guest Activities",
+      "date": "July 21",
+      "venue": "Pine Hotel",
+      "rows": [
+        [
+          "7:00 AM",
+          "Morning Yoga"
+        ],
+        [
+          "9:00 AM",
+          "Garden Tour"
+        ],
+        [
+          "1:00 PM",
+          "Boat Ride"
+        ],
+        [
+          "5:00 PM",
+          "Cooking Class"
+        ]
+      ]
+    },
+    "prompt": "On what date and at which venue will Hotel Guest Activities take place?"
+  },
+  {
+    "id": "s3q9",
+    "set": 3,
+    "number": 9,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": "s3q9.mp3",
+    "topic": "Hotel Guest Activities",
+    "sheet": {
+      "title": "Hotel Guest Activities",
+      "date": "July 21",
+      "venue": "Pine Hotel",
+      "rows": [
+        [
+          "7:00 AM",
+          "Morning Yoga"
+        ],
+        [
+          "9:00 AM",
+          "Garden Tour"
+        ],
+        [
+          "1:00 PM",
+          "Boat Ride"
+        ],
+        [
+          "5:00 PM",
+          "Cooking Class"
+        ]
+      ]
+    },
+    "prompt": "I heard that Garden Tour starts at 10 AM. Is that correct? Please confirm the start time."
+  },
+  {
+    "id": "s3q10",
+    "set": 3,
+    "number": 10,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 2,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s3q10.mp3",
+    "topic": "Hotel Guest Activities",
+    "sheet": {
+      "title": "Hotel Guest Activities",
+      "date": "July 21",
+      "venue": "Pine Hotel",
+      "rows": [
+        [
+          "7:00 AM",
+          "Morning Yoga"
+        ],
+        [
+          "9:00 AM",
+          "Garden Tour"
+        ],
+        [
+          "1:00 PM",
+          "Boat Ride"
+        ],
+        [
+          "5:00 PM",
+          "Cooking Class"
+        ]
+      ]
+    },
+    "prompt": "I want to reserve both afternoon activities at the hotel. What are they, and when do they begin?"
+  },
+  {
+    "id": "s3q11",
+    "set": 3,
+    "number": 11,
+    "kind": "opinion",
+    "prepare": 45,
+    "seconds": 60,
+    "preview": 0,
+    "plays": 1,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s3q11.mp3",
+    "direction": "part-11.mp3",
+    "topic": "스마트폰",
+    "prompt": "Do you agree that students should put away their phones during lunch breaks? Give reasons and an example."
+  },
+  {
+    "id": "s4q1",
+    "set": 4,
+    "number": 1,
+    "kind": "read",
+    "prepare": 45,
+    "seconds": 45,
+    "preview": 0,
+    "plays": 0,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "direction": "part-1.mp3",
+    "topic": "식당 예약",
+    "prompt": "You have reached the reservation line for the Garden Restaurant. We are closed on Mondays, but you can leave a message at any time. Please include your name, your telephone number, and the number of guests in your party. A member of our team will return your call on the next business day."
+  },
+  {
+    "id": "s4q2",
+    "set": 4,
+    "number": 2,
+    "kind": "read",
+    "prepare": 45,
+    "seconds": 45,
+    "preview": 0,
+    "plays": 0,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "topic": "지역 봉사",
+    "prompt": "Our annual neighborhood cleanup takes place next weekend. Volunteers will meet at the entrance to Maple Park and work in small groups along the river. Gloves and drinking water will be provided. Please wear comfortable shoes and arrive early enough to collect your supplies before the opening announcements."
+  },
+  {
+    "id": "s4q3",
+    "set": 4,
+    "number": 3,
+    "kind": "photo",
+    "prepare": 45,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 0,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "direction": "part-3.mp3",
+    "topic": "제빵",
+    "image": "photo-6.jpg",
+    "prompt": "Describe the picture in detail."
+  },
+  {
+    "id": "s4q4",
+    "set": 4,
+    "number": 4,
+    "kind": "photo",
+    "prepare": 45,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 0,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "topic": "해변 산책",
+    "image": "photo-7.jpg",
+    "prompt": "Describe the picture in detail."
+  },
+  {
+    "id": "s4q5",
+    "set": 4,
+    "number": 5,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": "s4q5.mp3",
+    "direction": "part-5.mp3",
+    "topic": "독서",
+    "prompt": "What kind of books do you enjoy, and how often do you read them?",
+    "context": "A bookstore is conducting a short survey about reading habits.",
+    "intro": "survey-4.mp3"
+  },
+  {
+    "id": "s4q6",
+    "set": 4,
+    "number": 6,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": "s4q6.mp3",
+    "topic": "독서",
+    "prompt": "Where do you usually read, and what time of day do you read there?",
+    "context": "A bookstore is conducting a short survey about reading habits."
+  },
+  {
+    "id": "s4q7",
+    "set": 4,
+    "number": 7,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 1,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s4q7.mp3",
+    "topic": "독서",
+    "prompt": "Would you choose a printed book or an electronic book for a long trip? Explain why.",
+    "context": "A bookstore is conducting a short survey about reading habits."
+  },
+  {
+    "id": "s4q8",
+    "set": 4,
+    "number": 8,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 45,
+    "plays": 1,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": "s4q8.mp3",
+    "direction": "part-8.mp3",
+    "intro": "call-4.mp3",
+    "context": "Hello, I am calling about New Staff Orientation. Can you help me plan my visit?",
+    "topic": "New Staff Orientation",
+    "sheet": {
+      "title": "New Staff Orientation",
+      "date": "August 14",
+      "venue": "Cedar Center",
+      "rows": [
+        [
+          "9:00 AM",
+          "Team Breakfast"
+        ],
+        [
+          "11:00 AM",
+          "Safety Training"
+        ],
+        [
+          "1:00 PM",
+          "Office Tour"
+        ],
+        [
+          "2:00 PM",
+          "Benefits Review"
+        ]
+      ]
+    },
+    "prompt": "On what date and at which venue will New Staff Orientation take place?"
+  },
+  {
+    "id": "s4q9",
+    "set": 4,
+    "number": 9,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": "s4q9.mp3",
+    "topic": "New Staff Orientation",
+    "sheet": {
+      "title": "New Staff Orientation",
+      "date": "August 14",
+      "venue": "Cedar Center",
+      "rows": [
+        [
+          "9:00 AM",
+          "Team Breakfast"
+        ],
+        [
+          "11:00 AM",
+          "Safety Training"
+        ],
+        [
+          "1:00 PM",
+          "Office Tour"
+        ],
+        [
+          "2:00 PM",
+          "Benefits Review"
+        ]
+      ]
+    },
+    "prompt": "I heard that Safety Training starts at 8 AM. Is that correct? Please confirm the start time."
+  },
+  {
+    "id": "s4q10",
+    "set": 4,
+    "number": 10,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 2,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s4q10.mp3",
+    "topic": "New Staff Orientation",
+    "sheet": {
+      "title": "New Staff Orientation",
+      "date": "August 14",
+      "venue": "Cedar Center",
+      "rows": [
+        [
+          "9:00 AM",
+          "Team Breakfast"
+        ],
+        [
+          "11:00 AM",
+          "Safety Training"
+        ],
+        [
+          "1:00 PM",
+          "Office Tour"
+        ],
+        [
+          "2:00 PM",
+          "Benefits Review"
+        ]
+      ]
+    },
+    "prompt": "I will miss the morning orientation. Could you list the afternoon events with their start times?"
+  },
+  {
+    "id": "s4q11",
+    "set": 4,
+    "number": 11,
+    "kind": "opinion",
+    "prepare": 45,
+    "seconds": 60,
+    "preview": 0,
+    "plays": 1,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s4q11.mp3",
+    "direction": "part-11.mp3",
+    "topic": "쇼핑 선택",
+    "prompt": "When buying furniture, is durability more important than appearance? Explain your view with reasons and an example."
+  },
+  {
+    "id": "s5q1",
+    "set": 5,
+    "number": 1,
+    "kind": "read",
+    "prepare": 45,
+    "seconds": 45,
+    "preview": 0,
+    "plays": 0,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "direction": "part-1.mp3",
+    "topic": "수영장 이용",
+    "prompt": "Attention, members of the community sports center. Swimming lessons for adults will begin next month. Whether you are learning to swim or preparing for a competition, our instructors can help you reach your goals. Registration opens on Friday, and space in each class is limited to eight participants."
+  },
+  {
+    "id": "s5q2",
+    "set": 5,
+    "number": 2,
+    "kind": "read",
+    "prepare": 45,
+    "seconds": 45,
+    "preview": 0,
+    "plays": 0,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "topic": "시상식",
+    "prompt": "Before we announce the winners of this year's design competition, we would like to thank everyone who submitted a project. The judges were especially impressed by the creative use of recycled materials. All of the final entries will be on display in the lobby throughout the week, so please take a moment to explore them."
+  },
+  {
+    "id": "s5q3",
+    "set": 5,
+    "number": 3,
+    "kind": "photo",
+    "prepare": 45,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 0,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "direction": "part-3.mp3",
+    "topic": "거리 청소",
+    "image": "photo-8.jpg",
+    "prompt": "Describe the picture in detail."
+  },
+  {
+    "id": "s5q4",
+    "set": 5,
+    "number": 4,
+    "kind": "photo",
+    "prepare": 45,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 0,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": null,
+    "topic": "녹음실",
+    "image": "photo-9.jpg",
+    "prompt": "Describe the picture in detail."
+  },
+  {
+    "id": "s5q5",
+    "set": 5,
+    "number": 5,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": "s5q5.mp3",
+    "direction": "part-5.mp3",
+    "topic": "운동",
+    "prompt": "What type of exercise do you do, and how often do you do it?",
+    "context": "A fitness club is asking about exercise in your area.",
+    "intro": "survey-5.mp3"
+  },
+  {
+    "id": "s5q6",
+    "set": 5,
+    "number": 6,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": "s5q6.mp3",
+    "topic": "운동",
+    "prompt": "Where did you last exercise, and how much time did you spend there?",
+    "context": "A fitness club is asking about exercise in your area."
+  },
+  {
+    "id": "s5q7",
+    "set": 5,
+    "number": 7,
+    "kind": "interview",
+    "prepare": 3,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 1,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s5q7.mp3",
+    "topic": "운동",
+    "prompt": "Do you prefer exercising alone or with a group? Please explain.",
+    "context": "A fitness club is asking about exercise in your area."
+  },
+  {
+    "id": "s5q8",
+    "set": 5,
+    "number": 8,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 45,
+    "plays": 1,
+    "level": "기초",
+    "license": "SpeakUp original · MIT",
+    "audio": "s5q8.mp3",
+    "direction": "part-8.mp3",
+    "intro": "call-5.mp3",
+    "context": "Hello, I am calling about Community Arts Festival. Can you help me plan my visit?",
+    "topic": "Community Arts Festival",
+    "sheet": {
+      "title": "Community Arts Festival",
+      "date": "October 16",
+      "venue": "Hill Park",
+      "rows": [
+        [
+          "8:00 AM",
+          "Art Market"
+        ],
+        [
+          "10:00 AM",
+          "Clay Workshop"
+        ],
+        [
+          "2:00 PM",
+          "Dance Show"
+        ],
+        [
+          "5:00 PM",
+          "Jazz Concert"
+        ]
+      ]
+    },
+    "prompt": "On what date and at which venue will Community Arts Festival take place?"
+  },
+  {
+    "id": "s5q9",
+    "set": 5,
+    "number": 9,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 15,
+    "preview": 0,
+    "plays": 1,
+    "level": "표준",
+    "license": "SpeakUp original · MIT",
+    "audio": "s5q9.mp3",
+    "topic": "Community Arts Festival",
+    "sheet": {
+      "title": "Community Arts Festival",
+      "date": "October 16",
+      "venue": "Hill Park",
+      "rows": [
+        [
+          "8:00 AM",
+          "Art Market"
+        ],
+        [
+          "10:00 AM",
+          "Clay Workshop"
+        ],
+        [
+          "2:00 PM",
+          "Dance Show"
+        ],
+        [
+          "5:00 PM",
+          "Jazz Concert"
+        ]
+      ]
+    },
+    "prompt": "I heard that Clay Workshop starts at 11 AM. Is that correct? Please confirm the start time."
+  },
+  {
+    "id": "s5q10",
+    "set": 5,
+    "number": 10,
+    "kind": "schedule",
+    "prepare": 3,
+    "seconds": 30,
+    "preview": 0,
+    "plays": 2,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s5q10.mp3",
+    "topic": "Community Arts Festival",
+    "sheet": {
+      "title": "Community Arts Festival",
+      "date": "October 16",
+      "venue": "Hill Park",
+      "rows": [
+        [
+          "8:00 AM",
+          "Art Market"
+        ],
+        [
+          "10:00 AM",
+          "Clay Workshop"
+        ],
+        [
+          "2:00 PM",
+          "Dance Show"
+        ],
+        [
+          "5:00 PM",
+          "Jazz Concert"
+        ]
+      ]
+    },
+    "prompt": "What performances are scheduled for the afternoon, and when does each performance start?"
+  },
+  {
+    "id": "s5q11",
+    "set": 5,
+    "number": 11,
+    "kind": "opinion",
+    "prepare": 45,
+    "seconds": 60,
+    "preview": 0,
+    "plays": 1,
+    "level": "도전",
+    "license": "SpeakUp original · MIT",
+    "audio": "s5q11.mp3",
+    "direction": "part-11.mp3",
+    "topic": "근무 일정",
+    "prompt": "Should employers allow workers to choose when to start their workday? Give reasons and a specific example."
+  }
+]

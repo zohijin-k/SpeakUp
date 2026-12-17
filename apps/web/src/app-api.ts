@@ -55,7 +55,7 @@ function leaveWorkspace() {
   window.dispatchEvent(new Event('workspaceleave'));
   current = null;
   document.documentElement.hidden = true;
-  const target = location.pathname.endsWith('english.html') ? 'english' :
+  const target = location.pathname.endsWith('toeic.html') ? 'toeic' : location.pathname.endsWith('english.html') ? 'english' :
     location.pathname.endsWith('dashboard.html') ? 'dashboard' : '';
   location.replace('/create-project.html' + (target ? '?return=' + target + '&exam=' +
     (new URLSearchParams(location.search).get('exam') === 'opic' ? 'opic' : 'toeic') : ''));

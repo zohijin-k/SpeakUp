@@ -319,7 +319,7 @@ def language(question, text, reliable):
     )
 
 
-def evaluate(question, result, metrics, owner=None):
+def evaluate(question, result, metrics, owner=None, *, task=None):
     text = result["full_text"].strip()
     words = [
         dict(
@@ -384,11 +384,19 @@ def evaluate(question, result, metrics, owner=None):
         else None
     )
     safe_text = " ".join(safe)
-    feedback = language(
-        question,
-        safe_text,
-        bool(tokens and safe and (confidence is None or confidence >= 0.6)),
+    reliable = bool(tokens and safe and (confidence is None or confidence >= 0.6))
+    assessment = (
+        task(
+            question,
+            text,
+            safe_text if reliable else "",
+            metrics,
+            words if timed else [],
+        )
+        if task
+        else None
     )
+    feedback = None if task else language(question, safe_text, reliable)
     if owner and feedback and feedback["status"] == "failed":
         feedback["retry"] = dict(
             text=safe_text, token=signature(owner, question, safe_text)
@@ -405,4 +413,5 @@ def evaluate(question, result, metrics, owner=None):
         else None,
         metrics=metrics,
         feedback=feedback,
+        **({"task": assessment} if task else {}),
     )
