@@ -1,0 +1,5 @@
+.venv/phase2-audio.log:INFO:     localhost - "POST /api/coach/agent-feedback HTTP/1.1" 502 Bad Gateway
+.venv/phase2-coach.log:structured rejection Exercise 1 ValueError
+.venv/phase2-coach.log:structured rejection Exercise 2 ValueError
+.venv/phase2-coach.log:inference failure ValueError
+.venv/phase2-coach.log:INFO:     localhost - "POST /agent-feedback HTTP/1.1" 502 Bad Gateway

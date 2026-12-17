@@ -158,7 +158,7 @@ async function practice(mode: Mode) {
     }
   }
 
-  async function save(capture: Capture) {
+  async function save(capture: Capture, drained: Promise<void>) {
     const persist = captureStorage(capture, attempt);
     const audit = scoped('speakup-capture-' + attempt);
     const commit = async () => {
@@ -181,6 +181,7 @@ async function practice(mode: Mode) {
         });
         localStorage.removeItem(audit);
         transition('analysis', '분석을 시작합니다.');
+        await drained;
         location.href = 'loading.html?' + new URLSearchParams({ session: sessionId, attempt, source: 'live' });
       } catch {
         try {
@@ -269,9 +270,11 @@ async function practice(mode: Mode) {
       transition('stopping', action + ' 종료 중…');
       try {
         const result = recorder.finish();
+        const drained = coaching.finish();
         release();
-        await save(await result);
+        await save(await result, drained);
       } catch (e) {
+        release();
         showRecovery(deviceError(e, mode));
       }
     };

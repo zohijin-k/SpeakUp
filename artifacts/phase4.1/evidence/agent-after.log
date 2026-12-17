@@ -1,0 +1,12 @@
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+0 200 {'evidence': {'intent': 'pace', 'follow_up': False, 'windows': 0, 'seconds': 0, 'words': 0, 'wpm': None, 'band': '자료 부족', 'source': 'rule'}, 'message': '질문을 제외한 최근 발표 발화가 0.0초, 0어절로 속도 판단에 필요한 8초와 6어절을 모두 충족하지 못했습니다. 기본 연습 안내 · 발표 본문을 조금 더 길게 녹음해 주세요.', 'tone': 'nudge'}
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+1 200 {'evidence': {'intent': 'pace', 'follow_up': False, 'windows': 1, 'seconds': 10.0, 'words': 7, 'wpm': 42.0, 'band': '느림', 'source': 'rule'}, 'message': '최근 발화 10.0초에 7어절로 평균 분당 42어절입니다. 앱의 권장 범위는 분당 110~170어절이며 평균 속도 판정은 느림입니다. 기본 연습 안내 · 긴 쉼을 줄이고 짧은 구절을 이어 말해 보세요.', 'tone': 'nudge'}
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+3 200 {'evidence': {'intent': 'pace', 'follow_up': False, 'windows': 1, 'seconds': 10.0, 'words': 21, 'wpm': 126.0, 'band': '권장 범위', 'source': 'rule'}, 'message': '최근 발화 10.0초에 21어절로 평균 분당 126어절입니다. 앱의 권장 범위는 분당 110~170어절이며 평균 속도 판정은 권장 범위입니다. 기본 연습 안내 · 지금의 리듬을 유지하며 다음 문장을 읽어 보세요.', 'tone': 'nudge'}
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+5 200 {'evidence': {'intent': 'pace', 'follow_up': False, 'windows': 1, 'seconds': 10.0, 'words': 35, 'wpm': 210.0, 'band': '빠름', 'source': 'rule'}, 'message': '최근 발화 10.0초에 35어절로 평균 분당 210어절입니다. 앱의 권장 범위는 분당 110~170어절이며 평균 속도 판정은 빠름입니다. 기본 연습 안내 · 의미 단위마다 잠깐 쉬고 천천히 말해 보세요.', 'tone': 'nudge'}

@@ -1,0 +1,16 @@
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+inference failure ValueError
+0 502 {'detail': 'invalid model output'}
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+inference failure ValueError
+1 502 {'detail': 'invalid model output'}
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+inference failure ValueError
+3 502 {'detail': 'invalid model output'}
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+inference failure ValueError
+5 502 {'detail': 'invalid model output'}

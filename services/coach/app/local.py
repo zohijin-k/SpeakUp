@@ -39,6 +39,10 @@ class Answer(BaseModel):
     tone: Literal["praise", "critique", "nudge"]
 
 
+class RejectedExercise(ValueError):
+    """Neither local response passed the exercise checks."""
+
+
 async def structured(contract, instruction, data, validate=None):
     messages = [
         {
@@ -117,6 +121,8 @@ async def structured(contract, instruction, data, validate=None):
                     flush=True,
                 )
                 if attempt:
+                    if contract is Exercise:
+                        raise RejectedExercise from exc
                     raise
                 if contract is Exercise:
                     messages[1]["content"] = (
@@ -158,14 +164,30 @@ async def respond(req):
                 assignment += f" 앞선 조언은 「{prior}」입니다. 후속 요청은 「{question[:200]}」입니다."
             if "예시" in question or "예를" in question:
                 assignment += " 실제로 읽을 발표 예문 한 문장만 써 주세요. 의미가 다른 세 구절로 나누고 구절 사이마다 / 기호를 넣으세요. 예문은 ‘오늘은 / 제가 좋아하는 장소를 / 소개하겠습니다.’처럼 실제로 소리 내어 읽을 수 있어야 합니다."
-            exercise = await structured(
-                Exercise,
-                task,
-                assignment,
-                lambda msg: check_reply(msg, question, info, prior),
-            )
+            try:
+                exercise = await structured(
+                    Exercise,
+                    task,
+                    assignment,
+                    lambda msg: check_reply(msg, question, info, prior),
+                )
+                advice = exercise.practice_advice
+            except RejectedExercise:
+                # Keep the measured facts even if both generated exercises fail.
+                info["source"] = "rule"
+                action = {
+                    "자료 부족": "발표 본문을 조금 더 길게 녹음해 주세요.",
+                    "빠름": "의미 단위마다 잠깐 쉬고 천천히 말해 보세요.",
+                    "느림": "긴 쉼을 줄이고 짧은 구절을 이어 말해 보세요.",
+                    "권장 범위": "지금의 리듬을 유지하며 다음 문장을 읽어 보세요.",
+                }[info["band"]]
+                if "예시" in question or "예를" in question:
+                    action += (
+                        " 연습 예시 — 오늘은 / 우리 동네의 공원을 / 소개하겠습니다."
+                    )
+                advice = "기본 연습 안내 · " + action
             return AgentFeedbackResponse(
-                message=f"{facts} {exercise.practice_advice}",
+                message=f"{facts} {advice}",
                 tone="nudge",
                 evidence=info,
             )

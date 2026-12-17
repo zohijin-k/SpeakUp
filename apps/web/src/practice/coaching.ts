@@ -99,7 +99,6 @@ const AGENT_STT_CHUNK_MS = 4500;
 
 type RealtimeFocusKey = keyof typeof FOCUS_LABELS;
 
-
 export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal) {
   const { sessionId: remoteSessionId, scenario, project: projectName, situation: situationName } = context;
   const focusSet = new Set(goals);
@@ -125,6 +124,43 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
   let speechChunkTimer = 0;
   let speechChunkSource: MediaStream | null = null;
   let speechChunkIndex = 0;
+  // Device teardown must not cancel an upload during normal stop.
+  const uploads = new AbortController();
+  const pending = new Set<Promise<void>>();
+  let finishing = false;
+  function upload(blob: Blob, source: MediaStream) {
+    const request = transcribeAgentAudioChunk(blob, source)
+      .catch((err) => console.warn('[agent] speech chunk handling failed', err))
+      .finally(() => pending.delete(request));
+    pending.add(request);
+    return request;
+  }
+  async function finishListening() {
+    finishing = true;
+    const cancel = () => uploads.abort();
+    for (const event of ['workspaceleave', 'pagehide'])
+      window.addEventListener(event, cancel, { signal: uploads.signal });
+    const recorder = speechChunkRecorder;
+    const finalChunk =
+      recorder &&
+      new Promise<void>((resolve) => recorder.addEventListener('stop', () => resolve(), { once: true }));
+    stopSpeechAgentListening();
+    // The original media is persisted concurrently. Never stall navigation
+    // indefinitely for a best-effort live transcript.
+    let timer = 0;
+    const drain = async () => {
+      await finalChunk;
+      await Promise.all(pending);
+    };
+    await Promise.race([
+      drain(),
+      new Promise<void>((resolve) => {
+        timer = window.setTimeout(resolve, 5000);
+      }),
+    ]);
+    clearTimeout(timer);
+    cancel();
+  }
   let lastSpokenTranscriptKey = '';
   // Track the most recent silence reading for the dispatcher's multimodal context.
   let lastSilenceSeconds = 0;
@@ -380,7 +416,7 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
     const response = await fetch('/transcribe', {
       method: 'POST',
       body: form,
-      signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+      signal: AbortSignal.any([uploads.signal, AbortSignal.timeout(15000)]),
     });
     if (!response.ok) {
       console.warn('[agent] speech chunk transcribe failed', response.status);
@@ -411,19 +447,17 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
     recorder.ondataavailable = (event) => {
       if (event.data.size > 0) chunks.push(event.data);
     };
+    const source = speechChunkSource;
     recorder.onstop = () => {
-      if (speechChunkRecorder !== recorder || !speechAgentListening) return;
+      if (speechChunkRecorder !== recorder || (!speechAgentListening && !finishing)) return;
       speechChunkRecorder = null;
       const blob = new Blob(chunks, { type: mimeType || 'audio/webm' });
       speechChunkIndex += 1;
-      const source = speechChunkSource!;
-      void transcribeAgentAudioChunk(blob, source)
-        .catch((err) => console.warn('[agent] speech chunk handling failed', err))
-        .finally(() => {
-          if (speechAgentListening && source === speechChunkSource) {
-            speechChunkTimer = window.setTimeout(scheduleAgentAudioChunk, 250);
-          }
-        });
+      void upload(blob, source).finally(() => {
+        if (speechAgentListening && source === speechChunkSource) {
+          speechChunkTimer = window.setTimeout(scheduleAgentAudioChunk, 250);
+        }
+      });
     };
     try {
       recorder.start();
@@ -511,7 +545,7 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
         console.warn('[agent] speech chunk recorder stop failed', err);
       }
     }
-    speechChunkRecorder = null;
+    if (!finishing) speechChunkRecorder = null;
     speechChunkSource = null;
     if (!speechRecognition) return;
     const recognition = speechRecognition;
@@ -578,6 +612,7 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
   signal.addEventListener(
     'abort',
     () => {
+      if (!finishing) uploads.abort();
       stopSpeechAgentListening();
       window.clearTimeout(liveCoachToastTimer);
       if (liveCoachToast) liveCoachToast.hidden = true;
@@ -634,7 +669,13 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
     const meterEl = card.querySelector<HTMLElement>('.meter i');
     card.classList.remove('is-muted', 'is-ok', 'is-warn', 'is-critical');
     card.classList.add(
-      tone === 'ok' ? 'is-ok' : tone === 'warn' ? 'is-warn' : tone === 'critical' ? 'is-critical' : 'is-muted',
+      tone === 'ok'
+        ? 'is-ok'
+        : tone === 'warn'
+          ? 'is-warn'
+          : tone === 'critical'
+            ? 'is-critical'
+            : 'is-muted',
     );
     if (valueEl) valueEl.textContent = value;
     if (meterEl) meterEl.style.width = `${Math.max(0, Math.min(100, meterPct))}%`;
@@ -714,6 +755,7 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
     events: liveCoachingEvents,
     listen: startSpeechAgentListening,
     pause: stopSpeechAgentListening,
+    finish: finishListening,
     hud: (payload: LiveHudResponse) => syncHudFromResponse(payload, speechAgentListening),
     time(t: number) {
       currentSessionSeconds = t;
