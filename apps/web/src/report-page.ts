@@ -1,3 +1,4 @@
+import { modes } from './practice/mode';
 import {
   average,
   deriveNextTarget,
@@ -10,7 +11,7 @@ import {
 } from './report-utils';
 import type { AnnotatedMoment } from './review/types';
 import type { CompletedSession, LiveCoachingEvent } from './session-store';
-import { getCompletedSession, getCompletedSessions, loadPendingMedia } from './session-store';
+import { getCompletedSession, getCompletedSessions, sessionMedia } from './session-store';
 
 declare const Chart: any;
 
@@ -32,7 +33,7 @@ const expertMetricsGrid = document.getElementById('expert-metrics-grid') as HTML
 const nextGoalsList = document.getElementById('next-goals-list') as HTMLOListElement | null;
 const downloadVideoButton = document.getElementById('download-video-link') as HTMLButtonElement | null;
 const downloadMp4Button = document.getElementById('download-mp4-link') as HTMLButtonElement | null;
-const modalVideo = document.getElementById('modal-video') as HTMLVideoElement | null;
+let modalVideo = document.getElementById('modal-video') as HTMLMediaElement | null;
 const modalVideoEmpty = document.getElementById('modal-video-empty') as HTMLElement | null;
 const modalMomentMeta = document.getElementById('modal-moment-meta') as HTMLElement | null;
 const modalFeedback = document.getElementById('modal-feedback') as HTMLElement | null;
@@ -66,7 +67,7 @@ themeToggle?.addEventListener('click', () => {
 });
 
 avatarToggleLink?.addEventListener('click', async () => {
-  if (!activeSession) return;
+  if (!activeSession || activeSession.mode || !activeSession.avatarMediaId) return;
   avatarMode = !avatarMode;
   avatarToggleLink.setAttribute('aria-pressed', String(avatarMode));
   avatarToggleLink.textContent = avatarMode ? '원본 영상 보기' : '아바타로 보기';
@@ -88,6 +89,11 @@ downloadMp4Button?.addEventListener('click', () => {
   void downloadReportVideoAsMp4();
 });
 
+document.getElementById('video-modal')?.addEventListener('close',()=>modalVideo?.pause());
+window.addEventListener('pagehide',()=>{
+  modalVideo?.pause();
+  if (modalVideoUrl) URL.revokeObjectURL(modalVideoUrl);
+});
 document.querySelector('[data-close-modal]')?.addEventListener('click', () => {
   (document.getElementById('video-modal') as HTMLDialogElement | null)?.close();
 });
@@ -147,13 +153,15 @@ function getMp4Filename(filename: string): string {
 function setDownloadVideoAvailable(available: boolean) {
   if (downloadVideoButton) {
     downloadVideoButton.disabled = !available;
-    downloadVideoButton.textContent = available ? '영상 저장' : '저장할 영상 없음';
+    downloadVideoButton.textContent = !available ? '저장할 파일 없음' :
+      activeSession?.mode==='voice' ? '음성 저장' : activeSession?.mode==='avatar' ? '아바타 영상 저장' : '영상 저장';
     downloadVideoButton.title = available
-      ? '분석에 사용한 원본 영상을 별도로 저장합니다. PDF에는 영상이 포함되지 않습니다.'
-      : '저장된 영상이 없어 다운로드할 수 없습니다.';
+      ? '복기 중인 파일을 저장합니다.'
+      : '저장된 파일이 없어 다운로드할 수 없습니다.';
   }
   if (downloadMp4Button) {
-    downloadMp4Button.disabled = !available;
+    downloadMp4Button.hidden = activeSession?.mode==='voice';
+    downloadMp4Button.disabled = !available || downloadMp4Button.hidden;
     downloadMp4Button.textContent = available ? 'MP4로 저장' : 'MP4 저장 불가';
     downloadMp4Button.title = available
       ? '저장된 영상을 MP4로 변환해서 내려받습니다.'
@@ -189,7 +197,7 @@ function isMp4Source(filename: string, mimeType: string): boolean {
 }
 
 async function downloadReportVideoAsMp4() {
-  if (!reportMediaBlob || !downloadMp4Button) return;
+  if (!reportMediaBlob || !downloadMp4Button || activeSession?.mode==='voice') return;
   const previousText = downloadMp4Button.textContent || 'MP4로 저장';
   downloadMp4Button.disabled = true;
   downloadMp4Button.textContent = 'MP4 변환 중...';
@@ -215,7 +223,7 @@ async function downloadReportVideoAsMp4() {
     triggerBlobDownload(mp4Blob, getMp4Filename(reportMediaFilename));
   } catch (error) {
     console.error('[report] mp4 download failed', error);
-    alert('MP4 변환에 실패했습니다. 원본 영상 저장을 먼저 사용해 주세요.');
+    alert('MP4 변환에 실패했습니다. 영상 저장을 먼저 사용해 주세요.');
   } finally {
     downloadMp4Button.disabled = false;
     downloadMp4Button.textContent = previousText;
@@ -514,9 +522,9 @@ function renderExpertMetrics(session: CompletedSession) {
     { label: '제스처 비율', axis: 'gesture', fallback: '손동작과 움직임 구간을 기반으로 계산합니다.' },
     { label: '논리 흐름', axis: 'logic', fallback: '전사 텍스트 기반 구조 평가입니다.' },
   ];
-  expertMetricsGrid.innerHTML = metrics.map((metric) => {
+  expertMetricsGrid.innerHTML = metrics.filter(metric=>session.mode!=='voice' || metric.axis==='delivery').map((metric) => {
     const axis = findAxis(report, metric.axis);
-    const score = metric.axis === 'delivery' ? deliveryReading(session,metric.label) : axis?.available ? `${Math.round(axis.score)}점` : '—';
+    const score = metric.axis === 'delivery' ? deliveryReading(session,metric.label) : axis?.available && axis.score != null ? `${Math.round(axis.score)}점` : '—';
     const note = axis?.note || metric.fallback;
     return `
       <article class="expert-metric-item">
@@ -537,9 +545,7 @@ async function attachModalVideo(
     setModalVideoAvailable(false);
     return;
   }
-  // Pick which recording to load. Toggle defaults to the raw user video; the
-  // avatar version is only attempted when explicitly requested AND the
-  // session actually has one stored.
+  // Only legacy dual recordings support a secondary replay.
   const mediaId = useAvatar ? session.avatarMediaId : session.mediaId;
   const fallbackFilename = useAvatar ? session.avatarFilename : session.filename;
   const fallbackMimeType = useAvatar ? session.avatarMimeType : session.mimeType;
@@ -548,7 +554,7 @@ async function attachModalVideo(
     setModalVideoAvailable(false);
     return;
   }
-  const media = await loadPendingMedia(mediaId);
+  const media = await sessionMedia(session,useAvatar?'legacyAvatar':'replay');
   if (!media) {
     clearReportMedia();
     setModalVideoAvailable(false);
@@ -689,6 +695,34 @@ async function render() {
     return;
   }
 
+  activeSession = session;
+  const voice = session.mode === 'voice';
+  if (session.mode) document.body.dataset.mode=session.mode;
+  if (voice && modalVideo) {
+    const audio=document.createElement('audio');
+    audio.controls=true;
+    audio.id='modal-video';
+    audio.preload='metadata';
+    modalVideo.replaceWith(audio);
+    modalVideo=audio;
+    document.querySelector<HTMLElement>('[data-axis-card="nonverbal"]')!.hidden=true;
+    document.querySelector<HTMLElement>('[data-axis-card="verbal"]')!.hidden=true;
+  }
+  const segments = session.report.subtitle_segments ?? [];
+  if (segments.length) {
+    document.getElementById('transcript')!.hidden=false;
+    document.getElementById('segments')!.replaceChildren(...segments.map(segment=>{
+      const button=document.createElement('button');
+      button.textContent=formatTimeShort(segment.t_start)+'  '+segment.text;
+      button.onclick=()=>{
+        activeMomentTime=segment.t_start;
+        seekModalVideo(activeMomentTime);
+        if (modalMomentMeta) modalMomentMeta.textContent=segment.text;
+        (document.getElementById('video-modal') as HTMLDialogElement).showModal();
+      };
+      return button;
+    }));
+  }
   const previous = findPreviousSession(sessions, session);
   const previousScore = previous?.report.accuracy_overall ?? null;
   const targetScore = deriveNextTarget(session.report.accuracy_overall, previousScore);
@@ -696,7 +730,7 @@ async function render() {
   const goalText = session.goal.length ? session.goal.join(', ') : '말하기 흐름';
 
   if (reportHeading) reportHeading.textContent = session.project;
-  if (reportSubtitle) reportSubtitle.textContent = `${session.project} 리포트`;
+  if (reportSubtitle) reportSubtitle.textContent = session.mode ? modes[session.mode].label+' 모드 · 리포트' : `${session.project} 리포트`;
   if (focusLine) focusLine.textContent = `이번 연습의 집중 항목은 ${goalText}입니다.`;
   if (currentScoreEl) currentScoreEl.textContent = `${Math.round(session.report.accuracy_overall)}`;
   if (targetScoreEl) targetScoreEl.textContent = `${Math.round(targetScore)}`;
@@ -709,7 +743,12 @@ async function render() {
     summaryEl.textContent = partial ? '정량 리포트 · AI 종합 평가 실패 ' + (session.stages?.ai?.error || '')
       : session.stages?.ai?.status === 'withheld' ? '정량 리포트 · AI 해석 보류'
       : 'AI 종합 리포트 · ' + session.report.overall_summary;
-    for (const limit of session.report.limitations ?? []) summaryEl.append(' ' + limit);
+    for (const limit of session.report.limitations ?? []) {
+      const note = voice && limit.startsWith('영상 추적 자료가')
+        ? '음성 모드에서는 비언어 항목을 평가하지 않습니다.'
+        : limit;
+      summaryEl.append(' ' + note);
+    }
     if (session.report.rejected_items) summaryEl.append(` 근거와 일치하지 않는 항목 ${session.report.rejected_items}건 제외.`);
     if (partial) {
       const retry = document.createElement('a');
@@ -754,13 +793,10 @@ async function render() {
   renderExpertMetrics(session);
   if (!['failed', 'withheld'].includes(session.stages?.ai?.status ?? '')) renderNextGoals(session);
   renderChart(session);
-  // Cache + show toggle only if this session actually has an avatar recording.
-  // Re-entry into render() (e.g. switching sessions) resets toggle state so
-  // the user always starts on the raw video.
-  activeSession = session;
+  // A mode-bound replay never offers a switch to another file.
   avatarMode = false;
   if (avatarToggleLink) {
-    avatarToggleLink.hidden = !session.avatarMediaId;
+    avatarToggleLink.hidden = !!session.mode || !session.avatarMediaId;
     avatarToggleLink.setAttribute('aria-pressed', 'false');
     avatarToggleLink.textContent = '아바타로 보기';
   }
@@ -769,8 +805,9 @@ async function render() {
     const replay = document.createElement('button');
     replay.id = 'replay';
     replay.className = 'btn btn-ghost';
-    replay.textContent = '영상 복기';
+    replay.textContent = voice?'음성 복기':session.mode==='avatar'?'아바타 복기':'영상 복기';
     replay.onclick = () => {
+      if (modalMomentMeta) modalMomentMeta.textContent=replay.textContent;
       activeMomentTime = 0;
       seekModalVideo(0);
       (document.getElementById('video-modal') as HTMLDialogElement).showModal();

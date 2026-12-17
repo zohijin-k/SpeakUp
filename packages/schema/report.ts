@@ -57,6 +57,14 @@ export type TranscriptCheck = z.infer<typeof TranscriptCheckSchema>;
 
 export const ComprehensiveReportSchema = z.object({
   session_id: z.string(),
+  mode: z.enum(['camera', 'avatar', 'voice']).optional(),
+  accuracy_overall: z.number().min(0).max(100).optional(),
+  accuracy_per_axis: z.array(z.object({
+    axis: z.string(),
+    score: z.number().min(0).max(100).nullable(),
+    available: z.boolean(),
+    note: z.string().nullish(),
+  })).optional(),
   rubric: RubricSchema.nullable(),
   recommendations: z.array(z.object({
     id: z.string(), source: z.string(), value: z.number(), unit: z.enum(['wpm','seconds','count','fraction']), evidence_t: z.tuple([z.number(), z.number()]),

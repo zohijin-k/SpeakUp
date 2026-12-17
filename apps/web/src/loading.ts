@@ -1,16 +1,17 @@
 import { uploadForAnalysis } from './audio-upload';
-import { createLandmarkers } from './mediapipe/landmarkers';
+import { modes } from './practice/mode';
 import { touchProject } from './project-store';
 import type { ComprehensiveReport } from './review/types';
 import {
   clearPendingAnalysis,
   getPendingAnalysis,
-  loadPendingMedia,
+  sessionMedia,
+  clearPendingMedia,
   saveCompletedSession,
   type Stage,
   setPendingAnalysis,
 } from './session-store';
-import { collectUploadedVision } from './upload-analyze';
+
 import { getActiveUser, saveRemoteSession } from './app-api';
 import { createAggregatorClient, finalizeSession } from './ws/client';
 
@@ -24,8 +25,8 @@ const headingText = document.querySelector('.page-heading p') as HTMLParagraphEl
 
 const stepDefs = [
   { title: '영상 분석 중', detail: '시선 · 표정 · 움직임 확인' },
-  { title: '음성 분석 대기 중', detail: '말 속도 · 침묵 구간 분석' },
-  { title: '내용 분석 대기 중', detail: '논리 흐름 · 반복 표현 확인' },
+  { title: '음성 분석', detail: '말 속도 · 침묵 구간 분석' },
+  { title: '종합 평가', detail: '측정 근거와 연습 제안 확인' },
 ];
 
 function syncThemeToggle() {
@@ -116,6 +117,12 @@ async function run() {
   syncThemeToggle();
   const pending = getPendingAnalysis();
   if (!pending) return setStatus('진행 중인 분석이 없습니다.');
+  if (pending.mode && Object.hasOwn(modes, pending.mode)) {
+    document.querySelector('.brand-copy span')!.textContent =
+      modes[pending.mode].label + ' 모드 · AI 코칭 준비 중';
+    items[0].hidden = pending.mode === 'voice';
+    items[0].querySelector('strong')!.textContent = '비언어 신호 수집 단계';
+  }
   const stages = (pending.stages ??= {});
   let stage: Stage = 'media';
   function mark(key: Stage, status: 'running' | 'complete' | 'failed' | 'withheld', error?: string) {
@@ -125,8 +132,8 @@ async function run() {
   }
 
   try {
-    const media = await loadPendingMedia(pending.mediaId);
-    if (!media) throw new Error('저장된 영상을 찾을 수 없습니다.');
+    const media = await sessionMedia(pending, 'replay');
+    if (!media) throw new Error('저장된 연습 파일을 확인할 수 없습니다.');
     mark('media', 'complete');
     const file = new File([media.blob], media.filename, { type: media.mimeType });
     let report = pending.report;
@@ -134,6 +141,8 @@ async function run() {
     if (pending.source === 'upload' && !report && !pending.visionComplete) {
       stage = 'signals';
       showPhase('video', 'upload');
+      const { collectUploadedVision } = await import('./upload-analyze');
+      const { createLandmarkers } = await import('./mediapipe/landmarkers');
       await collectUploadedVision(file, {
         attempt: pending.attempt,
         sessionId: pending.sessionId,
@@ -158,9 +167,17 @@ async function run() {
         setStatus('음성을 전사하고 구간별 신호를 분석하고 있어요.');
         const resume = Boolean(stages.stt);
         mark(stages.stt?.status === 'complete' ? 'signals' : 'stt', 'running');
+        const input = await sessionMedia(pending, 'analysis');
+        if (!input) throw new Error('분석 파일의 모드와 세션을 확인해 주세요.');
         pending.audio =
-          (await uploadForAnalysis(file, pending.sessionId, pending.filename, 'ko', pending.attempt, resume)) ??
-          undefined;
+          (await uploadForAnalysis(
+            input.blob,
+            pending.sessionId,
+            input.filename,
+            'ko',
+            pending.attempt,
+            resume,
+          )) ?? undefined;
         if (!pending.audio) throw new Error('전사 결과 없음');
         mark('stt', 'complete');
         mark('signals', 'complete');
@@ -222,16 +239,26 @@ async function run() {
       title: pending.project,
       scenario: pending.type,
       situation: pending.situation || pending.project,
-      focus_goals: pending.goal,
+      focus_goals: pending.sessionGoals ?? pending.goal,
       source: pending.source,
       status: partial || stages.ai?.status === 'withheld' ? 'quantitative' : 'completed',
-      last_report: { ...report, ai_status: stages.ai?.status, attempt: pending.attempt },
+      last_report: { ...report, mode: pending.mode, ai_status: stages.ai?.status, attempt: pending.attempt },
     });
-    const { audio, ...session } = pending;
+    const { audio, analysisAudioId, sessionGoals, ...session } = pending;
     saveCompletedSession({ ...session, report, stages: { ...stages, save: { status: 'complete' } } });
     touchProject(pending.projectId);
     if (partial) mark('save', 'complete');
-    else clearPendingAnalysis();
+    else {
+      clearPendingAnalysis();
+      if (pending.mode === 'avatar' && analysisAudioId) {
+        // A cleanup failure must not resurrect a completed attempt.
+        try {
+          if (await sessionMedia(pending, 'analysis')) await clearPendingMedia(analysisAudioId);
+        } catch {
+          /* IndexedDB unavailable */
+        }
+      }
+    }
     redirectToReport(pending.attempt ?? pending.sessionId);
   } catch (error) {
     const detail = error instanceof Error ? error.message : '분석 실패';

@@ -29,6 +29,7 @@ COACH = os.getenv("COACH_URL", "http://coach:8002")
 @dataclass
 class Attempt:
     session: Session
+    mode: str = "legacy"
     windows: WindowingState = field(default_factory=WindowingState)
     listeners: set = field(default_factory=set)
     bundle: SessionBundle | None = None
@@ -57,13 +58,18 @@ async def identify(request, data):
 @app.post("/session/start")
 async def start(request: Request, payload: dict):
     key = await identify(request, payload)
+    mode = payload.get("mode", "legacy")
+    if mode not in ("legacy", "camera", "avatar", "voice"):
+        raise HTTPException(422, "invalid practice mode")
     if key not in attempts:
         goals = payload.get("focus_goals") or []
         attempts[key] = Attempt(
-            Session(key[1], time.time(), payload.get("scenario") or "presentation", goals)
+            Session(key[1], time.time(), payload.get("scenario") or "presentation", goals), mode=mode
         )
         asyncio.get_running_loop().call_later(43200, attempts.pop, key, None)
     state = attempts[key]
+    if state.mode != mode:
+        raise HTTPException(409, "attempt mode locked")
     if state.bundle:
         raise HTTPException(409, "attempt closed")
     return {"ok": True, "session_id": key[1], "attempt": key[2]}
@@ -161,6 +167,9 @@ async def socket(ws: WebSocket, channel: str):
                 break
             kind = msg["kind"]
             if kind == "vision":
+                if state.mode == "voice":
+                    await ws.close(code=1008)
+                    break
                 frame = VisionFrame(**msg["data"])
                 if not frame.tracked:
                     continue

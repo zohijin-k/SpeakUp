@@ -10,7 +10,7 @@
 // - overall        : 리포트 종합 점수
 
 import type { CompletedSession } from './session-store';
-import { estimateSessionDuration, getAxisScore } from './report-utils';
+import { estimateSessionDuration, getAxisScore, scoreGroup } from './report-utils';
 
 export interface SessionMetrics {
   wpm: number | null;
@@ -121,7 +121,7 @@ export function computeGrowth(sessions: CompletedSession[]): GrowthDelta[] {
     });
   }
 
-  {
+  if (scoreGroup(sessions[0]) === scoreGroup(sessions[sessions.length-1])) {
     const diff = Math.round(latest.overall - first.overall);
     deltas.push({
       key: 'overall',

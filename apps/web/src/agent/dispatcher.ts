@@ -203,16 +203,18 @@ export class VisionContextBuffer {
       yaw += f.head_yaw_deg;
       smile += f.smile_intensity;
       exprChg += f.expression_change_rate;
-      handV += f.hand_velocity_max;
-      sway += f.posture_sway;
+      if (f.hands_tracked !== false) handV += f.hand_velocity_max;
+      if (f.pose_tracked !== false) sway += f.posture_sway;
     }
+    const hands = this.samples.filter(f => f.hands_tracked !== false).length;
+    const poses = this.samples.filter(f => f.pose_tracked !== false).length;
     return {
       gaze_fixation_ratio_avg: gaze / n,
       head_yaw_deg_avg: yaw / n,
       smile_intensity_avg: smile / n,
       expression_change_rate_avg: exprChg / n,
-      hand_velocity_max_avg: handV / n,
-      posture_sway_avg: sway / n,
+      hand_velocity_max_avg: hands ? handV / hands : null,
+      posture_sway_avg: poses ? sway / poses : null,
     };
   }
 

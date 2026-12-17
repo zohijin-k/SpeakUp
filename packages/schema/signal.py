@@ -9,6 +9,8 @@ from pydantic import BaseModel, Field
 
 class VisionFrame(BaseModel):
     tracked: bool = True
+    pose_tracked: bool = True
+    hands_tracked: bool = True
     t: float = Field(ge=0)
     gaze_fixation_ratio: float = Field(ge=0, le=1)
     posture_sway: float = Field(ge=0)

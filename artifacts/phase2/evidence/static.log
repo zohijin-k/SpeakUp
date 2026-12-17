@@ -1,0 +1,26 @@
+PASS compileall
+All checks passed!
+PASS JS syntax
+artifacts/baseline-verification/evidence/A.wav: OK
+artifacts/baseline-verification/evidence/K.wav: OK
+artifacts/baseline-verification/evidence/Aen.json: OK
+artifacts/baseline-verification/evidence/Kko.json: OK
+artifacts/baseline-verification/evidence/avatar.webm: OK
+artifacts/baseline-verification/evidence/original.webm: OK
+artifacts/baseline-verification/evidence/freeze.txt: OK
+.venv/slow0.wav: OK
+.venv/slow1.wav: OK
+.venv/steady0.wav: OK
+.venv/steady1.wav: OK
+.venv/fast0.wav: OK
+.venv/fast1.wav: OK
+.venv/face_landmarker.task: OK
+.venv/hand_landmarker.task: OK
+.venv/pose_landmarker_lite.task: OK
+.venv/chart.umd.min.js: OK
+PASS MP4 decode
+Pages:           3
+Page size:       595.92 x 842.88 pts (A4)
+   AI가 선택한 연습 · 문장 끝과 다음 문장 첫 단어를 이어 읽으며 간격을 조금씩 줄여 보세요.
+   AI가 선택한 연습 · 이 지점에서 다음 문장의 첫 단어를 미리 떠올리고 이어서 읽어 보세요.
+PASS diff check

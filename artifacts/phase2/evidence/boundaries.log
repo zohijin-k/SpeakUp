@@ -1,0 +1,11 @@
+PASS comparison gated by mode and available axes [
+  [ '2026-12-15', '2026-12-11' ],
+  '2026-12-11',
+  false,
+  false,
+  false,
+  true
+]
+PASS attempt mode locked on server
+PASS stop paused, quota retry reuses avatar; missing or swapped mic fails closed
+PASS analysis 503 -> resume 410 -> mic only retry f142536833467b8f891c0e3e2d1c0ed038addce1a918ba92c7338317507176ff

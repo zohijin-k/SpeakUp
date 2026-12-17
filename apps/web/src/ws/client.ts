@@ -33,7 +33,7 @@ export interface LiveHudResponse {
 }
 
 export interface AggregatorClient {
-  start(sessionId: string, scenario?: string, focusGoals?: string[], attempt?: string): Promise<void>;
+  start(sessionId: string, scenario?: string, focusGoals?: string[], attempt?: string, mode?: import('../practice/mode').Mode): Promise<void>;
   sendVision(frame: VisionFrame): void;
   sendProsody(frame: ProsodyFrame): void;
   end(audioResult?: AudioAnalysisResult | null): Promise<unknown>;
@@ -135,13 +135,13 @@ export function createAggregatorClient(): AggregatorClient {
   let sessionId = '';
   let key = '';
   return {
-    async start(sid, scenario = 'presentation', focus_goals = [], attempt = 'default') {
+    async start(sid, scenario = 'presentation', focus_goals = [], attempt = 'default', mode) {
       sessionId = sid;
       key = attempt;
       const response = await fetch('/session/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session_id: sid, scenario, focus_goals, attempt }),
+        body: JSON.stringify({ session_id: sid, scenario, focus_goals, attempt, mode }),
         signal: AbortSignal.timeout(10000),
       });
       if (!response.ok) throw new Error('세션을 시작할 수 없습니다.');

@@ -1,0 +1,17 @@
+PASS video.mp4 no_track no tracked face or speech, 422, no invented score
+PASS silent.mp4 None no tracked face or speech, 422, no invented score
+PASS synthetic tracking fixture + Ollama 추적된 영상의 평균 정면 응시 비율 72.0%. 추적된 프레임의 정면 응시 지표입니다. 실제 청중과의 눈맞춤은 알 수 없습니다.
+short 83.33 withheld []
+PASS short
+uncertain 67.91 withheld []
+PASS uncertain
+typo 67.91 complete [["pace_slow.link", "aggregates.avg_wpm", "분석 구간 17.7초 기준 평균 분당 67.9어절"], ["pause.cue", "events[1].metrics.pause_s", "10.0초에 끝난 전사 구간 뒤 공백 5.8초"]]
+PASS typo
+fillers + long pause / audio only 67.91 complete [["pace_slow.link", "aggregates.avg_wpm", "분석 구간 17.7초 기준 평균 분당 67.9어절"], ["pause.cue", "events[1].metrics.pause_s", "10.0초에 끝난 전사 구간 뒤 공백 5.8초"]]
+PASS fillers + long pause / audio only
+steady 154.21 complete [["pace_range.maintain", "aggregates.avg_wpm", "분석 구간 8.6초 기준 평균 분당 154.2어절"]]
+PASS steady
+slow 78.57 complete [["pace_slow.link", "aggregates.avg_wpm", "분석 구간 8.4초 기준 평균 분당 78.6어절"]]
+PASS slow
+fast 212.77 complete [["pace_fast.pause", "aggregates.avg_wpm", "분석 구간 8.5초 기준 평균 분당 212.8어절"]]
+PASS fast

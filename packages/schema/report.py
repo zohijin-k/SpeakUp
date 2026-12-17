@@ -62,7 +62,7 @@ class QualityLevel(str, Enum):
 class AxisAccuracy(BaseModel):
     """Per-axis accuracy %, like chess's per-color accuracy."""
     axis: str                   # gaze | posture | expression | gesture | delivery | logic
-    score: float = Field(ge=0, le=100)
+    score: Optional[float] = Field(ge=0, le=100)
     available: bool = True      # False when data isn't collected (e.g., delivery before STT)
     note: Optional[str] = None
 

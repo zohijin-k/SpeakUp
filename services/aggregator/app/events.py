@@ -369,7 +369,7 @@ def _hand_freeze_events(session: Session) -> List[SemanticEvent]:
     out: List[SemanticEvent] = []
     span_start, last_t = None, None
     for f in session.vision_frames:
-        if f.hand_gesture_freq < HAND_FREEZE_THRESHOLD:
+        if f.hands_tracked and f.hand_gesture_freq < HAND_FREEZE_THRESHOLD:
             if span_start is None:
                 span_start = f.t
             last_t = f.t
@@ -394,7 +394,7 @@ def _gesture_excessive_events(session: Session) -> List[SemanticEvent]:
     span_start, last_t, peak_speed = None, None, 0.0
     for f in session.vision_frames:
         v = getattr(f, "hand_velocity_max", 0.0)
-        if v > GESTURE_EXCESSIVE_SPEED:
+        if f.hands_tracked and v > GESTURE_EXCESSIVE_SPEED:
             if span_start is None:
                 span_start = f.t
             last_t = f.t
@@ -490,7 +490,7 @@ def _motion_hesitation_events(session: Session) -> List[SemanticEvent]:
     """Repeated wrist direction reversals = 이중동작/망설임."""
     return _emit_span_events(
         session,
-        lambda f: getattr(f, "motion_reversal_rate", 0.0) >= MOTION_HESITATION_RATE,
+        lambda f: f.hands_tracked and getattr(f, "motion_reversal_rate", 0.0) >= MOTION_HESITATION_RATE,
         EventKind.MOTION_HESITATION,
         MOTION_HESITATION_MIN_S,
         lambda dur: f"망설임·이중동작 패턴 {dur:.1f}초",
@@ -821,7 +821,7 @@ def compute_aggregates(session: Session) -> SessionAggregates:
         avg_wpm=avg_wpm,
         filler_per_minute=sum(p.filler_count for p in pfs) / duration_min,
         gaze_central_fraction=_avg([f.gaze_fixation_ratio for f in vfs]),
-        posture_sway_mean=_avg([f.posture_sway for f in vfs]),
+        posture_sway_mean=_avg([f.posture_sway for f in vfs if f.pose_tracked]),
         expression_diversity_mean=_avg([f.expression_diversity for f in vfs]),
     )
 
@@ -853,11 +853,15 @@ def build_bundle(session: Session) -> SessionBundle:
     if not delivery:
         for key in ("avg_wpm","filler_per_min"):
             aggregate.metrics.pop(key,None)
+    if not any(f.pose_tracked for f in session.vision_frames):
+        aggregate.metrics.pop("posture_sway_mean", None)
     if not session.vision_frames:
         for key in ("gaze_central_frac","posture_sway_mean","expression_diversity_mean"):
             aggregate.metrics.pop(key,None)
     aggregate.text = "세션별 측정 지표"
     moments = annotate_moments(session, events=events)
+    available = {a.axis for a in axes if a.available}
+    moments = [m for m in moments if m.axis in available or m.axis == "overall"]
     buckets = compute_quality_buckets(moments)
     timeline = compute_score_timeline(session, moments)
 

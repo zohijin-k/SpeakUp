@@ -68,6 +68,16 @@ export class SilenceDetector {
     this.windowSamples++;
   }
 
+  waveform() {
+    return this.buf;
+  }
+
+  restartWindow() {
+    this.currentSilence = 0;
+    this.lastSampleMs = performance.now();
+    this.resetWindow();
+  }
+
   snapshot(): { silenceSeconds: number; rmsMean: number } {
     const rmsMean = this.windowSamples > 0 ? this.windowRmsSum / this.windowSamples : 0;
     return { silenceSeconds: this.windowPeakSilence, rmsMean };

@@ -1,0 +1,35 @@
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+PASS failed both invalid generations echo
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+PASS failed both invalid generations unrelated
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+PASS failed both invalid generations empty agreement
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+PASS failed both invalid generations no measurement
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+PASS failed both invalid generations fake score
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+PASS failed both invalid generations opposite
+structured rejection Exercise 1 string_type
+structured rejection Exercise 2 string_type
+PASS failed both invalid generations null
+structured rejection Exercise 1 ValueError
+structured rejection Exercise 2 ValueError
+PASS failed both invalid generations instruction_echo
+structured rejection Exercise 1 string_too_short
+structured rejection Exercise 2 string_too_short
+PASS failed both invalid generations blank
+PASS stale data discarded, bare WPM ignored
+PASS boundary 30 7.5 자료 부족 None
+PASS boundary 5 9 자료 부족 None
+PASS boundary 22 12 권장 범위 110.0
+PASS boundary 34 12 권장 범위 170.0
+PASS boundary 52 15 빠름 208.0
+PASS boundary 12 10 느림 72.0
+PASS follow-up and topic change

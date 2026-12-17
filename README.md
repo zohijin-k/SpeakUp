@@ -10,7 +10,16 @@ SpeakUp은 발표, 면접, 협상, 온라인 대화처럼 중요한 말하기 �
 
 외부 API 키 없이 **100% 오픈소스 스택**(MediaPipe · faster-whisper · Ollama 오픈웨이트 모델)만으로 전체 기능이 동작하며, 코칭 시나리오는 YAML 파일 하나로 누구나 확장할 수 있습니다.
 
-사용자는 세션명과 집중 포커스를 정하고 카메라 앞에서 말합니다. 서비스는 음성, 시선, 자세, 표정, 침묵, 필러 표현 같은 신호를 실시간으로 분석해 짧은 코칭을 띄우고, 사용자의 질문에는 AI agent가 대화형으로 답합니다. 세션이 끝나면 녹화 영상, 주요 주의 구간, 전사 텍스트, 종합 리포트를 통해 다시 복기할 수 있습니다.
+세션명과 집중 포커스를 정한 다음 연습 모드를 선택합니다. 선택 전에는 장치 권한을 요청하지 않습니다.
+
+| 연습 모드 | 입력과 화면 | 복기와 내보내기 | 분석 서버로 전송하는 미디어 |
+|---|---|---|---|
+| 카메라 | 카메라와 마이크, 내 모습 | 원본 WebM, MP4 | 원본 영상과 음성 |
+| 아바타 | 카메라와 마이크, 고양이 VRM | 아바타 WebM, MP4 | 마이크 음성. MP4 변환을 요청하면 아바타 녹화본도 전송 |
+| 음성 | 마이크, 파형과 시간 | 음성 WebM | 마이크 음성 |
+
+아바타의 카메라 입력은 브라우저 안에서 추적에 사용합니다. 카메라·아바타 모드는 수치화된 비언어 신호를 집계 서버에 보냅니다. 세 모드 모두 음성 신호와 전사 결과를 사용합니다. 측정한 항목만 종합 점수에 반영하며 모드와 평가 항목 구성이 같을 때만 종합 점수를 비교합니다. [검증 범위와 한계](artifacts/phase2/README.md)를 참고하세요.
+
 
 ---
 
@@ -20,7 +29,7 @@ SpeakUp은 발표, 면접, 협상, 온라인 대화처럼 중요한 말하기 �
 
 - 연습 중에는 AI agent가 실시간으로 짧은 피드백을 제공
 - 사용자가 궁금한 점을 말하거나 입력하면 agent가 즉시 답변
-- 세션 종료 후에는 LLM이 전체 흐름을 요약해 리포트 생성
+- 세션 종료 후에는 측정 근거를 검증하고 모델이 선택한 연습을 리포트에 표시
 - 반복 세션을 저장해 이전 연습과 비교하고 성장 추적 가능
 
 핵심 방향은 단순 영상 분석이 아니라 **말하기 습관을 반복적으로 개선하는 AI agent 기반 라이프스타일 코칭**입니다.
@@ -33,11 +42,11 @@ SpeakUp은 발표, 면접, 협상, 온라인 대화처럼 중요한 말하기 �
 |---|---|---|
 | 로그인/회원가입 | 사용자별 세션과 agent 대화 기록을 PostgreSQL에 저장 | `services/audio-pipeline/app/db.py`, `services/audio-pipeline/app/main.py` |
 | 세션 생성 | 세션명과 집중 포커스를 선택해 연습 목적 설정 | `apps/web/create-project.html` |
-| 기존 세션 이어하기 | 로그인 사용자의 기존 세션 목록을 불러와 이어서 연습 | `apps/web/src/app-api.ts`, `apps/web/src/practice.ts` |
-| 실시간 코칭 | 최근 구간의 말 속도, 필러, 침묵, 시선, 자세, 표정, 제스처를 분석해 코칭 트리거 생성 | `apps/web/src/realtime-coaching.ts` |
-| 집중 포커스 기반 HUD | 사용자가 선택한 포커스만 실시간 화면과 코칭에 반영 | `apps/web/src/practice.ts` |
-| AI agent 대화 | 사용자의 질문형 발화나 직접 입력에 agent가 답변하고 대화 기록 저장 | `apps/web/src/practice.ts` |
-| 음성 답변 on/off | agent 답변을 브라우저 TTS로 들을지 선택 | `apps/web/src/practice.ts` |
+| 기존 세션 이어하기 | 로그인 사용자의 기존 세션 목록을 불러와 이어서 연습 | `apps/web/src/app-api.ts`, `apps/web/src/practice/coaching.ts` |
+| 실시간 코칭 | 최근 구간의 말 속도, 필러, 침묵, 시선, 자세, 표정, 제스처를 분석해 코칭 트리거 생성 | `apps/web/src/practice/coaching.ts` |
+| 집중 포커스 기반 HUD | 사용자가 선택한 포커스만 실시간 화면과 코칭에 반영 | `apps/web/src/practice/coaching.ts` |
+| AI agent 대화 | 사용자의 질문형 발화나 직접 입력에 agent가 답변하고 대화 기록 저장 | `apps/web/src/practice/coaching.ts` |
+| 음성 답변 on/off | agent 답변을 브라우저 TTS로 들을지 선택 | `apps/web/src/practice/coaching.ts` |
 | 녹화 및 MP4 저장 | 실시간 연습 영상을 녹화하고 공유 가능한 MP4로 변환 | `services/audio-pipeline/app/main.py` `/convert/mp4` |
 | STT/운율 분석 | 녹화 오디오를 STT와 prosody 분석으로 변환 | `services/audio-pipeline/app/stt.py`, `services/audio-pipeline/app/prosody.py` |
 | LLM 리포트 | 세션 종료 후 이벤트, 전사, 운율, 비언어 신호를 종합해 구조화 리포트 생성 | `services/coach/app/llm.py`, `services/coach/app/prompts.py` |
@@ -56,12 +65,12 @@ SpeakUp은 발표, 면접, 협상, 온라인 대화처럼 중요한 말하기 �
    - 예: `경진대회 발표`, `최종 면접`, `협상 리허설`
 5. 집중 포커스 선택
    - 예: 말 속도, 시선 처리, 필러 표현, 침묵 구간, 자세
-6. 실시간 코칭 화면에서 카메라/마이크 권한 허용
-7. 녹화 시작 후 발표 또는 대화 연습
+6. 카메라·아바타·음성 중 모드 선택 후 필요한 장치 권한 허용
+7. 녹음 또는 녹화 시작 후 발표 또는 대화 연습
 8. 연습 중 중앙 상단 토스트와 AI agent 대화창으로 피드백 확인
 9. 종료 후 AI 코칭 리포트 생성
-10. 리포트에서 주의 구간을 클릭해 해당 시점의 영상 복기
-11. 필요 시 PDF와 MP4로 저장
+10. 리포트에서 주의 구간을 클릭해 해당 시점의 영상 또는 음성 복기
+11. 필요 시 PDF 및 모드별 미디어 저장
 
 ---
 
@@ -75,7 +84,8 @@ speech-coach/
 │  ├─ loading.html                   세션 분석 진행 화면
 │  ├─ report.html                    AI 코칭 리포트 화면
 │  └─ src/
-│     ├─ practice.ts                 실시간 녹화, agent 대화, HUD, 세션 흐름
+│     ├─ practice.ts                 모드별 세션 상태와 기록 제어
+│     ├─ practice/                  입력, 비언어 신호, 렌더링, 코칭, 파형
 │     ├─ realtime-coaching.ts        최근 구간 기반 실시간 코칭 트리거
 │     ├─ signals/                    비언어 신호 계산
 │     ├─ mediapipe/                  Face/Pose/Hand landmark 초기화
@@ -95,10 +105,10 @@ speech-coach/
 
 ```text
 브라우저
-  ├─ 카메라/마이크 입력
-  ├─ MediaPipe로 시선·자세·표정·제스처 신호 추출
+  ├─ 모드별 카메라·마이크 또는 마이크 입력
+  ├─ 카메라·아바타 모드에서 MediaPipe로 시선·자세·표정·제스처 신호 추출
   ├─ Web Speech 또는 chunk STT로 사용자 발화 수집
-  └─ MediaRecorder로 세션 영상 녹화
+  └─ MediaRecorder로 모드에 맞는 영상 또는 음성 기록
 
         ↓ 실시간 신호
 
@@ -111,7 +121,7 @@ aggregator
 
 audio-pipeline
   ├─ ffmpeg로 오디오 변환
-  ├─ Jeonbuk API 또는 local faster-whisper STT
+  ├─ 로컬 faster-whisper STT (시험 설정)
   └─ prosody 분석
 
         ↓ 종합 평가
@@ -347,7 +357,7 @@ DB 스키마는 `services/audio-pipeline/app/db.py`의 `init_db()`에서 `CREATE
 | 평가 서버 오류 | `docker compose logs coach aggregator` 확인 |
 | STT가 안 됨 | `STT_PROVIDER`, `JEONBUK_API_KEY`, `WHISPER_MODEL` 확인 |
 | MP4 저장 실패 | `audio` 컨테이너에 ffmpeg 설치 여부 및 `/convert/mp4` 로그 확인 |
-| 카메라가 안 보임 | Chrome 카메라 권한과 실제 웹캠 선택 확인 |
+| 카메라가 안 보임 | 카메라 모드와 브라우저 권한 확인. 아바타 모드에서는 얼굴 대신 고양이가 표시됩니다. |
 | AI agent 음성이 안 나옴 | 브라우저 TTS 지원 여부와 `음성 켜짐/꺼짐` 상태 확인 |
 
 ---

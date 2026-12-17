@@ -1,3 +1,5 @@
+import { modes, type Mode, type MediaKind } from './practice/mode';
+import type { Capture } from './recorder/canvas-record';
 import { scoped } from './app-api';
 import type { ComprehensiveReport } from './review/types';
 
@@ -8,9 +10,12 @@ const DB_VERSION = 1;
 const STORE_NAME = 'pending-media';
 
 export type Stage = 'recording' | 'media' | 'stt' | 'signals' | 'rules' | 'ai' | 'save';
-export type Stages = Partial<Record<Stage, { status: 'running' | 'complete' | 'failed' | 'withheld'; error?: string }>>;
+export type Stages = Partial<
+  Record<Stage, { status: 'running' | 'complete' | 'failed' | 'withheld'; error?: string }>
+>;
 
 export interface SessionMeta {
+  mode?: Mode; // Absent for pre-Phase 2 records and uploads.
   attempt?: string;
   stages?: Stages;
   sessionId: string;
@@ -40,13 +45,12 @@ export interface LiveCoachingEvent {
 }
 
 export interface CompletedSession extends SessionMeta {
-  events?: { kind:string; t_end:number; metrics?: Record<string,number> }[];
+  events?: { kind: string; t_end: number; metrics?: Record<string, number> }[];
   report: ComprehensiveReport;
   mediaId?: string;
   filename?: string;
   mimeType?: string;
-  // Second recording: same MediaStream re-rendered through the VRM avatar.
-  // Lets the report page swap the playback source to the avatar version.
+  // Legacy dual recordings only.
   avatarMediaId?: string;
   avatarFilename?: string;
   avatarMimeType?: string;
@@ -54,10 +58,12 @@ export interface CompletedSession extends SessionMeta {
 }
 
 export interface PendingAnalysis extends SessionMeta {
+  sessionGoals?: string[];
+  analysisAudioId?: string;
   visionComplete?: boolean;
   audio?: import('./ws/client').AudioAnalysisResult;
   report?: ComprehensiveReport;
-  events?: { kind:string; t_end:number; metrics?: Record<string,number> }[];
+  events?: { kind: string; t_end: number; metrics?: Record<string, number> }[];
   mediaId: string;
   filename: string;
   mimeType: string;
@@ -68,7 +74,14 @@ export interface PendingAnalysis extends SessionMeta {
   liveEvents?: LiveCoachingEvent[];
 }
 
+interface Binding {
+  attempt: string;
+  mode: Mode;
+  kind: MediaKind;
+}
+
 interface StoredMedia {
+  binding?: Binding;
   id: string;
   blob: Blob;
   filename: string;
@@ -97,8 +110,9 @@ export function getCompletedSessions(): CompletedSession[] {
 
 export function getCompletedSession(sessionId: string): CompletedSession | null {
   return (
-    getCompletedSessions().find((session) => session.attempt === sessionId || session.sessionId === sessionId) ??
-    null
+    getCompletedSessions().find(
+      (session) => session.attempt === sessionId || session.sessionId === sessionId,
+    ) ?? null
   );
 }
 
@@ -112,7 +126,8 @@ export function saveCompletedSession(session: CompletedSession): void {
 }
 
 function pendingKey(
-  id = new URLSearchParams(location.search).get('attempt') || new URLSearchParams(location.search).get('session'),
+  id = new URLSearchParams(location.search).get('attempt') ||
+    new URLSearchParams(location.search).get('session'),
 ) {
   return scoped(PENDING_KEY) + ':' + id;
 }
@@ -180,9 +195,15 @@ async function withStore<T>(
   });
 }
 
-export async function savePendingMedia(blob: Blob, filename: string, mimeType: string): Promise<string> {
+export async function savePendingMedia(
+  blob: Blob,
+  filename: string,
+  mimeType: string,
+  binding?: Binding,
+): Promise<string> {
   const id = `media_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   const payload: StoredMedia = {
+    binding,
     id,
     blob,
     filename,
@@ -211,4 +232,53 @@ export async function clearPendingMedia(mediaId: string): Promise<void> {
     request.onsuccess = () => resolve();
     request.onerror = () => reject(request.error ?? new Error('media delete failed'));
   });
+}
+
+// Reuse IDs after a quota failure. Legacy uploads are deliberately unbound.
+export function captureStorage(capture: Capture, attempt: string) {
+  let mediaId: string | undefined;
+  let analysisAudioId: string | undefined;
+  const { mode, media } = capture;
+  const filename = attempt + '.' + modes[mode].media + '.webm';
+  return async () => {
+    mediaId ??= await savePendingMedia(media, filename, media.type, { attempt, mode, kind: modes[mode].media });
+    if (capture.mode === 'avatar') {
+      const { audio } = capture;
+      analysisAudioId ??= await savePendingMedia(audio, attempt + '.audio.webm', audio.type, {
+        attempt,
+        mode,
+        kind: 'audio',
+      });
+    }
+    return { mode, mediaId, filename, mimeType: media.type, analysisAudioId };
+  };
+}
+
+export async function sessionMedia(
+  session: PendingAnalysis | CompletedSession,
+  purpose: 'analysis' | 'replay' | 'legacyAvatar',
+) {
+  const mode = session.mode;
+  if (mode && (purpose === 'legacyAvatar' || !Object.hasOwn(modes, mode))) return null;
+  const id =
+    purpose === 'legacyAvatar'
+      ? session.avatarMediaId
+      : purpose === 'analysis' && mode === 'avatar'
+        ? (session as PendingAnalysis).analysisAudioId
+        : session.mediaId;
+  if (!id) return null;
+  const stored = await loadPendingMedia(id);
+  if (!stored) return null;
+  const binding = stored.binding;
+  if (!mode) return binding ? null : stored;
+  const kind = modes[mode][purpose === 'analysis' ? 'analysis' : 'media'];
+  if (
+    !binding ||
+    binding.mode !== mode ||
+    binding.kind !== kind ||
+    binding.attempt !== session.attempt ||
+    !stored.blob.type.startsWith(kind === 'audio' ? 'audio/' : 'video/')
+  )
+    return null;
+  return stored;
 }

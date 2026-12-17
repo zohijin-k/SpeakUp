@@ -1,69 +1,76 @@
-// Records video + mic audio into a single webm blob.
-//
-// NOTE: this used to record the avatar CANVAS (privacy pivot — only the VRM render
-// left the browser). Evaluation now needs the real user's frames (pupils for gaze,
-// fine gestures, etc.) so we record the user's MediaStream directly. The avatar
-// canvas is hidden in CSS but still rendered live for any future use.
+import type { Mode } from '../practice/mode';
 
-export interface AvatarRecording {
-  blob: Blob;
-  url: string;
-  durationMs: number;
+// Only a camera attempt has a camera track in the recorder's input type.
+type Source =
+  | { mode: 'camera'; video: MediaStreamTrack }
+  | { mode: 'avatar'; canvas: HTMLCanvasElement }
+  | { mode: 'voice' };
+export type Capture =
+  { mode: 'avatar'; media: Blob; audio: Blob } | { mode: 'voice' | 'camera'; media: Blob; audio?: never };
+
+function writer(stream: MediaStream, fail: (e: Error) => void) {
+  const audio = stream.getVideoTracks().length === 0;
+  const preferred = audio ? 'audio/webm;codecs=opus' : 'video/webm;codecs=vp9,opus';
+  const mimeType = MediaRecorder.isTypeSupported(preferred) ? preferred : audio ? 'audio/webm' : 'video/webm';
+  const recorder = new MediaRecorder(stream, { mimeType });
+  const chunks: Blob[] = [];
+  let stopping = false;
+  const done = new Promise<Blob>((resolve, reject) => {
+    recorder.ondataavailable = (e) => {
+      if (e.data.size) chunks.push(e.data);
+    };
+    recorder.onerror = () => {
+      const error = new Error('기록 중 오류가 발생했습니다.');
+      reject(error);
+      fail(error);
+    };
+    recorder.onstop = () => {
+      if (!stopping) fail(new Error('기록이 예기치 않게 중단됐습니다.'));
+      resolve(new Blob(chunks, { type: mimeType }));
+      chunks.length = 0;
+    };
+  });
+  // An async encoder failure can precede the user's stop action.
+  void done.catch(() => {});
+  return {
+    start: () => recorder.start(1000),
+    pause: () => recorder.pause(),
+    resume: () => recorder.resume(),
+    stop() {
+      stopping = true;
+      if (recorder.state !== 'inactive') recorder.stop();
+      return done;
+    },
+  };
 }
 
-export class AvatarRecorder {
-  private recorder: MediaRecorder | null = null;
-  private chunks: Blob[] = [];
-  private startedAt = 0;
-  private finished?: Promise<AvatarRecording>;
-
-  get state(): RecordingState {
-    return this.recorder?.state ?? 'inactive';
+export function record(source: Source, mic: MediaStream, signal: AbortSignal, fail: (error: Error) => void) {
+  const mode: Mode = source.mode;
+  if (mic.getVideoTracks().length || mic.getAudioTracks().length !== 1) throw new Error('마이크 입력 오류');
+  const tracks = mic.getAudioTracks();
+  const video =
+    source.mode === 'avatar'
+      ? source.canvas.captureStream(30).getVideoTracks()[0]
+      : source.mode === 'camera'
+        ? source.video
+        : undefined;
+  if (mode !== 'voice' && !video) throw new Error('영상 기록을 시작할 수 없습니다.');
+  if (mode === 'avatar') {
+    signal.addEventListener('abort', () => video!.stop(), { once: true });
+    video!.addEventListener('ended', () => fail(new Error('아바타 출력이 중단됐습니다.')), { signal });
   }
-
-  // Pause/resume mirror MediaRecorder's own methods. We don't try to subtract
-  // paused time from durationMs — the recorded webm's own metadata is the
-  // authoritative duration, and the UI computes paused-adjusted session time
-  // separately.
-  pause(): void {
-    if (this.recorder && this.recorder.state === 'recording') this.recorder.pause();
-  }
-
-  resume(): void {
-    if (this.recorder && this.recorder.state === 'paused') this.recorder.resume();
-  }
-
-  // Records the user's MediaStream (video + audio) as-is. Pass the same stream
-  // returned by getUserMedia — both tracks travel into the recorder together so
-  // audio-video sync is whatever the browser captures, no extra plumbing needed.
-  start(userStream: MediaStream): void {
-    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
-      ? 'video/webm;codecs=vp9,opus'
-      : 'video/webm';
-
-    this.chunks = [];
-    this.recorder = new MediaRecorder(userStream, { mimeType: mime });
-    this.recorder.ondataavailable = (e) => {
-      if (e.data.size > 0) this.chunks.push(e.data);
-    };
-    this.finished = new Promise((resolve) => {
-      this.recorder!.onstop = () => {
-        const blob = new Blob(this.chunks, { type: mime });
-        const url = URL.createObjectURL(blob);
-        const rec: AvatarRecording = {
-          blob,
-          url,
-          durationMs: performance.now() - this.startedAt,
-        };
-        resolve(rec);
-      };
-    });
-    this.startedAt = performance.now();
-    this.recorder.start(1000);
-  }
-
-  stop(): Promise<AvatarRecording> {
-    if (this.recorder && this.recorder.state !== 'inactive') this.recorder.stop();
-    return this.finished ?? Promise.resolve({ blob: new Blob(), url: '', durationMs: 0 });
-  }
+  const writers = [writer(new MediaStream(video ? [video, ...tracks] : tracks), fail)];
+  // Separate mic-only track for Whisper. Never transcode the avatar recording for STT.
+  if (mode === 'avatar') writers.push(writer(mic, fail));
+  signal.addEventListener('abort', () => writers.forEach((w) => void w.stop()), { once: true });
+  writers.forEach((w) => w.start());
+  return {
+    pause: () => writers.forEach((w) => w.pause()),
+    resume: () => writers.forEach((w) => w.resume()),
+    async finish(): Promise<Capture> {
+      const [media, audio] = await Promise.all(writers.map((w) => w.stop()));
+      if (!media.size || (mode === 'avatar' && !audio?.size)) throw new Error('기록된 데이터가 없습니다.');
+      return mode === 'avatar' ? { mode, media, audio } : { mode, media };
+    },
+  };
 }

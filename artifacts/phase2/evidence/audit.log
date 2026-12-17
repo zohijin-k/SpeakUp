@@ -1,0 +1,6 @@
+1 Vite 68.9 ['pace_slow.link', 'pause.cue'] 433937 490565
+2 static 42.1 ['pace_slow.link', 'pause.cue'] 421040 479278
+3 Vite 45.2 ['pace_slow.link', 'pause.cue'] 451446 470501
+4 static 50.5 ['pace_slow.link', 'fillers.review'] 422665 477422
+5 Vite 45.4 ['pace_slow.link', 'pause.cue'] 441373 476765
+PASS 5 journeys, audited 10 items {'pace_slow': 5, 'pause': 4, 'fillers': 1}

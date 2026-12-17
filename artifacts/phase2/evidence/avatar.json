@@ -1,0 +1,121 @@
+{
+  "mode": "avatar",
+  "ws": {
+    "vision": 75,
+    "prosody": 16
+  },
+  "requests": [
+    [
+      "/api/sessions",
+      177
+    ],
+    [
+      "/api/sessions/sess_6484140df1e249a5bb/messages",
+      220
+    ],
+    [
+      "/session/start",
+      208
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/sessions/sess_6484140df1e249a5bb/messages",
+      158
+    ],
+    [
+      "/api/coach/agent-feedback",
+      1036
+    ],
+    [
+      "/api/sessions/sess_6484140df1e249a5bb/messages",
+      243
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/coach/agent-feedback",
+      1157
+    ],
+    [
+      "/api/sessions/sess_6484140df1e249a5bb/messages",
+      159
+    ],
+    [
+      "/analyze",
+      279206
+    ],
+    [
+      "/session/end",
+      4789
+    ],
+    [
+      "/session/end",
+      119
+    ],
+    [
+      "/api/sessions",
+      6440
+    ],
+    [
+      "/convert/mp4",
+      1565019
+    ]
+  ],
+  "files": [
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "50b5bd404e21f881ffb04716acae80863a6da9ed93e84831a917ed0697556a00"
+    },
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "f26db9dcb300d044078afaa1ede1ceb46a3cdc424c1dcd2d1c64733b398dd46b"
+    },
+    {
+      "path": "/analyze",
+      "size": 278625,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "72ecc9e5e6767d3b41ceea2ff974a6b36daaaaee15ef31d470561b6dc015b4c3"
+    },
+    {
+      "path": "/convert/mp4",
+      "size": 1564776,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "fd16ae4dcfab48d8d55afd055db1114d5c2b27fd4d5c42f86335285590f6ce3f"
+    }
+  ],
+  "writes": [
+    {
+      "path": "audio",
+      "size": 278625,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "72ecc9e5e6767d3b41ceea2ff974a6b36daaaaee15ef31d470561b6dc015b4c3"
+    },
+    {
+      "path": "avatar",
+      "size": 1564776,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "fd16ae4dcfab48d8d55afd055db1114d5c2b27fd4d5c42f86335285590f6ce3f"
+    }
+  ],
+  "saved": "fd16ae4dcfab48d8d55afd055db1114d5c2b27fd4d5c42f86335285590f6ce3f",
+  "mp4": "825aba98d7a7b503c460046d82da47bccfbf7cb2d4215d2005b88be9b4fcb1b7",
+  "models": [
+    "/avatars/cat.vrm",
+    "vision_wasm_internal.js",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "hand_landmarker.task",
+    "pose_landmarker_lite.task",
+    "face_landmarker.task"
+  ]
+}

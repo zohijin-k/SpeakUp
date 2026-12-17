@@ -7,14 +7,14 @@ export interface AvatarStage {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   renderer: THREE.WebGLRenderer;
-  vrm: VRM | null;
-  fallback: THREE.Object3D | null;
+  vrm: VRM;
+  dispose: () => void;
   render: (deltaSec: number) => void;
 }
 
 export async function createAvatarStage(canvas: HTMLCanvasElement, vrmUrl: string): Promise<AvatarStage> {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x101820);
+  scene.background = new THREE.Color(0x263449);
 
   const camera = new THREE.PerspectiveCamera(30, canvas.width / canvas.height, 0.1, 20);
   camera.position.set(0, 1.5, 2.4);
@@ -25,13 +25,17 @@ export async function createAvatarStage(canvas: HTMLCanvasElement, vrmUrl: strin
   renderer.setSize(canvas.width, canvas.height, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-  const ambient = new THREE.AmbientLight(0xffffff, 0.7);
-  const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+  const ambient = new THREE.AmbientLight(0xfffaff, 1.65);
+  const dir = new THREE.DirectionalLight(0xffffff, 2.2);
   dir.position.set(1, 2, 1);
   scene.add(ambient, dir);
 
-  let vrm: VRM | null = null;
-  let fallback: THREE.Object3D | null = null;
+  let vrm: VRM;
+  function dispose() {
+    VRMUtils.deepDispose(scene);
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }
 
   try {
     const loader = new GLTFLoader();
@@ -48,28 +52,15 @@ export async function createAvatarStage(canvas: HTMLCanvasElement, vrmUrl: strin
     // Capture rest world directions for each retargeted bone — used by the
     // convention-independent setBoneWorldDirection in retarget.ts.
     initRigForVRM(vrm);
-  } catch (err) {
-    console.warn('[avatar] VRM load failed, using primitive fallback:', err);
-    const group = new THREE.Group();
-    const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.12, 32, 32),
-      new THREE.MeshStandardMaterial({ color: 0xffd8b8 }),
-    );
-    head.position.set(0, 1.5, 0);
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(0.35, 0.6, 0.18),
-      new THREE.MeshStandardMaterial({ color: 0x3a6ea5 }),
-    );
-    body.position.set(0, 1.05, 0);
-    group.add(head, body);
-    fallback = group;
-    scene.add(group);
+  } catch {
+    dispose();
+    throw new Error('아바타 모델을 불러오지 못했습니다.');
   }
 
   function render(deltaSec: number) {
-    if (vrm) vrm.update(deltaSec);
+    if (renderer.getContext().isContextLost()) throw new Error('아바타 렌더링이 중단됐습니다.');
+    vrm.update(deltaSec);
     renderer.render(scene, camera);
   }
-
-  return { scene, camera, renderer, vrm, fallback, render };
+  return { scene, camera, renderer, vrm, dispose, render };
 }

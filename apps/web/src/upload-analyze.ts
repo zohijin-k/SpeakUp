@@ -1,4 +1,4 @@
-import { detect, type Landmarkers } from './mediapipe/landmarkers';
+import { closeLandmarkers, detect, type Landmarkers } from './mediapipe/landmarkers';
 import { computeVisionFrame, resetSignalState } from './signals/compute';
 import type { AggregatorClient } from './ws/client';
 const SAMPLE_INTERVAL_MS = 200;
@@ -82,6 +82,7 @@ export async function collectUploadedVision(
     }
     URL.revokeObjectURL(url);
     probe.remove();
+    closeLandmarkers(ctx.landmarkers);
   }
 }
 

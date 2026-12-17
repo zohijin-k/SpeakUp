@@ -11,7 +11,7 @@ export type QualityLevel =
 
 export interface AxisAccuracy {
   axis: string;
-  score: number;
+  score: number | null;
   available: boolean;
   note?: string | null;
 }

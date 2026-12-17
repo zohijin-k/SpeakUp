@@ -90,39 +90,47 @@ def compute_axis_accuracies(session: Session) -> List[AxisAccuracy]:
     out: List[AxisAccuracy] = []
 
     if not vfs:
-        out.extend(AxisAccuracy(axis=a,score=0,available=False,note="영상 추적 신호 없음")
+        out.extend(AxisAccuracy(axis=a,score=None,available=False,note="영상 추적 신호 없음")
                    for a in ("gaze","posture","expression","gesture"))
     else:
         # Gaze: central fixation ratio averaged, scaled to 100.
         gaze = _avg(f.gaze_fixation_ratio for f in vfs) * 100
         out.append(AxisAccuracy(axis="gaze", score=round(gaze, 1), note=f"정면을 바라본 비율 {gaze:.0f}%"))
 
-        # Posture: penalty for sway + head tilt + chin-on-hand.
-        sway = _avg(f.posture_sway for f in vfs)
-        sway_score = max(0.0, 1 - sway / POSTURE_SWAY_REFERENCE) * 100
-        # Heavy penalty for chin_on_hand and large tilts.
-        chin_frames = sum(1 for f in vfs if f.chin_on_hand)
-        chin_penalty = min(50, chin_frames / max(1, len(vfs)) * 200)
-        tilt_frames = sum(1 for f in vfs if abs(f.head_roll_deg) > 12)
-        tilt_penalty = min(30, tilt_frames / max(1, len(vfs)) * 120)
-        posture = max(0.0, sway_score - chin_penalty - tilt_penalty)
-        out.append(
-            AxisAccuracy(
-                axis="posture",
-                score=round(posture, 1),
-                note=f"자세 흔들림 {sway:.3f}, 턱 괴기 {chin_frames}프레임, 머리 기울임 {tilt_frames}프레임",
+        pose_frames = [f for f in vfs if f.pose_tracked]
+        if pose_frames:
+            # Posture: penalty for sway + head tilt + chin-on-hand.
+            sway = _avg(f.posture_sway for f in pose_frames)
+            sway_score = max(0.0, 1 - sway / POSTURE_SWAY_REFERENCE) * 100
+            # Heavy penalty for chin_on_hand and large tilts.
+            chin_frames = sum(1 for f in pose_frames if f.chin_on_hand)
+            chin_penalty = min(50, chin_frames / max(1, len(pose_frames)) * 200)
+            tilt_frames = sum(1 for f in pose_frames if abs(f.head_roll_deg) > 12)
+            tilt_penalty = min(30, tilt_frames / max(1, len(pose_frames)) * 120)
+            posture = max(0.0, sway_score - chin_penalty - tilt_penalty)
+            out.append(
+                AxisAccuracy(
+                    axis="posture",
+                    score=round(posture, 1),
+                    note=f"자세 흔들림 {sway:.3f}, 턱 괴기 {chin_frames}프레임, 머리 기울임 {tilt_frames}프레임",
+                )
             )
-        )
+        else:
+            out.append(AxisAccuracy(axis="posture", score=None, available=False, note="추적 신호 없음"))
 
         # Expression: normalize diversity entropy to 0..100.
         exp_mean = _avg(f.expression_diversity for f in vfs)
         exp = min(100.0, exp_mean / EXPRESSION_DIVERSITY_TARGET * 100)
         out.append(AxisAccuracy(axis="expression", score=round(exp, 1), note=f"표정 변화량 {exp_mean:.2f}"))
 
-        # Gesture: fraction of frames where hand_gesture_freq is in the ideal band.
-        in_band = sum(1 for f in vfs if GESTURE_IDEAL_LO <= f.hand_gesture_freq <= GESTURE_IDEAL_HI)
-        gesture = (in_band / len(vfs)) * 100
-        out.append(AxisAccuracy(axis="gesture", score=round(gesture, 1), note=f"적정 손동작 구간 {gesture:.0f}%"))
+        hands_frames = [f for f in vfs if f.hands_tracked]
+        if hands_frames:
+            # Gesture: fraction of frames where hand_gesture_freq is in the ideal band.
+            in_band = sum(1 for f in hands_frames if GESTURE_IDEAL_LO <= f.hand_gesture_freq <= GESTURE_IDEAL_HI)
+            gesture = (in_band / len(hands_frames)) * 100
+            out.append(AxisAccuracy(axis="gesture", score=round(gesture, 1), note=f"적정 손동작 구간 {gesture:.0f}%"))
+        else:
+            out.append(AxisAccuracy(axis="gesture", score=None, available=False, note="추적 신호 없음"))
 
     # Delivery: score from measured WPM, filler density, long pauses, and pitch variety.
     if has_transcript and any(
@@ -131,9 +139,9 @@ def compute_axis_accuracies(session: Session) -> List[AxisAccuracy]:
         score, note = _delivery_score(session)
         out.append(AxisAccuracy(axis="delivery", score=score, note=note))
     else:
-        out.append(AxisAccuracy(axis="delivery", score=0, available=False, note="전사 또는 음성 지표 부족"))
+        out.append(AxisAccuracy(axis="delivery", score=None, available=False, note="전사 또는 음성 지표 부족"))
 
-    out.append(AxisAccuracy(axis="logic",score=0,available=False,note="정량 평가 대상 아님"))
+    out.append(AxisAccuracy(axis="logic",score=None,available=False,note="정량 평가 대상 아님"))
     return out
 
 
@@ -265,9 +273,9 @@ def _positive_moments(session: Session) -> List[AnnotatedMoment]:
 # Deliberately reachable for a presenter doing ONE thing well consistently.
 _AXIS_POSITIVE = {
     "gaze":       {"min_s": 8.0,  "predicate": lambda f: f.gaze_fixation_ratio > 0.80, "title": "안정적인 시선 유지"},
-    "posture":    {"min_s": 15.0, "predicate": lambda f: f.posture_sway < 0.04 and not f.chin_on_hand and abs(f.head_roll_deg) < 8, "title": "흔들림 없는 자세"},
+    "posture":    {"min_s": 15.0, "predicate": lambda f: f.pose_tracked and f.posture_sway < 0.04 and not f.chin_on_hand and abs(f.head_roll_deg) < 8, "title": "흔들림 없는 자세"},
     "expression": {"min_s": 5.0,  "predicate": lambda f: getattr(f, "smile_intensity", 0.0) > 0.15 or f.expression_diversity > 1.2, "title": "풍부한 표정"},
-    "gesture":    {"min_s": 8.0,  "predicate": lambda f: GESTURE_IDEAL_LO <= f.hand_gesture_freq <= GESTURE_IDEAL_HI, "title": "적정한 손동작"},
+    "gesture":    {"min_s": 8.0,  "predicate": lambda f: f.hands_tracked and GESTURE_IDEAL_LO <= f.hand_gesture_freq <= GESTURE_IDEAL_HI, "title": "적정한 손동작"},
 }
 
 
@@ -317,7 +325,7 @@ def _brilliant_combined_windows(session: Session) -> List[AnnotatedMoment]:
     cur_start = 0.0
     cur_end = window_s
     while cur_start < session.duration_s:
-        frames = [f for f in session.vision_frames if cur_start <= f.t < cur_end]
+        frames = [f for f in session.vision_frames if cur_start <= f.t < cur_end and f.pose_tracked and f.hands_tracked]
         if len(frames) >= 3:
             gaze = _avg(f.gaze_fixation_ratio for f in frames)
             sway = _avg(f.posture_sway for f in frames)

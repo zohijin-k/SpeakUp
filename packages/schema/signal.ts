@@ -3,6 +3,9 @@ import { z } from 'zod';
 // One 5fps vision-signal frame emitted by the browser client.
 // All values relative to the recording start (seconds).
 export const VisionFrameSchema = z.object({
+  tracked: z.boolean().default(true),
+  pose_tracked: z.boolean().default(true),
+  hands_tracked: z.boolean().default(true),
   t: z.number().min(0),
   gaze_fixation_ratio: z.number().min(0).max(1),
   posture_sway: z.number().min(0),

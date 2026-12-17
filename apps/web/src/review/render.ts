@@ -780,12 +780,12 @@ function renderAxes(el: HTMLElement, axes: AxisAccuracy[]): void {
   for (const a of axes) {
     const row = document.createElement('div');
     row.className = 'axis-row';
-    const w = a.available ? Math.max(0, Math.min(100, a.score)) : 0;
+    const w = a.available && a.score != null ? Math.max(0, Math.min(100, a.score)) : 0;
     const note = a.note ? humanizeCoachText(a.note) : (!a.available ? 'N/A' : '');
     row.innerHTML = `
       <span class="axis-label">${AXIS_LABEL[a.axis] ?? a.axis}</span>
       <span class="axis-bar"><span class="axis-fill" style="width:${w}%"></span></span>
-      <span class="axis-score">${a.available ? a.score.toFixed(0) : '—'}</span>
+      <span class="axis-score">${a.available && a.score != null ? a.score.toFixed(0) : '—'}</span>
       <span class="axis-note">${escapeHtml(note)}</span>
     `;
     el.appendChild(row);
@@ -798,8 +798,8 @@ function renderMetrics(el: HTMLElement, axes: AxisAccuracy[]): void {
     const cell = document.createElement('div');
     cell.className = `metric-cell metric-${a.axis}`;
     const label = AXIS_LABEL[a.axis] ?? a.axis;
-    const score = a.available ? `${a.score.toFixed(0)}점` : '측정 불가';
-    const note = a.note ? humanizeCoachText(a.note) : (a.available ? '측정 근거 수집됨' : '데이터 부족');
+    const score = a.available && a.score != null ? `${a.score.toFixed(0)}점` : '측정 불가';
+    const note = a.note ? humanizeCoachText(a.note) : (a.available && a.score != null ? '측정 근거 수집됨' : '데이터 부족');
     cell.innerHTML = `
       <span class="metric-label">${escapeHtml(label)}</span>
       <strong class="metric-score">${escapeHtml(score)}</strong>

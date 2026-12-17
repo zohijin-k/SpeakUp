@@ -1,0 +1,28 @@
+BEGIN empty
+STT empty 제 발표 속도는 어떤가요? 3.6
+ANSWER {"mode":"empty","source":"speech","q":"제 발표 속도는 어떤가요?","evidence":{"intent":"pace","follow_up":false,"windows":0,"seconds":0,"words":0,"wpm":null,"band":"자료 부족"},"message":"질문을 제외한 최근 발표 발화가 0.0초, 0어절로 속도 판단에 필요한 8초와 6어절을 모두 충족하지 못했습니다. 발표를 더 길게 녹음해 주시면 속도를 정확히 판단할 수 있습니다. 녹음 시간을 늘려서 다시 발표해 보시면 좋겠습니다."}
+UI exact match, intercepted TTS arguments only empty speech ko-KR
+PASS empty
+BEGIN fast
+STT fast 저는 오늘 아침 일찍 집을 나와, 친구와 함께 차를 타고, 산에 가서, 곧도 보고, 새로 갔습니다. 4.5
+STT fast 지금이 길을 줍다라 가면 집합 큰 길 옆에 작은 가기가 하나 더 있습니다 4.5
+ANSWER {"mode":"fast","source":"text","q":"제 발표 속도는 어떤가요?","evidence":{"intent":"pace","follow_up":false,"windows":2,"seconds":9,"words":29,"wpm":193.3,"band":"빠름"},"message":"최근 발화 9.0초에 29어절로 평균 분당 193.3어절입니다. 앱의 권장 범위는 분당 110~170어절이며 평균 속도 판정은 빠름입니다. 발표할 때 의미 단위를 자연스럽게 끊어 말해보세요. 예를 들어, '이번 주말에 계획한 일은...'처럼 단계적으로 말해보면 속도가 천천히 느려집니다."}
+UI exact match, intercepted TTS arguments only fast text ko-KR
+ANSWER {"mode":"fast","source":"text","q":"그럼 방금 조언을 구체적인 예시로 보여 주세요.","evidence":{"intent":"pace","follow_up":true,"windows":2,"seconds":9,"words":29,"wpm":193.3,"band":"빠름"},"message":"최근 발화 9.0초에 29어절로 평균 분당 193.3어절입니다. 앱의 권장 범위는 분당 110~170어절이며 평균 속도 판정은 빠름입니다. 이번 주말에 계획한 일은 / 그 중에서도 중요한 일은 / 내일부터 시작할 예정입니다 / 이 부분을 천천히 말해보세요"}
+UI exact match, intercepted TTS arguments only fast text ko-KR
+PASS fast
+BEGIN slow
+STT slow 대중 교통은 편리하고, 안정한 이동 수단입니다 4.5
+STT slow 지하철을 이용하면 교통비도 저략할 수 있습니다 4.5
+ANSWER {"mode":"slow","source":"text","q":"제 발표 속도는 어떤가요?","evidence":{"intent":"pace","follow_up":false,"windows":2,"seconds":9,"words":12,"wpm":80,"band":"느림"},"message":"최근 발화 9.0초에 12어절로 평균 분당 80어절입니다. 앱의 권장 범위는 분당 110~170어절이며 평균 속도 판정은 느림입니다. 발표할 때 문장을 자연스럽게 이어가기 위해, 한 번에 두 문장 이상을 준비해 말해보세요. 그러면 쉼이 줄어들고 말이 흐름이 생기게 됩니다."}
+UI exact match, intercepted TTS arguments only slow text ko-KR
+PASS slow
+BEGIN steady
+STT steady 우리 동네의 새 버스가 생겨서 이제 매일 버스를 타고 학교에 갑니다 4.5
+STT steady 오늘 저는 학교 앞에 있는 큰 공원에서 친구와 함께 나무를 씹먹습니다 4.5
+STT steady 제 발표 속도는 어떤가요? 3.6
+ANSWER {"mode":"steady","source":"speech","q":"제 발표 속도는 어떤가요?","evidence":{"intent":"pace","follow_up":false,"windows":2,"seconds":9,"words":22,"wpm":146.7,"band":"권장 범위"},"message":"최근 발화 9.0초에 22어절로 평균 분당 146.7어절입니다. 앱의 권장 범위는 분당 110~170어절이며 평균 속도 판정은 권장 범위입니다. 현재의 리듬을 유지하면서 속도를 조절하지 않도록 주의해 주세요."}
+UI exact match, intercepted TTS arguments only steady speech ko-KR
+ANSWER {"mode":"steady","source":"text","q":"제 발표 속도는 어떤가요?","evidence":{"intent":"pace","follow_up":false,"windows":2,"seconds":9,"words":22,"wpm":146.7,"band":"권장 범위"},"message":"최근 발화 9.0초에 22어절로 평균 분당 146.7어절입니다. 앱의 권장 범위는 분당 110~170어절이며 평균 속도 판정은 권장 범위입니다. 현재의 리듬을 유지하면서 속도를 조절하지 않도록 주의해 주세요."}
+UI exact match, intercepted TTS arguments only steady text ko-KR
+PASS steady

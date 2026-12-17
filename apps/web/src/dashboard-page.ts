@@ -1,4 +1,5 @@
-import { average, estimateSessionDuration, getDisplayAxisScores } from './report-utils';
+import { modes } from './practice/mode';
+import { comparable, average, estimateSessionDuration, getDisplayAxisScores } from './report-utils';
 import { getCompletedSessions } from './session-store';
 import { computeGrowth, extractSessionMetrics } from './growth-metrics';
 
@@ -40,7 +41,7 @@ function computeStreak(days: string[]): number {
 }
 
 function renderChart() {
-  const sessions = getCompletedSessions().slice().reverse();
+  const sessions = comparable(getCompletedSessions()).reverse();
   const canvas = document.getElementById('growth-chart') as HTMLCanvasElement | null;
   if (!canvas || sessions.length === 0) return;
   const labels = sessions.map((_, index) => `${index + 1}회`);
@@ -160,7 +161,7 @@ function renderScenarioBreakdown() {
   if (sessions.length === 0) return;
 
   const scores = new Map<string, number[]>();
-  sessions.forEach((session) => {
+  comparable(sessions).forEach((session) => {
     const key = session.situation || TYPE_LABEL[session.type] || session.type || '기타';
     const row = scores.get(key) ?? [];
     row.push(session.report.accuracy_overall);
@@ -192,7 +193,7 @@ function renderRecentSessions() {
       (session) => `
         <a href="report.html?session=${encodeURIComponent(session.attempt ?? session.sessionId)}">
           <i class="ti ti-clock-hour-4"></i>
-          <span>${session.project.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span>
+          <span>${session.mode ? modes[session.mode].label+' · ' : ''}${session.project.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span>
           <em>${Math.round(session.report.accuracy_overall)}</em>
         </a>
       `,
@@ -203,11 +204,11 @@ function renderRecentSessions() {
 function renderMetrics() {
   const sessions = getCompletedSessions();
   if (sessions.length === 0) return;
-  const avgScore = average(sessions.map((session) => session.report.accuracy_overall)) ?? 0;
+  const avgScore = average(comparable(sessions).map((session) => session.report.accuracy_overall)) ?? 0;
   const totalMinutes = sessions.reduce((sum, session) => sum + estimateSessionDuration(session.report), 0) / 60;
   const streak = computeStreak(sessions.map((session) => session.createdAt.slice(0, 10)));
 
-  setMetric('average', `${Math.round(avgScore)}`, '최근 연습 전체 평균이에요.');
+  setMetric('average', `${Math.round(avgScore)}`, '최근과 같은 모드·평가 항목 기준이에요.');
   setMetric('sessions', `${sessions.length}`, '지금까지 쌓인 연습 세션 수예요.');
   setMetric('time', `${Math.round(totalMinutes)}m`, '누적 연습 시간 기준이에요.');
   setMetric('streak', `${streak}일`, '연속으로 연습한 흐름이에요.');

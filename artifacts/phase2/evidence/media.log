@@ -1,0 +1,50 @@
+phase2.y4m ['video'] frames 15 magenta_frames 15 max_pixels 88000 orange_frames 0 samples 0 f9484d3aba474d27a6e127f6566b76f9f1c53627c7179d469824329d4be4c8cd
+phase2-camera.webm ['audio', 'video'] frames 249 magenta_frames 249 max_pixels 88000 orange_frames 0 samples 794880 394d7ab1371ea65b2cf843da2c39802b6b0ccde814c5356908858964a4683873
+phase2-camera.mp4 ['video', 'audio'] frames 249 magenta_frames 249 max_pixels 88000 orange_frames 0 samples 795648 1acb9f3ee92be64b66f6969cffa2c828a8173dc9ade338cf1066163f9f697345
+server camera /transcribe MEDIA transcribe 72746 650fe190e2157cdcb21081ef776ad3628b54b69128c3f35cb750e69b07dbd681
+submitted-650fe190e2157cdcb21081ef776ad3628b54b69128c3f35cb750e69b07dbd681.webm ['audio'] frames 0 magenta_frames 0 max_pixels 0 orange_frames 0 samples 216000 650fe190e2157cdcb21081ef776ad3628b54b69128c3f35cb750e69b07dbd681
+server camera /transcribe MEDIA transcribe 72746 def5c80153782e1d1f57a79b76f81052b4699785e83111a2af7276df1ec64a29
+submitted-def5c80153782e1d1f57a79b76f81052b4699785e83111a2af7276df1ec64a29.webm ['audio'] frames 0 magenta_frames 0 max_pixels 0 orange_frames 0 samples 216000 def5c80153782e1d1f57a79b76f81052b4699785e83111a2af7276df1ec64a29
+server camera /transcribe MEDIA transcribe 72746 e05905a8144799e1c6d1145a1f44041f5bff192948a558368fb50936fdb9134e
+submitted-e05905a8144799e1c6d1145a1f44041f5bff192948a558368fb50936fdb9134e.webm ['audio'] frames 0 magenta_frames 0 max_pixels 0 orange_frames 0 samples 216000 e05905a8144799e1c6d1145a1f44041f5bff192948a558368fb50936fdb9134e
+server camera /analyze MEDIA _webm_to_wav 1646070 394d7ab1371ea65b2cf843da2c39802b6b0ccde814c5356908858964a4683873
+server camera /convert/mp4 MEDIA _video_to_mp4 1646070 394d7ab1371ea65b2cf843da2c39802b6b0ccde814c5356908858964a4683873
+PASS byte agreement camera
+phase2-avatar.webm ['video', 'audio'] frames 214 magenta_frames 0 max_pixels 0 orange_frames 214 samples 829440 fd16ae4dcfab48d8d55afd055db1114d5c2b27fd4d5c42f86335285590f6ce3f
+phase2-avatar.mp4 ['video', 'audio'] frames 214 magenta_frames 0 max_pixels 0 orange_frames 214 samples 830064 825aba98d7a7b503c460046d82da47bccfbf7cb2d4215d2005b88be9b4fcb1b7
+server avatar /transcribe MEDIA transcribe 72746 50b5bd404e21f881ffb04716acae80863a6da9ed93e84831a917ed0697556a00
+submitted-50b5bd404e21f881ffb04716acae80863a6da9ed93e84831a917ed0697556a00.webm ['audio'] frames 0 magenta_frames 0 max_pixels 0 orange_frames 0 samples 216000 50b5bd404e21f881ffb04716acae80863a6da9ed93e84831a917ed0697556a00
+server avatar /transcribe MEDIA transcribe 72746 f26db9dcb300d044078afaa1ede1ceb46a3cdc424c1dcd2d1c64733b398dd46b
+submitted-f26db9dcb300d044078afaa1ede1ceb46a3cdc424c1dcd2d1c64733b398dd46b.webm ['audio'] frames 0 magenta_frames 0 max_pixels 0 orange_frames 0 samples 216000 f26db9dcb300d044078afaa1ede1ceb46a3cdc424c1dcd2d1c64733b398dd46b
+server avatar /analyze MEDIA _webm_to_wav 278625 72ecc9e5e6767d3b41ceea2ff974a6b36daaaaee15ef31d470561b6dc015b4c3
+submitted-72ecc9e5e6767d3b41ceea2ff974a6b36daaaaee15ef31d470561b6dc015b4c3.webm ['audio'] frames 0 magenta_frames 0 max_pixels 0 orange_frames 0 samples 829440 72ecc9e5e6767d3b41ceea2ff974a6b36daaaaee15ef31d470561b6dc015b4c3
+server avatar /convert/mp4 MEDIA _video_to_mp4 1564776 fd16ae4dcfab48d8d55afd055db1114d5c2b27fd4d5c42f86335285590f6ce3f
+PASS byte agreement avatar
+phase2-voice.webm ['audio'] frames 0 magenta_frames 0 max_pixels 0 orange_frames 0 samples 740160 c2e5831a60a7130e19b872eebe6b3377e69419df4bf9947767bb1f525dd32dd9
+server voice /transcribe MEDIA transcribe 72746 828eafbd295fb49b7829c6dd602913a0cab704eb2f4061138bbb11271cf5f0b8
+submitted-828eafbd295fb49b7829c6dd602913a0cab704eb2f4061138bbb11271cf5f0b8.webm ['audio'] frames 0 magenta_frames 0 max_pixels 0 orange_frames 0 samples 216000 828eafbd295fb49b7829c6dd602913a0cab704eb2f4061138bbb11271cf5f0b8
+server voice /transcribe MEDIA transcribe 72746 47082422b65e1e137afc34a044045e9343ca98a800b967138863c565f3efcd00
+submitted-47082422b65e1e137afc34a044045e9343ca98a800b967138863c565f3efcd00.webm ['audio'] frames 0 magenta_frames 0 max_pixels 0 orange_frames 0 samples 216000 47082422b65e1e137afc34a044045e9343ca98a800b967138863c565f3efcd00
+server voice /analyze MEDIA _webm_to_wav 248663 c2e5831a60a7130e19b872eebe6b3377e69419df4bf9947767bb1f525dd32dd9
+submitted-c2e5831a60a7130e19b872eebe6b3377e69419df4bf9947767bb1f525dd32dd9.webm ['audio'] frames 0 magenta_frames 0 max_pixels 0 orange_frames 0 samples 740160 c2e5831a60a7130e19b872eebe6b3377e69419df4bf9947767bb1f525dd32dd9
+PASS byte agreement voice
+avatar-record.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 1 samples 0 191589616e667fed31dcd2997dc8b83d4a8e7357442a88a80fd3a907f6a5b4b3
+avatar-replay.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 1 samples 0 2be09d638135a73a08462b59ba585d7f180f0717baf531f8bb9caa84e0c8ca02
+avatar-report.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 5913432f7437fa6cefa49b6e162ff98b75cd8d4e9722fe66e2c668788918e9e3
+camera-record.png ['video'] frames 1 magenta_frames 1 max_pixels 122476 orange_frames 0 samples 0 773f015d3e46aac316a2e45a950fe9be10bfc5d8e682936f309bb269c48240bb
+camera-replay.png ['video'] frames 1 magenta_frames 1 max_pixels 52152 orange_frames 0 samples 0 6163609fcf1ce65d6f3c6cd29a2c15711bf7d448917f11071e471eda58b1339b
+camera-report.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 5247808b2eefd339bee7630a6f5765bbc2a5d2ceee0ba5ba768646a7c3b42712
+error-async.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 559cf0736f9741f95967e8e22acb20c1b69dadd1b4aa7839e64272860446c48e
+error-denyCamera.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 42b39929aff41fadfdd1f39ecb71e6f0c26c7218ade3987baf6495a0e13caa82
+error-disconnect.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 66c318ef29bede1d8a07166e2f1d2e2b4d0e67eac6fa6639e05648dc6017c406
+error-encoder.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 5d1a9c7022e6fbf02b1afabdc38d3a8798a3d5f1712b772f3626a4a8f9248e07
+error-lost.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 1324c89f36d3bd5fd4cda9cb00eb229bbb713df6da598b5afd201c6d5943caca
+error-model.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 7878444db5c577f9b90de2cf6ec93741509ecf3dee73f44bdd8d3633ff15b608
+error-render.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 f100ac3cb9e43dec42a5adf96f28da10f051de7da3a7e4bfe6daebc186663b2c
+error-vrm.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 8071a850208a391f3ddadb32054c7f9d1851843745e05eb78ced98329ca8a91a
+selection.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 0ef5b5399d110718396e6c5c9922d348339baa2216e06aafc58bde3c8b01e5f4
+voice-record.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 a9363afdd73420e7c29dcab4761a20662a5b572da4008a7e188a0f616977a0ac
+voice-replay.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 a334f7265a14083e36fab63a414cddef13ae78599ae9ea47dba7c90dbb1b3197
+voice-report.png ['video'] frames 1 magenta_frames 0 max_pixels 0 orange_frames 0 samples 0 d7c2b61bfa1073ed26b2ec4137ef037c440f3468c975bf7fd78b2d4fce21ca73
+PASS no remaining temporary media
+PASS PostgreSQL sessions + messages 41 joined rows, no bytea columns or inline media markers

@@ -296,7 +296,7 @@ def _compact_axis_scores(bundle: SessionBundle) -> list[dict[str, Any]]:
     return [
         {
             "axis": item.axis,
-            "score": round(item.score, 1),
+            "score": round(item.score, 1) if item.available else None,
             "available": item.available,
             "note": item.note,
         }

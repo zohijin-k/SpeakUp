@@ -1616,21 +1616,3 @@ button:disabled {
     display: none;
   }
 }
-
-/* ─── TEMP: 평가용으로 아바타 숨기고 카메라를 메인 화면으로 ───
-   사용자가 본인 영상을 직접 보면서 평가받기 위함. 트래킹 코드는 계속 도는데
-   아바타 캔버스만 화면에서 안 보이게 함. 되돌리려면 이 블록 전체 삭제. */
-#avatar { display: none; }
-#cam {
-  position: static;
-  bottom: auto;
-  right: auto;
-  width: 100%;
-  max-width: 640px;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line);
-}
-/* ─── /TEMP ─── */

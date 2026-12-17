@@ -1,0 +1,116 @@
+{
+  "mode": "camera",
+  "ws": {
+    "vision": 75,
+    "prosody": 16
+  },
+  "requests": [
+    [
+      "/api/sessions",
+      177
+    ],
+    [
+      "/api/sessions/sess_0aec8b940cf54c3f96/messages",
+      220
+    ],
+    [
+      "/session/start",
+      208
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/sessions/sess_0aec8b940cf54c3f96/messages",
+      166
+    ],
+    [
+      "/api/coach/agent-feedback",
+      1104
+    ],
+    [
+      "/api/sessions/sess_0aec8b940cf54c3f96/messages",
+      297
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/analyze",
+      1646658
+    ],
+    [
+      "/session/end",
+      4342
+    ],
+    [
+      "/session/end",
+      119
+    ],
+    [
+      "/api/sessions",
+      6066
+    ],
+    [
+      "/convert/mp4",
+      1646313
+    ]
+  ],
+  "files": [
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "650fe190e2157cdcb21081ef776ad3628b54b69128c3f35cb750e69b07dbd681"
+    },
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "def5c80153782e1d1f57a79b76f81052b4699785e83111a2af7276df1ec64a29"
+    },
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "e05905a8144799e1c6d1145a1f44041f5bff192948a558368fb50936fdb9134e"
+    },
+    {
+      "path": "/analyze",
+      "size": 1646070,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "394d7ab1371ea65b2cf843da2c39802b6b0ccde814c5356908858964a4683873"
+    },
+    {
+      "path": "/convert/mp4",
+      "size": 1646070,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "394d7ab1371ea65b2cf843da2c39802b6b0ccde814c5356908858964a4683873"
+    }
+  ],
+  "writes": [
+    {
+      "path": "original",
+      "size": 1646070,
+      "mime": "video/webm;codecs=vp9,opus",
+      "sha": "394d7ab1371ea65b2cf843da2c39802b6b0ccde814c5356908858964a4683873"
+    }
+  ],
+  "saved": "394d7ab1371ea65b2cf843da2c39802b6b0ccde814c5356908858964a4683873",
+  "mp4": "1acb9f3ee92be64b66f6969cffa2c828a8173dc9ade338cf1066163f9f697345",
+  "models": [
+    "vision_wasm_internal.js",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_internal.wasm",
+    "face_landmarker.task",
+    "pose_landmarker_lite.task",
+    "hand_landmarker.task"
+  ]
+}

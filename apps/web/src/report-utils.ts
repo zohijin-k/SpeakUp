@@ -52,12 +52,31 @@ export function deriveNextTarget(currentScore: number, previousScore?: number | 
   return Math.min(100, Math.max(80, Math.round(currentScore + 5)));
 }
 
+export function scoreGroup(session: CompletedSession) {
+  const axes = session.report.accuracy_per_axis
+    .filter((a) => a.available && a.score != null)
+    .map((a) => a.axis)
+    .sort();
+  return [session.mode ?? session.source, ...axes].join('/');
+}
+
+export function comparable(sessions: CompletedSession[]) {
+  if (!sessions.length) return [];
+  const key = scoreGroup(sessions[0]);
+  return sessions.filter((s) => scoreGroup(s) === key);
+}
+
 export function findPreviousSession(
   sessions: CompletedSession[],
   current: CompletedSession,
 ): CompletedSession | null {
   const siblings = sessions
-    .filter((session) => session.createdAt < current.createdAt && session.project === current.project)
+    .filter(
+      (session) =>
+        session.createdAt < current.createdAt &&
+        session.project === current.project &&
+        scoreGroup(session) === scoreGroup(current),
+    )
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return siblings[0] ?? null;
 }
@@ -67,7 +86,5 @@ export function findAxis(report: ComprehensiveReport, axis: string): AxisAccurac
 }
 
 export function getTopMoments(report: ComprehensiveReport, limit = 3) {
-  return [...report.annotated_moments]
-    .sort((a, b) => a.impact - b.impact)
-    .slice(0, limit);
+  return [...report.annotated_moments].sort((a, b) => a.impact - b.impact).slice(0, limit);
 }

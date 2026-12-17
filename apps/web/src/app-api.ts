@@ -52,6 +52,7 @@ let current = await apiJson<{ user: SpeakupUser }>('/api/auth/me')
   .catch(() => null);
 
 function leaveWorkspace() {
+  window.dispatchEvent(new Event('workspaceleave'));
   current = null;
   document.documentElement.hidden = true;
   location.replace('/create-project.html');

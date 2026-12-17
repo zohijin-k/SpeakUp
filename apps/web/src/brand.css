@@ -713,7 +713,7 @@ button.btn-primary {
   border-left: 2px solid var(--accent);
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
   background: var(--bg-soft);
-  color: #4a4858;
+  color: var(--ink);
   font-size: 0.8rem;
   line-height: 1.65;
 }
@@ -866,18 +866,6 @@ button.btn-primary {
   object-fit: cover;
   border: 0;
   border-radius: 0;
-}
-
-/* The avatar canvas needs to keep rendering so its captureStream tracks
- * have real frames — that's why we don't display:none it. We just push it
- * off-screen instead. The retarget pipeline keeps drawing into it; the
- * report page replays the captured stream when the user toggles
- * "아바타로 보기". */
-#avatar {
-  position: fixed;
-  left: -99999px;
-  top: 0;
-  pointer-events: none;
 }
 
 .record-badge,
@@ -2335,3 +2323,44 @@ body.agent-session-page .container.app-shell > .app-nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+#live-panel { aspect-ratio: auto; }
+#live-panel #avatar { object-fit: contain; background: #263449; }
+#live-panel:has(.mode-picker:not([hidden])) { background: var(--bg-soft); }
+#live-panel:has(.mode-picker:not([hidden])) :is(.record-badge, .timer, .status),
+#live-panel [hidden], #live-hud [hidden], .next-goals button[hidden],
+#avatar-toggle-link[hidden], #download-mp4-link[hidden], .axis-cards [hidden] { display: none; }
+
+.mode-picker:not([hidden]), #recovery:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  align-content: center;
+  justify-content: center;
+}
+.mode-picker strong { text-align: center; margin-bottom: 6px; }
+.mode-picker .btn { display: flex; justify-content: space-between; gap: 24px; background: var(--card); }
+.mode-picker small { font-weight: 400; color: var(--ink-muted); white-space: normal; }
+#recovery { background: var(--bg-soft); }
+#live-panel :is(.record-badge,.timer,.status) { background: var(--card); color: var(--ink); }
+#live-panel .status { max-width: calc(100% - 24px); }
+#waveform { position: absolute; width: 88%; left: 6%; top: 55%; transform: translateY(-50%); }
+body[data-mode="voice"] #live-panel:not(:has(#recovery:not([hidden]))) .timer {
+  top: 22%; right: 50%; transform: translateX(50%);
+  background: transparent; color: #fff; font: 500 clamp(2rem,4vw,3.5rem) var(--font-mono); border: 0;
+}
+.loading-step[hidden], #transcript[hidden] { display:none; }
+#transcript summary { cursor: pointer; font-weight: 600; }
+#segments button { display:block; text-align:left; background:none; color:var(--ink); border:0; padding:8px 0; cursor:pointer; }
+#segments button:hover { text-decoration:underline; }
+#video-modal audio { width:100%; margin-block: 12px; }
+body[data-mode="voice"] .axis-cards { grid-template-columns:1fr; }
+
+#mode-label { color:var(--accent-text); background:var(--accent); }
+body[data-state="recording"] #status { display:none; }
+#live-hud { grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr)); }
+html.agent-session-shell { padding:0; display:block; }
+#practice-root .agent-topbar { width:100%; }
+#live-panel:has(#recovery:not([hidden])) .timer { display:none; }

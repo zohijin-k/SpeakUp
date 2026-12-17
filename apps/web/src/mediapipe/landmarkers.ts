@@ -24,7 +24,7 @@ export interface Landmarkers {
 
 export async function createLandmarkers(): Promise<Landmarkers> {
   const fileset = await FilesetResolver.forVisionTasks(WASM_BASE);
-  const [face, pose, hand] = await Promise.all([
+  const results = await Promise.allSettled([
     FaceLandmarker.createFromOptions(fileset, {
       baseOptions: { modelAssetPath: FACE_MODEL, delegate: 'GPU' },
       outputFaceBlendshapes: true,
@@ -42,8 +42,17 @@ export async function createLandmarkers(): Promise<Landmarkers> {
       runningMode: 'VIDEO',
       numHands: 2,
     }),
-  ]);
-  return { face, pose, hand };
+  ] as const);
+  const [face, pose, hand] = results;
+  if (face.status === 'rejected' || pose.status === 'rejected' || hand.status === 'rejected') {
+    for (const r of results) if (r.status === 'fulfilled') r.value.close();
+    throw new Error('MediaPipe 추적 모델을 불러오지 못했습니다.');
+  }
+  return { face: face.value, pose: pose.value, hand: hand.value };
+}
+
+export function closeLandmarkers(models: Landmarkers) {
+  for (const model of Object.values(models)) model.close();
 }
 
 export interface FrameResult {

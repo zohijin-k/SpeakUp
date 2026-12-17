@@ -89,23 +89,6 @@ export function applyFaceToVRM(vrm: VRM, face: FaceLandmarkerResult): void {
   }
 }
 
-// Applies face rotation + jaw to a non-VRM primitive group (head=children[0], body=children[1]).
-// Lets us verify MediaPipe tracking when no .vrm asset is provided.
-export function applyFaceToFallback(group: THREE.Object3D, face: FaceLandmarkerResult): void {
-  const head = group.children[0];
-  if (!head) return;
-
-  const matrix = face.facialTransformationMatrixes?.[0]?.data;
-  if (matrix && matrix.length === 16) {
-    const m = new THREE.Matrix4().fromArray(matrix);
-    const q = new THREE.Quaternion().setFromRotationMatrix(m);
-    head.quaternion.set(q.x, -q.y, -q.z, q.w);
-  }
-
-  const jaw = face.faceBlendshapes?.[0]?.categories.find((c) => c.categoryName === 'jawOpen')?.score ?? 0;
-  head.scale.setScalar(1 + jaw * 0.4);
-}
-
 // "차렷" stance: arms straight down at sides. Tiny outward bias (~3°) only to avoid
 // clipping the torso mesh; visually it reads as fully vertical.
 const A_POSE_UPPER_TARGETS = new Map<VRMHumanBoneName, THREE.Vector3>([
