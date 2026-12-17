@@ -614,9 +614,9 @@ function renderChart(session: ReturnType<typeof getCompletedSession>) {
         {
           label: '발화 흐름',
           data,
-          borderColor: '#2581ef',
-          backgroundColor: '#2581ef',
-          pointBackgroundColor: '#2581ef',
+          borderColor: '#2458C7',
+          backgroundColor: '#2458C7',
+          pointBackgroundColor: '#2458C7',
           pointRadius: 3,
           borderWidth: 2,
           tension: 0.28,
@@ -677,10 +677,25 @@ async function render() {
 
   if (!session) {
     clearReportMedia();
+    document.querySelector<HTMLElement>('.report-tabs')!.hidden = true;
     if (summaryEl) summaryEl.textContent = '표시할 분석 결과가 아직 없습니다.';
     return;
   }
 
+  const picker = document.querySelector<HTMLSelectElement>('#report-list')!;
+  for (const row of sessions) {
+    const key = row.attempt ?? row.sessionId;
+    const selected = key === (session.attempt ?? session.sessionId);
+    const date = new Date(row.createdAt).toLocaleDateString('ko-KR');
+    picker.add(new Option(date + ' · ' + row.project, key, selected, selected));
+  }
+  picker.onchange = () => location.assign('report.html?session=' + encodeURIComponent(picker.value));
+  const views = document.querySelectorAll<HTMLButtonElement>('[data-report]');
+  for (const view of views) view.onclick = () => {
+    for (const other of views) other.setAttribute('aria-pressed', String(view === other));
+    document.querySelector<HTMLElement>('.report-layout')!.dataset.panel = view.dataset.report;
+    document.querySelector('.report-main')!.scrollTop = 0;
+  };
   activeSession = session;
   const voice = session.mode === 'voice';
   if (session.mode) document.body.dataset.mode=session.mode;
@@ -716,7 +731,7 @@ async function render() {
   const goalText = session.goal.length ? session.goal.join(', ') : '말하기 흐름';
 
   if (reportHeading) reportHeading.textContent = session.project;
-  if (reportSubtitle) reportSubtitle.textContent = session.mode ? modes[session.mode].label+' 모드 · 리포트' : `${session.project} 리포트`;
+  if (reportSubtitle) reportSubtitle.textContent = session.mode ? modes[session.mode].label+' 모드 · 리포트' : '리포트';
   if (focusLine) focusLine.textContent = `이번 연습의 집중 항목은 ${goalText}입니다.`;
   if (currentScoreEl) currentScoreEl.textContent = `${Math.round(session.report.accuracy_overall)}`;
   if (targetScoreEl) targetScoreEl.textContent = `${Math.round(targetScore)}`;

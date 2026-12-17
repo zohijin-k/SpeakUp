@@ -18,11 +18,18 @@ export type PracticeState =
   | 'analysis'
   | 'error';
 
-export function chooseMode(): Promise<Mode> {
+export function chooseMode(preferred?: string | null): Promise<Mode> {
   const picker = document.getElementById('mode-picker')!;
+  if (preferred && Object.hasOwn(modes, preferred)) {
+    const choice = picker.querySelector<HTMLButtonElement>(`[data-mode="${preferred}"]`)!;
+    choice.classList.add('preferred');
+    choice.setAttribute('aria-description', '기본 모드');
+    picker.querySelector('button')!.before(choice);
+  }
   return new Promise((resolve) => {
     for (const button of picker.querySelectorAll<HTMLButtonElement>('button[data-mode]')) {
       button.disabled = false;
+      if (button.dataset.mode === preferred) button.focus({ preventScroll: true });
       button.onclick = () => {
         const mode = button.dataset.mode as Mode;
         if (!Object.hasOwn(modes, mode) || picker.hidden) return;

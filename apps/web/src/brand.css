@@ -1,16 +1,16 @@
 /* SpeakUp Design Tokens v1.0 */
 :root {
-  --bg: #F4F6FB;
-  --bg-soft: #EEF3F8;
+  --bg: #FFFFFF;
+  --bg-soft: #F4F4F5;
   --card: #FFFFFF;
-  --card-strong: #FAFBFF;
-  --border: #DDE3EE;
-  --border-strong: #C8D0E0;
-  --ink: #171d28;
-  --ink-muted: #6b6880;
-  --ink-faint: #9896a8;
-  --ink-ghost: #C8D0E0;
-  --accent: #0066da;
+  --card-strong: #fafafa;
+  --border: #E4E4E7;
+  --border-strong: #d4d4d8;
+  --ink: #18181B;
+  --ink-muted: #71717A;
+  --ink-faint: #71717A;
+  --ink-ghost: #a1a1aa;
+  --accent: #2458C7;
   --accent-text: #fff;
   --positive: #059669;
   --warning: #c52f36;
@@ -38,18 +38,18 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #171a21;
-  --bg-soft: #20242c;
-  --card: #222630;
-  --card-strong: #2A2D36;
+  --bg: #18181b;
+  --bg-soft: #27272a;
+  --card: #18181b;
+  --card-strong: #202023;
   --border: rgba(255, 255, 255, 0.12);
   --border-strong: rgba(255, 255, 255, 0.22);
   --ink: #f5f7fb;
   --warning: #ff8689;
-  --ink-muted: #C8D0E0;
-  --ink-faint: #9896a8;
+  --ink-muted: #a1a1aa;
+  --ink-faint: #71717A;
   --ink-ghost: #596173;
-  --accent: #74baff;
+  --accent: #94b8ff;
   --accent-text: #071e38;
   --line: var(--border);
   --line-strong: var(--border-strong);
@@ -252,7 +252,7 @@ button.btn-primary {
 :root[data-theme="dark"] .field input,
 :root[data-theme="dark"] .field select,
 :root[data-theme="dark"] .device-pick select {
-  background: #2A2D36;
+  background: #202023;
   color: #FFFFFF;
 }
 
@@ -508,7 +508,7 @@ button.btn-primary {
 }
 
 :root[data-theme="dark"] .project-modal-form input {
-  background: #2A2D36;
+  background: #202023;
   color: #FFFFFF;
 }
 
@@ -857,7 +857,7 @@ button.btn-primary {
 .practice-video {
   min-height: auto;
   aspect-ratio: 16 / 9;
-  background: #20242c;
+  background: #27272a;
 }
 
 #cam {
@@ -1275,7 +1275,7 @@ button.btn-primary {
   max-height: min(55vh, 420px);
   margin: 12px 0;
   border-radius: var(--radius-lg);
-  background: #20242c;
+  background: #27272a;
   color: #FFFFFF;
   font-family: var(--font-mono);
 }
@@ -1287,7 +1287,7 @@ button.btn-primary {
   margin: 12px 0;
   padding: 18px;
   border-radius: var(--radius-lg);
-  background: #20242c;
+  background: #27272a;
   color: #FFFFFF;
   font-size: 0.82rem;
   line-height: 1.6;

@@ -62,8 +62,8 @@ function renderChart() {
         {
           label: '전체',
           data: overall,
-          borderColor: '#2581ef',
-          backgroundColor: '#2581ef',
+          borderColor: '#2458C7',
+          backgroundColor: '#2458C7',
           borderWidth: 2.2,
           tension: 0.28,
         },
@@ -130,7 +130,7 @@ function renderGrowthSummary() {
 }
 
 // 습관 카드 — 실측 지표를 세션별 막대로 (최근 8세션, 과거→최신).
-const HABIT_BAR_COLORS = ['#2581ef', '#11a181', '#dc657b', '#d08d18'];
+const HABIT_BAR_COLORS = ['#2458C7', '#11a181', '#dc657b', '#d08d18'];
 
 function renderHabits() {
   const sessions = getCompletedSessions().slice(0, 8).reverse();

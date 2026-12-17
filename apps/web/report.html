@@ -14,16 +14,6 @@
   </head>
   <body>
     <main class="container app-shell">
-      <div class="topbar app-nav">
-        <a class="brand" href="index.html" aria-label="SpeakUp 홈">
-          <div class="brand-badge" aria-hidden="true"></div>
-          <div class="brand-copy">
-            <strong>SpeakUp</strong>
-            <span id="report-subtitle">AI 코칭 리포트</span>
-          </div>
-        </a>
-        <button type="button" class="btn theme-toggle mode-toggle" data-theme-toggle aria-label="테마 전환"></button>
-      </div>
 
       <section class="progress-steps" aria-label="진행 단계">
         <span>1 준비</span>
@@ -31,11 +21,19 @@
         <span class="is-current">3 코칭</span>
       </section>
 
-      <section class="report-layout">
+      <header class="report-tabs">
+        <div class="switches" aria-label="리포트 보기">
+          <button data-report="summary" aria-pressed="true">핵심 코칭</button>
+          <button data-report="timeline" aria-pressed="false">구간 분석</button>
+          <button data-report="metrics" aria-pressed="false">측정 근거</button>
+        </div>
+        <select id="report-list" aria-label="연습 기록 선택"></select>
+      </header>
+      <section class="report-layout" data-panel="summary">
         <section class="screen report-main">
           <div class="report-header">
             <div>
-              <span class="eyebrow">Session Report</span>
+              <span id="report-subtitle"></span>
               <h1 id="report-heading">AI 코칭 리포트</h1>
               <p id="report-focus-line">오늘 연습에서 말 속도, 시선, 논리 흐름을 중심으로 돌아봤어요.</p>
             </div>
@@ -49,7 +47,7 @@
                 <div class="value" id="target-score">—</div>
               </div>
               <div class="score-box">
-                <div class="label">Delta</div>
+                <div class="label">이전 대비</div>
                 <div class="value" id="delta-score">—</div>
               </div>
             </div>
@@ -109,7 +107,7 @@
 
           <section class="card agent-history-card">
             <div class="panel-title">
-              <h2>AI agent 코칭 기록</h2>
+              <h2>AI 코칭 기록</h2>
               <span>연습 중 실시간으로 제공된 코칭을 다시 확인합니다.</span>
             </div>
             <div class="agent-history-list" id="agent-history-list">
@@ -163,7 +161,7 @@
               <button type="button" class="btn btn-ghost" id="avatar-toggle-link" title="녹화 시점의 VRM 아바타가 사용자를 따라한 버전으로 모달 영상을 교체합니다." aria-pressed="false" hidden>아바타로 보기</button>
               <button type="button" class="btn btn-ghost" id="download-video-link" title="PDF에는 영상이 포함되지 않습니다. 분석에 사용한 영상은 별도로 저장할 수 있습니다." disabled>영상 저장</button>
               <button type="button" class="btn btn-ghost" id="download-mp4-link" title="저장된 영상을 MP4로 변환해서 내려받습니다." disabled>MP4로 저장</button>
-              <a class="btn btn-ghost" href="dashboard.html">성장 트래킹 보기</a>
+              <a class="btn btn-ghost" href="dashboard.html#growth">성장 추이 보기</a>
             </div>
           </section>
         </aside>

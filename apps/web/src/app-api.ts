@@ -56,12 +56,13 @@ function leaveWorkspace() {
   current = null;
   document.documentElement.hidden = true;
   const target = location.pathname.endsWith('toeic.html') ? 'toeic' : location.pathname.endsWith('english.html') ? 'english' :
-    location.pathname.endsWith('dashboard.html') ? 'dashboard' : '';
+    location.pathname.endsWith('dashboard.html') ? 'dashboard' :
+    location.pathname.endsWith('profile.html') ? 'profile' : '';
   location.replace('/create-project.html' + (target ? '?return=' + target + '&exam=' +
     (new URLSearchParams(location.search).get('exam') === 'opic' ? 'opic' : 'toeic') : ''));
 }
 
-if (!current && !location.pathname.endsWith('create-project.html')) {
+if (!current && !['/', '/index.html', '/create-project.html'].includes(location.pathname)) {
   leaveWorkspace();
   throw new Error('로그인이 필요합니다.');
 }

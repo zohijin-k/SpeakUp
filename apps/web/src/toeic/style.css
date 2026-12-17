@@ -1,15 +1,12 @@
 #toeic {
-  max-width: 1160px;
-}
-#toeic .brand {
-  text-decoration: none;
+  width: 100%;
+  max-width: none;
+  padding: 0;
 }
 #studio {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  box-shadow: var(--shadow);
+  grid-template-columns: minmax(0, 1fr);
   background: var(--card);
   min-height: 0;
 }
@@ -25,23 +22,14 @@
 }
 #head,
 #toeic footer {
-  padding: 14px var(--pad);
+  padding: 12px var(--pad);
   justify-content: space-between;
 }
 #head {
   border-bottom: 1px solid var(--border);
 }
-[data-state='setup'] #head {
-  justify-content: center;
-}
-#toeic .rail strong {
-  font-size: 18px;
-  letter-spacing: -.025em;
-}
 #toeic footer {
-  background: var(--card-strong);
-  border-bottom-left-radius: inherit;
-  border-bottom-right-radius: inherit;
+  background: var(--card);
   border-top: 1px solid var(--border);
 }
 #message,
@@ -50,7 +38,9 @@
   font-size: 15px;
 }
 #studio time {
-  font: 600 clamp(26px, 4vw, 40px)/1.1 var(--font-mono);
+  font: 650 28px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
 }
 #head span {
   margin-left: auto;
@@ -74,7 +64,7 @@
   flex-direction: column;
   min-height: 0;
   gap: 12px;
-  padding: var(--pad);
+  padding: clamp(14px, 2.5dvh, 26px) var(--pad);
 }
 #surface > * {
   flex: none;
@@ -92,14 +82,17 @@
 }
 #studio select {
   border: 1px solid var(--border-strong);
-  border-radius: 11px;
-  background: var(--card-strong);
+  border-radius: 8px;
+  background: var(--card);
   font-weight: 500;
   cursor: pointer;
   padding: 8px 14px;
   height: 42px;
 }
 #studio label {
+  flex: none;
+  font-size: 15px;
+  color: var(--ink-muted);
   margin-left: auto;
   cursor: pointer;
   gap: 6px;
@@ -122,18 +115,12 @@
   height: 18px;
   border-radius: 50%;
   background: white;
-  box-shadow: 0 1px 3px #16274b40;
 }
 #studio input:checked {
   background: var(--accent);
 }
 #studio input:checked::before {
   transform: translateX(14px);
-}
-#studio label {
-  flex: none;
-  font-size: 15px;
-  color: var(--ink-muted);
 }
 #controls .btn-primary {
   padding-inline: clamp(14px, 2.5vw, 30px);
@@ -151,7 +138,7 @@
 }
 #toeic .material .prompt {
   color: var(--ink);
-  font-size: clamp(19px, 2vw, 27px);
+  font-size: clamp(20px, 1.85vw, 28px);
   line-height: 1.55;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -209,17 +196,10 @@
   background: var(--card-strong);
 }
 @media (max-width: 660px), (max-height: 760px) {
-  #toeic {
-    padding: 12px;
-    gap: 10px;
-  }
-  #studio {
-    border-radius: 12px;
-  }
   #head,
   #toeic footer,
   #surface {
-    padding: 12px;
+    padding: 12px var(--pad);
     gap: 8px;
   }
   #studio table {
@@ -234,7 +214,7 @@
     gap: 9px;
   }
   #toeic .material .prompt {
-    font-size: 19px;
+    font-size: clamp(19px, 1.85vw, 24px);
   }
   #toeic .material table ~ .prompt,
   #toeic .material p {
@@ -279,9 +259,6 @@
   #studio time {
     font-size: 24px;
   }
-  #toeic .brand {
-    font-size: 17px;
-  }
 }
 #studio textarea {
   display: block;
@@ -303,7 +280,7 @@
 .review-grid section {
   border: 1px solid var(--border);
   padding: 14px 18px;
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: auto;
   max-height: 19dvh;
   overflow-wrap: anywhere;
@@ -347,4 +324,138 @@
     font-size: 15px;
     margin-top: 2px;
   }
+}
+
+#head .switches, #surface > .switches, .options .switches {
+  background: transparent;
+  padding: 0;
+}
+#head .switches button, #surface .switches button {
+  font-size: 16px;
+  color: var(--ink-muted);
+  min-height: 38px;
+  padding: 7px 16px;
+  border-radius: 7px;
+}
+#studio .switches [aria-pressed='true'] { color: var(--accent); background: var(--tint); }
+#head > span { color: var(--ink-muted); font-size: 15px; }
+[data-state='answer'] #head > span { color: var(--warning); }
+#navigator {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  padding: 24px 20px;
+  border-right: 1px solid var(--border);
+  background: var(--card-strong);
+  overflow: auto;
+}
+.list-heading, .set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.list-heading { margin-bottom: 16px; }
+.list-heading span, .recorded-key { font-size: 14px; color: var(--ink-muted); }
+.set-row { padding: 9px 0; }
+.set-row > span { width: 38px; font-weight: 600; font-size: 15px; }
+.set-row button.btn { font-size: 15px; padding: 4px; min-height: 38px; flex: 1; position: relative; }
+.set-row button[aria-pressed=true] { color: var(--accent); background: var(--tint); border-color: var(--accent); }
+.set-row button:disabled { opacity: .75; }
+.has-recording::after,.recorded-key::before {
+  content: '';
+  display: inline-block;
+  background: var(--accent);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.has-recording::after { position: absolute; right: 4px; top: 4px; }
+.recorded-key { margin-top: 12px; }
+.recorded-key::before { margin: 0 6px 2px 0; }
+.recent-answer {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  border-radius: 6px;
+  gap: 3px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  padding: 14px 10px;
+  font-size: 15px;
+}
+.recent-answer:first-of-type { margin-top: 14px; }
+.recent-answer small { color: var(--ink-muted); font-size: 14px; }
+.recent-answer:hover { background: var(--bg-soft); }
+.recent-answer[aria-pressed=true] { background: var(--tint); color: var(--accent); }
+#studio .options, #surface > .switches { width: min(100%, 860px); margin-inline: auto; }
+#toeic footer { gap: 12px; }
+#controls .btn { min-height: 44px; }
+#controls .btn-primary { font-weight: 700; }
+[data-state='setup'] #controls .btn-primary::before {
+  content:'';
+  background: currentColor;
+  width: 19px;
+  height: 19px;
+  margin-right: 7px;
+  mask: url('../mic.svg') center / contain no-repeat;
+}
+#toeic #studio:has(#navigator:not([hidden])) footer,
+#toeic #studio:has(#navigator:not([hidden])) #surface {
+  padding-inline: max(var(--pad), calc((100% - 860px) / 2));
+}
+@media (min-width: 901px) {
+  #studio:has(#navigator:not([hidden])) { grid-template-columns: clamp(246px, 21vw, 320px) minmax(0,1fr); }
+  #head { grid-column: 1/-1; }
+  #studio:has(#navigator:not([hidden])) :is(#surface,footer) { grid-column: 2; }
+  .review-grid section:nth-child(3) { grid-area: 1/2; }
+  #studio .review-grid section { padding: 18px; }
+  #toeic #data:not(.material) { scrollbar-gutter: auto; }
+}
+@media (max-width: 900px) {
+  #navigator { display: none; }
+  #toeic #studio:has(#navigator:not([hidden])) :is(footer,#surface) { padding-inline: 14px; }
+}
+@media (max-width: 660px) {
+  #head, #surface, #toeic footer { padding-block: 10px; gap: 7px; }
+  #head .switches button, #surface .switches button { font-size: 14px; padding-inline: 4px; }
+  #head .switches { width: auto; flex: 1; }
+  #head:has(.switches) > span { font-size: 12px; }
+  #head:has(.switches) time { font-size: 19px; }
+  #toeic .options select { padding-inline: 6px; }
+  #toeic #controls .btn { padding-inline: 6px; }
+  #toeic #data.material { gap: 6px; }
+  #studio h1 { font-size: 20px; }
+  #studio th, #studio td { padding-block: 6px; }
+}
+#studio .task-heading {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-bottom: 10px;
+  color: var(--ink-muted);
+}
+.task-heading span {
+  display: inline-block;
+  color: var(--accent);
+  font-weight: 750;
+  margin-right: 10px;
+  font-size: 20px;
+}
+@media (max-width: 660px) {
+  #studio .task-heading { font-size: 15px; margin-bottom: 6px; }
+  .task-heading span { font-size: 17px; margin-right: 6px; }
+  #head:has(.switches) { gap: 5px; padding-inline: 8px; }
+  #head .switches { gap: 1px; }
+  #head .switches button { padding-inline: 1px; }
+}
+@media (max-width: 370px) {
+  #toeic #head .switches button { font-size: 13px; }
+  #studio .options select { padding-inline: 2px; font-size: 14px; }
+  #toeic #controls button { font-size: 14px; padding-inline: 2px; }
+  #toeic #studio label { font-size: 13px; }
+}
+@media (max-height: 500px) {
+  #toeic #head, #toeic footer, #toeic #surface { padding-block: 5px; gap: 5px; }
+  #studio audio { height: 34px; }
 }

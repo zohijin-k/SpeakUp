@@ -1,4 +1,5 @@
 import '../theme';
+import { visit } from '../preferences';
 import { getActiveUser } from '../app-api';
 import { formatClock } from '../clock';
 import { review } from '../english-review';
@@ -17,7 +18,8 @@ import {
 import { feedback, growth, summary } from './progress';
 
 const byId = (id: string) => document.getElementById(id)!;
-const head = byId('head'),
+const outline = byId('navigator'),
+  head = byId('head'),
   surface = byId('surface'),
   data = byId('data'),
   controls = byId('controls'),
@@ -70,6 +72,8 @@ function reset(view: string) {
   surface.querySelectorAll('audio').forEach((a) => a.pause());
   urls.forEach((u) => URL.revokeObjectURL(u));
   urls = [];
+  outline.hidden = true;
+  outline.replaceChildren();
   head.replaceChildren();
   controls.replaceChildren();
   msg.textContent = '';
@@ -112,12 +116,59 @@ function material(item: Question, stage?: Stage, mock = false) {
   if (item.context && !item.sheet) data.append(el('p', item.context, 'muted'));
   if (stage !== 'intro') data.append(el('p', item.prompt, 'prompt'));
 }
+// The overview never changes the order of a running exam.
+function questionMap(item: Question, locked = false) {
+  outline.hidden = false;
+  const available = bank.filter(entry => entry.kind === item.kind);
+  const recorded = new Set(all().map(t => t.question));
+  const count = available.filter(entry => recorded.has(entry.id)).length;
+  const heading = el('div', '', 'list-heading');
+  heading.append(el('h2', '문항 목록'), el('span', count + ' / ' + available.length + ' 녹음'));
+  outline.append(heading);
+  for (const set of new Set(available.map(entry => entry.set))) {
+    const row = el('div', '', 'set-row');
+    row.append(el('span', set + '회'));
+    for (const entry of available.filter(e => e.set === set)) {
+      const pick = button(entry.number + '번', () => {
+        q = entry;
+        menu();
+      });
+      pick.setAttribute('aria-label', title(entry) + (recorded.has(entry.id) ? ' 녹음 있음' : ''));
+      pick.classList.toggle('has-recording', recorded.has(entry.id));
+      pick.setAttribute('aria-pressed', String(item.id === entry.id));
+      pick.disabled = locked;
+      row.append(pick);
+    }
+    outline.append(row);
+  }
+  outline.append(el('p', '녹음한 문항', 'recorded-key'));
+}
+
+function recent(run: Run, index: number) {
+  outline.hidden = false;
+  outline.append(el('h2', '최근 답변'));
+  const date = new Intl.DateTimeFormat('ko-KR', {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'});
+  let remaining = 6;
+  for (const other of runs) {
+    for (const [i, t] of other.takes.entries()) {
+      const item = question(t.question);
+      const b = button('', () => show(other, i));
+      b.className = 'recent-answer';
+      b.setAttribute('aria-pressed', String(other === run && index === i));
+      b.append(el('strong', labels[item.kind] + ' · ' + title(item)), el('small', date.format(other.created)));
+      outline.append(b);
+      if (--remaining === 0) return;
+    }
+  }
+}
 function menu(mode = 0, filter = 0) {
   reset('setup');
+  if (mode !== 2) visit('toeic');
   head.append(tabs(['집중 연습', '모의고사', '기록·복습'], mode, (i) => menu(i)));
   const bar = el('div', '', 'options');
   surface.prepend(bar);
   if (mode === 0) {
+    questionMap(q);
     const group = pool();
     bar.append(
       select('유형', Object.values(labels), kinds.indexOf(q.kind), (i) => {
@@ -139,7 +190,15 @@ function menu(mode = 0, filter = 0) {
     };
     toggle.append(box, '시간 제한');
     bar.append(toggle);
+    head.append(el('span', '녹음 대기'), el('time', '00:00'));
     material(q);
+    if (!q.image && !q.sheet) {
+      const intro = el('h1', '', 'task-heading');
+      const cue = q.kind === 'read' ? '지문을 소리 내어 읽으세요.' :
+        q.kind === 'opinion' ? '의견과 그 이유를 말하세요.' : '질문에 답하세요.';
+      intro.append(el('span', 'Q' + q.number), cue);
+      data.prepend(intro);
+    }
     msg.textContent = timed
       ? (q.sheet ? '자료 45초 · ' : '') + '준비 ' + q.prepare + '초 · 답변 ' + q.seconds + '초'
       : '바로 녹음 · 최대 10분';
@@ -248,10 +307,12 @@ const stages = {
 async function start(items: Question[], mock: boolean) {
   reset('loading');
   msg.textContent = '자료와 마이크를 준비하고 있습니다.';
-  const name = el('strong'),
-    clock = el('time'),
+  if (!mock) questionMap(items[0], true);
+  const name = el('strong', title(items[0])),
+    clock = el('time', '00:00'),
     status = el('span');
   head.append(name, status, clock);
+  status.setAttribute('role', 'status');
   let last = '';
   const session = new Session(items, mock, timed, (item, stage, seconds, play) => {
     clock.textContent = formatClock(seconds);
@@ -264,6 +325,7 @@ async function start(items: Question[], mock: boolean) {
       labels[item.kind] + ' · ' + (mock || timed ? '답변 ' + item.seconds + '초' : '최대 10분');
     if (!mock) stop.textContent = stage === 'answer' ? '녹음 종료' : '중단';
     stop.disabled = stage === 'saving';
+    stop.classList.toggle('btn-primary', !mock && stage === 'answer');
     if (stage !== 'saving') material(item, stage, mock);
   });
   const stop = button(mock ? '응시 중단' : '중단', () => {
@@ -393,7 +455,7 @@ function show(run: Run, index: number, tab = 0) {
   const take = run.takes[index];
   head.append(
     button('기록', () => menu(2)),
-    el('strong', run.complete ? '완료' : '중단'),
+    el('strong', run.complete ? '답변 완료' : '연습 중단'),
   );
   if (take)
     head.append(
@@ -410,9 +472,17 @@ function show(run: Run, index: number, tab = 0) {
     return;
   }
   q = question(take.question);
+  recent(run, index);
   surface.prepend(tabs(['피드백', '전사', '측정', '비교', '문제'], tab, (i) => show(run, index, i)));
   if (tab === 4) {
     material(q);
+    if (!q.image && !q.sheet) {
+      const intro = el('h1', '', 'task-heading');
+      const cue = q.kind === 'read' ? '지문을 소리 내어 읽으세요.' :
+        q.kind === 'opinion' ? '의견과 그 이유를 말하세요.' : '질문에 답하세요.';
+      intro.append(el('span', 'Q' + q.number), cue);
+      data.prepend(intro);
+    }
     if (q.audio) surface.append(button('질문 듣기', () => listen(q.audio!)));
   } else if (tab === 3) {
     const takes = all().filter((t) => t.question === take.question);

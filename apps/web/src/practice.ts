@@ -1,3 +1,4 @@
+import { visit } from './preferences';
 import { formatClock } from './clock';
 import { scoped } from './app-api';
 import { createCoaching, hydrateSessionList } from './practice/coaching';
@@ -283,5 +284,6 @@ async function practice(mode: Mode) {
   }
 }
 
+visit('general');
 void hydrateSessionList();
-void chooseMode().then(practice);
+void chooseMode(localStorage.getItem(scoped('speakup-mode'))).then(practice);

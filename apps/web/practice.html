@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AI agent 세션 - SpeakUp</title>
+    <title>AI 코치 세션 - SpeakUp</title>
     <script>
       const savedTheme = localStorage.getItem('speakup-theme');
       document.documentElement.dataset.theme = savedTheme || 'light';
@@ -19,17 +19,15 @@
   <body class="agent-session-page">
     <main id="practice-root" class="agent-session-shell">
       <header class="agent-topbar">
-        <a class="brand" href="index.html" aria-label="SpeakUp 홈">
-          <div class="brand-badge" aria-hidden="true"></div>
+        <div class="session-heading">
           <div class="brand-copy">
             <strong id="page-title">오늘의 말하기 연습</strong>
             <span id="session-context">일반 스피킹</span>
           </div>
-        </a>
+        </div>
         <div class="agent-topbar-actions">
           <button type="button" class="btn icon-btn sidebar-toggle" id="left-sidebar-toggle" aria-label="세션 사이드바 접기" title="세션 사이드바"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16 M16 9l-3 3 3 3"/></svg></button>
-          <button type="button" class="btn icon-btn sidebar-toggle" id="right-sidebar-toggle" aria-label="AI agent 사이드바 접기" title="AI agent 사이드바"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16 M8 9l3 3-3 3"/></svg></button>
-          <button type="button" class="btn theme-toggle mode-toggle" data-theme-toggle aria-label="테마 전환"></button>
+          <button type="button" class="btn icon-btn sidebar-toggle" id="right-sidebar-toggle" aria-label="AI 코치 사이드바 접기" title="AI 코치 사이드바"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16 M8 9l3 3-3 3"/></svg></button>
         </div>
       </header>
 
@@ -111,7 +109,7 @@
         <aside class="agent-sidebar right" id="agent-sidebar">
           <section class="agent-panel agent-chat-panel">
             <div class="agent-sidebar-head">
-              <strong>AI agent</strong>
+              <strong>AI 코치</strong>
               <div class="agent-head-actions">
                 <button type="button" class="btn btn-ghost voice-toggle" id="agent-voice-toggle" aria-pressed="false">
                   <i class="ti ti-volume-off"></i>
@@ -123,7 +121,7 @@
             <div class="agent-chat-feed" id="agent-chat-feed" aria-live="polite"></div>
             <form class="agent-chat-input" id="agent-chat-form">
               <input id="agent-chat-input" type="text" placeholder="지금 내 발표 어때?" />
-              <button type="submit" class="btn btn-primary agent-send-button" aria-label="agent에게 질문 보내기">
+              <button type="submit" class="btn btn-primary agent-send-button" aria-label="AI 코치에게 질문 보내기">
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M3 4l18 8-18 8 3-8z M6 12h15"/></svg>
               </button>
             </form>
@@ -149,7 +147,7 @@
         free: '자유 연습',
       };
       document.getElementById('page-title').textContent = project;
-      document.getElementById('session-context').textContent = `${typeLabel[type] || '자유 연습'} · AI agent 세션`;
+      document.getElementById('session-context').textContent = `${typeLabel[type] || '자유 연습'} · AI 코치 세션`;
       const grid = document.getElementById('agent-grid');
       const leftToggle = document.getElementById('left-sidebar-toggle');
       const rightToggle = document.getElementById('right-sidebar-toggle');

@@ -1,4 +1,5 @@
 import './theme';
+import { visit } from './preferences';
 import { getActiveUser } from './app-api';
 import { analysis, save, load, type Attempt } from './drills';
 import { review } from './english-review';
@@ -75,9 +76,10 @@ function reset(position = index) {
   if (player.src) URL.revokeObjectURL(player.src);
   player.removeAttribute('src');
   index = position;
+  visit(exam === 'opic' ? 'opic' : 'toeic');
   history.replaceState(null, '', '?exam=' + exam);
   el('time').textContent = '00:00';
-  transition('ready', '마이크만 사용합니다. 녹음과 결과는 이 브라우저에 저장됩니다.');
+  transition('ready', '마이크만 사용 · 녹음과 결과는 이 브라우저에 저장됩니다.');
   el('drill').setAttribute('aria-pressed', String(!timed));
   el('timed').setAttribute('aria-pressed', String(timed));
   const timing = policy.limit
@@ -257,7 +259,18 @@ function show(item: Attempt) {
     (b) =>
       (b.onclick = () => {
         controls.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
-        review(item.result!, b.dataset.tab!);
+        const result = item.result!;
+        review(result, b.dataset.tab!);
+        if (b.dataset.tab === 'coach' && result.feedback) {
+          const answer = document.createElement('section');
+          answer.className = 'answer-text';
+          const title = document.createElement('h2');
+          title.textContent = '내 답변 · 자동 전사';
+          const text = document.createElement('p');
+          text.textContent = result.text || '인식된 발화 없음';
+          answer.append(title, text);
+          data.prepend(answer);
+        }
       }),
   );
   controls[0].click();
@@ -281,7 +294,7 @@ for (const event of ['workspaceleave', 'pagehide'])
   });
 async function init() {
   policy = (await (await fetch('/api/english')).json())[exam];
-  el('exam').textContent = policy.label;
+  el('exam').textContent = exam === 'opic' ? '주제 연습' : policy.label;
   el('drill').onclick = () => {
     timed = false;
     reset();
