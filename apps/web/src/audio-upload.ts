@@ -9,18 +9,22 @@ export async function uploadForAnalysis(
   sessionId: string,
   filename = 'rec.webm',
   language = 'ko',
+  attempt = 'default',
+  resume = false,
 ): Promise<AudioAnalysisResult | null> {
   const fd = new FormData();
   // Use the file's own name if it's a File (preserves extension hint for ffmpeg).
   const name = (blobOrFile as File).name || filename;
-  fd.append('audio', blobOrFile, name);
+  fd.append('attempt', attempt);
+  if (!resume) fd.append('audio', blobOrFile, name);
   fd.append('session_id', sessionId);
   fd.append('language', language);
   const r = await fetch('/analyze', { method: 'POST', body: fd });
+  if (r.status === 410 && resume) return uploadForAnalysis(blobOrFile, sessionId, filename, language, attempt);
   if (!r.ok) {
-    const detail = await r.text();
+    const detail = await r.json().catch(() => ({}));
     console.warn('[audio] /analyze HTTP', r.status, detail);
-    throw new Error(detail || `음성 분석 서버가 ${r.status} 상태를 반환했습니다.`);
+    throw Object.assign(new Error(detail.error || '음성 분석 실패 ' + r.status), { stage: detail.stage });
   }
   return (await r.json()) as AudioAnalysisResult;
 }

@@ -9,30 +9,46 @@ The avatar/practice flow uses /analyze at session end and forwards the result in
 aggregator /session/end body.
 """
 
+import asyncio
 import os
 import subprocess
 import tempfile
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
 
+import httpx
 import psycopg
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
-from starlette.background import BackgroundTask
-
-from prosody import analyze_prosody
-from stt import STT
+import websockets
 from db import (
     DatabaseUnavailable,
     authenticate_user,
     create_user,
+    identity,
     init_db,
     list_messages,
     list_sessions,
+    owned,
+    rotate_token,
     save_message,
     upsert_session,
 )
+from fastapi import (
+    FastAPI,
+    File,
+    Form,
+    HTTPException,
+    Request,
+    UploadFile,
+    WebSocket,
+    WebSocketDisconnect,
+)
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from prosody import analyze_prosody
+from starlette.background import BackgroundTask
+from starlette.concurrency import run_in_threadpool
+from stt import STT
 
 app = FastAPI(title="Presentation Coach Audio Pipeline")
 
@@ -78,15 +94,18 @@ def _db_error_response(error: Exception) -> JSONResponse:
         return JSONResponse({"error": str(error)}, status_code=503)
     if isinstance(error, psycopg.errors.UniqueViolation):
         return JSONResponse({"error": "already exists"}, status_code=409)
-    return JSONResponse({"error": f"{type(error).__name__}: {error}"}, status_code=500)
+    if isinstance(error, PermissionError):
+        return JSONResponse({"error": "forbidden"}, status_code=403)
+    return JSONResponse({"error": "database error"}, status_code=500)
 
 
 def _webm_to_wav(src: str, dst: str) -> None:
     """16kHz mono WAV — what both faster-whisper and librosa want. ffmpeg is
     already in the container (Dockerfile installs ffmpeg + libsndfile1)."""
     subprocess.run(
-        ["ffmpeg", "-y", "-i", src, "-ar", "16000", "-ac", "1", dst],
-        check=True, capture_output=True,
+        ["ffmpeg", "-y", "-i", src, "-map", "0:a:0", "-ar", "16000", "-ac", "1", dst],
+        check=True,
+        capture_output=True,
     )
 
 
@@ -129,6 +148,141 @@ async def db_health():
         return _db_error_response(e)
 
 
+COOKIE = "speakup_session"
+AGG = os.getenv("AGGREGATOR_URL", "http://aggregator:8001")
+COACH = os.getenv("COACH_URL", "http://coach:8002")
+
+
+def same_origin(request):
+    origin = request.headers.get("origin")
+    return not origin or urlsplit(origin).netloc == request.headers.get("host")
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    if request.method != "GET" and not same_origin(request):
+        return JSONResponse({"error": "origin"}, 403)
+    path = request.url.path
+    if path.startswith(("/api/", "/session/", "/analyze", "/transcribe", "/convert/")):
+        if path not in ("/api/auth/signup", "/api/auth/login", "/api/auth/logout", "/api/health/db"):
+            user = await run_in_threadpool(identity, request.cookies.get(COOKIE))
+            if not user:
+                return JSONResponse({"error": "login required"}, 401)
+            request.state.uid = user["id"]
+            request.state.user = user
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    return await call_next(request)
+
+
+def require_owner(request, sid):
+    if not sid or not owned(request.state.uid, sid):
+        raise HTTPException(403, "forbidden")
+
+
+def signed_in(request, user):
+    token = rotate_token(request.cookies.get(COOKIE, ""), user["id"])
+    response = JSONResponse({"user": user})
+    response.set_cookie(
+        COOKIE,
+        token,
+        max_age=43200,
+        httponly=True,
+        samesite="strict",
+        secure=request.url.scheme == "https" or os.getenv("COOKIE_SECURE") == "1",
+    )
+    return response
+
+
+@app.get("/api/auth/me")
+def me(request: Request):
+    return {"user": request.state.user}
+
+
+@app.post("/api/auth/logout")
+def logout(request: Request):
+    rotate_token(request.cookies.get(COOKIE, ""))
+    response = JSONResponse({"ok": True})
+    response.delete_cookie(COOKIE)
+    return response
+
+
+@app.get("/api/sessions/{session_id}")
+def access(session_id: str, request: Request):
+    require_owner(request, session_id)
+    return {"user_id": request.state.uid}
+
+
+@app.post("/session/{action}")
+@app.post("/api/coach/{action}")
+async def gateway(action: str, request: Request):
+    data = await _json_payload(request)
+    await run_in_threadpool(require_owner, request, data.get("session_id"))
+    if action == "agent-feedback":
+        url = COACH + "/agent-feedback"
+    elif action in ("start", "end"):
+        url = AGG + "/session/" + action
+    else:
+        raise HTTPException(404)
+    try:
+        async with httpx.AsyncClient(timeout=260) as client:
+            r = await client.post(
+                url,
+                json=data,
+                cookies={COOKIE: request.cookies[COOKIE]} if action != "agent-feedback" else {},
+            )
+            return JSONResponse(r.json(), r.status_code)
+    except (httpx.HTTPError, ValueError):
+        raise HTTPException(502, "service unavailable")
+
+
+@app.websocket("/ws/{channel}")
+async def relay(ws: WebSocket, channel: str):
+    token = ws.cookies.get(COOKIE)
+    sid = ws.query_params.get("session_id")
+    user = await run_in_threadpool(identity, token)
+    if (
+        not same_origin(ws)
+        or channel not in ("signals", "hud")
+        or not user
+        or not await run_in_threadpool(owned, user["id"], sid)
+    ):
+        return await ws.close()
+    url = AGG.replace("http", "ws", 1) + "/ws/" + channel + "?" + str(ws.query_params)
+    try:
+        async with websockets.connect(url, additional_headers={"Cookie": f"{COOKIE}={token}"}) as upstream:
+            await ws.accept()
+
+            async def send():
+                async for msg in ws.iter_text():
+                    await upstream.send(msg)
+
+            async def receive():
+                async for msg in upstream:
+                    await ws.send_text(msg)
+
+            async def validate():
+                while True:
+                    await asyncio.sleep(2)
+                    if not await run_in_threadpool(identity, token):
+                        return
+
+            tasks = [asyncio.create_task(f()) for f in (send, receive, validate)]
+            try:
+                await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+            finally:
+                for task in tasks:
+                    task.cancel()
+                await asyncio.gather(*tasks, return_exceptions=True)
+    except (OSError, websockets.WebSocketException):
+        pass
+    try:
+        await ws.close()
+    except (RuntimeError, WebSocketDisconnect):
+        pass
+
+
 @app.post("/api/auth/signup")
 async def signup(request: Request):
     payload = await _json_payload(request)
@@ -138,7 +292,7 @@ async def signup(request: Request):
     if len(password) < 4:
         raise HTTPException(status_code=400, detail="password must be at least 4 characters")
     try:
-        return {"user": create_user(email, password, display_name)}
+        return signed_in(request, await run_in_threadpool(create_user, email, password, display_name))
     except Exception as e:
         return _db_error_response(e)
 
@@ -149,16 +303,19 @@ async def login(request: Request):
     email = _require_text(payload, "email", "email")
     password = _require_text(payload, "password", "password")
     try:
-        user = authenticate_user(email, password)
+        user = await run_in_threadpool(authenticate_user, email, password)
     except Exception as e:
         return _db_error_response(e)
     if not user:
         raise HTTPException(status_code=401, detail="invalid email or password")
-    return {"user": user}
+    return signed_in(request, user)
 
 
 @app.get("/api/sessions")
-async def api_list_sessions(user_id: str):
+async def api_list_sessions(request: Request, user_id: str | None = None):
+    if user_id and request.state.uid != user_id:
+        raise HTTPException(403)
+    user_id = request.state.uid
     try:
         return {"sessions": list_sessions(user_id)}
     except Exception as e:
@@ -168,6 +325,9 @@ async def api_list_sessions(user_id: str):
 @app.post("/api/sessions")
 async def api_create_session(request: Request):
     payload = await _json_payload(request)
+    if payload.get("user_id", request.state.uid) != request.state.uid:
+        raise HTTPException(403)
+    payload["user_id"] = request.state.uid
     for key in ("user_id", "title", "scenario"):
         _require_text(payload, key, key)
     try:
@@ -179,7 +339,11 @@ async def api_create_session(request: Request):
 @app.patch("/api/sessions/{session_id}")
 async def api_update_session(session_id: str, request: Request):
     payload = await _json_payload(request)
+    require_owner(request, session_id)
     payload["id"] = session_id
+    if payload.get("user_id", request.state.uid) != request.state.uid:
+        raise HTTPException(403)
+    payload["user_id"] = request.state.uid
     for key in ("user_id", "title", "scenario"):
         _require_text(payload, key, key)
     try:
@@ -189,7 +353,8 @@ async def api_update_session(session_id: str, request: Request):
 
 
 @app.get("/api/sessions/{session_id}/messages")
-async def api_list_messages(session_id: str):
+async def api_list_messages(session_id: str, request: Request):
+    require_owner(request, session_id)
     try:
         return {"messages": list_messages(session_id)}
     except Exception as e:
@@ -199,6 +364,7 @@ async def api_list_messages(session_id: str):
 @app.post("/api/sessions/{session_id}/messages")
 async def api_save_message(session_id: str, request: Request):
     payload = await _json_payload(request)
+    require_owner(request, session_id)
     role = _require_text(payload, "role", "role")
     content = _require_text(payload, "content", "content")
     t = payload.get("t")
@@ -232,26 +398,28 @@ def _to_stt_segments(whisper_segments: list) -> list[dict]:
             }
             for w in seg.get("words", [])
         ]
-        out.append({
-            "t_start": float(seg.get("start", 0.0)),
-            "t_end": float(seg.get("end", 0.0)),
-            "text": str(seg.get("text", "")).strip(),
-            "words": words,
-            "is_final": True,
-        })
+        out.append(
+            {
+                "t_start": float(seg.get("start", 0.0)),
+                "t_end": float(seg.get("end", 0.0)),
+                "text": str(seg.get("text", "")).strip(),
+                "words": words,
+                "is_final": True,
+            }
+        )
     return out
 
 
 @app.post("/transcribe")
-async def transcribe(audio: UploadFile = File(...), language: str = "ko"):
+def transcribe(request: Request, audio: UploadFile = File(...), language: str = Form("ko")):
     """Legacy PoC — raw STT result. Kept for ad-hoc verification."""
     suffix = Path(audio.filename or "rec.webm").suffix or ".webm"
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
-        tmp.write(await audio.read())
+        tmp.write(audio.file.read())
         path = tmp.name
     try:
         t0 = time.perf_counter()
-        result = stt.transcribe(path, language=language)
+        result = stt.transcribe(path, language=request.query_params.get("language", language))
         result["server_elapsed_s"] = time.perf_counter() - t0
         return JSONResponse(result)
     finally:
@@ -262,11 +430,11 @@ async def transcribe(audio: UploadFile = File(...), language: str = "ko"):
 
 
 @app.post("/convert/mp4")
-async def convert_mp4(video: UploadFile = File(...)):
+def convert_mp4(video: UploadFile = File(...)):
     """Convert a stored practice video to MP4 for easier sharing/download."""
     suffix = Path(video.filename or "rec.webm").suffix or ".webm"
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as src_tmp:
-        src_tmp.write(await video.read())
+        src_tmp.write(video.file.read())
         src_path = src_tmp.name
     mp4_path = src_path + ".mp4"
 
@@ -299,74 +467,102 @@ async def convert_mp4(video: UploadFile = File(...)):
         )
 
 
+# Bounded, process-local checkpoints. Keep only mono PCM until prosody succeeds.
+from dataclasses import dataclass, field
+from threading import Lock, Timer
+
+
+@dataclass
+class AudioJob:
+    lock: Lock = field(default_factory=Lock)
+    pcm: bytes | None = None
+    transcript: dict | None = None
+    output: dict | None = None
+
+
+jobs = {}
+jobs_lock = Lock()
+
+
+def expire(key):
+    with jobs_lock:
+        jobs.pop(key, None)
+
+
 @app.post("/analyze")
-async def analyze(
-    audio: UploadFile = File(...),
-    session_id: str = Form("default"),
+def analyze(
+    request: Request,
+    audio: UploadFile | None = File(None),
+    session_id: str = Form(...),
     language: str = Form("ko"),
+    attempt: str = Form(""),
 ):
-    """Full audio analysis — STT + per-segment prosody. Returns a payload that
-    the aggregator /session/end can merge into the SessionBundle.
+    require_owner(request, session_id)
+    key = (request.state.uid, session_id, attempt, language)
+    with jobs_lock:
+        job = jobs.get(key)
+        if job is None:
+            if audio is None:
+                raise HTTPException(410, "media required")
+            if len(jobs) >= 128:
+                raise HTTPException(503, "audio queue full")
+            job = jobs[key] = AudioJob()
+            timer = Timer(3600, expire, args=(key,))
+            timer.daemon = True
+            timer.start()
 
-    Schema:
-      {
-        session_id: str,
-        full_transcript: str,
-        stt_segments: SttSegment[],
-        prosody_frames: ProsodyFrame[],   # one per STT segment
-        elapsed_s: float,
-        stt_elapsed_s: float,
-      }
-    """
-    suffix = Path(audio.filename or "rec.webm").suffix or ".webm"
-    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as src_tmp:
-        src_tmp.write(await audio.read())
-        src_path = src_tmp.name
-    wav_path = src_path + ".wav"
-
-    try:
-        t_total = time.perf_counter()
-
-        # 1) ffmpeg → 16kHz mono WAV
-        _webm_to_wav(src_path, wav_path)
-
-        # 2) STT transcribe (local faster-whisper or Jeonbuk API provider)
-        t_w = time.perf_counter()
-        result = stt.transcribe(wav_path, language=language)
-        stt_elapsed = time.perf_counter() - t_w
-
-        stt_segments = _to_stt_segments(result.get("segments", []))
-
-        # 3) Prosody per STT segment (F0, intensity, end-energy, fillers, WPM)
-        prosody_frames = analyze_prosody(wav_path, result.get("segments", []))
-
-        return JSONResponse({
-            "session_id": session_id,
-            "full_transcript": result.get("full_text", ""),
-            "stt_segments": stt_segments,
-            "prosody_frames": prosody_frames,
-            "elapsed_s": time.perf_counter() - t_total,
-            "stt_elapsed_s": stt_elapsed,
-            # Backward-compatible field name kept for existing debug tooling.
-            "whisper_elapsed_s": stt_elapsed,
-        })
-    except subprocess.CalledProcessError as e:
-        return JSONResponse(
-            {"error": f"ffmpeg failed: {e.stderr.decode(errors='ignore')[:500]}"},
-            status_code=400,
-        )
-    except Exception as e:
-        return JSONResponse(
-            {"error": f"{type(e).__name__}: {e}"},
-            status_code=500,
-        )
-    finally:
-        for p in (src_path, wav_path):
-            try:
-                os.unlink(p)
-            except OSError:
-                pass
+    with job.lock, tempfile.TemporaryDirectory() as tmp:
+        if job.output is not None:
+            return job.output
+        wav = Path(tmp) / "audio.wav"
+        start = time.perf_counter()
+        try:
+            if job.pcm is None:
+                if audio is None:
+                    raise HTTPException(410, "media required")
+                src = Path(tmp) / "recording"
+                src.write_bytes(audio.file.read())
+                try:
+                    _webm_to_wav(str(src), str(wav))
+                except subprocess.CalledProcessError as exc:
+                    if b"matches no streams" not in exc.stderr:
+                        raise
+                    # Only a decodable video with no audio stream may skip STT.
+                    video = subprocess.run(
+                        ["ffmpeg", "-v","error","-i",str(src),"-map","0:v:0","-frames:v","1",
+                         "-vf","scale=1:1","-pix_fmt","gray","-f","rawvideo","-"],
+                        capture_output=True,check=True,
+                    )
+                    if not video.stdout:
+                        raise
+                    job.output = dict(session_id=session_id,language=language,full_transcript="",
+                                      stt_segments=[],prosody_frames=[],audio_status="no_track",
+                                      elapsed_s=time.perf_counter()-start)
+                    return job.output
+                job.pcm = wav.read_bytes()
+            else:
+                wav.write_bytes(job.pcm)
+            if job.transcript is None:
+                job.transcript = stt.transcribe(str(wav), language=language)
+            result = job.transcript
+            frames = analyze_prosody(str(wav), result["segments"])
+            job.output = dict(
+                session_id=session_id,
+                language=result["language"],
+                full_transcript=result["full_text"],
+                stt_segments=_to_stt_segments(result["segments"]),
+                prosody_frames=frames,
+                elapsed_s=time.perf_counter() - start,
+            )
+            job.pcm = job.transcript = None
+            return job.output
+        except HTTPException:
+            raise
+        except Exception as error:
+            return JSONResponse(
+                {"stage": "signals" if job.transcript else "stt", "error": type(error).__name__},
+                status_code=502 if job.pcm else 400,
+            )
 
 
-# 정적 HTML은 라우트 등록 이후 mount — /transcribe, /analyze가 가려지지 않게
 app.mount("/", StaticFiles(directory="static", html=True), name="static")

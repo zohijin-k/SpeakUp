@@ -15,7 +15,7 @@ export const LiveHudResponseSchema = z.object({
 });
 export type LiveHudResponse = z.infer<typeof LiveHudResponseSchema>;
 
-// Final comprehensive report (output of L3 — Claude Sonnet 4.6 structured response).
+// Final report and legacy grading fields.
 export const RubricSchema = z.object({
   logic: z.number().min(0).max(5),       // 논리/구조
   delivery: z.number().min(0).max(5),    // 전달력 (말 속도, filler, pause)
@@ -27,8 +27,8 @@ export type Rubric = z.infer<typeof RubricSchema>;
 
 export const FindingSchema = z.object({
   text: z.string(),
-  evidence_t: z.tuple([z.number(), z.number()]).optional(), // [t_start, t_end] in seconds
-  suggestion: z.string().optional(),
+  evidence_t: z.tuple([z.number(), z.number()]).nullish(), // [t_start, t_end] in seconds
+  suggestion: z.string().nullish(),
 });
 export type Finding = z.infer<typeof FindingSchema>;
 
@@ -57,7 +57,13 @@ export type TranscriptCheck = z.infer<typeof TranscriptCheckSchema>;
 
 export const ComprehensiveReportSchema = z.object({
   session_id: z.string(),
-  rubric: RubricSchema,
+  rubric: RubricSchema.nullable(),
+  recommendations: z.array(z.object({
+    id: z.string(), source: z.string(), value: z.number(), unit: z.enum(['wpm','seconds','count','fraction']), evidence_t: z.tuple([z.number(), z.number()]),
+    observation: z.string(), interpretation: z.string(), suggestion: z.string(), positive: z.boolean(),
+  })).optional(),
+  limitations: z.array(z.string()).optional(),
+  rejected_items: z.number().int().nonnegative().optional(),
   overall_summary: z.string(),
   top_priorities: z.array(FindingSchema).default([]),
   strengths: z.array(FindingSchema),

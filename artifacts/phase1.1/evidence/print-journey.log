@@ -1,0 +1,90 @@
+Chrome 159.0.8154.107
+1 /api/auth/me 401
+1 /api/auth/me 401
+1 /api/coach/agent-feedback 200
+agent {"evidence":{"intent":"general","follow_up":false},"message":"안녕하세요. 대중교통 발표를 시작할 때는 먼저 발표의 목적과 중요성을 간결하게 전달하는 것이 좋습니다. 예를 들어, '오늘은 대중교통이 우리 일상생활에서 차지하는 역할과 그 변화를 함께 살펴보려고 합니다.'라고 시작해 보세요. 이는 청중이 발표의 주제를 이해하고 관심을 갖도록 도와줍니다.","tone":"critique"}
+manual 세션을 준비했습니다. 말 속도, 필러 표현, 침묵 구간에 대해 궁금한 점을 물어보면 바로 답할게요.
+
+발표를 어떻게 시작하면 좋을까요?
+
+00:00
+
+안녕하세요. 대중교통 발표를 시작할 때는 먼저 발표의 목적과 중요성을 간결하게 전달하는 것이 좋습니다. 예를 들어, '오늘은 대중교통이 우리 일상생활에서 차지하는 역할과 그 변화를 함께 살펴보려고 합니다.'라고 시작해 보세요. 이는 청중이 발표의 주제를 이해하고 관심을 갖도록 도와줍니다.
+1 /session/start 200
+1 /transcribe 200
+1 /transcribe 200
+record 00:06 00:15 { ws: 2, frames: 78, fallback: 2 }
+1 /analyze 200
+1 /session/end 200
+reload during AI
+1 /session/end 200
+report AI 종합 리포트 · 분석 구간 17.1초 기준 평균 분당 70.3어절. 평균 속도가 앱의 권장 범위 하한인 분당 110어절보다 낮습니다. 8.9초에 끝난 전사 구간 뒤 공백 5.8초. 전사 구간 뒤의 공백이 긴 쉼 기준인 3초 이상입니다. 전사문은 자동 인식 결과입니다. 내용의 정확성이나 청중 반응은 평가하지 않았습니다. 영상 추적 자료가 충분하지 않아 비언어 해석을 보류했습니다. { uploads: 1 }
+evidence 1 [{"id":"pace_slow.link","source":"aggregates.avg_wpm","value":70.298769771529,"unit":"wpm","evidence_t":[0,17.07],"observation":"분석 구간 17.1초 기준 평균 분당 70.3어절","interpretation":"평균 속도가 앱의 권장 범위 하한인 분당 110어절보다 낮습니다.","suggestion":"문장 끝과 다음 문장 첫 단어를 이어 읽으며 간격을 조금씩 줄여 보세요.","positive":false},{"id":"pause.cue","source":"events[1].metrics.pause_s","value":5.770000000000001,"unit":"seconds","evidence_t":[4.74,8.86],"observation":"8.9초에 끝난 전사 구간 뒤 공백 5.8초","interpretation":"전사 구간 뒤의 공백이 긴 쉼 기준인 3초 이상입니다.","suggestion":"이 지점에서 다음 문장의 첫 단어를 미리 떠올리고 이어서 읽어 보세요.","positive":false}]
+1 /convert/mp4 200
+PASS printed evidence, no hidden cards 1 2
+1 /api/auth/me 401
+B dashboard and media isolated
+PASS 1 {"stages":{"recording":{"status":"complete"},"media":{"status":"complete"},"stt":{"status":"complete"},"signals":{"status":"complete"},"rules":{"status":"complete"},"ai":{"status":"complete"},"save":{"status":"complete"}},"uploads":1,"frames":86,"ws":2,"fallback":2,"mp4":192097,"pdf":466302,"segments":3,"events":4,"score":58}
+2 /api/auth/me 401
+2 /api/auth/me 401
+2 /session/start 200
+2 /transcribe 200
+2 /api/coach/agent-feedback 429
+2 /transcribe 200
+record 00:06 00:15 { ws: 1, frames: 83, fallback: 1 }
+2 /analyze 200
+2 /session/end 200
+2 /session/end 200
+report AI 종합 리포트 · 분석 구간 16.0초 기준 평균 분당 67.5어절. 평균 속도가 앱의 권장 범위 하한인 분당 110어절보다 낮습니다. 6.3초에 끝난 전사 구간 뒤 공백 5.0초. 전사 구간 뒤의 공백이 긴 쉼 기준인 3초 이상입니다. 전사문은 자동 인식 결과입니다. 내용의 정확성이나 청중 반응은 평가하지 않았습니다. 영상 추적 자료가 충분하지 않아 비언어 해석을 보류했습니다. { uploads: 1 }
+evidence 2 [{"id":"pace_slow.link","source":"aggregates.avg_wpm","value":67.54221388367729,"unit":"wpm","evidence_t":[0,15.99],"observation":"분석 구간 16.0초 기준 평균 분당 67.5어절","interpretation":"평균 속도가 앱의 권장 범위 하한인 분당 110어절보다 낮습니다.","suggestion":"문장 끝과 다음 문장 첫 단어를 이어 읽으며 간격을 조금씩 줄여 보세요.","positive":false},{"id":"pause.cue","source":"events[1].metrics.pause_s","value":4.959999999999999,"unit":"seconds","evidence_t":[0,6.32],"observation":"6.3초에 끝난 전사 구간 뒤 공백 5.0초","interpretation":"전사 구간 뒤의 공백이 긴 쉼 기준인 3초 이상입니다.","suggestion":"이 지점에서 다음 문장의 첫 단어를 미리 떠올리고 이어서 읽어 보세요.","positive":false}]
+2 /convert/mp4 200
+PASS printed evidence, no hidden cards 2 2
+PASS 2 {"stages":{"recording":{"status":"complete"},"media":{"status":"complete"},"stt":{"status":"complete"},"signals":{"status":"complete"},"rules":{"status":"complete"},"ai":{"status":"complete"},"save":{"status":"complete"}},"uploads":1,"frames":86,"ws":1,"fallback":1,"mp4":181701,"pdf":470289,"segments":2,"events":4,"score":49.9}
+3 /api/auth/me 401
+3 /api/auth/me 401
+3 /session/start 200
+3 /transcribe 200
+3 /api/coach/agent-feedback 200
+agent {"evidence":null,"message":"음... 그 부분 진짜 잘 생각해내셨네요. 조금 더 구체적으로 설명해보면 더 좋을 것 같아요.","tone":"praise"}
+3 /transcribe 200
+record 00:06 00:15 { ws: 1, frames: 87, fallback: 1 }
+3 /analyze 200
+3 /session/end 200
+3 /session/end 200
+report AI 종합 리포트 · 분석 구간 16.1초 기준 평균 분당 63.3어절. 평균 속도가 앱의 권장 범위 하한인 분당 110어절보다 낮습니다. 6.6초에 끝난 전사 구간 뒤 공백 5.2초. 전사 구간 뒤의 공백이 긴 쉼 기준인 3초 이상입니다. 전사문은 자동 인식 결과입니다. 내용의 정확성이나 청중 반응은 평가하지 않았습니다. 영상 추적 자료가 충분하지 않아 비언어 해석을 보류했습니다. { uploads: 1 }
+evidence 3 [{"id":"pace_slow.link","source":"aggregates.avg_wpm","value":63.27543424317618,"unit":"wpm","evidence_t":[0,16.12],"observation":"분석 구간 16.1초 기준 평균 분당 63.3어절","interpretation":"평균 속도가 앱의 권장 범위 하한인 분당 110어절보다 낮습니다.","suggestion":"문장 끝과 다음 문장 첫 단어를 이어 읽으며 간격을 조금씩 줄여 보세요.","positive":false},{"id":"pause.cue","source":"events[1].metrics.pause_s","value":5.24,"unit":"seconds","evidence_t":[0,6.6],"observation":"6.6초에 끝난 전사 구간 뒤 공백 5.2초","interpretation":"전사 구간 뒤의 공백이 긴 쉼 기준인 3초 이상입니다.","suggestion":"이 지점에서 다음 문장의 첫 단어를 미리 떠올리고 이어서 읽어 보세요.","positive":false}]
+3 /convert/mp4 200
+PASS printed evidence, no hidden cards 3 2
+PASS 3 {"stages":{"recording":{"status":"complete"},"media":{"status":"complete"},"stt":{"status":"complete"},"signals":{"status":"complete"},"rules":{"status":"complete"},"ai":{"status":"complete"},"save":{"status":"complete"}},"uploads":1,"frames":88,"ws":1,"fallback":1,"mp4":183929,"pdf":477495,"segments":2,"events":4,"score":48}
+4 /api/auth/me 401
+4 /api/auth/me 401
+4 /session/start 200
+4 /transcribe 200
+4 /api/coach/agent-feedback 200
+agent {"evidence":null,"message":"보통의 장점을 설명하려는 중이네, 조금 더 자연스럽게 흐르면 더 좋을 것 같아.","tone":"nudge"}
+4 /transcribe 200
+record 00:06 00:15 { ws: 1, frames: 87, fallback: 2 }
+4 /analyze 200
+4 /session/end 200
+4 /session/end 200
+report AI 종합 리포트 · 분석 구간 15.9초 기준 평균 분당 64.0어절. 평균 속도가 앱의 권장 범위 하한인 분당 110어절보다 낮습니다. 6.6초에 끝난 전사 구간 뒤 공백 5.5초. 전사 구간 뒤의 공백이 긴 쉼 기준인 3초 이상입니다. 전사문은 자동 인식 결과입니다. 내용의 정확성이나 청중 반응은 평가하지 않았습니다. 영상 추적 자료가 충분하지 않아 비언어 해석을 보류했습니다. { uploads: 1 }
+evidence 4 [{"id":"pace_slow.link","source":"aggregates.avg_wpm","value":64.030131826742,"unit":"wpm","evidence_t":[0,15.93],"observation":"분석 구간 15.9초 기준 평균 분당 64.0어절","interpretation":"평균 속도가 앱의 권장 범위 하한인 분당 110어절보다 낮습니다.","suggestion":"문장 끝과 다음 문장 첫 단어를 이어 읽으며 간격을 조금씩 줄여 보세요.","positive":false},{"id":"pause.cue","source":"events[0].metrics.pause_s","value":5.529999999999999,"unit":"seconds","evidence_t":[2.36,6.58],"observation":"6.6초에 끝난 전사 구간 뒤 공백 5.5초","interpretation":"전사 구간 뒤의 공백이 긴 쉼 기준인 3초 이상입니다.","suggestion":"이 지점에서 다음 문장의 첫 단어를 미리 떠올리고 이어서 읽어 보세요.","positive":false}]
+4 /convert/mp4 200
+PASS printed evidence, no hidden cards 4 2
+PASS 4 {"stages":{"recording":{"status":"complete"},"media":{"status":"complete"},"stt":{"status":"complete"},"signals":{"status":"complete"},"rules":{"status":"complete"},"ai":{"status":"complete"},"save":{"status":"complete"}},"uploads":1,"frames":88,"ws":1,"fallback":2,"mp4":181474,"pdf":476324,"segments":5,"events":3,"score":44.8}
+5 /api/auth/me 401
+5 /api/auth/me 401
+5 /session/start 200
+5 /transcribe 200
+5 /api/coach/agent-feedback 200
+agent {"evidence":null,"message":"음... 그 부분 진짜 잘 생각해내셨네요!","tone":"praise"}
+5 /transcribe 200
+record 00:06 00:15 { ws: 1, frames: 87, fallback: 1 }
+5 /analyze 200
+5 /session/end 200
+5 /session/end 200
+report AI 종합 리포트 · 분석 구간 15.8초 기준 평균 분당 64.4어절. 평균 속도가 앱의 권장 범위 하한인 분당 110어절보다 낮습니다. 6.5초에 끝난 전사 구간 뒤 공백 5.4초. 전사 구간 뒤의 공백이 긴 쉼 기준인 3초 이상입니다. 전사문은 자동 인식 결과입니다. 내용의 정확성이나 청중 반응은 평가하지 않았습니다. 영상 추적 자료가 충분하지 않아 비언어 해석을 보류했습니다. { uploads: 1 }
+evidence 5 [{"id":"pace_slow.link","source":"aggregates.avg_wpm","value":64.43461781427669,"unit":"wpm","evidence_t":[0,15.83],"observation":"분석 구간 15.8초 기준 평균 분당 64.4어절","interpretation":"평균 속도가 앱의 권장 범위 하한인 분당 110어절보다 낮습니다.","suggestion":"문장 끝과 다음 문장 첫 단어를 이어 읽으며 간격을 조금씩 줄여 보세요.","positive":false},{"id":"pause.cue","source":"events[0].metrics.pause_s","value":5.41,"unit":"seconds","evidence_t":[2.28,6.5],"observation":"6.5초에 끝난 전사 구간 뒤 공백 5.4초","interpretation":"전사 구간 뒤의 공백이 긴 쉼 기준인 3초 이상입니다.","suggestion":"이 지점에서 다음 문장의 첫 단어를 미리 떠올리고 이어서 읽어 보세요.","positive":false}]
+5 /convert/mp4 200
+PASS printed evidence, no hidden cards 5 2
+PASS 5 {"stages":{"recording":{"status":"complete"},"media":{"status":"complete"},"stt":{"status":"complete"},"signals":{"status":"complete"},"rules":{"status":"complete"},"ai":{"status":"complete"},"save":{"status":"complete"}},"uploads":1,"frames":88,"ws":1,"fallback":1,"mp4":182630,"pdf":475824,"segments":5,"events":3,"score":45.1}

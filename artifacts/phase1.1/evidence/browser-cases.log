@@ -1,0 +1,37 @@
+PASS trigger boundary and project {
+  events: [
+    'silence',
+    'gaze',
+    'smile_absence',
+    'motion_absence',
+    'speech_rate',
+    'filler',
+    'content'
+  ],
+  project: true,
+  english: { count: 0, matched: [] }
+}
+PASS denied permission hint
+voice [
+  { manual: true, segment: '제 발표 속도는 어떤가요?', source: 'speech' },
+  { segment: '또 다른 질문입니다', manual: true }
+] 세션을 준비했습니다. 말 속도에 대해 궁금한 점을 물어보면 바로 답할게요.
+
+00:00
+
+제 발표 속도는 어떤가요?
+
+또 다른 질문입니다
+
+00:00
+
+모의 코칭입니다.
+
+00:00
+
+모의 코칭입니다. true
+PASS injected speech and duplicate manual question [
+  { manual: true, segment: '제 발표 속도는 어떤가요?', source: 'speech' },
+  { segment: '또 다른 질문입니다', manual: true }
+] [ 'ko-KR', '모의 코칭입니다.' ]
+PASS logout cleared other tab and projects isolated

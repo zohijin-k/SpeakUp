@@ -86,7 +86,7 @@ class TimelineSample(BaseModel):
 class AnnotatedMoment(BaseModel):
     """A clickable moment on the timeline / move list (chess-move analog).
 
-    Rule-engine sets t/axis/quality/title/impact. LLM enriches coach_comment.
+    Rule-engine sets t/axis/quality/title/impact. Legacy coach comments are optional.
     """
     t: float = Field(ge=0)
     axis: str                   # gaze | posture | expression | gesture | delivery | logic
@@ -127,9 +127,24 @@ class TranscriptCheck(BaseModel):
     t_end: Optional[float] = None
 
 
+class Recommendation(BaseModel):
+    id: str
+    source: str
+    value: float = Field(allow_inf_nan=False)
+    unit: Literal["wpm", "seconds", "count", "fraction"]
+    evidence_t: tuple[float, float]
+    observation: str
+    interpretation: str
+    suggestion: str
+    positive: bool
+
+
 class ComprehensiveReport(BaseModel):
+    recommendations: List[Recommendation] = Field(default_factory=list)
+    limitations: List[str] = Field(default_factory=list)
+    rejected_items: int = Field(default=0, ge=0)
     session_id: str
-    rubric: Rubric
+    rubric: Optional[Rubric]
     overall_summary: str
     top_priorities: List[Finding] = Field(default_factory=list)
     strengths: List[Finding]

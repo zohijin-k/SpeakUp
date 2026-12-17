@@ -89,7 +89,13 @@ export interface TranscriptCheck {
 
 export interface ComprehensiveReport {
   session_id: string;
-  rubric: Rubric;
+  rubric: Rubric | null;
+  recommendations?: Array<{
+    id: string; source: string; value: number; unit: 'wpm' | 'seconds' | 'count' | 'fraction'; evidence_t: [number, number];
+    observation: string; interpretation: string; suggestion: string; positive: boolean;
+  }>;
+  limitations?: string[];
+  rejected_items?: number;
   overall_summary: string;
   top_priorities: Finding[];
   strengths: Finding[];

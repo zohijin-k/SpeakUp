@@ -1,15 +1,14 @@
 import { detect, type Landmarkers } from './mediapipe/landmarkers';
 import { computeVisionFrame, resetSignalState } from './signals/compute';
-import type { AggregatorClient, AudioAnalysisResult } from './ws/client';
-import { uploadForAnalysis } from './audio-upload';
-import type { ComprehensiveReport } from './review/types';
-
+import type { AggregatorClient } from './ws/client';
 const SAMPLE_INTERVAL_MS = 200;
 const PLAYBACK_RATE = 2;
 const META_TIMEOUT_MS = 15000;
 const SEEK_FALLBACK_TIMEOUT_MS = 3000;
 
 export interface UploadAnalyzeContext {
+  sessionId: string;
+  attempt?: string;
   scenario: string;
   focusGoals: string[];
   landmarkers: Landmarkers;
@@ -18,10 +17,10 @@ export interface UploadAnalyzeContext {
   onPhaseChange?: (phase: 'video' | 'audio' | 'content' | 'done') => void;
 }
 
-export async function analyzeUploadedVideo(
+export async function collectUploadedVision(
   file: File,
   ctx: UploadAnalyzeContext,
-): Promise<ComprehensiveReport | null> {
+): Promise<void> {
   const url = URL.createObjectURL(file);
 
   const probe = document.createElement('video');
@@ -46,9 +45,9 @@ export async function analyzeUploadedVideo(
       throw new Error('영상 길이를 알 수 없습니다 (재인코딩이 필요할 수 있어요)');
     }
 
-    const sessionId = `upload_${Date.now()}`;
+    const sessionId = ctx.sessionId;
     resetSignalState();
-    await ctx.aggregator.start(sessionId, ctx.scenario, ctx.focusGoals);
+    await ctx.aggregator.start(sessionId, ctx.scenario, ctx.focusGoals, ctx.attempt);
 
     probe.playbackRate = PLAYBACK_RATE;
     await probe.play();
@@ -74,34 +73,8 @@ export async function analyzeUploadedVideo(
       await sleep(SAMPLE_INTERVAL_MS);
     }
 
-    ctx.onPhaseChange?.('audio');
-    ctx.setStatus('음성 분석 중… (Whisper + 운율, 최대 ~1분)');
-    let audioResult: AudioAnalysisResult | null = null;
-    try {
-      audioResult = await uploadForAnalysis(file, sessionId, file.name);
-      console.log('[upload] audio analyze', audioResult);
-    } catch (e) {
-      console.warn('[upload] /analyze failed — proceeding without server audio', e);
-    }
-
-    ctx.onPhaseChange?.('content');
-    ctx.setStatus('평가 생성 중…');
-    const result = await ctx.aggregator.end(audioResult);
-    ctx.aggregator.close();
-
-    if (result && (result as { report?: ComprehensiveReport }).report) {
-      const report = (result as { report: ComprehensiveReport }).report;
-      ctx.onPhaseChange?.('done');
-      ctx.setStatus(
-        `평가 완료 — 종합 ${report.accuracy_overall?.toFixed(1) ?? '?'}점, 순간 ${report.annotated_moments?.length ?? 0}개`,
-      );
-      return report;
-    }
-
-    ctx.setStatus('평가 실패 — 콘솔 확인');
-    console.warn('[upload] coach result missing or malformed', result);
-    return null;
   } finally {
+    ctx.aggregator.close();
     try {
       probe.pause();
     } catch {

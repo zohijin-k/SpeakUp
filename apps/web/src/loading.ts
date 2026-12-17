@@ -1,15 +1,16 @@
 import { uploadForAnalysis } from './audio-upload';
 import { createLandmarkers } from './mediapipe/landmarkers';
 import { touchProject } from './project-store';
-import type { AnnotatedMoment, ComprehensiveReport, QualityLevel } from './review/types';
+import type { ComprehensiveReport } from './review/types';
 import {
   clearPendingAnalysis,
   getPendingAnalysis,
   loadPendingMedia,
   saveCompletedSession,
-  type LiveCoachingEvent,
+  type Stage,
+  setPendingAnalysis,
 } from './session-store';
-import { analyzeUploadedVideo } from './upload-analyze';
+import { collectUploadedVision } from './upload-analyze';
 import { getActiveUser, saveRemoteSession } from './app-api';
 import { createAggregatorClient, finalizeSession } from './ws/client';
 
@@ -41,7 +42,7 @@ themeToggle?.addEventListener('click', () => {
   syncThemeToggle();
 });
 
-const items = (stepDefs.map((step) => {
+const items = stepDefs.map((step) => {
   const row = document.createElement('div');
   row.className = 'loading-step';
   row.innerHTML = `
@@ -53,7 +54,7 @@ const items = (stepDefs.map((step) => {
   `;
   stepsEl?.appendChild(row);
   return row;
-}));
+});
 
 function setStepState(index: number, state: StepState) {
   const row = items[index];
@@ -111,142 +112,149 @@ function redirectToReport(sessionId: string) {
   location.href = next.toString();
 }
 
-function qualityFromLiveEvent(level: LiveCoachingEvent['level']): QualityLevel {
-  if (level === 'critical') return 'mistake';
-  if (level === 'warn') return 'inaccuracy';
-  return 'good';
-}
-
-function liveEventToMoment(event: LiveCoachingEvent): AnnotatedMoment {
-  return {
-    t: event.t,
-    axis: event.axis,
-    quality: qualityFromLiveEvent(event.level),
-    title: event.title,
-    impact: event.impact,
-    coach_comment: event.message,
-    duration_s: event.duration_s,
-  };
-}
-
-function mergeLiveEventsIntoReport(report: ComprehensiveReport, liveEvents: LiveCoachingEvent[] = []): ComprehensiveReport {
-  if (liveEvents.length === 0) return report;
-  const existingKeys = new Set(
-    (report.annotated_moments ?? []).map((moment) => `${Math.round(moment.t)}:${moment.axis}:${moment.title}`),
-  );
-  const liveMoments = liveEvents
-    .map(liveEventToMoment)
-    .filter((moment) => {
-      const key = `${Math.round(moment.t)}:${moment.axis}:${moment.title}`;
-      if (existingKeys.has(key)) return false;
-      existingKeys.add(key);
-      return true;
-    });
-  return {
-    ...report,
-    annotated_moments: [...(report.annotated_moments ?? []), ...liveMoments].sort((a, b) => a.t - b.t),
-  };
-}
-
 async function run() {
   syncThemeToggle();
   const pending = getPendingAnalysis();
-  if (!pending) {
-    setStatus('준비된 분석이 없어요. 다시 연습 화면에서 시작해주세요.');
-    if (noteEl) noteEl.textContent = '연습 화면으로 돌아가서 다시 분석을 시작할 수 있어요.';
-    return;
+  if (!pending) return setStatus('진행 중인 분석이 없습니다.');
+  const stages = (pending.stages ??= {});
+  let stage: Stage = 'media';
+  function mark(key: Stage, status: 'running' | 'complete' | 'failed' | 'withheld', error?: string) {
+    stage = key;
+    stages[key] = { status, error };
+    setPendingAnalysis(pending!);
   }
-
-  const media = await loadPendingMedia(pending.mediaId);
-  if (!media) {
-    clearPendingAnalysis();
-    setStatus('분석할 영상을 찾지 못했어요. 다시 업로드하거나 녹화해주세요.');
-    return;
-  }
-
-  const file = new File([media.blob], media.filename, { type: media.mimeType || media.blob.type || 'video/webm' });
-  let report: ComprehensiveReport | null = null;
 
   try {
-    if (pending.source === 'upload') {
+    const media = await loadPendingMedia(pending.mediaId);
+    if (!media) throw new Error('저장된 영상을 찾을 수 없습니다.');
+    mark('media', 'complete');
+    const file = new File([media.blob], media.filename, { type: media.mimeType });
+    let report = pending.report;
+    // Only visual sampling differs. Both paths use the same evidence and retry contract.
+    if (pending.source === 'upload' && !report && !pending.visionComplete) {
+      stage = 'signals';
       showPhase('video', 'upload');
-      const landmarkers = await createLandmarkers();
-      const aggregator = createAggregatorClient();
-      report = await analyzeUploadedVideo(file, {
+      await collectUploadedVision(file, {
+        attempt: pending.attempt,
+        sessionId: pending.sessionId,
         scenario: pending.scenario,
-        focusGoals: pending.goal ?? [],
-        landmarkers,
-        aggregator,
+        focusGoals: pending.goal,
+        landmarkers: await createLandmarkers(),
+        aggregator: createAggregatorClient(),
         setStatus,
         onPhaseChange: (phase) => showPhase(phase, 'upload'),
       });
-    } else {
-      showPhase('audio', 'live');
-      setStatus('음성 분석을 정리하고 있어요.');
-      const audioResult = await uploadForAnalysis(file, pending.sessionId, pending.filename);
-      showPhase('content', 'live');
-      setStatus('종합 코칭을 정리하고 있어요.');
-      const result = await finalizeSession(pending.sessionId, audioResult);
-      if (result && (result as { report?: ComprehensiveReport }).report) {
-        report = (result as { report: ComprehensiveReport }).report;
+      pending.visionComplete = true;
+      setPendingAnalysis(pending);
+    }
+    if (
+      !report ||
+      !stages.ai ||
+      stages.ai.status === 'running' ||
+      (stages.ai?.status === 'failed' && stages.save?.status !== 'failed')
+    ) {
+      if (!pending.audio) {
+        showPhase('audio', pending.source);
+        setStatus('음성을 전사하고 구간별 신호를 분석하고 있어요.');
+        const resume = Boolean(stages.stt);
+        mark(stages.stt?.status === 'complete' ? 'signals' : 'stt', 'running');
+        pending.audio =
+          (await uploadForAnalysis(file, pending.sessionId, pending.filename, 'ko', pending.attempt, resume)) ??
+          undefined;
+        if (!pending.audio) throw new Error('전사 결과 없음');
+        mark('stt', 'complete');
+        mark('signals', 'complete');
       }
-      showPhase('done', 'live');
+      showPhase('content', pending.source);
+      setStatus('규칙 분석과 AI 종합 평가를 진행하고 있어요.');
+      type Result = {
+        report: ComprehensiveReport;
+        ai_status: string;
+        reason?: string;
+        events: import('./session-store').CompletedSession['events'];
+      };
+      if (stages.rules?.status !== 'complete') {
+        mark('rules', 'running');
+        const rules = (await finalizeSession(
+          pending.sessionId,
+          pending.audio,
+          '',
+          pending.attempt,
+          false,
+          true,
+        )) as Result;
+        if (!rules?.report) throw new Error('정량 분석 결과 없음');
+        pending.report = rules.report;
+        pending.events = rules.events;
+        if (rules.ai_status === 'withheld') mark('ai', 'withheld', rules.reason);
+        mark('rules', 'complete');
+      }
+      if (stages.ai?.status !== 'withheld') {
+        setStatus('정량 분석 완료 · AI 종합 평가 중');
+        const retry = stages.ai?.status === 'failed';
+        mark('ai', 'running');
+        try {
+          const result = (await finalizeSession(pending.sessionId, null, '', pending.attempt, retry)) as Result;
+          if (result.ai_status === 'withheld') {
+            pending.report = result.report;
+            mark('ai', 'withheld', result.reason);
+          } else if (result.ai_status !== 'complete' || !result.report?.overall_summary) {
+            throw new Error(result.reason || 'AI 응답 검증 실패');
+          } else {
+            pending.report = result.report;
+            mark('ai', 'complete');
+          }
+        } catch (e) {
+          mark('ai', 'failed', e instanceof Error ? e.message : 'AI 연결 실패');
+        }
+      }
+      report = pending.report;
     }
-
-    if (!report) {
-      throw new Error('코칭 결과를 받지 못했습니다.');
-    }
-    report = mergeLiveEventsIntoReport(report, pending.liveEvents);
-
-    saveCompletedSession({
-      sessionId: pending.sessionId,
-      projectId: pending.projectId,
-      project: pending.project,
-      goal: pending.goal,
-      type: pending.type,
-      situation: pending.situation,
-      source: pending.source,
-      createdAt: pending.createdAt,
-      report,
-      mediaId: pending.mediaId,
-      filename: pending.filename,
-      mimeType: pending.mimeType,
-      avatarMediaId: pending.avatarMediaId,
-      avatarFilename: pending.avatarFilename,
-      avatarMimeType: pending.avatarMimeType,
-      liveEvents: pending.liveEvents,
-    });
-    const activeUser = getActiveUser();
-    if (activeUser) {
-      await saveRemoteSession({
-        id: pending.sessionId,
-        user_id: activeUser.id,
-        title: pending.project,
-        scenario: pending.type,
-        situation: pending.situation || pending.project,
-        focus_goals: pending.goal,
-        source: pending.source,
-        status: 'completed',
-        last_report: report,
-      }).catch((error) => {
-        console.warn('[loading] remote session save failed', error);
-      });
-    }
-    touchProject(pending.projectId);
-    clearPendingAnalysis();
+    if (!report) throw new Error('저장할 리포트가 없습니다.');
     showPhase('done', pending.source);
-    setStatus('코칭이 준비됐어요. 결과 화면으로 이동합니다.');
-    redirectToReport(pending.sessionId);
+    setStatus('리포트를 저장하고 있어요.');
+    mark('save', 'running');
+    const user = getActiveUser()!;
+    const partial = stages.ai?.status === 'failed';
+    await saveRemoteSession({
+      id: pending.sessionId,
+      user_id: user.id,
+      title: pending.project,
+      scenario: pending.type,
+      situation: pending.situation || pending.project,
+      focus_goals: pending.goal,
+      source: pending.source,
+      status: partial || stages.ai?.status === 'withheld' ? 'quantitative' : 'completed',
+      last_report: { ...report, ai_status: stages.ai?.status, attempt: pending.attempt },
+    });
+    const { audio, ...session } = pending;
+    saveCompletedSession({ ...session, report, stages: { ...stages, save: { status: 'complete' } } });
+    touchProject(pending.projectId);
+    if (partial) mark('save', 'complete');
+    else clearPendingAnalysis();
+    redirectToReport(pending.attempt ?? pending.sessionId);
   } catch (error) {
-    console.error('[loading] analysis failed', error);
-    const detail = error instanceof Error ? error.message : '';
+    const detail = error instanceof Error ? error.message : '분석 실패';
+    if ((error as { stage?: string }).stage === 'signals') {
+      mark('stt', 'complete');
+      stage = 'signals';
+    }
+    try {
+      mark(stage, 'failed', detail);
+    } catch {
+      /* browser quota */
+    }
     setStatus('분석을 마무리하지 못했어요.');
     if (noteEl) {
-      noteEl.textContent = detail
-        ? `원인: ${detail}`
-        : '창은 그대로 두고, 문제가 반복되면 다시 연습을 시작해주세요.';
+      noteEl.textContent = detail + ' ';
+      const button = document.createElement('button');
+      button.textContent = '다시 시도';
+      button.onclick = () => location.reload();
+      noteEl.append(button);
     }
   }
 }
 
-void run();
+if (navigator.locks)
+  void navigator.locks.request(new URLSearchParams(location.search).get('attempt') || 'analysis', run);
+else void run();

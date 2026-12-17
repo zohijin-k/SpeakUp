@@ -49,15 +49,16 @@
       </section>
     </main>
 
-    <script>
+    <script type="module">
+      import {scoped} from '/src/app-api.ts';
       const themeToggle = document.querySelector('[data-theme-toggle]');
       const situationInput = document.getElementById('practice-situation');
       const projectContext = document.getElementById('project-context');
-      const savedSituation = localStorage.getItem('speakup-practice-situation') || '';
+      const savedSituation = localStorage.getItem(scoped('speakup-practice-situation')) || '';
       const examples = ['창업 경진대회 발표', '교수님 면담', '대기업 면접'];
       const params = new URLSearchParams(location.search);
-      const currentProjectId = params.get('projectId') || localStorage.getItem('speakup-current-project-id') || '';
-      const projects = JSON.parse(localStorage.getItem('speakup-projects') || '[]');
+      const currentProjectId = params.get('projectId') || localStorage.getItem(scoped('speakup-current-project-id')) || '';
+      const projects = JSON.parse(localStorage.getItem(scoped('speakup-projects')) || '[]');
       const currentProject = projects.find((project) => project.id === currentProjectId);
 
       if (!currentProject) {
@@ -65,8 +66,8 @@
       }
 
       if (projectContext && currentProject) {
-        localStorage.setItem('speakup-current-project-id', currentProject.id);
-        localStorage.setItem('speakup-project-name', currentProject.name);
+        localStorage.setItem(scoped('speakup-current-project-id'), currentProject.id);
+        localStorage.setItem(scoped('speakup-project-name'), currentProject.name);
         projectContext.textContent = `${currentProject.name} 안에서 이어지는 연습이에요.`;
       }
 
@@ -90,12 +91,12 @@
       });
 
       situationInput.addEventListener('input', () => {
-        localStorage.setItem('speakup-practice-situation', situationInput.value.trim());
+        localStorage.setItem(scoped('speakup-practice-situation'), situationInput.value.trim());
       });
 
       document.getElementById('btn-next').addEventListener('click', () => {
         const value = situationInput.value.trim() || situationInput.placeholder || '자유 연습';
-        localStorage.setItem('speakup-practice-situation', value);
+        localStorage.setItem(scoped('speakup-practice-situation'), value);
         const next = new URL('focus-selection.html', location.href);
         if (currentProjectId) next.searchParams.set('projectId', currentProjectId);
         location.href = next.toString();

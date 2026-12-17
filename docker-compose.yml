@@ -3,7 +3,7 @@ services:
     image: postgres:16-alpine
     container_name: presentation-coach-postgres
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-speakup}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-speakup}
@@ -22,6 +22,7 @@ services:
     ports:
       - "8000:8000"
     environment:
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
       STT_PROVIDER: ${STT_PROVIDER:-local}
       WHISPER_MODEL: ${WHISPER_MODEL:-medium}
       WHISPER_DEVICE: auto       # auto|cuda|cpu
@@ -50,10 +51,10 @@ services:
       context: .
       dockerfile: services/aggregator/Dockerfile
     container_name: presentation-coach-aggregator
-    ports:
-      - "8001:8001"
+
     environment:
       COACH_URL: http://coach:8002
+      AUDIO_URL: http://audio:8000
     depends_on:
       - coach
 
@@ -62,8 +63,7 @@ services:
       context: .
       dockerfile: services/coach/Dockerfile
     container_name: presentation-coach-coach
-    ports:
-      - "8002:8002"
+
     environment:
       # 기본값은 ollama(오픈웨이트 로컬 모델) — API 키 없이 완전 오픈소스 스택으로 동작.
       # gemini/claude 등 상용 API 모델은 개발 편의를 위한 선택 옵션.

@@ -1,8 +1,7 @@
 """Rule-based dashboard data (chess-style) — accuracy per axis, quality buckets,
 annotated moments, score timeline. No LLM.
 
-The LLM later receives all of this in the SessionBundle and adds 1-line coach_comment
-to each AnnotatedMoment.
+All measurements are independent of the AI ranking.
 """
 
 from __future__ import annotations
@@ -18,6 +17,7 @@ from packages.schema import (
     AnnotatedMoment,
     QualityLevel,
 )
+from packages.schema.grounding import LONG_PAUSE_S, PACE_RANGE
 from .session import Session
 
 
@@ -29,10 +29,8 @@ POSTURE_SWAY_REFERENCE = 0.06    # sway above this = 0 score
 EXPRESSION_DIVERSITY_TARGET = 1.5
 GESTURE_IDEAL_LO = 0.15           # fraction of frames with hand movement
 GESTURE_IDEAL_HI = 0.55
-DELIVERY_WPM_IDEAL_LO = 110.0
-DELIVERY_WPM_IDEAL_HI = 170.0
+DELIVERY_WPM_IDEAL_LO, DELIVERY_WPM_IDEAL_HI = PACE_RANGE
 FILLER_OK_PER_MIN = 4.0
-LONG_PAUSE_S = 3.0
 
 
 def _avg(xs):
@@ -73,77 +71,69 @@ def _delivery_score(session: Session) -> tuple[float, str]:
         pitch_sd = _avg(pitch_sds)
         expressiveness_score = _clamp((pitch_sd - 1.0) / 2.5 * 100.0)
     else:
-        expressiveness_score = 70.0
+        expressiveness_score = 0.0
 
     score = (
         speed_score * 0.35
         + filler_score * 0.25
         + pause_score * 0.25
         + expressiveness_score * 0.15
-    )
+    ) / (1 if pitch_sds else 0.85)
     note = f"평균 말 속도 분당 {avg_wpm:.0f}어절, 필러 {filler_per_min:.1f}회/분, 긴 침묵 {len(pauses)}회"
     return round(_clamp(score), 1), note
 
 
 def compute_axis_accuracies(session: Session) -> List[AxisAccuracy]:
     vfs = session.vision_frames
-    has_transcript = bool(session.stt_segments)
+    has_transcript = any(s.is_final and s.text.strip() and s.t_end > s.t_start for s in session.stt_segments)
 
     out: List[AxisAccuracy] = []
 
     if not vfs:
-        return [
-            AxisAccuracy(axis="gaze", score=0, available=False, note="vision 신호 없음"),
-            AxisAccuracy(axis="posture", score=0, available=False, note="vision 신호 없음"),
-            AxisAccuracy(axis="expression", score=0, available=False, note="vision 신호 없음"),
-            AxisAccuracy(axis="gesture", score=0, available=False, note="vision 신호 없음"),
-            AxisAccuracy(axis="delivery", score=0, available=False, note="STT 미수집"),
-            AxisAccuracy(axis="logic", score=0, available=False, note="STT 미수집"),
-        ]
+        out.extend(AxisAccuracy(axis=a,score=0,available=False,note="영상 추적 신호 없음")
+                   for a in ("gaze","posture","expression","gesture"))
+    else:
+        # Gaze: central fixation ratio averaged, scaled to 100.
+        gaze = _avg(f.gaze_fixation_ratio for f in vfs) * 100
+        out.append(AxisAccuracy(axis="gaze", score=round(gaze, 1), note=f"정면을 바라본 비율 {gaze:.0f}%"))
 
-    # Gaze: central fixation ratio averaged, scaled to 100.
-    gaze = _avg(f.gaze_fixation_ratio for f in vfs) * 100
-    out.append(AxisAccuracy(axis="gaze", score=round(gaze, 1), note=f"정면을 바라본 비율 {gaze:.0f}%"))
-
-    # Posture: penalty for sway + head tilt + chin-on-hand.
-    sway = _avg(f.posture_sway for f in vfs)
-    sway_score = max(0.0, 1 - sway / POSTURE_SWAY_REFERENCE) * 100
-    # Heavy penalty for chin_on_hand and large tilts.
-    chin_frames = sum(1 for f in vfs if f.chin_on_hand)
-    chin_penalty = min(50, chin_frames / max(1, len(vfs)) * 200)
-    tilt_frames = sum(1 for f in vfs if abs(f.head_roll_deg) > 12)
-    tilt_penalty = min(30, tilt_frames / max(1, len(vfs)) * 120)
-    posture = max(0.0, sway_score - chin_penalty - tilt_penalty)
-    out.append(
-        AxisAccuracy(
-            axis="posture",
-            score=round(posture, 1),
-            note=f"자세 흔들림 {sway:.3f}, 턱 괴기 {chin_frames}프레임, 머리 기울임 {tilt_frames}프레임",
+        # Posture: penalty for sway + head tilt + chin-on-hand.
+        sway = _avg(f.posture_sway for f in vfs)
+        sway_score = max(0.0, 1 - sway / POSTURE_SWAY_REFERENCE) * 100
+        # Heavy penalty for chin_on_hand and large tilts.
+        chin_frames = sum(1 for f in vfs if f.chin_on_hand)
+        chin_penalty = min(50, chin_frames / max(1, len(vfs)) * 200)
+        tilt_frames = sum(1 for f in vfs if abs(f.head_roll_deg) > 12)
+        tilt_penalty = min(30, tilt_frames / max(1, len(vfs)) * 120)
+        posture = max(0.0, sway_score - chin_penalty - tilt_penalty)
+        out.append(
+            AxisAccuracy(
+                axis="posture",
+                score=round(posture, 1),
+                note=f"자세 흔들림 {sway:.3f}, 턱 괴기 {chin_frames}프레임, 머리 기울임 {tilt_frames}프레임",
+            )
         )
-    )
 
-    # Expression: normalize diversity entropy to 0..100.
-    exp_mean = _avg(f.expression_diversity for f in vfs)
-    exp = min(100.0, exp_mean / EXPRESSION_DIVERSITY_TARGET * 100)
-    out.append(AxisAccuracy(axis="expression", score=round(exp, 1), note=f"표정 변화량 {exp_mean:.2f}"))
+        # Expression: normalize diversity entropy to 0..100.
+        exp_mean = _avg(f.expression_diversity for f in vfs)
+        exp = min(100.0, exp_mean / EXPRESSION_DIVERSITY_TARGET * 100)
+        out.append(AxisAccuracy(axis="expression", score=round(exp, 1), note=f"표정 변화량 {exp_mean:.2f}"))
 
-    # Gesture: fraction of frames where hand_gesture_freq is in the ideal band.
-    in_band = sum(1 for f in vfs if GESTURE_IDEAL_LO <= f.hand_gesture_freq <= GESTURE_IDEAL_HI)
-    gesture = (in_band / len(vfs)) * 100
-    out.append(AxisAccuracy(axis="gesture", score=round(gesture, 1), note=f"적정 손동작 구간 {gesture:.0f}%"))
+        # Gesture: fraction of frames where hand_gesture_freq is in the ideal band.
+        in_band = sum(1 for f in vfs if GESTURE_IDEAL_LO <= f.hand_gesture_freq <= GESTURE_IDEAL_HI)
+        gesture = (in_band / len(vfs)) * 100
+        out.append(AxisAccuracy(axis="gesture", score=round(gesture, 1), note=f"적정 손동작 구간 {gesture:.0f}%"))
 
     # Delivery: score from measured WPM, filler density, long pauses, and pitch variety.
-    if has_transcript and session.prosody_frames:
+    if has_transcript and any(
+        p.t_end > p.t_start and (p.word_count > 0 or p.wpm > 0) for p in session.prosody_frames
+    ):
         score, note = _delivery_score(session)
         out.append(AxisAccuracy(axis="delivery", score=score, note=note))
     else:
-        out.append(AxisAccuracy(axis="delivery", score=0, available=False, note="STT 미수집"))
+        out.append(AxisAccuracy(axis="delivery", score=0, available=False, note="전사 또는 음성 지표 부족"))
 
-    if has_transcript:
-        out.append(AxisAccuracy(axis="logic", score=50.0, note="전사 텍스트 기반 구조 평가는 간이 추정"))
-    else:
-        out.append(AxisAccuracy(axis="logic", score=0, available=False, note="STT 미수집"))
-
+    out.append(AxisAccuracy(axis="logic",score=0,available=False,note="정량 평가 대상 아님"))
     return out
 
 
@@ -404,11 +394,18 @@ def compute_score_timeline(session: Session, moments: List[AnnotatedMoment]) -> 
                 - max(0.0, sway - 0.03) * 200
                 + min(15.0, exp * 10)
             )
+        else:
+            measured = [p for p in session.prosody_frames if p.t_start < cur_end and p.t_end > cur_start and p.wpm > 0]
+            if not measured:
+                cur_end += TIMELINE_WINDOW_S
+                continue
+            wpm = _avg(p.wpm for p in measured)
+            local = _clamp(100 - max(DELIVERY_WPM_IDEAL_LO-wpm,wpm-DELIVERY_WPM_IDEAL_HI,0)*1.2)
         # Apply moment impacts inside this window.
         for m in moments:
             if cur_start <= m.t < cur_end:
                 local += m.impact
         local = max(0.0, min(100.0, local))
-        samples.append(TimelineSample(t=cur_end, score=round(local, 1)))
+        samples.append(TimelineSample(t=min(session.duration_s,cur_end), score=round(local, 1)))
         cur_end += TIMELINE_WINDOW_S
     return samples

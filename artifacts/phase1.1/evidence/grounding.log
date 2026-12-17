@@ -1,0 +1,23 @@
+PASS reject one, keep three pace_fast.pause
+PASS reject one, keep three pace_range.maintain
+PASS reject one, keep three 청중이 감동했다
+PASS reject one, keep three gaze.compare
+PASS reject one, keep three 분당 999어절
+PASS reject one, keep three “없던 발언”
+PASS reject one, keep three None
+PASS reject one, keep three {'id': 'pace_slow.link', 'score': 99}
+PASS ignore invented summary, rating and score
+PASS aggregator rejected tampered interpretation
+PASS aggregator rejected tampered observation
+PASS aggregator rejected tampered evidence_t
+PASS aggregator rejected tampered source
+PASS aggregator rejected tampered suggestion
+PASS aggregator rejected tampered positive
+PASS foreign report rejected, two invalid responses stop, one retry recovers, dedup, frozen measurements
+PASS boundary 109.99 분석 구간 17.7초 기준 평균 분당 110어절 미만 slow
+PASS boundary 110 분석 구간 17.7초 기준 평균 분당 110.0어절 range
+PASS boundary 170 분석 구간 17.7초 기준 평균 분당 170.0어절 range
+PASS boundary 170.01 분석 구간 17.7초 기준 평균 분당 170어절 초과 fast
+PASS tampered value
+PASS tampered unit
+PASS transcript only and no signals

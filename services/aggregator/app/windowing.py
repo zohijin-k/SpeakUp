@@ -1,7 +1,7 @@
 """Sliding 5-second window aggregator. On each window close, builds a SignalWindow
 and (eventually) forwards it to coach /live.
 
-Single active session; window state is global per-process.
+One window per authenticated recording attempt.
 """
 
 from __future__ import annotations

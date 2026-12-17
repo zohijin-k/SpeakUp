@@ -345,6 +345,7 @@ function getFocusAxis(focus: string): string {
 function getFocusScore(session: CompletedSession, focus: string): number | null {
   const axis = getFocusAxis(focus);
   if (axis === 'confidence') {
+    if (session.report.limitations) return null;
     return average([
       getAxisScore(session.report, 'gaze'),
       getAxisScore(session.report, 'posture'),
@@ -357,8 +358,8 @@ function getFocusScore(session: CompletedSession, focus: string): number | null 
 function matchesFocus(moment: AnnotatedMoment, focus: string): boolean {
   const axis = getFocusAxis(focus);
   const haystack = `${moment.axis} ${moment.title} ${moment.coach_comment ?? ''}`;
-  if (axis === moment.axis) return true;
-  if (focus.includes('필러')) return /필러|반복|음|어|그러니까/.test(haystack);
+  if (axis !== 'delivery' && axis === moment.axis) return true;
+  if (focus.includes('필러')) return /필러|반복|그러니까/.test(haystack);
   if (focus.includes('침묵')) return /침묵|무음|쉼/.test(haystack);
   if (focus.includes('말 속도')) return /속도|wpm|느림|빠름/.test(haystack);
   return haystack.includes(focus);
@@ -372,6 +373,7 @@ function pickFocusMoment(session: CompletedSession, focus: string): AnnotatedMom
 
 function focusContextComment(session: CompletedSession, focus: string, score: number | null): string {
   const context = inferPracticeContext(session);
+  if (score === null) return '측정할 수 있는 데이터가 없습니다.';
   const level = typeof score === 'number' && score >= 80 ? '강점으로 유지할 수 있습니다' : '다음 연습에서 우선 확인할 필요가 있습니다';
   if (focus === '시선 처리' && context.label === '면접') {
     return `면접에서는 시선을 오래 고정하는 것보다 질문자를 자연스럽게 바라보는 균형이 중요합니다. 현재 ${focus}는 ${level}.`;
@@ -403,6 +405,19 @@ function setCoachingCard(
 }
 
 function renderCoachingSummary(session: CompletedSession) {
+  const choices = session.report.recommendations;
+  if (choices) {
+    [priorityCard, strengthCard, nextActionCard].forEach((card, index) => {
+      if (!card) return;
+      const item = choices[index];
+      card.hidden = !item;
+      if (!item) return;
+      card.dataset.evidence = item.source;
+      setCoachingCard(card, '측정 · ' + item.observation, '해석 · ' + item.interpretation,
+        'AI가 선택한 연습 · ' + item.suggestion);
+    });
+    return;
+  }
   const context = inferPracticeContext(session);
   const priority = session.report.top_priorities[0];
   const strength = session.report.strengths[0];
@@ -419,7 +434,7 @@ function renderCoachingSummary(session: CompletedSession) {
     strengthCard,
     '잘한 점',
     strength?.text ?? '유지할 강점 분석 대기',
-    strength?.suggestion ?? `${context.label} 상황에서 이미 안정적인 요소는 다음 세션에서도 유지하는 것이 좋습니다.`,
+    strength?.suggestion ?? '',
   );
   setCoachingCard(
     nextActionCard,
@@ -427,6 +442,16 @@ function renderCoachingSummary(session: CompletedSession) {
     nextDrill?.title ?? '다음 행동',
     nextText,
   );
+}
+
+function deliveryReading(session: CompletedSession, focus: string) {
+  if (getAxisScore(session.report, 'delivery') === null) return '—';
+  const metrics = session.events?.find(e => e.kind === 'aggregate')?.metrics;
+  if (!metrics) return '—';
+  if (focus.includes('속도') && metrics.avg_wpm != null) return Math.round(metrics.avg_wpm) + '어절/분';
+  if (focus.includes('필러') && metrics.filler_per_min != null) return metrics.filler_per_min.toFixed(1) + '회/분';
+  if (focus.includes('침묵')) return session.events!.filter(e => e.kind === 'long_pause').length + '회';
+  return '—';
 }
 
 function renderFocusAnalysis(session: CompletedSession) {
@@ -437,14 +462,16 @@ function renderFocusAnalysis(session: CompletedSession) {
     const score = getFocusScore(session, focus);
     const moment = pickFocusMoment(session, focus);
     const timeText = moment ? formatMomentRange(moment) : '전체';
-    const contextNote = focusContextComment(session, focus, score);
-    const metricNote = axisInfo?.note || moment?.coach_comment || '';
+    const contextNote = session.report.limitations || axis === 'delivery' || session.stages?.ai?.status === 'failed' ? '' : focusContextComment(session, focus, score);
+    const metricNote = session.report.limitations && axis === 'confidence'
+      ? '자신감은 직접 측정할 수 없어 평가를 보류했습니다.'
+      : axisInfo?.note || moment?.coach_comment || '';
     const body = metricNote ? `${contextNote} ${metricNote}` : contextNote;
     return `
       <article class="focus-analysis-item">
         <span>${escapeHtml(axisLabelMap[axis] ?? focus)}</span>
         <strong>${escapeHtml(focus)}</strong>
-        <div class="focus-analysis-score">${score === null ? '—' : `${Math.round(score)}점`}</div>
+        <div class="focus-analysis-score">${axis === 'delivery' ? deliveryReading(session, focus) : score === null ? '—' : `${Math.round(score)}점`}</div>
         <p>${escapeHtml(body)}</p>
         <em>${escapeHtml(timeText)}</em>
       </article>
@@ -480,8 +507,8 @@ function renderExpertMetrics(session: CompletedSession) {
   const metrics = [
     { label: '말 속도/WPM', axis: 'delivery', fallback: '평균 말 속도와 필러, 긴 침묵을 함께 계산한 전달 지표입니다.' },
     { label: '정면 응시 비율', axis: 'gaze', fallback: '카메라/정면을 바라본 비율을 기반으로 계산합니다.' },
-    { label: '필러 수', axis: 'delivery', fallback: '음, 어, 그러니까 등 반복 표현을 STT 구간에서 확인합니다.' },
-    { label: '침묵 시간', axis: 'delivery', fallback: '무음 또는 긴 쉼 구간을 누적해 확인합니다.' },
+    { label: '필러 빈도', axis: 'delivery', fallback: '음, 어, 그러니까 등 반복 표현을 STT 구간에서 확인합니다.' },
+    { label: '긴 침묵 횟수', axis: 'delivery', fallback: '무음 또는 긴 쉼 구간을 누적해 확인합니다.' },
     { label: '자세 흔들림', axis: 'posture', fallback: '어깨, 머리 기울임, 신체 안정성을 기반으로 계산합니다.' },
     { label: '표정 변화량', axis: 'expression', fallback: '표정 다양성과 변화 흐름을 기반으로 계산합니다.' },
     { label: '제스처 비율', axis: 'gesture', fallback: '손동작과 움직임 구간을 기반으로 계산합니다.' },
@@ -489,7 +516,7 @@ function renderExpertMetrics(session: CompletedSession) {
   ];
   expertMetricsGrid.innerHTML = metrics.map((metric) => {
     const axis = findAxis(report, metric.axis);
-    const score = axis?.available ? `${Math.round(axis.score)}점` : '—';
+    const score = metric.axis === 'delivery' ? deliveryReading(session,metric.label) : axis?.available ? `${Math.round(axis.score)}점` : '—';
     const note = axis?.note || metric.fallback;
     return `
       <article class="expert-metric-item">
@@ -552,19 +579,26 @@ function setModalVideoAvailable(available: boolean) {
 
 function renderNextGoals(session: ReturnType<typeof getCompletedSession>) {
   if (!nextGoalsList || !session) return;
+  if (session.report.recommendations) {
+    nextGoalsList.innerHTML = session.report.recommendations.map(
+      item => `<li>${escapeHtml(item.suggestion)}</li>`
+    ).join('');
+    return;
+  }
   const drills = session.report.training_prescriptions.slice(0, 3);
   const improvements = session.report.improvements.slice(0, 3);
   const rows = drills.length > 0
     ? drills.map((drill) => `${drill.title}: ${drill.steps[0] ?? drill.addresses}`)
     : improvements.map((item) => item.suggestion || item.text);
   nextGoalsList.innerHTML = rows.length
-    ? rows.map((row) => `<li>${row}</li>`).join('')
+    ? rows.map((row) => `<li>${escapeHtml(row)}</li>`).join('')
     : '<li>다음 연습에서 다시 확인할 포인트를 곧 보여드릴게요.</li>';
 }
 
 function renderChart(session: ReturnType<typeof getCompletedSession>) {
   const canvas = document.getElementById('score-chart') as HTMLCanvasElement | null;
   if (!canvas || !session) return;
+  if (typeof Chart === 'undefined') return;
   const labels = session.report.score_timeline.map((sample) => formatTimeShort(sample.t));
   const data = session.report.score_timeline.map((sample) => Number(sample.score.toFixed(1)));
   const topMoments = getTopMoments(session.report, 8);
@@ -663,18 +697,29 @@ async function render() {
 
   if (reportHeading) reportHeading.textContent = session.project;
   if (reportSubtitle) reportSubtitle.textContent = `${session.project} 리포트`;
-  if (focusLine) focusLine.textContent = `이번 연습에서는 ${goalText}를 중심으로 돌아봤어요.`;
+  if (focusLine) focusLine.textContent = `이번 연습의 집중 항목은 ${goalText}입니다.`;
   if (currentScoreEl) currentScoreEl.textContent = `${Math.round(session.report.accuracy_overall)}`;
   if (targetScoreEl) targetScoreEl.textContent = `${Math.round(targetScore)}`;
   if (deltaScoreEl) {
-    const delta = typeof previousScore === 'number' ? session.report.accuracy_overall - previousScore : session.report.accuracy_overall - targetScore + 5;
-    deltaScoreEl.textContent = `${delta >= 0 ? '+' : ''}${Math.round(delta)}`;
+    const delta = session.report.accuracy_overall - (previousScore ?? 0);
+    deltaScoreEl.textContent = previousScore == null ? '—' : `${delta >= 0 ? '+' : ''}${Math.round(delta)}`;
   }
   if (summaryEl) {
-    const context = inferPracticeContext(session);
-    summaryEl.textContent = session.report.overall_summary
-      ? `${session.report.overall_summary} ${context.cue}`
-      : `이번 ${context.label} 연습은 ${goalText}를 중심으로 정리했습니다. ${context.cue}`;
+    const partial = session.stages?.ai?.status === 'failed';
+    summaryEl.textContent = partial ? '정량 리포트 · AI 종합 평가 실패 ' + (session.stages?.ai?.error || '')
+      : session.stages?.ai?.status === 'withheld' ? '정량 리포트 · AI 해석 보류'
+      : 'AI 종합 리포트 · ' + session.report.overall_summary;
+    for (const limit of session.report.limitations ?? []) summaryEl.append(' ' + limit);
+    if (session.report.rejected_items) summaryEl.append(` 근거와 일치하지 않는 항목 ${session.report.rejected_items}건 제외.`);
+    if (partial) {
+      const retry = document.createElement('a');
+      retry.href = 'loading.html?' + new URLSearchParams({session:session.sessionId,attempt:session.attempt ?? session.sessionId});
+      retry.textContent = ' AI 평가 다시 시도';
+      summaryEl.append(retry);
+    }
+    if (partial || session.stages?.ai?.status === 'withheld') {
+      for (const el of [priorityCard,strengthCard,nextActionCard,nextGoalsList]) if (el) el.hidden = true;
+    }
   }
   if (retryLink) {
     const retryUrl = new URL('practice.html', location.href);
@@ -690,24 +735,24 @@ async function render() {
   setAxisCard(
     'verbal',
     axisScores.verbal,
-    session.report.strengths[0]?.text || session.report.top_priorities[0]?.text || '핵심 문장 흐름을 기준으로 살펴봤어요.',
+    findAxis(session.report,'logic')?.note || '측정 자료 없음',
   );
   setAxisCard(
     'prosody',
     axisScores.prosody,
-    session.report.improvements[0]?.text || '속도와 쉼의 리듬을 함께 정리했어요.',
+    findAxis(session.report,'delivery')?.note || '측정 자료 없음',
   );
   setAxisCard(
     'nonverbal',
     axisScores.nonverbal,
-    session.report.top_priorities[0]?.suggestion || '시선, 자세, 표정 흐름을 함께 돌아봤어요.',
+    axisScores.nonverbal === null ? '영상 추적 신호 없음' : '측정된 비언어 항목의 평균',
   );
 
-  renderCoachingSummary(session);
+  if (!['failed', 'withheld'].includes(session.stages?.ai?.status ?? '')) renderCoachingSummary(session);
   renderFocusAnalysis(session);
   renderAgentHistory(session);
   renderExpertMetrics(session);
-  renderNextGoals(session);
+  if (!['failed', 'withheld'].includes(session.stages?.ai?.status ?? '')) renderNextGoals(session);
   renderChart(session);
   // Cache + show toggle only if this session actually has an avatar recording.
   // Re-entry into render() (e.g. switching sessions) resets toggle state so
@@ -720,6 +765,18 @@ async function render() {
     avatarToggleLink.textContent = '아바타로 보기';
   }
   await attachModalVideo(session, false);
+  if (modalVideo?.src && avatarToggleLink) {
+    const replay = document.createElement('button');
+    replay.id = 'replay';
+    replay.className = 'btn btn-ghost';
+    replay.textContent = '영상 복기';
+    replay.onclick = () => {
+      activeMomentTime = 0;
+      seekModalVideo(0);
+      (document.getElementById('video-modal') as HTMLDialogElement).showModal();
+    };
+    avatarToggleLink.after(replay);
+  }
 
   const modalLines = [
     session.report.top_priorities[0]?.text,

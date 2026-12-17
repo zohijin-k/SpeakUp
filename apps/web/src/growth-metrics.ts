@@ -1,12 +1,12 @@
-// 세션 간 성장 지표 — liveEvents(실시간 코칭 이벤트)와 전사(subtitle)에서
+// 세션 간 성장 지표 — 규칙 엔진의 집계값와 전사(subtitle)에서
 // 원시 지표를 뽑아 세션끼리 비교한다. 대시보드의 "첫 세션 대비 성장" 카드와
 // 습관 카드가 이 모듈을 사용한다.
 //
 // 지표 출처:
 // - wpm            : 전사(subtitle_segments) 단어 수 / 세션 길이 → 실제 평균 말 속도
-// - fillersPerMin  : filler_burst 이벤트의 감지 횟수 합 / 분
+// - fillersPerMin  : 전체 구간의 필러 횟수 합 / 분
 // - gazeScore      : 리포트 gaze 축 점수 (0-100)
-// - silenceCount   : silence_long 이벤트 횟수
+// - silenceCount   : long_pause 이벤트 횟수
 // - overall        : 리포트 종합 점수
 
 import type { CompletedSession } from './session-store';
@@ -16,7 +16,7 @@ export interface SessionMetrics {
   wpm: number | null;
   fillersPerMin: number | null;
   gazeScore: number | null;
-  silenceCount: number;
+  silenceCount: number | null;
   overall: number;
   durationMin: number;
 }
@@ -33,19 +33,16 @@ function transcriptWordCount(session: CompletedSession): number | null {
 }
 
 export function extractSessionMetrics(session: CompletedSession): SessionMetrics {
-  const durationSec = Math.max(1, estimateSessionDuration(session.report));
+  const aggregate = session.events?.find(event => event.kind === 'aggregate');
+  const durationSec = Math.max(1, aggregate?.t_end ?? estimateSessionDuration(session.report));
   const durationMin = durationSec / 60;
-  const events = session.liveEvents ?? [];
-
+  const measured = getAxisScore(session.report, 'delivery') !== null;
   const words = transcriptWordCount(session);
-  const wpm = words !== null && durationMin > 0.2 ? words / durationMin : null;
-
-  const fillerHits = events
-    .filter((event) => event.key === 'filler_burst')
-    .reduce((sum, event) => sum + (typeof event.value === 'number' ? event.value : 1), 0);
-  const fillersPerMin = durationMin > 0.2 ? fillerHits / durationMin : null;
-
-  const silenceCount = events.filter((event) => event.key === 'silence_long').length;
+  const wpm = measured ? aggregate?.metrics?.avg_wpm ?? (words ? words / durationMin : null) : null;
+  const fillersPerMin = measured ? aggregate?.metrics?.filler_per_min ?? null : null;
+  const silenceCount = measured && session.events
+    ? session.events.filter(event => event.kind === 'long_pause').length
+    : null;
 
   return {
     wpm: wpm !== null ? Math.round(wpm) : null,

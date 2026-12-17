@@ -55,13 +55,14 @@
       </section>
     </main>
 
-    <script>
+    <script type="module">
+      import {scoped} from '/src/app-api.ts';
       const themeToggle = document.querySelector('[data-theme-toggle]');
       const focusChipGroup = document.getElementById('focus-chip-group');
       const projectContext = document.getElementById('project-context');
       const params = new URLSearchParams(location.search);
-      const currentProjectId = params.get('projectId') || localStorage.getItem('speakup-current-project-id') || '';
-      const projects = JSON.parse(localStorage.getItem('speakup-projects') || '[]');
+      const currentProjectId = params.get('projectId') || localStorage.getItem(scoped('speakup-current-project-id')) || '';
+      const projects = JSON.parse(localStorage.getItem(scoped('speakup-projects')) || '[]');
       const currentProject = projects.find((project) => project.id === currentProjectId);
 
       if (!currentProject) {
@@ -69,8 +70,8 @@
       }
 
       if (projectContext && currentProject) {
-        localStorage.setItem('speakup-current-project-id', currentProject.id);
-        localStorage.setItem('speakup-project-name', currentProject.name);
+        localStorage.setItem(scoped('speakup-current-project-id'), currentProject.id);
+        localStorage.setItem(scoped('speakup-project-name'), currentProject.name);
         projectContext.textContent = `${currentProject.name}에 맞는 포커스를 골라주세요.`;
       }
 
@@ -96,10 +97,10 @@
           const input = label.querySelector('input');
           label.classList.toggle('is-selected', input.checked);
         });
-        localStorage.setItem('speakup-focus-goals', JSON.stringify(getSelectedFocus()));
+        localStorage.setItem(scoped('speakup-focus-goals'), JSON.stringify(getSelectedFocus()));
       }
 
-      const savedGoals = JSON.parse(localStorage.getItem('speakup-focus-goals') || '[]');
+      const savedGoals = JSON.parse(localStorage.getItem(scoped('speakup-focus-goals')) || '[]');
       focusChipGroup.querySelectorAll('input').forEach((input) => {
         input.checked = savedGoals.includes(input.value);
       });
@@ -107,8 +108,8 @@
       focusChipGroup.addEventListener('change', renderSelectedFocus);
 
       document.getElementById('btn-start').addEventListener('click', () => {
-        const project = currentProject?.name || localStorage.getItem('speakup-project-name') || '오늘의 말하기 연습';
-        const situation = localStorage.getItem('speakup-practice-situation') || '자유 연습';
+        const project = currentProject?.name || localStorage.getItem(scoped('speakup-project-name')) || '오늘의 말하기 연습';
+        const situation = localStorage.getItem(scoped('speakup-practice-situation')) || '자유 연습';
         const goals = getSelectedFocus();
         const next = new URL('practice.html', location.href);
         if (currentProjectId) next.searchParams.set('projectId', currentProjectId);

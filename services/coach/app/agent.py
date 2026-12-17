@@ -29,6 +29,12 @@ TriggerKind = Literal[
 ]
 
 
+class SpeechWindow(BaseModel):
+    text: str = Field(max_length=4000)
+    t: float = Field(ge=0, allow_inf_nan=False)
+    seconds: float = Field(gt=0, le=3600, allow_inf_nan=False)
+
+
 class MultimodalContext(BaseModel):
     """Snapshot of the user's recent behavior across modalities.
 
@@ -51,6 +57,9 @@ class MultimodalContext(BaseModel):
     current_utterance: str = ""
     # Words-per-minute over the last ~30s window, computed in the browser.
     wpm: Optional[float] = None
+    speech_windows: List[SpeechWindow] = Field(default_factory=list, max_length=100)
+    previous_question: str = ""
+    previous_answer: str = ""
     # Total filler hits this session and the most recent few.
     filler_count_total: int = 0
     recent_fillers: List[str] = Field(default_factory=list)
@@ -93,6 +102,7 @@ class AgentTriggerRequest(BaseModel):
 
 
 class AgentFeedbackResponse(BaseModel):
+    evidence: Optional[Dict[str, Any]] = None
     # LLM이 굳이 응답 안 줄 수도 있음 (content 트리거에서 평이한 발화면 null).
     message: Optional[str] = None
     tone: Optional[Literal["praise", "nudge", "critique"]] = None

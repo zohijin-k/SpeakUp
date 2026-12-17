@@ -23,6 +23,7 @@
             <span>AI agent 세션 준비</span>
           </div>
         </a>
+        <button type="button" class="btn btn-ghost" style="display:none" hidden id="logout-btn">로그아웃</button>
         <div class="session-user-chip" id="user-chip">로그인이 필요합니다</div>
         <button type="button" class="btn theme-toggle mode-toggle" data-theme-toggle aria-label="테마 전환">🌙</button>
       </nav>
@@ -62,8 +63,8 @@
             </label>
           </div>
           <div class="wizard-actions">
-            <button type="button" class="btn btn-ghost" id="login-btn">로그인</button>
-            <button type="button" class="btn btn-primary" id="signup-btn">회원가입 후 계속</button>
+            <button type="button" class="btn btn-ghost" id="login-btn" disabled>로그인</button>
+            <button type="button" class="btn btn-primary" id="signup-btn" disabled>회원가입 후 계속</button>
           </div>
         </section>
 
@@ -114,7 +115,7 @@
     </main>
 
     <script type="module">
-      import { getActiveUser, listRemoteSessions, loginUser, saveRemoteSession, setActiveUser, signupUser } from '/src/app-api.ts';
+      import { getActiveUser, listRemoteSessions, loginUser, saveRemoteSession, clearActiveUser, signupUser } from '/src/app-api.ts';
 
       const themeToggle = document.querySelector('[data-theme-toggle]');
       const userChip = document.getElementById('user-chip');
@@ -201,6 +202,8 @@
         if (!activeUser) mode = 'new';
         panels.forEach((panel) => panel.classList.toggle('is-active', panel.dataset.step === key));
         pills.forEach((pill) => pill.classList.toggle('is-current', Number(pill.dataset.stepPill) === step && mode === 'new'));
+        document.getElementById('logout-btn').hidden = !activeUser;
+        document.getElementById('logout-btn').style.display = activeUser ? '' : 'none';
         userChip.textContent = activeUser ? `${activeUser.display_name} · ${activeUser.email}` : '로그인이 필요합니다';
         const titles = {
           0: ['로그인하고 세션을 준비하세요', '계정 기준으로 세션과 리포트를 저장합니다.'],
@@ -228,7 +231,7 @@
           activeUser = action === 'signup'
             ? await signupUser(email, password, displayNameInput.value.trim() || email.split('@')[0])
             : await loginUser(email, password);
-          setActiveUser(activeUser);
+
           step = 1;
           await loadExistingSessions();
           render();
@@ -346,6 +349,7 @@
         }
       }
 
+      document.getElementById('logout-btn').onclick = () => clearActiveUser().catch(() => setError('로그아웃 실패. 다시 시도해주세요.'));
       document.getElementById('login-btn').addEventListener('click', () => ensureUser('login'));
       document.getElementById('signup-btn').addEventListener('click', () => ensureUser('signup'));
       prevBtn.addEventListener('click', () => {
@@ -379,6 +383,8 @@
       syncThemeToggle();
       syncFocus();
       syncModeButtons();
+      document.getElementById('login-btn').disabled = false;
+      document.getElementById('signup-btn').disabled = false;
       void loadExistingSessions();
       render();
     </script>

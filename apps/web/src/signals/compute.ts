@@ -7,6 +7,7 @@ import * as THREE from 'three';
 
 // 5-fps vision signal frame, mirrors VisionFrame in packages/schema.
 export interface VisionFrame {
+  tracked?: boolean;
   t: number;
   gaze_fixation_ratio: number;
   posture_sway: number;
@@ -460,6 +461,7 @@ export function computeVisionFrame(
   const yawDeg = headPose?.yawDeg ?? 0;
   return {
     t: tSec,
+    tracked: Boolean(face.faceLandmarks?.length && pose.landmarks?.length),
     gaze_fixation_ratio: computeGazeFixation(face),
     posture_sway: computePostureSway(pose, tSec),
     shoulder_tilt: computeShoulderTilt(pose),

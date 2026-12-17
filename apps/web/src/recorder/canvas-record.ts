@@ -15,7 +15,7 @@ export class AvatarRecorder {
   private recorder: MediaRecorder | null = null;
   private chunks: Blob[] = [];
   private startedAt = 0;
-  private stoppedResolve: ((rec: AvatarRecording) => void) | null = null;
+  private finished?: Promise<AvatarRecording>;
 
   get state(): RecordingState {
     return this.recorder?.state ?? 'inactive';
@@ -46,28 +46,24 @@ export class AvatarRecorder {
     this.recorder.ondataavailable = (e) => {
       if (e.data.size > 0) this.chunks.push(e.data);
     };
-    this.recorder.onstop = () => {
-      const blob = new Blob(this.chunks, { type: mime });
-      const url = URL.createObjectURL(blob);
-      const rec: AvatarRecording = {
-        blob,
-        url,
-        durationMs: performance.now() - this.startedAt,
+    this.finished = new Promise((resolve) => {
+      this.recorder!.onstop = () => {
+        const blob = new Blob(this.chunks, { type: mime });
+        const url = URL.createObjectURL(blob);
+        const rec: AvatarRecording = {
+          blob,
+          url,
+          durationMs: performance.now() - this.startedAt,
+        };
+        resolve(rec);
       };
-      this.stoppedResolve?.(rec);
-    };
+    });
     this.startedAt = performance.now();
     this.recorder.start(1000);
   }
 
   stop(): Promise<AvatarRecording> {
-    return new Promise((resolve) => {
-      if (!this.recorder || this.recorder.state === 'inactive') {
-        resolve({ blob: new Blob(), url: '', durationMs: 0 });
-        return;
-      }
-      this.stoppedResolve = resolve;
-      this.recorder.stop();
-    });
+    if (this.recorder && this.recorder.state !== 'inactive') this.recorder.stop();
+    return this.finished ?? Promise.resolve({ blob: new Blob(), url: '', durationMs: 0 });
   }
 }

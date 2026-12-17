@@ -1,0 +1,5 @@
+PASS compileall
+All checks passed!
+PASS node --check
+PASS docker compose config
+PASS git diff --check

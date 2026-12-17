@@ -1,3 +1,4 @@
+import { scoped } from './app-api';
 import { getCompletedSessions, type CompletedSession } from './session-store';
 
 const PROJECTS_KEY = 'speakup-projects';
@@ -43,7 +44,7 @@ function parseJson<T>(raw: string | null, fallback: T): T {
 
 function persistProjects(projects: SpeakUpProject[]): void {
   if (!canUseDomStorage()) return;
-  localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
+  localStorage.setItem(scoped(PROJECTS_KEY), JSON.stringify(projects));
 }
 
 function normalizeName(name: string): string {
@@ -84,15 +85,15 @@ function hydrateLegacyProjects(): SpeakUpProject[] {
 function hydrateDefaultProjects(): SpeakUpProject[] {
   const projects = DEFAULT_PROJECTS.map((project) => ({ ...project, sessions: [...(project.sessions ?? [])] }));
   persistProjects(projects);
-  if (canUseDomStorage() && !localStorage.getItem(CURRENT_PROJECT_KEY) && projects[0]) {
-    localStorage.setItem(CURRENT_PROJECT_KEY, projects[0].id);
+  if (canUseDomStorage() && !localStorage.getItem(scoped(CURRENT_PROJECT_KEY)) && projects[0]) {
+    localStorage.setItem(scoped(CURRENT_PROJECT_KEY), projects[0].id);
   }
   return projects;
 }
 
 export function getProjects(): SpeakUpProject[] {
   if (!canUseDomStorage()) return [];
-  const stored = parseJson<SpeakUpProject[]>(localStorage.getItem(PROJECTS_KEY), []);
+  const stored = parseJson<SpeakUpProject[]>(localStorage.getItem(scoped(PROJECTS_KEY)), []);
   let projects = stored;
   if (projects.length === 0) {
     projects = hydrateLegacyProjects();
@@ -110,11 +111,11 @@ export function getProjectById(projectId: string | null | undefined): SpeakUpPro
 
 export function getCurrentProjectId(): string | null {
   if (!canUseDomStorage()) return null;
-  const current = localStorage.getItem(CURRENT_PROJECT_KEY);
+  const current = localStorage.getItem(scoped(CURRENT_PROJECT_KEY));
   if (current && getProjectById(current)) return current;
   const first = getProjects()[0];
   if (!first) return null;
-  localStorage.setItem(CURRENT_PROJECT_KEY, first.id);
+  localStorage.setItem(scoped(CURRENT_PROJECT_KEY), first.id);
   return first.id;
 }
 
@@ -124,7 +125,7 @@ export function getCurrentProject(): SpeakUpProject | null {
 
 export function setCurrentProjectId(projectId: string): void {
   if (!canUseDomStorage()) return;
-  localStorage.setItem(CURRENT_PROJECT_KEY, projectId);
+  localStorage.setItem(scoped(CURRENT_PROJECT_KEY), projectId);
 }
 
 export function createProject(name: string): SpeakUpProject {
@@ -163,14 +164,14 @@ export function deleteProject(projectId: string): boolean {
   const nextProjects = projects.filter((p) => p.id !== projectId);
   persistProjects(nextProjects);
 
-  const current = localStorage.getItem(CURRENT_PROJECT_KEY);
+  const current = localStorage.getItem(scoped(CURRENT_PROJECT_KEY));
   if (current === projectId) {
     if (nextProjects.length > 0) {
-      localStorage.setItem(CURRENT_PROJECT_KEY, nextProjects[0].id);
-      localStorage.setItem('speakup-project-name', nextProjects[0].name);
+      localStorage.setItem(scoped(CURRENT_PROJECT_KEY), nextProjects[0].id);
+      localStorage.setItem(scoped('speakup-project-name'), nextProjects[0].name);
     } else {
-      localStorage.removeItem(CURRENT_PROJECT_KEY);
-      localStorage.removeItem('speakup-project-name');
+      localStorage.removeItem(scoped(CURRENT_PROJECT_KEY));
+      localStorage.removeItem(scoped('speakup-project-name'));
     }
   }
 

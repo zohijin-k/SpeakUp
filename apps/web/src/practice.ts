@@ -1,3 +1,4 @@
+import { scoped } from './app-api';
 import { createAvatarStage } from './avatar/stage';
 import {
   applyFaceToVRM,
@@ -11,9 +12,9 @@ import { AvatarRecorder } from './recorder/canvas-record';
 import { computeVisionFrame, resetSignalState, type VisionFrame } from './signals/compute';
 import { SilenceDetector } from './signals/silence';
 import { createAggregatorClient, createHudClient, type LiveHudResponse, type ProsodyFrame } from './ws/client';
-import { getCurrentProject, getProjectById } from './project-store';
+import { createProject, getCurrentProject, getProjectById } from './project-store';
 import { savePendingMedia, setPendingAnalysis, type LiveCoachingEvent } from './session-store';
-import { getActiveUser, listAgentMessages, listRemoteSessions, saveAgentMessage } from './app-api';
+import { getActiveUser, listAgentMessages, listRemoteSessions, saveRemoteSession, saveAgentMessage } from './app-api';
 import {
   SilenceTrigger,
   GazeTrigger,
@@ -104,21 +105,30 @@ const focusAxes = {
 };
 
 const params = new URLSearchParams(location.search);
-const projectId = params.get('projectId') || localStorage.getItem('speakup-current-project-id') || '';
-const projectRef = getProjectById(projectId) || getCurrentProject();
+const projectId = params.get('projectId') || localStorage.getItem(scoped('speakup-current-project-id')) || '';
+const existingId = params.get('sessionId');
+if (existingId && !(await fetch('/api/sessions/'+encodeURIComponent(existingId))).ok) {
+  location.replace('create-project.html');
+  throw new Error('세션 접근 불가');
+}
+const projectRef = params.get('project') ? createProject(params.get('project')!) : getProjectById(projectId) || getCurrentProject();
 const projectName = params.get('project') || projectRef?.name || '오늘의 말하기 연습';
 const typeName = params.get('type') || 'free';
-const remoteSessionId = params.get('sessionId') || '';
-const situationName = params.get('situation') || localStorage.getItem('speakup-practice-situation') || '';
+
+const situationName = params.get('situation') || localStorage.getItem(scoped('speakup-practice-situation')) || '';
 const goals = (params.get('goal') || '말 속도')
   .split(',')
   .map((item) => item.trim())
   .filter(Boolean);
 const focusSet = new Set(goals);
+const remoteSessionId = existingId || (await saveRemoteSession({
+  user_id:getActiveUser()!.id, title:projectName, scenario:typeName, situation:situationName, focus_goals:goals,
+})).id;
+const attempt = crypto.randomUUID();
 
 if (projectRef) {
-  localStorage.setItem('speakup-current-project-id', projectRef.id);
-  localStorage.setItem('speakup-project-name', projectRef.name);
+  localStorage.setItem(scoped('speakup-current-project-id'), projectRef.id);
+  localStorage.setItem(scoped('speakup-project-name'), projectRef.name);
 }
 
 const SCENARIO_MAP: Record<string, string> = {
@@ -126,6 +136,7 @@ const SCENARIO_MAP: Record<string, string> = {
   interview: 'interview',
   negotiation: 'presentation',
   persuasion: 'presentation',
+  casual: 'casual',
   daily: 'casual',
   phone: 'customer_service',
   online: 'presentation',
@@ -313,6 +324,7 @@ function buildMultimodalContext(event: TriggerEvent): MultimodalContext {
     previous_utterances: previous,
     current_utterance: current,
     wpm: estimateRecentWpm(),
+    speech_windows: transcriptBuffer.measured(currentSessionSeconds),
     filler_count_total: fillerTotal,
     recent_fillers: fillerTrigger['recentFillers']?.slice?.(-5) ?? [],
     gaze_fixation_ratio_avg: vision.gaze_fixation_ratio_avg,
@@ -327,16 +339,11 @@ function buildMultimodalContext(event: TriggerEvent): MultimodalContext {
   };
 }
 
-// Reuse SpeechRateTrigger's internal sample buffer to ballpark the WPM we send
-// in the context. The trigger itself decides when to *fire*; we only need the
-// number here for the LLM's awareness.
 function estimateRecentWpm(): number | null {
-  const samples = (speechRateTrigger as unknown as { samples?: Array<{ t: number; words: number }> }).samples;
-  if (!samples || samples.length === 0) return null;
-  const t = currentSessionSeconds;
-  const span = Math.max(t - samples[0].t, 5.0);
-  const totalWords = samples.reduce((sum, s) => sum + s.words, 0);
-  return (totalWords / span) * 60;
+  const windows = transcriptBuffer.measured(currentSessionSeconds);
+  const span = windows.reduce((sum, w) => sum + w.seconds, 0);
+  const words = windows.reduce((sum, w) => sum + w.text.split(/\s+/).length, 0);
+  return span >= 8 && words >= 6 ? (words * 60) / span : null;
 }
 
 function onAgentFeedback(message: string, t: number, kind: TriggerKind, tone: string | null) {
@@ -380,21 +387,26 @@ function triggerToAxis(kind: TriggerKind): string {
 // Final STT segment arrived → log it to the chat, push into the transcript +
 // speech-rate buffers, count fillers, then let the content trigger decide if
 // it wants to fire an LLM round.
-function handleSpokenText(text: string, confidence: number | null): void {
+function handleSpokenText(text: string, confidence: number | null, seconds: number): void {
   // Paused = no recording + no coaching. Drop the segment entirely; the next
   // resume will re-arm STT and the user will see the timer pick back up.
-  if (paused) return;
+  if (paused || !speechAgentListening) return;
   const transcript = text.replace(/\s+/g, ' ').trim();
   if (transcript.length < 2) return;
   const transcriptKey = transcript.replace(/[\s.,!?！？。]/g, '').toLowerCase();
   if (!transcriptKey || transcriptKey === lastSpokenTranscriptKey) return;
   lastSpokenTranscriptKey = transcriptKey;
   const sessionT = currentSessionSeconds || 0;
+  if (/[?？]$|(?:어떤가요|어떻게.+까요|알려\s*주세요|평가해\s*주세요)[.。]?$/.test(transcript)) {
+    const accepted = agentDispatcher?.submit({kind:'content',t:sessionT,payload:{manual:true,segment:transcript,source:'speech'}});
+    if (accepted) appendAgentMessage('user',transcript,sessionT,{kind:'manual_question',source:'speech',confidence});
+    return;
+  }
   appendAgentMessage('user', transcript, sessionT, {
     kind: 'spoken_transcript',
     confidence,
   });
-  transcriptBuffer.add(transcript, sessionT);
+  transcriptBuffer.add(transcript, sessionT, seconds);
   speechRateTrigger.addUtterance(transcript, sessionT);
 
   // Filler counting — feed each match into the trigger so it can fire on
@@ -428,15 +440,15 @@ async function transcribeAgentAudioChunk(blob: Blob): Promise<void> {
   form.append('language', 'ko');
   const response = await fetch('/transcribe', {
     method: 'POST',
-    body: form,
+    body: form, signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) {
     console.warn('[agent] speech chunk transcribe failed', response.status);
     return;
   }
-  const payload = await response.json().catch(() => ({})) as { full_text?: string; text?: string };
+  const payload = await response.json().catch(() => ({})) as { full_text?: string; text?: string; duration_s?: number };
   const transcript = String(payload.full_text || payload.text || '').trim();
-  if (transcript) handleSpokenText(transcript, null);
+  if (transcript && speechAgentListening) handleSpokenText(transcript, null, payload.duration_s ?? 0);
 }
 
 function scheduleAgentAudioChunk(): void {
@@ -449,6 +461,7 @@ function scheduleAgentAudioChunk(): void {
     if (event.data.size > 0) chunks.push(event.data);
   };
   recorder.onstop = () => {
+    if (speechChunkRecorder !== recorder || !speechAgentListening) return;
     speechChunkRecorder = null;
     const blob = new Blob(chunks, { type: mimeType || 'audio/webm' });
     speechChunkIndex += 1;
@@ -500,18 +513,23 @@ function startSpeechAgentListening(stream: MediaStream): void {
   recognition.interimResults = true;
   recognition.maxAlternatives = 1;
   recognition.onstart = () => setAgentState('듣는 중');
+  let segmentStart = currentSessionSeconds;
   recognition.onresult = (event) => {
     for (let i = event.resultIndex; i < event.results.length; i += 1) {
       const result = event.results[i];
       if (!result.isFinal || result.length === 0) continue;
       const best = result[0];
-      handleSpokenText(best.transcript, Number.isFinite(best.confidence) ? best.confidence : null);
+      const seconds = currentSessionSeconds - segmentStart;
+      segmentStart = currentSessionSeconds;
+      handleSpokenText(best.transcript, Number.isFinite(best.confidence) ? best.confidence : null, seconds);
     }
   };
   recognition.onerror = (event) => {
     if (event.error === 'no-speech') return;
-    console.warn('[agent] speech recognition error', event.error);
-    setAgentState('텍스트 질문 대기');
+    if (speechRecognition !== recognition || !speechAgentListening) return;
+    recognition.onend = null;
+    speechRecognition = null;
+    startBackendSpeechAgentListening(stream);
   };
   recognition.onend = () => {
     if (!speechAgentListening) return;
@@ -523,8 +541,9 @@ function startSpeechAgentListening(stream: MediaStream): void {
   try {
     recognition.start();
   } catch (err) {
-    console.warn('[agent] speech recognition start failed', err);
-    setAgentState('텍스트 질문 대기');
+    recognition.onend = null;
+    speechRecognition = null;
+    startBackendSpeechAgentListening(stream);
   }
 }
 
@@ -566,7 +585,7 @@ async function hydrateAgentPanel(): Promise<void> {
           return (
             !kind ||
             kind === 'manual_question' ||
-            kind === 'manual_answer' ||
+            kind === 'manual_answer' || kind === 'agent_feedback' ||
             kind === 'session_ready' ||
             kind === 'spoken_transcript' ||
             kind === 'spoken_answer'
@@ -631,21 +650,30 @@ async function hydrateSessionList(): Promise<void> {
   }
 }
 
+agentDispatcher = new AgentDispatcher({
+  sessionId: remoteSessionId, scenario: params.get('scenario') || SCENARIO_MAP[typeName] || 'presentation',
+  situation:situationName || projectName, focusGoals:resolveFocusGoals(), getContext:buildMultimodalContext,
+  onFeedback:onAgentFeedback, onError:message=>appendAgentMessage('system',message,null,{},false),
+});
+window.addEventListener('pagehide',()=>agentDispatcher?.reset());
+
 agentForm?.addEventListener('submit', (event) => {
   event.preventDefault();
   const text = agentInput?.value.trim();
   if (!text) return;
-  appendAgentMessage('user', text, null, { kind: 'manual_question' });
-  if (agentInput) agentInput.value = '';
+
   // Route manual questions through the same dispatcher as the realtime triggers
   // — kind 'content' makes the LLM treat it as a one-off utterance to react to.
   // Dispatcher will inject the multimodal context so the model still sees what
   // the user has been doing nonverbally.
-  agentDispatcher?.submit({
+  const accepted = agentDispatcher?.submit({
     kind: 'content',
     t: currentSessionSeconds,
     payload: { segment: text, manual: true },
   });
+  if (!accepted) return;
+  appendAgentMessage('user', text, null, { kind: 'manual_question' });
+  if (agentInput) agentInput.value = '';
 });
 
 agentVoiceToggle?.addEventListener('click', () => {
@@ -795,7 +823,7 @@ function syncHudFromResponse(payload: LiveHudResponse, recording: boolean): void
     }
     verbalScore -= wpmSignal.level === 'critical' ? 34 : 18;
   } else {
-    if (focusEnabled('wpm')) setHudCard('wpm', '안정적', 42, 'ok');
+    if (focusEnabled('wpm')) setHudCard('wpm', estimateRecentWpm() ? Math.round(estimateRecentWpm()!)+' WPM' : '—', 0, 'idle');
   }
 
   const fillerSignal = byKind.get('filler_burst');
@@ -807,9 +835,9 @@ function syncHudFromResponse(payload: LiveHudResponse, recording: boolean): void
     }
     verbalScore -= fillerSignal.level === 'critical' ? 28 : 14;
   } else {
-    if (focusEnabled('filler')) setHudCard('filler', '낮음', 18, 'ok');
+    if (focusEnabled('filler')) setHudCard('filler', transcriptBuffer.recent() ? fillerTotal+'회' : '—', 0, 'idle');
   }
-  if (focusEnabled('verbal')) setFocusAxis('verbal', verbalScore);
+  if (focusEnabled('verbal') && (wpmSignal || fillerSignal)) setFocusAxis('verbal', verbalScore);
 }
 
 function scoreNonverbalFrame(frame: VisionFrame): number {
@@ -821,7 +849,8 @@ function scoreNonverbalFrame(frame: VisionFrame): number {
 
 async function bootstrap() {
   setStatus('카메라/마이크 권한 요청 중…');
-  let stream = await acquireStream();
+  const stream = await acquireStream();
+  window.addEventListener('pagehide',()=>stream.getTracks().forEach(t=>t.stop()));
   const vTracks = stream.getVideoTracks();
   const aTracks = stream.getAudioTracks();
   const summarize = (t: MediaStreamTrack) =>
@@ -885,9 +914,14 @@ async function bootstrap() {
   let sessionId = remoteSessionId;
   const scenario = params.get('scenario') || SCENARIO_MAP[typeName] || 'presentation';
 
-  await hudClient.connect((payload) => {
-    syncHudFromResponse(payload, recording);
-  });
+  stream.getTracks().forEach(track => track.addEventListener('ended', () => {
+    if (recording) btnStop.click();
+    else {
+      stream.getTracks().forEach(t=>t.stop());
+      btnStart.disabled = true;
+      setStatus('장치가 분리되었습니다. 다시 연결한 뒤 새로고침하세요.');
+    }
+  }));
 
   btnStart.addEventListener('click', async () => {
     btnStart.disabled = true;
@@ -920,17 +954,19 @@ async function bootstrap() {
     contentTrigger.reset();
     visionContextBuffer.reset();
     transcriptBuffer.reset();
+    lastSpokenTranscriptKey = '';
     fillerTotal = 0;
     lastSilenceSeconds = 0;
-    agentDispatcher = new AgentDispatcher({
-      scenario,
-      situation: situationName || projectName,
-      focusGoals,
-      getContext: buildMultimodalContext,
-      onFeedback: onAgentFeedback,
-    });
-
-    await aggregator.start(sessionId, scenario, focusGoals);
+    try {
+      await aggregator.start(sessionId, scenario, focusGoals, attempt);
+      await hudClient.connect(sessionId,attempt,payload => syncHudFromResponse(payload,recording));
+    } catch {
+      btnStart.disabled = false;
+      btnStart.textContent = '녹화 시작';
+      setRecordBadge('대기 중');
+      setStatus('세션 시작 실패. 연결 및 로그인 상태를 확인해주세요.');
+      return;
+    }
     recorder.start(stream);
     // Avatar recording uses the canvas's captureStream as video + the user's
     // mic track for audio. canvas.captureStream(30) gives us the VRM render
@@ -959,6 +995,7 @@ async function bootstrap() {
       // Pause: freeze the recorder + start the paused clock. Trigger evaluators
       // see currentSessionSeconds stop advancing, so cooldowns don't drain
       // during the break.
+      stopSpeechAgentListening();
       recorder.pause();
       avatarRecorder.pause();
       pausedAtTSec = performance.now() / 1000;
@@ -971,6 +1008,7 @@ async function bootstrap() {
       // clock continues from where it stopped.
       pausedAccumSec += performance.now() / 1000 - pausedAtTSec;
       paused = false;
+      startSpeechAgentListening(stream);
       recorder.resume();
       avatarRecorder.resume();
       btnPause.textContent = '일시정지';
@@ -979,6 +1017,9 @@ async function bootstrap() {
     }
   });
 
+  let stopped: Awaited<ReturnType<AvatarRecorder['stop']>>[] | undefined;
+  let savedOriginal: string | undefined;
+  let savedAvatar: string | undefined;
   btnStop.addEventListener('click', async () => {
     btnStop.disabled = true;
     if (btnPause) btnPause.disabled = true;
@@ -991,7 +1032,12 @@ async function bootstrap() {
     }
     // Stop both recorders in parallel; pause + stop are synchronous events
     // on MediaRecorder so awaiting them together is safe.
-    const [rec, avatarRec] = await Promise.all([recorder.stop(), avatarRecorder.stop()]);
+    stopped ??= await Promise.all([recorder.stop(), avatarRecorder.stop()]);
+    const [rec, avatarRec] = stopped;
+    const audit = scoped('speakup-capture-' + attempt);
+    aggregator.close();
+    hudClient.close();
+    stream.getTracks().forEach(t=>t.stop());
     if (recorded) recorded.src = rec.url;
     setTimer(rec.durationMs / 1000);
     setRecordBadge('녹화 완료', 'done');
@@ -999,16 +1045,20 @@ async function bootstrap() {
 
     try {
       setStatus('코칭 화면으로 이동 중…');
-      const mediaId = await savePendingMedia(rec.blob, `${sessionId}.webm`, rec.blob.type || 'video/webm');
+      if (!rec.blob.size) throw new Error('녹화 데이터 없음');
+      localStorage.setItem(audit, JSON.stringify({recording:'complete',media:'running'}));
+      const mediaId = savedOriginal ??= await savePendingMedia(rec.blob, `${sessionId}.webm`, rec.blob.type || 'video/webm');
       // Avatar version is optional — it's only there if captureStream + retarget
       // produced any frames. If the user has no VRM (fallback face only) the
       // blob is still present and just shows the fallback canvas.
       const avatarFilename = `${sessionId}.avatar.webm`;
       const avatarMimeType = avatarRec.blob.type || 'video/webm';
       const avatarMediaId = avatarRec.blob.size > 0
-        ? await savePendingMedia(avatarRec.blob, avatarFilename, avatarMimeType)
+        ? savedAvatar ??= await savePendingMedia(avatarRec.blob, avatarFilename, avatarMimeType).catch(()=>undefined)
         : undefined;
       setPendingAnalysis({
+        attempt,
+        stages: {recording:{status:'complete'},media:{status:'complete'}},
         sessionId,
         projectId: projectRef?.id,
         project: projectName,
@@ -1026,8 +1076,10 @@ async function bootstrap() {
         scenario,
         liveEvents: liveCoachingEvents,
       });
+      localStorage.removeItem(audit);
       const next = new URL('loading.html', location.href);
       next.searchParams.set('session', sessionId);
+      next.searchParams.set('attempt',attempt);
       next.searchParams.set('source', 'live');
       if (projectRef?.id) next.searchParams.set('projectId', projectRef.id);
       next.searchParams.set('project', projectName);
@@ -1037,10 +1089,23 @@ async function bootstrap() {
       location.href = next.toString();
     } catch (e) {
       console.error('[practice] failed to hand off live analysis', e);
-      btnStart.disabled = false;
-      btnStart.textContent = '다시 녹화';
-      btnStop.disabled = false;
-      setStatus('분석 준비에 실패했어요. 다시 시도해주세요.');
+      const reason = e instanceof Error ? e.message : '저장 오류';
+      try {
+        localStorage.setItem(audit, JSON.stringify({
+          recording:rec.blob.size ? 'complete':'failed',media:'failed',reason,mediaId:savedOriginal,
+        }));
+      } catch { /* Local storage is full. Keep the blobs alive in this tab. */ }
+      btnStop.textContent = '저장 다시 시도';
+      btnStop.disabled = !rec.blob.size;
+      setStatus('저장 실패. 이 탭을 유지하고 저장 공간을 확인하세요. ' + reason);
+      if (rec.blob.size && !document.getElementById('rescue')) {
+        const rescue = document.createElement('a');
+        rescue.id = 'rescue';
+        rescue.href = rec.url;
+        rescue.download = sessionId + '.webm';
+        rescue.textContent = '원본 영상 저장';
+        btnStop.after(rescue);
+      }
     }
   });
 
@@ -1105,7 +1170,7 @@ async function bootstrap() {
         if (recording) {
           // Paused sessions freeze the clock + skip every signal forward + every
           // trigger evaluation. The recorder itself is paused at the MediaRecorder
-          // layer, and STT keeps running so the next resumption picks up cleanly.
+          // layer, and STT is rearmed on resume.
           if (paused) {
             stage.render(delta);
             requestAnimationFrame(tick);
@@ -1118,16 +1183,18 @@ async function bootstrap() {
             const frame = computeVisionFrame(sessionT, face, pose, hand);
             aggregator.sendVision(frame);
             // Feed the context buffer + run the vision-side trigger evaluators.
-            visionContextBuffer.add(frame);
-            const nonverbalScore = scoreNonverbalFrame(frame);
-            if (focusEnabled('nonverbal')) setFocusAxis('nonverbal', nonverbalScore);
-            if (agentDispatcher) {
-              const gazeEvt = gazeTrigger.evaluate(frame, sessionT);
-              if (gazeEvt) agentDispatcher.submit(gazeEvt);
-              const smileEvt = smileAbsenceTrigger.evaluate(frame, sessionT);
-              if (smileEvt) agentDispatcher.submit(smileEvt);
-              const motionEvt = motionAbsenceTrigger.evaluate(frame, sessionT);
-              if (motionEvt) agentDispatcher.submit(motionEvt);
+            if (frame.tracked) {
+              visionContextBuffer.add(frame);
+              const nonverbalScore = scoreNonverbalFrame(frame);
+              if (focusEnabled('nonverbal')) setFocusAxis('nonverbal', nonverbalScore);
+              if (agentDispatcher) {
+                const gazeEvt = gazeTrigger.evaluate(frame, sessionT);
+                if (gazeEvt) agentDispatcher.submit(gazeEvt);
+                const smileEvt = smileAbsenceTrigger.evaluate(frame, sessionT);
+                if (smileEvt) agentDispatcher.submit(smileEvt);
+                const motionEvt = motionAbsenceTrigger.evaluate(frame, sessionT);
+                if (motionEvt) agentDispatcher.submit(motionEvt);
+              }
             }
             lastSignalSendT = sessionT;
           }
@@ -1197,6 +1264,7 @@ void hydrateAgentPanel();
 void hydrateSessionList();
 
 bootstrap().catch((err) => {
+  (video.srcObject as MediaStream | null)?.getTracks().forEach(t=>t.stop());
   console.error(err);
   const name = err instanceof Error ? err.name : '';
   if (name === 'NotAllowedError' || name === 'SecurityError') {

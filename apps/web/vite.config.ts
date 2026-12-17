@@ -21,44 +21,12 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: {
-      '/ws/stt': {
-        target: 'ws://localhost:8000',
-        ws: true,
-        changeOrigin: true,
-      },
-      '/ws/signals': {
-        target: 'ws://localhost:8001',
-        ws: true,
-        changeOrigin: true,
-      },
-      '/ws/hud': {
-        target: 'ws://localhost:8001',
-        ws: true,
-        changeOrigin: true,
-      },
-      // aggregator REST — must be proxied or fetch() lands on the SPA's index.html
-      '/session': {
-        target: 'http://localhost:8001',
-        changeOrigin: true,
-      },
-      // audio-pipeline batch analysis at session end (webm → STT + prosody)
-      '/analyze': {
-        target: 'http://localhost:8000',
-        changeOrigin: true,
-      },
-      '/api/coach': {
-        target: 'http://localhost:8002',
-        changeOrigin: true,
-        // Strip the /api/coach prefix so calls to /api/coach/agent-feedback land
-        // on coach's /agent-feedback route, not /api/coach/agent-feedback.
-        rewrite: (path) => path.replace(/^\/api\/coach/, ''),
-      },
-      // audio-pipeline app-api routes: /api/auth/*, /api/sessions/*, /api/health/db
-      '/api': {
-        target: 'http://localhost:8000',
-        changeOrigin: true,
-      },
-    },
+    proxy: Object.fromEntries(['/api', '/session', '/ws', '/analyze', '/transcribe', '/convert/mp4']
+      .map(path => [path, {
+        target: (globalThis as any).process.env.AUDIO_URL ?? 'http://127.0.0.1:8000',
+        ws: path === '/ws',
+        changeOrigin: false,
+        timeout: 270000,
+      }])),
   },
 });

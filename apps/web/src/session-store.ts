@@ -1,3 +1,4 @@
+import { scoped } from './app-api';
 import type { ComprehensiveReport } from './review/types';
 
 const STORAGE_KEY = 'speakup-completed-sessions';
@@ -6,7 +7,12 @@ const DB_NAME = 'speakup-media';
 const DB_VERSION = 1;
 const STORE_NAME = 'pending-media';
 
+export type Stage = 'recording' | 'media' | 'stt' | 'signals' | 'rules' | 'ai' | 'save';
+export type Stages = Partial<Record<Stage, { status: 'running' | 'complete' | 'failed' | 'withheld'; error?: string }>>;
+
 export interface SessionMeta {
+  attempt?: string;
+  stages?: Stages;
   sessionId: string;
   projectId?: string;
   project: string;
@@ -34,6 +40,7 @@ export interface LiveCoachingEvent {
 }
 
 export interface CompletedSession extends SessionMeta {
+  events?: { kind:string; t_end:number; metrics?: Record<string,number> }[];
   report: ComprehensiveReport;
   mediaId?: string;
   filename?: string;
@@ -47,6 +54,10 @@ export interface CompletedSession extends SessionMeta {
 }
 
 export interface PendingAnalysis extends SessionMeta {
+  visionComplete?: boolean;
+  audio?: import('./ws/client').AudioAnalysisResult;
+  report?: ComprehensiveReport;
+  events?: { kind:string; t_end:number; metrics?: Record<string,number> }[];
   mediaId: string;
   filename: string;
   mimeType: string;
@@ -80,39 +91,50 @@ function parseJson<T>(raw: string | null, fallback: T): T {
 
 export function getCompletedSessions(): CompletedSession[] {
   if (!canUseDomStorage()) return [];
-  const sessions = parseJson<CompletedSession[]>(localStorage.getItem(STORAGE_KEY), []);
+  const sessions = parseJson<CompletedSession[]>(localStorage.getItem(scoped(STORAGE_KEY)), []);
   return sessions.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export function getCompletedSession(sessionId: string): CompletedSession | null {
-  return getCompletedSessions().find((session) => session.sessionId === sessionId) ?? null;
+  return (
+    getCompletedSessions().find((session) => session.attempt === sessionId || session.sessionId === sessionId) ??
+    null
+  );
 }
 
 export function saveCompletedSession(session: CompletedSession): void {
   if (!canUseDomStorage()) return;
-  const sessions = getCompletedSessions().filter((item) => item.sessionId !== session.sessionId);
+  const sessions = getCompletedSessions().filter(
+    (item) => (item.attempt ?? item.sessionId) !== (session.attempt ?? session.sessionId),
+  );
   sessions.unshift(session);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+  localStorage.setItem(scoped(STORAGE_KEY), JSON.stringify(sessions));
+}
+
+function pendingKey(
+  id = new URLSearchParams(location.search).get('attempt') || new URLSearchParams(location.search).get('session'),
+) {
+  return scoped(PENDING_KEY) + ':' + id;
 }
 
 export function getPendingAnalysis(): PendingAnalysis | null {
   if (!canUseDomStorage()) return null;
-  return parseJson<PendingAnalysis | null>(localStorage.getItem(PENDING_KEY), null);
+  return parseJson<PendingAnalysis | null>(localStorage.getItem(pendingKey()), null);
 }
 
 export function setPendingAnalysis(payload: PendingAnalysis): void {
   if (!canUseDomStorage()) return;
-  localStorage.setItem(PENDING_KEY, JSON.stringify(payload));
+  localStorage.setItem(pendingKey(payload.attempt ?? payload.sessionId), JSON.stringify(payload));
 }
 
 export function clearPendingAnalysis(): void {
   if (!canUseDomStorage()) return;
-  localStorage.removeItem(PENDING_KEY);
+  localStorage.removeItem(pendingKey());
 }
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    const request = indexedDB.open(scoped(DB_NAME), DB_VERSION);
     request.onerror = () => reject(request.error ?? new Error('indexedDB open failed'));
     request.onupgradeneeded = () => {
       const db = request.result;
@@ -140,9 +162,13 @@ async function withStore<T>(
       db.close();
       reject(reason);
     };
-    action(store, (value) => {
-      result = value;
-    }, fail);
+    action(
+      store,
+      (value) => {
+        result = value;
+      },
+      fail,
+    );
     tx.oncomplete = () => {
       if (settled) return;
       settled = true;

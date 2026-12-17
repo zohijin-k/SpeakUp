@@ -1,0 +1,13 @@
+[STT] loading base device=cpu compute_type=int8
+[2026-12-18 03:27:16.236] [ctranslate2] [thread 8833254] [warning] Tip: experimental MPS backend is available and often 2x+ faster than CPU on Apple Silicon (varies by workload and hardware). Try device="mps".
+[STT] loaded in 0.8s
+PASS one upload -> injected STT failure -> injected prosody failure -> real Whisper result reused 3
+inference failure ConnectError
+PASS closed Ollama port model unavailable score 49.3
+inference failure ValueError
+PASS invalid model contract, bounded repair 2 invalid model output
+inference failure ValueError
+PASS invalid model contract, bounded repair 4 invalid model output
+PASS mock recovery and duplicate end, quantitative data unchanged 5
+resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

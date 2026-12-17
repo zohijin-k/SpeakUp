@@ -25,6 +25,9 @@ export interface MultimodalContext {
   // single sentence the LLM should react to.
   current_utterance: string;
   wpm: number | null;
+  speech_windows: Array<{ text: string; seconds: number; t: number }>;
+  previous_question?: string;
+  previous_answer?: string;
   filler_count_total: number;
   recent_fillers: string[];
   // Nonverbal — smoothed averages over the recent vision buffer
@@ -44,6 +47,8 @@ export interface MultimodalContext {
 }
 
 export interface AgentDispatcherCtx {
+  sessionId: string;
+  onError: (message: string) => void;
   scenario: string;
   situation: string;
   focusGoals: string[];
@@ -67,12 +72,13 @@ const SELF_HISTORY_LEN = 5;
 export class AgentDispatcher {
   // Per-trigger-kind in-flight tracking: while the model is still answering
   // a silence event, don't fire a second silence request.
-  private inflight = new Set<TriggerKind>();
+  private inflight = new Map<string, AbortController>();
   private lastEmitT = -Infinity;
   // What we (the agent) have actually said to the user in this session,
   // oldest → newest. Exposed in the multimodal context so the prompt can
   // tell the model not to repeat itself.
   private selfHistory: string[] = [];
+  private previous?: { previous_question: string; previous_answer: string };
   private ctx: AgentDispatcherCtx;
 
   constructor(ctx: AgentDispatcherCtx) {
@@ -86,17 +92,23 @@ export class AgentDispatcher {
   // Returns true if the event was accepted for dispatch. Callers can use the
   // return value to log, but the actual LLM call runs in the background.
   submit(event: TriggerEvent): boolean {
-    if (this.inflight.has(event.kind)) return false;
-    if (event.t - this.lastEmitT < GLOBAL_COOLDOWN_S) return false;
-    this.inflight.add(event.kind);
-    void this.callBackend(event);
+    const manual = event.payload.manual === true;
+    const key = manual ? 'question:' + event.payload.segment : event.kind;
+    if (this.inflight.has(key)) return false;
+    if (!manual && (this.inflight.size || event.t - this.lastEmitT < GLOBAL_COOLDOWN_S)) return false;
+    const controller = new AbortController();
+    this.inflight.set(key, controller);
+    void this.callBackend(event, key, controller, manual);
     return true;
   }
 
-  private async callBackend(event: TriggerEvent): Promise<void> {
+  private async callBackend(event: TriggerEvent, key: string, controller: AbortController, manual: boolean) {
+    const timer = setTimeout(() => controller.abort(), manual ? 105000 : 25000);
     try {
       const context = this.ctx.getContext(event);
+      if (manual) Object.assign(context, this.previous);
       const body = {
+        session_id: this.ctx.sessionId,
         kind: event.kind,
         scenario: this.ctx.scenario,
         situation: this.ctx.situation,
@@ -107,29 +119,36 @@ export class AgentDispatcher {
       };
       const resp = await fetch('/api/coach/agent-feedback', {
         method: 'POST',
+        signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
       if (!resp.ok) {
         console.warn(`[agent] dispatcher: ${event.kind} -> HTTP ${resp.status}`);
-        return;
+        throw new Error(String(resp.status));
       }
       const json = (await resp.json()) as AgentFeedbackResponse;
       const msg = json.message?.trim();
-      if (!msg) return; // model chose to stay silent — that's fine
+      if (manual && !msg) throw new Error('empty answer');
+      if (!msg || controller.signal.aborted) return; // model chose to stay silent — that's fine
       // Only update the global cooldown when we actually emit something.
+      if (manual) this.previous = { previous_question: String(event.payload.segment), previous_answer: msg };
       this.lastEmitT = event.t;
       this.selfHistory.push(msg);
       if (this.selfHistory.length > 20) this.selfHistory.shift();
       this.ctx.onFeedback(msg, event.t, event.kind, json.tone ?? null);
     } catch (err) {
-      console.warn('[agent] dispatcher: feedback call failed', err);
+      if (manual && this.inflight.has(key))
+        this.ctx.onError('질문에 답하지 못했습니다. 잠시 후 다시 질문해 주세요.');
     } finally {
-      this.inflight.delete(event.kind);
+      clearTimeout(timer);
+      this.inflight.delete(key);
     }
   }
 
   reset() {
+    this.previous = undefined;
+    this.inflight.forEach((c) => c.abort());
     this.inflight.clear();
     this.lastEmitT = -Infinity;
     this.selfHistory = [];
@@ -173,7 +192,12 @@ export class VisionContextBuffer {
       };
     }
     const n = this.samples.length;
-    let gaze = 0, yaw = 0, smile = 0, exprChg = 0, handV = 0, sway = 0;
+    let gaze = 0,
+      yaw = 0,
+      smile = 0,
+      exprChg = 0,
+      handV = 0,
+      sway = 0;
     for (const f of this.samples) {
       gaze += f.gaze_fixation_ratio;
       yaw += f.head_yaw_deg;
@@ -210,12 +234,16 @@ const TRANSCRIPT_WINDOW_S = 30.0;
 const PREVIOUS_UTTERANCE_COUNT = 5;
 
 export class TranscriptBuffer {
-  private entries: Array<{ t: number; text: string }> = [];
+  private entries: Array<{ t: number; text: string; seconds: number }> = [];
 
-  add(text: string, t: number) {
+  measured(t: number) {
+    return this.entries.filter(e => t >= e.t && t - e.t <= TRANSCRIPT_WINDOW_S && e.seconds > 0);
+  }
+
+  add(text: string, t: number, seconds: number) {
     const clean = text.trim();
     if (!clean) return;
-    this.entries.push({ t, text: clean });
+    this.entries.push({ t, text: clean, seconds });
     const cutoff = t - TRANSCRIPT_WINDOW_S;
     while (this.entries.length > 0 && this.entries[0].t < cutoff) this.entries.shift();
   }
@@ -224,7 +252,10 @@ export class TranscriptBuffer {
   // non-content triggers (silence/gaze/etc.) where the LLM only needs a flat
   // "what has the user been saying" peek.
   recent(): string {
-    return this.entries.map((e) => e.text).join(' ').trim();
+    return this.entries
+      .map((e) => e.text)
+      .join(' ')
+      .trim();
   }
 
   // Returns the last `n` utterances *excluding* the most recent one. The most

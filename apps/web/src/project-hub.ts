@@ -1,3 +1,4 @@
+import { scoped } from './app-api';
 import { createProject, getCurrentProject, getProjects, setCurrentProjectId, deleteProject } from './project-store';
 
 const themeToggle = document.querySelector('[data-theme-toggle]') as HTMLButtonElement | null;
@@ -97,7 +98,7 @@ function renderProjectList() {
     button.title = project.name;
     button.addEventListener('click', () => {
       setCurrentProjectId(project.id);
-      localStorage.setItem('speakup-project-name', project.name);
+      localStorage.setItem(scoped('speakup-project-name'), project.name);
       renderMainState();
       renderProjectList();
     });
@@ -128,8 +129,8 @@ function renderMainState() {
     contextEl.textContent = current ? `${current.name} 프로젝트에서 이어갈 연습을 적어보세요.` : '';
   }
   if (current) {
-    localStorage.setItem('speakup-current-project-id', current.id);
-    localStorage.setItem('speakup-project-name', current.name);
+    localStorage.setItem(scoped('speakup-current-project-id'), current.id);
+    localStorage.setItem(scoped('speakup-project-name'), current.name);
   }
   if (nextButton) {
     nextButton.disabled = !current;
@@ -218,14 +219,14 @@ createForm?.addEventListener('submit', (event) => {
   }
   const project = createProject(value);
   setCurrentProjectId(project.id);
-  localStorage.setItem('speakup-project-name', project.name);
+  localStorage.setItem(scoped('speakup-project-name'), project.name);
   renderProjectList();
   renderMainState();
   closeModal();
 });
 
 situationInput?.addEventListener('input', () => {
-  localStorage.setItem('speakup-practice-situation', situationInput.value.trim());
+  localStorage.setItem(scoped('speakup-practice-situation'), situationInput.value.trim());
 });
 
 nextButton?.addEventListener('click', () => {
@@ -235,7 +236,7 @@ nextButton?.addEventListener('click', () => {
     return;
   }
   const value = situationInput?.value.trim() || situationInput?.placeholder || '자유 연습';
-  localStorage.setItem('speakup-practice-situation', value);
+  localStorage.setItem(scoped('speakup-practice-situation'), value);
   const next = new URL('focus-selection.html', location.href);
   next.searchParams.set('projectId', current.id);
   location.href = next.toString();
@@ -243,7 +244,7 @@ nextButton?.addEventListener('click', () => {
 
 syncThemeToggle();
 if (situationInput) {
-  const savedSituation = localStorage.getItem('speakup-practice-situation') || '';
+  const savedSituation = localStorage.getItem(scoped('speakup-practice-situation')) || '';
   if (savedSituation) situationInput.value = savedSituation;
 }
 render();

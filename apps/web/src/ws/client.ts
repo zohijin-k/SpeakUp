@@ -33,7 +33,7 @@ export interface LiveHudResponse {
 }
 
 export interface AggregatorClient {
-  start(sessionId: string, scenario?: string, focusGoals?: string[]): Promise<void>;
+  start(sessionId: string, scenario?: string, focusGoals?: string[], attempt?: string): Promise<void>;
   sendVision(frame: VisionFrame): void;
   sendProsody(frame: ProsodyFrame): void;
   end(audioResult?: AudioAnalysisResult | null): Promise<unknown>;
@@ -41,7 +41,7 @@ export interface AggregatorClient {
 }
 
 export interface HudClient {
-  connect(onMessage: (payload: LiveHudResponse) => void): Promise<void>;
+  connect(sid: string, attempt: string, onMessage: (payload: LiveHudResponse) => void): Promise<void>;
   close(): void;
 }
 
@@ -51,6 +51,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function errorTextFromPayload(payload: unknown, status: number): string {
   if (isRecord(payload)) {
+    if (typeof payload.detail === 'string') return payload.detail;
     if (typeof payload.error === 'string') return payload.error;
     if (typeof payload.body_preview === 'string') return payload.body_preview;
     const coachResponse = payload.coach_response;
@@ -65,9 +66,12 @@ function errorTextFromPayload(payload: unknown, status: number): string {
 export async function finalizeSession(
   sessionId: string,
   audioResult?: AudioAnalysisResult | null,
-  httpBase = defaultAggregatorHttpBase(),
+  httpBase = '',
+  attempt = 'default',
+  retry = false,
+  prepare = false,
 ): Promise<unknown> {
-  const body: Record<string, unknown> = { session_id: sessionId };
+  const body: Record<string, unknown> = { session_id: sessionId, attempt, retry, prepare };
   if (audioResult) {
     if (audioResult.stt_segments) body.stt_segments = audioResult.stt_segments;
     if (audioResult.prosody_frames) body.prosody_frames = audioResult.prosody_frames;
@@ -99,147 +103,63 @@ export async function finalizeSession(
   }
 }
 
-export function createAggregatorClient(opts: {
-  httpBase?: string;
-  wsBase?: string;
-} = {}): AggregatorClient {
-  const httpBase = opts.httpBase ?? defaultAggregatorHttpBase();
-  const wsBase = opts.wsBase ?? defaultAggregatorWsUrl();
-  let ws: WebSocket | null = null;
-  let sessionId: string | null = null;
+function channel(path: string) {
+  let socket: WebSocket | undefined;
+  let timer: number | undefined;
+  function close() {
+    clearTimeout(timer);
+    if (socket) {
+      socket.onclose = null;
+      socket.close();
+    }
+  }
+  function open(sid: string, attempt: string, onMessage?: (value: LiveHudResponse) => void) {
+    close();
+    const url = new URL(path, location.href);
+    url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    url.search = new URLSearchParams({ session_id: sid, attempt }).toString();
+    const ws = (socket = new WebSocket(url));
+    ws.onmessage = (e) => onMessage?.(JSON.parse(e.data));
+    ws.onclose = () => {
+      timer = window.setTimeout(() => open(sid, attempt, onMessage), 1000);
+    };
+  }
+  function send(kind: string, data: unknown) {
+    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ kind, data }));
+  }
+  return { open, close, send };
+}
 
+export function createAggregatorClient(): AggregatorClient {
+  const signals = channel('/ws/signals');
+  let sessionId = '';
+  let key = '';
   return {
-    async start(sid, scenario = 'presentation', focusGoals: string[] = []) {
+    async start(sid, scenario = 'presentation', focus_goals = [], attempt = 'default') {
       sessionId = sid;
-      try {
-        const r = await fetch(`${httpBase}/session/start`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ session_id: sid, scenario, focus_goals: focusGoals }),
-        });
-        if (!r.ok) console.warn('[ws] session/start failed', r.status);
-      } catch (e) {
-        console.warn('[ws] session/start error — aggregator unreachable?', e);
-        return;
-      }
-
-      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const url = wsBase || `${proto}//${location.host}/ws/signals`;
-      ws = new WebSocket(url);
-      await new Promise<void>((resolve) => {
-        if (!ws) return resolve();
-        ws.onopen = () => {
-          console.log('[ws] aggregator connected');
-          resolve();
-        };
-        ws.onerror = (e) => {
-          console.warn('[ws] connect error', e);
-          resolve();
-        };
+      key = attempt;
+      const response = await fetch('/session/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sid, scenario, focus_goals, attempt }),
+        signal: AbortSignal.timeout(10000),
       });
+      if (!response.ok) throw new Error('세션을 시작할 수 없습니다.');
+      signals.open(sid, attempt);
     },
-
-    sendVision(frame) {
-      if (!ws || ws.readyState !== WebSocket.OPEN) return;
-      try {
-        ws.send(JSON.stringify({ kind: 'vision', data: frame }));
-      } catch {
-        // Drop frame quietly.
-      }
-    },
-
-    sendProsody(frame) {
-      if (!ws || ws.readyState !== WebSocket.OPEN) return;
-      try {
-        ws.send(JSON.stringify({ kind: 'prosody', data: frame }));
-      } catch {
-        // Drop frame quietly.
-      }
-    },
-
-    async end(audioResult?: AudioAnalysisResult | null) {
-      if (!sessionId) return null;
-      return finalizeSession(sessionId, audioResult, httpBase);
-    },
-
-    close() {
-      if (ws) {
-        ws.close();
-        ws = null;
-      }
-    },
+    sendVision: (frame) => signals.send('vision', frame),
+    sendProsody: (frame) => signals.send('prosody', frame),
+    end: (audio) => finalizeSession(sessionId, audio, '', key),
+    close: signals.close,
   };
 }
 
-export function createHudClient(opts: { wsBase?: string } = {}): HudClient {
-  const wsBase = opts.wsBase ?? defaultHudWsUrl();
-  let ws: WebSocket | null = null;
-  let keepalive: number | null = null;
-
+export function createHudClient(): HudClient {
+  const hud = channel('/ws/hud');
   return {
-    async connect(onMessage) {
-      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const url = wsBase || `${proto}//${location.host}/ws/hud`;
-      ws = new WebSocket(url);
-      await new Promise<void>((resolve) => {
-        if (!ws) return resolve();
-        ws.onopen = () => {
-          keepalive = window.setInterval(() => {
-            if (ws?.readyState === WebSocket.OPEN) ws.send('ping');
-          }, 15000);
-          resolve();
-        };
-        ws.onerror = () => resolve();
-        ws.onmessage = (event) => {
-          try {
-            onMessage(JSON.parse(event.data) as LiveHudResponse);
-          } catch (error) {
-            console.warn('[hud] parse error', error);
-          }
-        };
-      });
+    async connect(sid, attempt, onMessage) {
+      hud.open(sid, attempt, onMessage);
     },
-
-    close() {
-      if (keepalive) {
-        window.clearInterval(keepalive);
-        keepalive = null;
-      }
-      if (ws) {
-        ws.close();
-        ws = null;
-      }
-    },
+    close: hud.close,
   };
-}
-
-function defaultAggregatorHttpBase(): string {
-  return location.port === '8000' ? originWithPort('8001') : '';
-}
-
-function defaultAggregatorWsUrl(): string {
-  return location.port === '8000' ? wsUrlWithPort('8001', '/ws/signals') : '';
-}
-
-function defaultHudWsUrl(): string {
-  return location.port === '8000' ? wsUrlWithPort('8001', '/ws/hud') : '';
-}
-
-function wsUrlWithPort(port: string, pathname: string): string {
-  const url = new URL(location.href);
-  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-  url.port = port;
-  url.pathname = pathname;
-  url.search = '';
-  url.hash = '';
-  return url.toString();
-}
-
-function originWithPort(port: string): string {
-  const url = new URL(location.href);
-  url.port = port;
-  url.pathname = '';
-  url.search = '';
-  url.hash = '';
-  return url.origin;
 }

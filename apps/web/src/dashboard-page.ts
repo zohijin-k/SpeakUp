@@ -129,9 +129,9 @@ function renderHabits() {
     {
       key: 'silence',
       // 긴 침묵 횟수 → 적을수록 좋음
-      values: metrics.map((m) => Math.max(8, 100 - m.silenceCount * 18)),
-      titles: metrics.map((m) => `긴 침묵 ${m.silenceCount}회`),
-      note: `최근 세션 긴 침묵 ${latest.silenceCount}회`,
+      values: metrics.map((m) => m.silenceCount === null ? 0 : Math.max(8, 100 - m.silenceCount * 18)),
+      titles: metrics.map((m) => m.silenceCount === null ? '측정 없음' : `긴 침묵 ${m.silenceCount}회`),
+      note: latest.silenceCount === null ? '측정 없음' : `최근 세션 긴 침묵 ${latest.silenceCount}회`,
     },
   ];
 
@@ -173,7 +173,7 @@ function renderScenarioBreakdown() {
       const score = average(values) ?? 0;
       return `
         <div class="axis-row">
-          <span class="axis-label">${label}</span>
+          <span class="axis-label">${label.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span>
           <span class="axis-bar"><span class="axis-fill" style="width: ${Math.round(score)}%"></span></span>
           <span class="axis-score">${Math.round(score)}</span>
         </div>
@@ -190,9 +190,9 @@ function renderRecentSessions() {
   container.innerHTML = sessions
     .map(
       (session) => `
-        <a href="report.html?session=${encodeURIComponent(session.sessionId)}">
+        <a href="report.html?session=${encodeURIComponent(session.attempt ?? session.sessionId)}">
           <i class="ti ti-clock-hour-4"></i>
-          <span>${session.project}</span>
+          <span>${session.project.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span>
           <em>${Math.round(session.report.accuracy_overall)}</em>
         </a>
       `,

@@ -79,7 +79,7 @@ def load_rubric(scenario: str) -> Rubric:
     """Load a scenario's rubric. Falls back to 'presentation' if the requested
     scenario YAML is missing — keeps the system from breaking on a typo."""
     path = RUBRICS_DIR / f"{scenario}.yaml"
-    if not path.exists():
+    if scenario not in list_available_scenarios():
         path = RUBRICS_DIR / "presentation.yaml"
     return _load_yaml(path)
 

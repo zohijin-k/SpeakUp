@@ -19,13 +19,13 @@ from packages.schema import (
     SessionBundle,
 )
 from packages.schema.event import SessionAggregates, WordSpan
+from packages.schema.grounding import LONG_PAUSE_S
 from .session import Session
 
 WPM_SPIKE_MULTIPLIER = 1.4
 WPM_EVENT_MIN_SEGMENT_S = 2.0
 WPM_EVENT_MIN_DELTA = 45.0
 WPM_SLOW_CUTOFF = 95.0
-LONG_PAUSE_S = 3.0
 FILLER_BURST_PER_MIN = 10
 FILLER_BURST_MIN_COUNT = 2
 FILLER_BURST_MIN_WINDOW_MIN = 0.25
@@ -616,7 +616,6 @@ def _head_nodding_events(session: Session) -> List[SemanticEvent]:
 
     span_start, span_count, last_t, last_dir = None, 0, None, 0
     last_pitch = vfs[0].head_pitch_deg
-    prev_t = vfs[0].t
     direction_changes_window: List[float] = []
     AMPL_OK = NOD_PITCH_AMPLITUDE_DEG
 
@@ -652,7 +651,6 @@ def _head_nodding_events(session: Session) -> List[SemanticEvent]:
                 )
             span_start, last_t = None, None
 
-        prev_t = f.t
 
     if span_start is not None and last_t is not None and (last_t - span_start) >= NOD_MIN_S:
         out.append(
@@ -788,7 +786,7 @@ def _slurred_articulation_events(session: Session) -> List[SemanticEvent]:
                 out.append(SemanticEvent(
                     kind=EventKind.SLURRED_ARTICULATION,
                     t_start=span_start, t_end=last_t,
-                    text=f"발음 명료도 낮음 {last_t - span_start:.0f}초 (단어 신뢰도 {worst_prob:.2f})",
+                    text=f"전사 신뢰도 낮음 {last_t - span_start:.0f}초 (단어 신뢰도 {worst_prob:.2f})",
                     metrics={"word_prob": worst_prob, "duration_s": last_t - span_start},
                 ))
             streak = 0
@@ -799,7 +797,7 @@ def _slurred_articulation_events(session: Session) -> List[SemanticEvent]:
         out.append(SemanticEvent(
             kind=EventKind.SLURRED_ARTICULATION,
             t_start=span_start, t_end=last_t,
-            text=f"발음 명료도 낮음 {last_t - span_start:.0f}초 (단어 신뢰도 {worst_prob:.2f})",
+            text=f"전사 신뢰도 낮음 {last_t - span_start:.0f}초 (단어 신뢰도 {worst_prob:.2f})",
             metrics={"word_prob": worst_prob, "duration_s": last_t - span_start},
         ))
     return out
@@ -845,12 +843,28 @@ def build_bundle(session: Session) -> SessionBundle:
 
     events = derive_events(session)
     axes = compute_axis_accuracies(session)
+    delivery = any(a.axis == "delivery" and a.available for a in axes)
+    if not delivery:
+        events = [event for event in events if event.kind not in {
+            EventKind.LONG_PAUSE,EventKind.WPM_SPIKE,EventKind.WPM_SLOW,EventKind.FILLER_BURST,
+            EventKind.MONOTONE,EventKind.SENTENCE_TRAILING,EventKind.SLURRED_ARTICULATION,
+        }]
+    aggregate = next(e for e in events if e.kind == EventKind.AGGREGATE)
+    if not delivery:
+        for key in ("avg_wpm","filler_per_min"):
+            aggregate.metrics.pop(key,None)
+    if not session.vision_frames:
+        for key in ("gaze_central_frac","posture_sway_mean","expression_diversity_mean"):
+            aggregate.metrics.pop(key,None)
+    aggregate.text = "세션별 측정 지표"
     moments = annotate_moments(session, events=events)
     buckets = compute_quality_buckets(moments)
     timeline = compute_score_timeline(session, moments)
 
     return SessionBundle(
         session_id=session.session_id,
+        tracked_seconds=sum(min(0.5,max(0,cur.t-prev.t))
+                            for prev,cur in zip(session.vision_frames,session.vision_frames[1:])),
         scenario=session.scenario,
         focus_goals=list(session.focus_goals),
         duration_s=session.duration_s,

@@ -11,7 +11,6 @@ that depend on the wav2vec2 family.
 
 from __future__ import annotations
 
-import math
 from typing import Dict, List
 
 import librosa  # type: ignore

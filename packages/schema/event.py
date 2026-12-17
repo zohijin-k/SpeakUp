@@ -69,6 +69,7 @@ class SessionAggregates(BaseModel):
 
 
 class SessionBundle(BaseModel):
+    tracked_seconds: float = Field(default=0, ge=0, allow_inf_nan=False)
     session_id: str
     # Scenario rubric id (presentation | interview | vocal | dating | ...) — coach
     # selects the matching YAML rubric from services/coach/rubrics/ and composes the
@@ -84,16 +85,11 @@ class SessionBundle(BaseModel):
     events: List[SemanticEvent]
     aggregates: SessionAggregates
     # === Pre-computed dashboard data (rule-engine, no LLM) ===
-    # LLM receives these as input and is expected to ground its commentary in them
-    # rather than reinvent. annotated_moments will have empty coach_comment;
-    # LLM fills it in.
+    # Immutable rule measurements for ranking and report verification.
     accuracy_overall: float = Field(default=0.0, ge=0, le=100)
     accuracy_per_axis: List[AxisAccuracy] = Field(default_factory=list)
     quality_buckets: QualityBuckets = Field(default_factory=QualityBuckets)
     annotated_moments: List[AnnotatedMoment] = Field(default_factory=list)
     score_timeline: List[TimelineSample] = Field(default_factory=list)
-    # STT segments (with word timestamps) — carried through to the review UI so
-    # subtitles can render synced to video, and verbal moments can highlight the
-    # specific words at fault (filler bursts, etc.). Not consumed by the LLM
-    # directly — the LLM gets `full_transcript` + `events`.
+    # Used for synchronized review. Never sent to the ranking model.
     stt_segments: List[SttSegment] = Field(default_factory=list)

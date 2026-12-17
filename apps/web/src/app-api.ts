@@ -46,21 +46,65 @@ async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
   return payload as T;
 }
 
-export function getActiveUser(): SpeakupUser | null {
+// Never choose a workspace from client-controlled profile data.
+let current = await apiJson<{ user: SpeakupUser }>('/api/auth/me')
+  .then((r) => r.user)
+  .catch(() => null);
+
+function leaveWorkspace() {
+  current = null;
+  document.documentElement.hidden = true;
+  location.replace('/create-project.html');
+}
+
+if (!current && !location.pathname.endsWith('create-project.html')) {
+  leaveWorkspace();
+  throw new Error('로그인이 필요합니다.');
+}
+
+window.addEventListener('storage', (e) => {
+  if (e.key === ACTIVE_USER_KEY && e.newValue !== current?.id) leaveWorkspace();
+});
+async function verifyWorkspace() {
+  if (!current) return;
   try {
-    const raw = localStorage.getItem(ACTIVE_USER_KEY);
-    return raw ? JSON.parse(raw) as SpeakupUser : null;
+    const response = await fetch('/api/auth/me', { cache: 'no-store' });
+    if (response.status === 401 || (response.ok && (await response.json()).user.id !== current?.id))
+      leaveWorkspace();
   } catch {
-    return null;
+    /* Transient network loss must not terminate a recording. */
   }
 }
+window.addEventListener('focus', verifyWorkspace);
+window.setInterval(verifyWorkspace, 60000);
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) {
+    document.documentElement.hidden = true;
+    location.reload();
+  }
+});
+window.addEventListener('pagehide', () => {
+  document.documentElement.hidden = true;
+});
 
-export function setActiveUser(user: SpeakupUser): void {
-  localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(user));
+export function getActiveUser() {
+  return current;
 }
 
-export function clearActiveUser(): void {
+function setActiveUser(user: SpeakupUser) {
+  current = user;
+  localStorage.setItem(ACTIVE_USER_KEY, user.id);
+}
+
+export async function clearActiveUser() {
+  await apiJson('/api/auth/logout', { method: 'POST' });
   localStorage.removeItem(ACTIVE_USER_KEY);
+  leaveWorkspace();
+}
+
+export function scoped(key: string) {
+  if (!current) throw new Error('로그인이 필요합니다.');
+  return key + ':' + current.id;
 }
 
 export async function signupUser(email: string, password: string, displayName: string): Promise<SpeakupUser> {
@@ -82,7 +126,9 @@ export async function loginUser(email: string, password: string): Promise<Speaku
 }
 
 export async function listRemoteSessions(userId: string): Promise<SpeakupSession[]> {
-  const result = await apiJson<{ sessions: SpeakupSession[] }>(`/api/sessions?user_id=${encodeURIComponent(userId)}`);
+  const result = await apiJson<{ sessions: SpeakupSession[] }>(
+    `/api/sessions?user_id=${encodeURIComponent(userId)}`,
+  );
   return result.sessions;
 }
 
@@ -105,7 +151,9 @@ export async function saveRemoteSession(payload: {
 }
 
 export async function listAgentMessages(sessionId: string): Promise<AgentMessage[]> {
-  const result = await apiJson<{ messages: AgentMessage[] }>(`/api/sessions/${encodeURIComponent(sessionId)}/messages`);
+  const result = await apiJson<{ messages: AgentMessage[] }>(
+    `/api/sessions/${encodeURIComponent(sessionId)}/messages`,
+  );
   return result.messages;
 }
 
@@ -116,14 +164,17 @@ export async function saveAgentMessage(payload: {
   t?: number | null;
   metadata?: Record<string, unknown>;
 }): Promise<AgentMessage> {
-  const result = await apiJson<{ message: AgentMessage }>(`/api/sessions/${encodeURIComponent(payload.session_id)}/messages`, {
-    method: 'POST',
-    body: JSON.stringify({
-      role: payload.role,
-      content: payload.content,
-      t: payload.t ?? null,
-      metadata: payload.metadata ?? {},
-    }),
-  });
+  const result = await apiJson<{ message: AgentMessage }>(
+    `/api/sessions/${encodeURIComponent(payload.session_id)}/messages`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        role: payload.role,
+        content: payload.content,
+        t: payload.t ?? null,
+        metadata: payload.metadata ?? {},
+      }),
+    },
+  );
   return result.message;
 }

@@ -1128,6 +1128,14 @@ button.btn-primary {
   background: var(--card-strong);
 }
 
+/* Grid display must not revive unavailable findings on screen or in print. */
+.coaching-summary-item[hidden],
+.coaching-summary-card:not(:has(.coaching-summary-item:not([hidden]))),
+.next-goals ol[hidden],
+.next-goals:has(ol[hidden]) h2 {
+  display: none !important;
+}
+
 .coaching-summary-item span,
 .focus-analysis-item span,
 .agent-history-item span,

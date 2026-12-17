@@ -57,7 +57,7 @@ export function findPreviousSession(
   current: CompletedSession,
 ): CompletedSession | null {
   const siblings = sessions
-    .filter((session) => session.sessionId !== current.sessionId && session.project === current.project)
+    .filter((session) => session.createdAt < current.createdAt && session.project === current.project)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return siblings[0] ?? null;
 }

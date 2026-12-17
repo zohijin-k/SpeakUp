@@ -1,0 +1,11 @@
+PASS legacy login SHA256 -> scrypt; report retained; anonymous, bad password denied
+PASS foreign reads, writes, messages, agent, analyze, start/end denied
+PASS HUD 250 ['wpm_very_high', 'filler_burst', 'gaze_lapse', 'posture_sway']
+PASS HUD 210 ['wpm_high', 'filler_burst', 'gaze_lapse', 'posture_sway']
+PASS form language 15175 en 23
+PASS form language 15175 ko 23
+PASS form language 18001 en 23
+PASS form language 18001 ko 23
+PASS duplicate end, concurrent direct question 23.32 {'evidence': {'intent': 'general', 'follow_up': False}, 'message': "안녕하세요. 발표를 시작할 때는 먼저 청중과의 연결을 강화하는 것이 중요합니다. 예를 들어, '오늘은 여러분이 궁금해하는 [주제]에 대한 이야기를 시작해 보겠습니다.'라고 말해 보세요. 이 말은 청중의 관심을 끌고, 발표의 목적을 명확히 전달할 수 있습니다. 발표를 시작하기 전에, 어떤 청중이 보고 있는지, 그들이 어떤 기대를 가지고 있는지 고려해 보세요. 이는 발표의 효과를 높이는 데 도움이 됩니다.", 'tone': 'critique'}
+PASS other active session remains accessible after A ends, logout closes B socket
+PASS closed attempt restart 409, revoked token 401

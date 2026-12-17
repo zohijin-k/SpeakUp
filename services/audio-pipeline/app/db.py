@@ -54,17 +54,60 @@ def new_id(prefix: str) -> str:
 
 def hash_password(password: str) -> str:
     salt = secrets.token_hex(16)
-    digest = hashlib.sha256(f"{salt}:{password}".encode("utf-8")).hexdigest()
-    return f"{salt}${digest}"
+    digest = hashlib.scrypt(
+        password.encode(), salt=bytes.fromhex(salt), n=2**17, r=8, p=1, maxmem=256 * 1024 * 1024
+    )
+    return f"scrypt-v1${salt}${digest.hex()}"
 
 
 def verify_password(password: str, stored: str) -> bool:
     try:
-        salt, expected = stored.split("$", 1)
+        if stored.startswith("scrypt-v1$"):
+            _, salt, expected = stored.split("$")
+            digest = hashlib.scrypt(
+                password.encode(), salt=bytes.fromhex(salt), n=2**17, r=8, p=1, maxmem=256 * 1024 * 1024
+            ).hex()
+        else:
+            salt, expected = stored.split("$")
+            digest = hashlib.sha256(f"{salt}:{password}".encode()).hexdigest()
+        return secrets.compare_digest(digest, expected)
     except ValueError:
         return False
-    digest = hashlib.sha256(f"{salt}:{password}".encode("utf-8")).hexdigest()
-    return secrets.compare_digest(digest, expected)
+
+
+def token_hash(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def rotate_token(old, user_id=None):
+    with get_conn() as conn:
+        conn.execute("DELETE FROM logins WHERE token_hash=%s OR expires_at <= now()", (token_hash(old),))
+        if user_id:
+            token = secrets.token_urlsafe(32)
+            conn.execute(
+                "INSERT INTO logins(token_hash,user_id) VALUES (%s,%s)", (token_hash(token), user_id)
+            )
+            return token
+
+
+def identity(token):
+    if not token:
+        return None
+    with get_conn() as conn:
+        row = conn.execute(
+            """SELECT u.* FROM users u JOIN logins l ON l.user_id=u.id
+                              WHERE token_hash=%s AND expires_at>now()""",
+            (token_hash(token),),
+        ).fetchone()
+    return user_public(row) if row else None
+
+
+def owned(user_id, sid):
+    with get_conn() as conn:
+        return (
+            conn.execute("SELECT 1 FROM sessions WHERE id=%s AND user_id=%s", (sid, user_id)).fetchone()
+            is not None
+        )
 
 
 def init_db() -> None:
@@ -112,8 +155,13 @@ def init_db() -> None:
             )
             """
         )
+        conn.execute("""CREATE TABLE IF NOT EXISTS logins(
+            token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            expires_at TIMESTAMPTZ NOT NULL DEFAULT now() + interval '12 hours')""")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id, updated_at DESC)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_agent_messages_session_id ON agent_messages(session_id, created_at)")
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_agent_messages_session_id ON agent_messages(session_id, created_at)"
+        )
 
 
 def user_public(row: dict[str, Any]) -> dict[str, Any]:
@@ -121,7 +169,9 @@ def user_public(row: dict[str, Any]) -> dict[str, Any]:
         "id": row["id"],
         "email": row["email"],
         "display_name": row["display_name"],
-        "created_at": row["created_at"].isoformat() if hasattr(row["created_at"], "isoformat") else row["created_at"],
+        "created_at": row["created_at"].isoformat()
+        if hasattr(row["created_at"], "isoformat")
+        else row["created_at"],
     }
 
 
@@ -136,8 +186,12 @@ def session_public(row: dict[str, Any]) -> dict[str, Any]:
         "source": row["source"],
         "status": row["status"],
         "last_report": row["last_report"],
-        "created_at": row["created_at"].isoformat() if hasattr(row["created_at"], "isoformat") else row["created_at"],
-        "updated_at": row["updated_at"].isoformat() if hasattr(row["updated_at"], "isoformat") else row["updated_at"],
+        "created_at": row["created_at"].isoformat()
+        if hasattr(row["created_at"], "isoformat")
+        else row["created_at"],
+        "updated_at": row["updated_at"].isoformat()
+        if hasattr(row["updated_at"], "isoformat")
+        else row["updated_at"],
     }
 
 
@@ -149,7 +203,9 @@ def message_public(row: dict[str, Any]) -> dict[str, Any]:
         "content": row["content"],
         "t": row["t"],
         "metadata": row["metadata"] or {},
-        "created_at": row["created_at"].isoformat() if hasattr(row["created_at"], "isoformat") else row["created_at"],
+        "created_at": row["created_at"].isoformat()
+        if hasattr(row["created_at"], "isoformat")
+        else row["created_at"],
     }
 
 
@@ -174,6 +230,12 @@ def authenticate_user(email: str, password: str) -> dict[str, Any] | None:
         ).fetchone()
     if not row or not verify_password(password, row["password_hash"]):
         return None
+    if not row["password_hash"].startswith("scrypt-v1$"):
+        with get_conn() as conn:
+            conn.execute(
+                "UPDATE users SET password_hash=%s WHERE id=%s AND password_hash=%s",
+                (hash_password(password), row["id"], row["password_hash"]),
+            )
     return user_public(row)
 
 
@@ -193,6 +255,7 @@ def upsert_session(payload: dict[str, Any]) -> dict[str, Any]:
               status = EXCLUDED.status,
               last_report = COALESCE(EXCLUDED.last_report, sessions.last_report),
               updated_at = now()
+            WHERE sessions.user_id = EXCLUDED.user_id
             RETURNING *
             """,
             (
@@ -207,6 +270,8 @@ def upsert_session(payload: dict[str, Any]) -> dict[str, Any]:
                 Jsonb(payload["last_report"]) if payload.get("last_report") is not None else None,
             ),
         ).fetchone()
+    if not row:
+        raise PermissionError
     return session_public(row)
 
 
@@ -219,7 +284,9 @@ def list_sessions(user_id: str) -> list[dict[str, Any]]:
     return [session_public(row) for row in rows]
 
 
-def save_message(session_id: str, role: str, content: str, t: float | None, metadata: dict[str, Any]) -> dict[str, Any]:
+def save_message(
+    session_id: str, role: str, content: str, t: float | None, metadata: dict[str, Any]
+) -> dict[str, Any]:
     with get_conn() as conn:
         row = conn.execute(
             """

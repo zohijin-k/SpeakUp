@@ -1,0 +1,3 @@
+PASS synthetic marker original 8s+ play
+PASS synthetic marker avatar 8s+ play
+PASS two distinct attempts under one session, duplicate upsert, mean 59

@@ -1,0 +1,4 @@
+PASS restored agent/user messages and scenario, tracks released on blocked model download
+PASS quantitative UI, simulated AI rejection 56.1 1264387
+PASS simulated final save failure recovered on second write
+PASS real Ollama retry, legacy untouched, identical video size/transcript/metrics { uploads: 1, rules: 1, evaluations: 2 }
