@@ -11,6 +11,12 @@ const footer = document.querySelector<HTMLElement>('.workspace-actions')!;
 
 if (getActiveUser()) {
   document.querySelector<HTMLElement>('.review-links')!.hidden = false;
+  const recent = document.getElementById('recent-practice')!;
+  // Guest visits must not open an account's local practice databases.
+  void import('./recent-practice')
+    .then(({ renderRecent }) => renderRecent(recent))
+    .catch(() => { recent.textContent = '최근 기록을 불러오지 못했습니다.'; })
+    .finally(() => recent.setAttribute('aria-busy', 'false'));
   document.querySelector<HTMLElement>('.goal-link')!.hidden = false;
   // Read only this account's preferences. Opening home never changes the last practice.
   const last = lastPractice();

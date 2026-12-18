@@ -1352,7 +1352,22 @@
   .profile .workspace-actions { grid-row: 3; }
   .profile #study { grid-row: 2; }
   .profile :is(#account, #media) { grid-row: 2 / 4; }
-  #recent-sessions > a:first-child { border-top: none; }
+  .overview .overview-content {
+    width: min(100%, 1120px);
+    margin-inline: auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: var(--content-top) var(--inset);
+  }
+  .overview .projects-list { margin-top: clamp(24px, 5vh, 48px); }
+  .projects-list h2 { font-size: 20px; margin-bottom: 14px; }
+  #projects { display: grid; column-gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  #projects a { gap: 16px; padding: 14px 8px; }
+  #projects a:hover { background: var(--card-strong); text-decoration: none; }
+  #recent-sessions { color: var(--ink-muted); }
+  #recent-sessions a:last-child { border-bottom: 1px solid var(--border); }
+  #recent-sessions a:hover, #attempts a:hover { background: var(--card-strong); text-decoration: none; }
   #english-desk #items { width: 100%; }
   #english-desk .answer { gap: 8px; }
   #english-desk .answer #data { max-width: 860px; }
@@ -1365,12 +1380,12 @@
   }
   .profile.workspace-frame, main.dashboard-shell.workspace-frame { grid-template-rows: auto minmax(0,1fr) auto; }
   @media (min-width: 901px) {
-    main.workspace-frame:not(:has(.session-choice[hidden])), .lesson.workspace-frame {
+    .profile.workspace-frame, main.session-setup-shell:has(.session-choice:not([hidden])), .lesson.workspace-frame {
       grid-template-columns: var(--rail) minmax(0,1fr);
     }
     .workspace-frame > .context-list { grid-area: 2 / 1 / -1 / 2; }
     .workspace-frame > .session-choice:not([hidden]) ~ .session-wizard-card,
-    .workspace-frame > :is(.work, .transport, .history-data, .dashboard-nav),
+    .workspace-frame > :is(.work, .transport),
     .profile.workspace-frame > :is(section,footer) { grid-column: 2; }
     #english-desk #items { flex-direction: column; align-items: stretch; }
     #english-desk #items button { justify-content: flex-start; padding: 12px; font-size: 16px; }
@@ -1407,13 +1422,6 @@
     #english-desk .work { grid-row: 3; }
     #english-desk .question { padding-top: 6px; }
     #english-desk .prompt-label { display: none; }
-    .dashboard-shell .history-data { grid-row: 2; }
-    main.dashboard-shell.workspace-frame { grid-template-rows: auto minmax(0,1fr) auto auto; }
-    .dashboard-shell .dashboard-nav { grid-row: 4; }
-    .projects-list { grid-row: 3; max-height: 32dvh; border-top: 1px solid var(--border); padding: 16px; }
-    .dashboard-shell:has(#reports[hidden]) .projects-list { display: none; }
-    .projects-list > h2 { margin-bottom: 6px; }
-    #projects a { padding-block: 10px; }
     .profile .account-list { display: none; }
     .profile:has(#account:not([hidden])) .account-list {
       display: block;
@@ -1434,7 +1442,6 @@
     .topic-list { padding-block: 3px; }
     #english-desk :is(.question,.answer) { padding-block: 4px; }
     #english-desk .transport { padding-block: 5px; }
-    .projects-list { max-height: 24dvh; padding-block: 8px; }
   }
   @media (max-width: 660px) {
     .workspace-actions { padding: 10px 14px; gap: 7px; }

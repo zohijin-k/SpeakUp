@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>성장 트래킹 - SpeakUp</title>
+    <title>내 기록 · SpeakUp</title>
     <script>
       const savedTheme = localStorage.getItem('speakup-theme');
       document.documentElement.dataset.theme = savedTheme || 'light';
@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="/src/session.css" />
   </head>
   <body>
-    <main class="dashboard-shell workspace-frame">
+    <main class="dashboard-shell workspace-frame overview">
       <header class="dashboard-bar workspace-bar">
         <nav class="switches" aria-label="기록 분류">
           <button data-view="reports" aria-pressed="true">리포트</button>
@@ -20,16 +20,16 @@
           <button data-view="growth" aria-pressed="false">성장 추이</button>
         </nav>
       </header>
-      <aside class="context-list projects-list">
-        <h2>이어서 연습하기</h2>
-        <div id="projects"></div>
-      </aside>
-      <section class="history-data" id="reports">
+      <section class="history-data overview-content" id="reports">
         <h1>일반 스피킹 리포트</h1>
         <div id="recent-sessions"></div>
+        <section class="projects-list">
+          <h2>이어서 연습하기</h2>
+          <div id="projects"></div>
+        </section>
       </section>
-      <section class="history-data" id="english" hidden><h1>영어 복습</h1><a class="btn" href="toeic.html#history">토익스피킹 기록 및 오답 복습</a><div id="attempts"></div></section>
-      <section class="dashboard-main history-data" id="growth" hidden>
+      <section class="history-data overview-content" id="english" hidden><h1>영어 복습</h1><a class="btn" href="toeic.html#history">토익스피킹 기록 및 오답 복습</a><div id="attempts"></div></section>
+      <section class="dashboard-main history-data overview-content" id="growth" hidden>
         <h1>성장 추이</h1>
         <section class="metric-row">
           <div class="score-box"><div class="label">Average</div><div class="value" data-metric="average">—</div><p data-metric-note="average">데이터 준비 중</p></div>

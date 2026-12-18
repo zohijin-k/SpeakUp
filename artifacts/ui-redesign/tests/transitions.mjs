@@ -89,12 +89,16 @@ try {
           tabs: [0, navHeight, width, width <= 740 ? 58 : 64],
           links, login: false, theme,
         }], width + ' ' + theme + ' ' + path);
-        // The finished pages should share a reading origin and an action target.
+        // Overview pages share the action target but have a centered reading area.
         const layout = await page.evaluate(selector => {
           const rect = key => document.querySelector(key).getBoundingClientRect();
           const action = rect('.workspace-actions .btn-primary');
           const result = {right: innerWidth - action.right, bottom: innerHeight - action.bottom, height: action.height};
-          if (innerWidth > 900) {
+          if (document.querySelector('main.overview')) {
+            const content = rect('.overview-content');
+            result.centered = Math.abs(content.left - (innerWidth - content.right)) < 1;
+            result.noSidebar = !document.querySelector('.context-list');
+          } else if (innerWidth > 900) {
             const side = rect('.context-list');
             Object.assign(result, {
               rail: [side.x, side.y, side.width, side.height].map(Math.round),
@@ -104,7 +108,10 @@ try {
           return result;
         }, heading);
         geometry ??= layout;
-        assert.deepEqual(layout, geometry, width + ' ' + theme + ' ' + path);
+        const expected = path === 'dashboard.html'
+          ? {right:geometry.right, bottom:geometry.bottom, height:geometry.height, centered:true, noSidebar:true}
+          : geometry;
+        assert.deepEqual(layout, expected, width + ' ' + theme + ' ' + path);
       }
       console.log('PASS', width, height, theme, routes.length, 'navigation transitions');
     }

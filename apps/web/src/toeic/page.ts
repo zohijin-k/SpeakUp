@@ -576,7 +576,11 @@ try {
   bank = await response.json();
   runs = await list();
   q = bank[0];
-  menu(location.hash === '#history' ? 2 : 0);
+  // The fragment identifies a review in the current user's local history only.
+  const reviewId = new URLSearchParams(location.hash.slice(1)).get('run');
+  const saved = reviewId && runs.find(run => run.id === reviewId);
+  if (saved && saved.takes.length) show(saved, 0);
+  else menu(reviewId || location.hash === '#history' ? 2 : 0);
 } catch {
   data.textContent = '문제 또는 기록을 열 수 없습니다. 브라우저 저장 권한과 서버 연결을 확인하세요.';
   controls.append(button('다시 연결', () => location.reload()));

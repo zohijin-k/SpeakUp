@@ -61,6 +61,9 @@ try {
   await p.click('[type=submit]');
   await p.waitForSelector('#saved:not(:empty)');
   await home();
+  await p.waitForSelector('#recent-practice[aria-busy=false]');
+  assert.equal(await p.locator('.context-list').count(),0);
+  assert.match(await p.innerText('#recent-practice'),/저장한 연습/);
   assert.match(await p.innerText('#home-goal'),/주 3회/);
   assert.match(await p.innerText('#home-date'),/2027/);
   for(const [width,height] of [[1440,900],[1280,720],[390,844],[320,568],[844,390]]) {
