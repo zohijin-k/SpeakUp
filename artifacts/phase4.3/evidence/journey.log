@@ -1,0 +1,7 @@
+PASS mock 1 11 stored, analyzed after stop, all transcripts, pictures, rows and tabs restored
+PASS mock 2 11 stored, analyzed after stop, all transcripts, pictures, rows and tabs restored
+PASS mock 3 11 stored, analyzed after stop, all transcripts, pictures, rows and tabs restored
+PASS mock 4 11 stored, analyzed after stop, all transcripts, pictures, rows and tabs restored
+PASS mock 5 11 stored, analyzed after stop, all transcripts, pictures, rows and tabs restored
+PASS untimed retry, 503 recovery after reload, incorrect queue, first/latest audio, next within type, growth
+PASS no coach calls or TTS, 55 independent recording hashes. Scaled times and simulated transcripts.

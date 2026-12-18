@@ -12,14 +12,14 @@
       <header class="row">
         <div>
           <h1>학습 기록</h1>
-          <p id="count" role="status"></p>
+          <p id="count" role="status">기록을 불러오고 있어요.</p>
         </div>
         <nav class="switches" aria-label="기록 분류">
           <button data-view="reports" aria-pressed="true">연습·복습</button>
           <button data-view="growth" aria-pressed="false">성장 분석</button>
         </nav>
       </header>
-      <section id="reports">
+      <section id="reports" hidden>
         <div class="paper library">
           <select id="filter" aria-label="기록 필터">
             <option>전체</option>
@@ -55,6 +55,7 @@
           <div class="row">첫 연습<b id="first"></b></div>
           <div class="row">최근 연습<b id="last"></b></div>
           <p id="note"></p>
+          <p id="pattern"></p>
           <a class="btn btn-primary" id="repeat">재연습</a>
         </div>
       </section>

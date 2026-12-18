@@ -64,22 +64,39 @@ async function show(row?: Entry) {
     add('p', '미리보기가 꺼져 있어요. 마이페이지의 개인정보·미디어에서 변경할 수 있습니다.');
     return;
   }
+  const earlier = rows
+    .slice(rows.indexOf(row) + 1)
+    .find((other) => other.group === row.group && other.subject === row.subject);
   const player = document.createElement('div');
   panel.append(player);
   const stats = document.createElement('div');
   stats.className = 'stats';
-  for (const [label, value] of [
-    ['말하기 속도', format(row.speed, 'WPM')],
-    ['필러율', format(row.filler, '회/분')],
-    ['무음 비율', format(row.silence, '%')],
-  ]) {
+  for (const [label, key, unit] of [
+    ['말하기 속도', 'speed', 'WPM'],
+    ['필러율', 'filler', '회/분'],
+    ['무음 비율', 'silence', '%'],
+  ] as const) {
     const cell = document.createElement('small');
     const strong = document.createElement('strong');
-    strong.textContent = value;
+    strong.textContent = format(row[key], unit);
     cell.append(label, strong);
+    if (earlier) cell.append('이전 ' + format(earlier[key], unit));
     stats.append(cell);
   }
   panel.append(stats);
+  if (earlier) {
+    const details = document.createElement('details');
+    const label = document.createElement('summary');
+    label.textContent = '이전 답변 비교 · ' + new Date(earlier.created).toLocaleDateString('ko-KR');
+    const text = document.createElement('p');
+    text.textContent = earlier.text || '전사 없음';
+    const previous = document.createElement('a');
+    previous.className = 'link';
+    previous.href = earlier.href;
+    previous.textContent = '이전 녹음 열기 →';
+    details.append(label, text, previous);
+    panel.append(details);
+  }
   if (row.text) {
     add('h3', '내 답변');
     add('p', row.text);
@@ -114,6 +131,7 @@ function filter() {
   list.replaceChildren();
   for (const [index, row] of filtered.entries()) {
     const date = new Date(row.created).toLocaleString('ko-KR', {
+      hour12: false,
       month: 'numeric',
       day: 'numeric',
       hour: '2-digit',
@@ -121,7 +139,9 @@ function filter() {
     });
     picker.add(new Option(row.title + ' · ' + date, String(index)));
     const b = document.createElement('button');
-    b.append(...rowLabel(row));
+    const [title, caption] = rowLabel(row);
+    if (row.review) caption.append(' · 복습 필요');
+    b.append(title, caption);
     b.onclick = () => {
       list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
       b.setAttribute('aria-pressed', 'true');
@@ -164,6 +184,18 @@ group.disabled = !groups.size;
 function draw() {
   if (el('growth').hidden) return;
   const items = groups.get(group.value) || [];
+  const counts = new Map<string, number>();
+  for (const item of items) for (const check of item.checks) counts.set(check, (counts.get(check) || 0) + 1);
+  const frequent = [...counts].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1])[0];
+  el('pattern').textContent = frequent ? '반복 확인 · ' + frequent[0] + ' ' + frequent[1] + '회' : '';
+  for (const option of metric.options) {
+    const key = option.value as keyof typeof metrics;
+    option.hidden = items.length > 0 && !items.some((item) => Number.isFinite(item[key]));
+    option.disabled = option.hidden;
+  }
+  const firstAvailable = Array.from(metric.options).find((opt) => !opt.disabled);
+  if (metric.selectedOptions[0]?.disabled && firstAvailable) metric.value = firstAvailable.value;
+  metric.disabled = !firstAvailable || !items.length;
   const key = metric.value as keyof typeof metrics;
   const [name, unit, definition] = metrics[key];
   const values = items.map((item) => item[key]);
@@ -200,15 +232,16 @@ function draw() {
   }
   const top = Math.ceil(Math.max(...valid, 1) * 1.1 * 10) / 10;
   const y = (n: number) => height - 32 - (n / top) * (height - 54);
-  for (let i = 0; i <= 4; i++) {
-    const n = (top * i) / 4;
+  const ticks = height < 110 ? 1 : height < 170 ? 2 : 4;
+  for (let i = 0; i <= ticks; i++) {
+    const n = (top * i) / ticks;
     mark('line', { x1: 44, x2: width - 20, y1: y(n), y2: y(n), stroke: 'var(--border)' });
     mark('text', { x: 36, y: y(n) + 5, 'text-anchor': 'end' }, String(+n.toFixed(1)));
   }
   let previous: [number, number] | undefined;
   values.forEach((v, i) => {
     const x = 48 + (i / (values.length - 1)) * (width - 70);
-    if (i === 0 || i === values.length - 1 || values.length < width / 50)
+    if (i === 0 || i === values.length - 1 || values.length < width / 60)
       mark('text', { x, y: height - 6, 'text-anchor': 'middle' }, i + 1 + '회');
     if (v == null || !Number.isFinite(v)) {
       previous = undefined;

@@ -3,7 +3,7 @@ import { formatClock } from '../clock';
 export function updateDial(seconds: number, total: number, label: string) {
   const dial = document.querySelector<HTMLElement>('.dial')!;
   const ratio = total > 0 ? Math.min(1, Math.max(0, seconds / total)) : 1;
-  dial.style.setProperty('--progress', 360 * ratio + 'deg');
+  dial.style.setProperty('--progress', 100 * ratio + '%');
   dial.querySelector('time')!.textContent = formatClock(seconds);
   dial.querySelector('small')!.textContent = label;
 }

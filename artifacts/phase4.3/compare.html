@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SpeakUp · Phase 4.3 화면 비교</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font:
+        16px/1.5 'Apple SD Gothic Neo',
+        system-ui,
+        sans-serif;
+      color: #16233a;
+      background: #f5f7fa;
+      margin: 0;
+      padding: clamp(12px, 3vw, 50px);
+      min-height: 100dvh;
+    }
+    header,
+    nav,
+    main,
+    footer {
+      margin: auto;
+      max-width: 1800px;
+    }
+    header,
+    nav,
+    footer {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 26px;
+      letter-spacing: -0.045em;
+      margin: 0;
+    }
+    strong,
+    b {
+      color: #215bd6;
+    }
+    nav {
+      margin-block: 16px;
+      justify-content: flex-start;
+    }
+    button,
+    select {
+      min-height: 44px;
+      background: white;
+      border: 1px solid #dce3ef;
+      border-radius: 11px;
+      padding: 8px 14px;
+      color: inherit;
+      font: inherit;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+    }
+    button[aria-pressed='true'] {
+      background: #215bd6;
+      color: white;
+      border-color: transparent;
+    }
+    main {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      align-items: start;
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+      text-align: center;
+      flex: 1;
+    }
+    figcaption {
+      margin-bottom: 6px;
+      font-weight: 650;
+    }
+    img {
+      max-width: 100%;
+      max-height: calc(100dvh - 235px);
+      border-radius: 12px;
+      border: 1px solid #dce3ef;
+    }
+    footer {
+      justify-content: center;
+      color: #56657b;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    @media (max-width: 740px) {
+      main {
+        display: block;
+      }
+      figure {
+        margin-bottom: 20px;
+      }
+      img {
+        max-height: none;
+      }
+      body {
+        font-size: 15px;
+      }
+    }
+  </style>
+  <header>
+    <h1><strong>SpeakUp</strong>　화면 비교</h1>
+    <span>Phase 4.3 · 로컬 테스트 계정</span>
+  </header>
+  <nav>
+    <select id="section" aria-label="화면"></select
+    ><select id="width" aria-label="해상도"></select>
+    <button id="both">전후 비교</button><button id="single">변경 후</button>
+    <button id="prev" aria-label="이전 화면">←</button><button id="next" aria-label="다음 화면">→</button>
+  </nav>
+  <main>
+    <figure>
+      <figcaption>4.2　변경 전</figcaption>
+      <a target="_blank"><img alt="변경 전" /></a>
+    </figure>
+    <figure>
+      <figcaption><b>4.3　변경 후</b></figcaption>
+      <a target="_blank"><img alt="변경 후" /></a>
+    </figure>
+  </main>
+  <footer>이미지를 누르면 원본이 열립니다.　← → 화면 이동　·　테스트 데이터와 가상 장치 사용</footer>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const screens = {
+      entry: '첫 방문',
+      guide: '시작 가이드',
+      login: '로그인',
+      home: '오늘의 학습',
+      speaking: '자유 연습',
+      studio: '모드 선택',
+      loading: '분석 중',
+      recovery: '분석 재시도',
+      toeic: '집중 연습',
+      photo: '사진 묘사',
+      schedule: '자료 활용',
+      mock: '모의고사',
+      review: '답변 복습',
+      opic: '오픽',
+      history: '학습 기록',
+      growth: '성장 분석',
+      report: '핵심 코칭',
+      timeline: '구간 분석',
+      metrics: '측정 근거',
+      profile: '학습 설정',
+      account: '계정',
+      media: '개인정보',
+    };
+    const section = $('section'),
+      size = $('width'),
+      figures = document.querySelectorAll('figure');
+    for (const [key, title] of Object.entries(screens)) section.add(new Option(title, key));
+    for (const [w, h] of [
+      [1440, 900],
+      [1280, 800],
+      [1024, 768],
+      [768, 1024],
+      [390, 844],
+      [320, 568],
+    ])
+      size.add(new Option(w + ' × ' + h, w));
+    function render() {
+      const [name, w, mode] = location.hash.slice(1).split('-');
+      section.value = Object.hasOwn(screens, name) ? name : 'home';
+      size.value = w || '1440';
+      if (!size.value) size.selectedIndex = 0;
+      figures[0].hidden = mode === 'single';
+      for (const m of ['single', 'both']) $(m).setAttribute('aria-pressed', String((mode || 'both') === m));
+      figures.forEach((f, i) => {
+        const path = (i ? 'after/' : 'before/') + section.value + '-' + size.value + '-light.jpg';
+        f.querySelector('img').src = path;
+        f.querySelector('a').href = path;
+      });
+    }
+    function go(step = 0, mode = figures[0].hidden ? 'single' : 'both') {
+      section.selectedIndex = (section.selectedIndex + step + section.length) % section.length;
+      location.hash = [section.value, size.value, mode].join('-');
+      render();
+    }
+    section.onchange = size.onchange = () => go();
+    $('single').onclick = () => go(0, 'single');
+    $('both').onclick = () => go(0, 'both');
+    $('prev').onclick = () => go(-1);
+    $('next').onclick = () => go(1);
+    window.onhashchange = render;
+    window.onkeydown = (e) => {
+      if (!e.target.matches('select') && ['ArrowLeft', 'ArrowRight'].includes(e.key))
+        go(e.key === 'ArrowLeft' ? -1 : 1);
+    };
+    render();
+  </script>
+</html>

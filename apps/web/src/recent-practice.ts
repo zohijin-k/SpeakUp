@@ -13,6 +13,10 @@ export interface Entry {
   title: string;
   group: string;
   context: string;
+  cue?: string;
+  picture?: string;
+  subject: string;
+  checks: string[];
   href: string;
   retry: string;
   text: string;
@@ -51,6 +55,9 @@ async function general(): Promise<Entry[]> {
       created: Date.parse(s.createdAt),
       category: '자유 연습',
       title: s.project,
+      subject: s.sessionId || s.project,
+      checks: [...(m.silenceCount ? ['긴 침묵'] : []), ...(m.fillersPerMin ? ['필러 후보'] : [])],
+      cue: s.goal.length ? '이번에 집중할 항목 · ' + s.goal.join(' · ') : undefined,
       group: JSON.stringify(['general', s.type, s.situation, scoreGroup(s)]),
       context:
         mode +
@@ -79,15 +86,23 @@ async function english(): Promise<Entry[]> {
   return (await historyList()).map(({ created, exam, id, title, question, result, audio }) => ({
     created,
     category: exam === 'opic' ? '오픽' : '토익스피킹',
-    title: title.replace(/^(오픽|토익스피킹) · /, ''),
+    title: title.replace(/^(오픽|토익스피킹) · (주제 연습 · )?/, ''),
     context: title.split(' · ').at(-1)! + ' · 음성',
+    subject: question,
+    checks: [
+      ...(result?.feedback?.edits.length ? ['표현 교정'] : []),
+      ...(result?.fillers?.length ? ['필러 후보'] : []),
+    ],
     group: 'english/' + exam + '/' + question,
     href: 'english.html?' + new URLSearchParams({ exam, id }),
     retry: 'english.html?' + new URLSearchParams({ exam, question }),
     text: result?.text || '',
     suggestion: result?.feedback?.status === 'withheld' ? undefined : result?.feedback?.revised,
     media: async () => audio,
-    review: !result || !!result.feedback?.edits.length,
+    review:
+      !result?.feedback ||
+      ['failed', 'withheld'].includes(result.feedback.status || '') ||
+      !!result.feedback.edits.length,
     ...measures(result),
   }));
 }
@@ -111,6 +126,19 @@ async function toeic(): Promise<Entry[]> {
           created: run.created,
           category: '토익스피킹',
           title: kind + (q ? ' · ' + q.set + '회 Q' + q.number : ''),
+          subject: take.question,
+          picture: q?.image,
+          checks: [
+            ...(task?.status === 'checked' && task.coverage === false ? ['과제 조건 누락'] : []),
+            ...(task?.grammar.length ? ['문법 교정'] : []),
+            ...(take.result?.fillers?.length ? ['필러 후보'] : []),
+          ],
+          cue: q
+            ? [
+                q.topic,
+                run.timed ? '준비 ' + q.prepare + '초 · 답변 ' + q.seconds + '초' : '시간 제한 없이 연습',
+              ].join(' · ')
+            : undefined,
           context: kind + ' · ' + mode,
           group: 'toeic/' + mode + '/' + (q?.kind ?? take.question),
           href: 'toeic.html#' + new URLSearchParams({ run: run.id, take: String(i) }),

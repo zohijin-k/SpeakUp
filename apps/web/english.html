@@ -12,7 +12,7 @@
       <header class="row">
         <div>
           <h1 id="exam">오픽</h1>
-          <p>질문을 읽고 내 경험을 이야기해 보세요.</p>
+          <p>한 문항씩 듣고 내 경험을 이야기해 보세요.</p>
         </div>
         <div class="switches" id="policy" hidden>
           <button aria-pressed="true" id="drill">자유 연습</button
@@ -25,12 +25,11 @@
             <span class="kicker">주제 연습</span>
             <div class="switches" id="items"></div>
           </div>
-          <div class="question scroll">
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path
-                d="M20 13v-7q0-2-2-2H5q-2 0-2 2v9q0 2 2 2h2v4l5-4h6q2 0 2-2v-2M8 10h.1m3.4 0h.1m3.4 0h.1"
-              />
-            </svg>
+          <div class="question">
+            <div class="actions-row" id="listening" hidden>
+              <button class="btn" id="listen" type="button">질문 듣기</button>
+              <button class="link" id="reveal" type="button">질문 가리기</button>
+            </div>
             <p id="prompt" lang="en"></p>
           </div>
           <div class="switches" id="tabs" hidden>

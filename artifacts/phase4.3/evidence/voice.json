@@ -1,0 +1,105 @@
+{
+  "mode": "voice",
+  "ws": {
+    "prosody": 15
+  },
+  "requests": [
+    [
+      "/api/sessions",
+      177
+    ],
+    [
+      "/api/sessions/sess_75bb13547a0849d2b2/messages",
+      205
+    ],
+    [
+      "/session/start",
+      191
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/sessions/sess_75bb13547a0849d2b2/messages",
+      183
+    ],
+    [
+      "/api/coach/agent-feedback",
+      1070
+    ],
+    [
+      "/api/sessions/sess_75bb13547a0849d2b2/messages",
+      247
+    ],
+    [
+      "/transcribe",
+      73049
+    ],
+    [
+      "/api/sessions/sess_75bb13547a0849d2b2/messages",
+      172
+    ],
+    [
+      "/api/coach/agent-feedback",
+      1515
+    ],
+    [
+      "/transcribe",
+      59525
+    ],
+    [
+      "/analyze",
+      248278
+    ],
+    [
+      "/session/end",
+      3262
+    ],
+    [
+      "/session/end",
+      119
+    ],
+    [
+      "/api/sessions",
+      5710
+    ]
+  ],
+  "files": [
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "29546212e5a63b3297dcac9ef47b8ce5616a4134162b3a8cf06998d4929963bc"
+    },
+    {
+      "path": "/transcribe",
+      "size": 72746,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "67dc3445ecc532a53c9c078491b77452b0a7cb140e60a81b172710a2a29ee08e"
+    },
+    {
+      "path": "/transcribe",
+      "size": 59222,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "bb0301a3da00c79c9f017accfabbe526e8624fe0a9de327a1de48a0eb228a0f2"
+    },
+    {
+      "path": "/analyze",
+      "size": 247697,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "de676284e9f5558ea3cd252bef951d8f1543ce34b5cf41b9f1e9f1f0971dced6"
+    }
+  ],
+  "writes": [
+    {
+      "path": "audio",
+      "size": 247697,
+      "mime": "audio/webm;codecs=opus",
+      "sha": "de676284e9f5558ea3cd252bef951d8f1543ce34b5cf41b9f1e9f1f0971dced6"
+    }
+  ],
+  "saved": "de676284e9f5558ea3cd252bef951d8f1543ce34b5cf41b9f1e9f1f0971dced6",
+  "mp4": null,
+  "models": []
+}

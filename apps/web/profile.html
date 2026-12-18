@@ -16,13 +16,17 @@
         </div>
         <nav class="switches" aria-label="설정 메뉴">
           <button data-panel="study" aria-pressed="true">학습 설정</button>
-          <button data-panel="account">계정 정보</button>
-          <button data-panel="media">개인정보·미디어</button>
+          <button data-panel="account">계정</button>
+          <button data-panel="media">개인정보</button>
         </nav>
       </header>
       <form id="settings">
         <section id="study" hidden>
-          <div class="paper scroll">
+          <div class="switches" id="study-tabs">
+            <button type="button" aria-pressed="true">학습 목표</button
+            ><button type="button" aria-pressed="false">연습 환경</button>
+          </div>
+          <div class="paper goals">
             <h2>내 학습 목표</h2>
             <label
               >준비하는 시험<select id="exam">
@@ -36,7 +40,7 @@
             <label>시험 예정일<input type="date" id="exam-date" /></label>
             <label>학습 목표<input id="goal" maxlength="120" placeholder="예) 주 3회 연습하기" /></label>
           </div>
-          <div class="paper scroll">
+          <div class="paper defaults">
             <h2>연습 환경</h2>
             <label
               >자유 연습 기본 모드
@@ -50,14 +54,14 @@
             </label>
             <label class="row">코치의 답변을 음성으로 듣기<input type="checkbox" id="voice" /></label>
             <a class="btn" href="index.html#guide">시작 가이드 다시 보기</a>
-            <div class="row workspace-actions">
-              <small role="status" id="saved">이 브라우저에 계정별로 저장합니다.</small>
-              <button class="btn btn-primary" type="submit">설정 저장</button>
-            </div>
+          </div>
+          <div class="row workspace-actions">
+            <small role="status" id="saved">이 브라우저에 계정별로 저장합니다.</small>
+            <button class="btn btn-primary" type="submit">설정 저장</button>
           </div>
         </section>
       </form>
-      <section id="account" class="paper scroll" hidden>
+      <section id="account" class="paper" hidden>
         <h2>계정 정보</h2>
         <dl>
           <dt>이름</dt>
@@ -68,7 +72,7 @@
         <button id="logout-btn" class="btn">로그아웃</button>
         <p role="alert" id="logout-error"></p>
       </section>
-      <section id="media" class="paper scroll" hidden>
+      <section id="media" class="paper" hidden>
         <h2>개인정보 및 미디어</h2>
         <p>
           이 브라우저에 저장된 내 녹음과 영상을 확인하고 필요한 파일을 내려받을 수 있습니다. 브라우저의 사이트
@@ -80,15 +84,19 @@
         <small id="privacy-status" role="status"
           >이 브라우저에서 내 계정에만 적용됩니다. 상세 복습은 계속 이용할 수 있어요.</small
         >
-        <h3>마이크·카메라</h3>
-        <p>권한은 브라우저의 사이트 설정에서 변경할 수 있습니다. 음성 모드에서는 마이크만 사용합니다.</p>
-        <p>
-          아바타 모드는 고양이 영상과 음성을 저장합니다. 카메라 원본은 저장하지 않습니다. 카메라 모드는 실제
-          영상과 음성을 저장합니다.
-        </p>
+        <button type="button" id="policy-info" class="link">마이크·카메라 저장 범위 보기</button>
+        <dialog aria-labelledby="policy-title">
+          <h3 id="policy-title">마이크·카메라</h3>
+          <p>권한은 브라우저의 사이트 설정에서 변경할 수 있습니다. 음성 모드에서는 마이크만 사용합니다.</p>
+          <p>
+            아바타 모드는 고양이 영상과 음성을 저장합니다. 카메라 원본은 저장하지 않습니다. 카메라 모드는 실제
+            영상과 음성을 저장합니다.
+          </p>
+          <form method="dialog"><button class="btn">닫기</button></form>
+        </dialog>
         <h3>저장된 미디어</h3>
         <p id="media-status" role="status"></p>
-        <div id="files"></div>
+        <div id="files" class="scroll"></div>
       </section>
     </main>
     <script type="module" src="/src/profile.ts"></script>

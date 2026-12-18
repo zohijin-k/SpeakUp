@@ -6,6 +6,7 @@
     <title>AI 코칭 리포트 - SpeakUp</title>
     <script async id="chart-lib" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="/src/session.css" />
+    <link rel="stylesheet" href="/src/reading.css" />
   </head>
   <body>
     <main class="container app-shell">
@@ -25,7 +26,15 @@
         <select id="report-list" aria-label="연습 기록 선택"></select>
       </header>
       <section class="report-layout" data-panel="summary">
-        <section class="screen report-main">
+        <section class="reading">
+          <div class="row reading-bar">
+            <select id="sheet" aria-label="리포트 세부 내용"></select>
+            <div class="actions-row">
+              <button id="sheet-prev" class="btn" aria-label="이전 내용">←</button>
+              <button id="sheet-next" class="btn" aria-label="다음 내용">→</button>
+            </div>
+          </div>
+          <section class="screen report-main">
           <div class="report-header">
             <div>
               <span id="report-subtitle"></span>
@@ -38,7 +47,7 @@
                 <div class="value" id="current-score">—</div>
               </div>
               <div class="score-box">
-                <div class="label">목표</div>
+                <div class="label">추천 목표</div>
                 <div class="value" id="target-score">—</div>
               </div>
               <div class="score-box">
@@ -81,7 +90,7 @@
               <h2>주의 구간 그래프</h2>
               <span>점을 누르면 해당 구간을 복기할 수 있어요.</span>
             </div>
-            <canvas id="score-chart" height="132"></canvas>
+            <div class="plot"><canvas id="score-chart" height="132"></canvas></div>
             <div class="moment-graph-guide" id="moment-graph-guide">주의 구간 점을 클릭해 해당 장면을 바로 확인하세요.</div>
           </section>
 
@@ -143,6 +152,7 @@
           <section class="card mobile-goals"></section>
         </section>
 
+        </section>
         <aside class="side-panel context-list">
           <section class="card next-goals">
             <h2>다음 세션 목표</h2>
@@ -151,6 +161,8 @@
             </ol>
 
             <div class="actions vertical">
+              <button id="more-actions" class="btn" type="button" popovertarget="exports">더보기</button>
+              <div id="exports"></div>
               <a class="btn btn-primary" id="retry-link" href="practice.html">다시 연습하기</a>
               <button type="button" class="btn btn-ghost" id="print-link" title="영상은 PDF에 포함되지 않고, 주요 순간·총평·전사 확인 표현·측정 지표가 저장됩니다.">PDF로 저장</button>
               <button type="button" class="btn btn-ghost" id="avatar-toggle-link" title="녹화 시점의 VRM 아바타가 사용자를 따라한 버전으로 모달 영상을 교체합니다." aria-pressed="false" hidden>아바타로 보기</button>

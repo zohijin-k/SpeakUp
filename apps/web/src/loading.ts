@@ -100,7 +100,17 @@ function redirectToReport(sessionId: string) {
 
 async function run() {
   const pending = getPendingAnalysis();
-  if (!pending) return setStatus('진행 중인 분석이 없습니다.');
+  if (!pending) {
+    document.querySelector('h1')!.textContent = '진행 중인 분석이 없어요';
+    setStatus('저장된 답변과 리포트는 학습 기록에서 확인하세요.');
+    stepsEl!.hidden = true;
+    const link = document.createElement('a');
+    link.className = 'btn btn-primary';
+    link.href = 'dashboard.html';
+    link.textContent = '학습 기록으로';
+    noteEl?.replaceChildren(link);
+    return;
+  }
   if (pending.mode && Object.hasOwn(modes, pending.mode)) {
     document.querySelector('#analysis-mode')!.textContent =
       modes[pending.mode].label + ' 모드 · AI 코칭 준비 중';
@@ -255,12 +265,15 @@ async function run() {
     } catch {
       /* browser quota */
     }
-    setStatus('분석을 마무리하지 못했어요.');
+    document.querySelector('h1')!.textContent = '분석이 멈췄어요';
+    document.querySelector('.loading-step.is-current')?.classList.add('failed');
+    setStatus('아래 내용을 확인한 뒤 다시 시도하세요.');
     if (noteEl) {
       const reason = document.createElement('span');
       reason.textContent = detail;
       noteEl.replaceChildren(reason);
       const button = document.createElement('button');
+      button.className = 'btn btn-primary';
       button.textContent = '다시 시도';
       button.onclick = () => location.reload();
       noteEl.append(button);

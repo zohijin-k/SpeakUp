@@ -17,6 +17,15 @@ el('logout-btn').onclick = () => {
 const fields = ['exam', 'grade', 'goal', 'exam-date', 'mode'].map(
   (id) => el(id) as HTMLInputElement | HTMLSelectElement,
 );
+el('policy-info').onclick = () => document.querySelector('dialog')!.showModal();
+const sections = el('study-tabs').querySelectorAll('button');
+sections.forEach(
+  (button, i) =>
+    (button.onclick = () => {
+      sections.forEach((tab) => tab.setAttribute('aria-pressed', String(button === tab)));
+      el('study').classList.toggle('environment', i === 1);
+    }),
+);
 const voice = el('voice') as HTMLInputElement;
 const form = document.querySelector('form')!;
 for (const input of fields) input.value = localStorage.getItem(scoped('speakup-' + input.id)) || '';

@@ -30,6 +30,35 @@ const actions = el('actions'),
   data = el('data'),
   notice = el('notice'),
   tabs = el('tabs');
+const narration = new Audio();
+const listen = el('listen');
+const reveal = el('reveal');
+function stopQuestion() {
+  narration.pause();
+  narration.removeAttribute('src');
+  narration.load();
+  listen.textContent = '질문 듣기';
+}
+narration.onended = stopQuestion;
+listen.onclick = async () => {
+  if (state !== 'ready' || timed || exam !== 'opic') return;
+  if (narration.hasAttribute('src')) return stopQuestion();
+  narration.src = '/opic/' + encodeURIComponent(question().id) + '.mp3';
+  listen.textContent = '듣기 중지';
+  try {
+    await narration.play();
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') return;
+    stopQuestion();
+    notice.textContent = '질문 음원을 재생하지 못했어요. 질문을 읽고 답해 주세요.';
+  }
+};
+reveal.onclick = () => {
+  const concealed = reveal.getAttribute('aria-pressed') !== 'true';
+  reveal.setAttribute('aria-pressed', String(concealed));
+  reveal.textContent = concealed ? '질문 보기' : '질문 가리기';
+  el('prompt').textContent = concealed ? '질문을 듣고 한 장면을 떠올려 보세요.' : question().prompt;
+};
 const player = new Audio();
 player.controls = true;
 let state: State = 'ready',
@@ -49,6 +78,10 @@ function button(label: string, handler: () => void, primary = false) {
   return b;
 }
 function transition(next: State, message: string) {
+  stopQuestion();
+  el('listening').hidden = exam !== 'opic' || next !== 'ready' || timed;
+  reveal.setAttribute('aria-pressed', 'false');
+  reveal.textContent = '질문 가리기';
   state = next;
   document.body.dataset.state = state;
   notice.textContent = message;
@@ -95,7 +128,12 @@ function reset(position = index) {
       ? timing + '\n종료 후에만 피드백을 제공합니다.'
       : '원하는 만큼 생각한 후 녹음하세요. 답변을 마치면 피드백을 요청할 수 있습니다.') +
     (!timed || !policy.limit ? '\n앱의 녹음 한도는 10분입니다.' : '');
-  data.append(title, description);
+  if (exam !== 'opic') data.append(title, description);
+  else
+    notice.textContent = timed
+      ? '한 문항 · 바로 녹음 후 직접 종료 · 최대 10분'
+      : '마이크로 녹음 · 최대 10분 · 이 브라우저에 저장';
+
   if (!timed) {
     const hint = document.createElement('details'),
       summary = document.createElement('summary');
@@ -300,6 +338,7 @@ window.addEventListener('beforeunload', (e) => {
 for (const event of ['workspaceleave', 'pagehide'])
   window.addEventListener(event, () => {
     player.pause();
+    stopQuestion();
     release();
   });
 async function init() {

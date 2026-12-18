@@ -1,3 +1,4 @@
+import { bindReading } from './report-reading';
 import { modes } from './practice/mode';
 import {
   average,
@@ -605,6 +606,7 @@ function renderChart(session: ReturnType<typeof getCompletedSession>) {
     momentData[nearestIndex] = data[nearestIndex] ?? Math.max(40, 100 + Math.min(0, moment.impact));
   });
   Chart.defaults.font.family = getComputedStyle(canvas).fontFamily;
+  const accent = getComputedStyle(canvas).getPropertyValue('--accent');
   new Chart(canvas, {
     type: 'line',
     data: {
@@ -613,9 +615,9 @@ function renderChart(session: ReturnType<typeof getCompletedSession>) {
         {
           label: '발화 흐름',
           data,
-          borderColor: '#2458C7',
-          backgroundColor: '#2458C7',
-          pointBackgroundColor: '#2458C7',
+          borderColor: accent,
+          backgroundColor: accent,
+          pointBackgroundColor: accent,
           pointRadius: 3,
           borderWidth: 2,
           tension: 0.28,
@@ -636,6 +638,8 @@ function renderChart(session: ReturnType<typeof getCompletedSession>) {
     },
     options: {
       responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
       onClick: (_event: unknown, elements: Array<{ datasetIndex: number; index: number }>) => {
         const hit = elements.find((element) => element.datasetIndex === 1);
         if (!hit) return;
@@ -676,6 +680,17 @@ async function render() {
 
   if (!session) {
     clearReportMedia();
+    const layout = document.querySelector<HTMLElement>('.report-layout')!;
+    const message = document.createElement('h2');
+    message.textContent = '이 계정에서 리포트를 찾지 못했어요.';
+    const back = document.createElement('a');
+    back.className = 'btn btn-primary';
+    back.href = 'dashboard.html';
+    back.textContent = '학습 기록으로';
+    const empty = document.createElement('div');
+    empty.className = 'empty-report';
+    empty.append(message,back);
+    layout.replaceWith(empty);
     document.querySelector<HTMLElement>('.report-tabs')!.hidden = true;
     if (summaryEl) summaryEl.textContent = '표시할 분석 결과가 아직 없습니다.';
     return;
@@ -792,6 +807,7 @@ async function render() {
   renderAgentHistory(session);
   renderExpertMetrics(session);
   if (!['failed', 'withheld'].includes(session.stages?.ai?.status ?? '')) renderNextGoals(session);
+  bindReading();
   if (typeof Chart !== 'undefined') renderChart(session);
   else document.getElementById('chart-lib')?.addEventListener('load', () => renderChart(session), { once: true });
   // A mode-bound replay never offers a switch to another file.
@@ -813,7 +829,7 @@ async function render() {
       seekModalVideo(0);
       (document.getElementById('video-modal') as HTMLDialogElement).showModal();
     };
-    avatarToggleLink.after(replay);
+    document.getElementById('more-actions')!.before(replay);
   }
 
   const modalLines = [
@@ -827,10 +843,15 @@ void render();
 
 const narrow = matchMedia('(max-width:850px)');
 function arrangeGoals() {
+  if (!document.querySelector('.report-layout')) return;
   const goals = document.getElementById('next-goals-list')!;
   const heading = goals.previousElementSibling!;
   const mobile = document.querySelector<HTMLElement>('.mobile-goals')!;
   mobile.hidden = !narrow.matches;
+  const exports = document.getElementById('exports')!;
+  for (const node of document.querySelectorAll('.next-goals .actions > :is(a,button):not(#more-actions,#retry-link,#replay)')) exports.append(node);
+  if (narrow.matches) exports.setAttribute('popover','auto');
+  else exports.removeAttribute('popover');
   if (retryLink) {
     if (narrow.matches) document.querySelector('.next-goals .actions')!.prepend(retryLink);
     else document.querySelector('.report-actions')!.append(retryLink);

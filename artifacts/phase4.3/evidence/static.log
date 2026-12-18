@@ -1,0 +1,12 @@
+PASS voice live Whisper + manual Agent {
+  intent: 'pace',
+  follow_up: false,
+  windows: 1,
+  seconds: 4.5,
+  words: 6,
+  wpm: null,
+  band: '자료 부족'
+}
+PASS build voice [ 'mic', 'mic' ]
+PASS build camera [ 'camera+mic', 'mic' ]
+PASS build avatar [ 'avatar+mic', 'mic', 'mic' ]

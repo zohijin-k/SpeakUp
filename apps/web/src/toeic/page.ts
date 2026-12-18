@@ -66,6 +66,7 @@ let urls: string[] = [];
 let refresh: ((id: string) => void) | undefined;
 function reset(view: string) {
   refresh = undefined;
+  delete document.body.dataset.lesson;
   document.body.dataset.state = view;
   document.body.classList.toggle('reviewing', view === 'result' || view === 'confirm');
   byId('state').textContent = '대기 중';
@@ -165,6 +166,7 @@ function recent(run: Run, index: number) {
 }
 function menu(mode = 0, filter = 0) {
   reset('setup');
+  document.body.dataset.lesson = ['drill', 'mock', 'history'][mode];
   if (mode !== 2) visit('toeic');
   else document.body.classList.add('reviewing');
   const search = new URLSearchParams({ question: q.id, timed: String(timed) });
@@ -249,8 +251,16 @@ function menu(mode = 0, filter = 0) {
       ),
     );
     const items = bank.filter((x) => x.set === number);
-    updateDial(0, 0, '11문항');
-    data.append(el('h1', '11문항 · 약 12분 + 분석'));
+    byId('state').textContent = '실전 모의고사';
+    const brief = el('div', '', 'brief');
+    brief.append(
+      el('h2', '응시 전 확인'),
+      el('p', '마이크와 음량을 확인하세요.'),
+      el('p', '준비 시간이 끝나면 자동으로 녹음하고 다음 문항으로 넘어갑니다.'),
+      el('p', '모든 답변을 마친 뒤 결과를 확인할 수 있어요.'),
+    );
+    data.append(brief);
+    data.prepend(el('h1', '11문항 · 약 12분 + 분석'));
     const table = el('table');
     for (const kind of kinds) {
       const group = items.filter((item) => item.kind === kind);
@@ -261,8 +271,8 @@ function menu(mode = 0, filter = 0) {
         el('td', group.map((x) => x.seconds + '초').join(' / ')),
       );
     }
+    data.insertBefore(table, brief);
     data.append(
-      table,
       el(
         'p',
         '안내와 질문을 듣고 녹음 표시가 켜지면 답하세요. 8~10번은 자료만 표시됩니다. 화면을 벗어나거나 새로고침하면 응시가 중단됩니다.',
@@ -339,6 +349,7 @@ const stages = {
 };
 async function start(items: Question[], mock: boolean) {
   reset('loading');
+  document.body.dataset.lesson = mock ? 'exam' : 'practice';
   msg.textContent = '자료와 마이크를 준비하고 있습니다.';
   if (!mock) questionMap(items[0], true);
   const name = el('strong', title(items[0])),
@@ -356,7 +367,7 @@ async function start(items: Question[], mock: boolean) {
     if (last === item.id + stage + play) return;
     last = item.id + stage + play;
     document.body.dataset.state = stage;
-    name.textContent = title(item);
+    name.textContent = title(item) + ' / 11';
     byId('state').textContent = stages[stage];
     status.textContent = stages[stage] + (play ? ' ' + play + '/' + item.plays : '');
     msg.textContent =

@@ -183,7 +183,8 @@ async function practice(mode: Mode) {
         localStorage.removeItem(audit);
         transition('analysis', '분석을 시작합니다.');
         await drained;
-        location.href = 'loading.html?' + new URLSearchParams({ session: sessionId, attempt, source: 'live' });
+        location.href =
+          'loading.html?' + new URLSearchParams({ session: sessionId, attempt, source: 'live' });
       } catch {
         try {
           localStorage.setItem(audit, JSON.stringify({ mode, recording: 'complete', media: 'failed' }));
@@ -286,4 +287,6 @@ async function practice(mode: Mode) {
 
 visit('general');
 void hydrateSessionList();
-void chooseMode(localStorage.getItem(scoped('speakup-mode'))).then(practice);
+void chooseMode(
+  new URLSearchParams(location.search).get('input') || localStorage.getItem(scoped('speakup-mode')),
+).then(practice);

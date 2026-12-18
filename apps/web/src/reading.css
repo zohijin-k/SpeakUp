@@ -1,0 +1,60 @@
+@media screen {
+  .reading { display: grid; grid-template-columns: minmax(0,1fr); min-height: 0; grid-template-rows: auto minmax(0,1fr); background: white; border-radius: var(--radius-lg); }
+  .reading-bar { padding: 10px var(--inset); border-bottom: 1px solid var(--border); }
+  .reading-bar .btn { width: 44px; min-height: 44px; padding: 0; }
+  .reading-bar .actions-row { flex: none; }
+  .report-layout .reading .report-main { padding-block: var(--gap); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+  .report-main .off-page { display: none !important; }
+  .report-main > .off-page + * { margin-top: 0; }
+  .report-main .coaching-summary-item,.report-main .score-box,.report-main .expert-metric-item { background: transparent; border: none; border-radius: 0; padding: 8px 0; }
+  .report-main .coaching-summary-grid { gap: var(--gap); }
+  .report-main .score-grid { gap: var(--gap); }
+  .report-main .ai-feedback-box { padding: 6px 0 6px 14px; border-radius: 0; background: transparent; }
+  .report-main .chart-card { display: flex; flex-direction: column; height: 100%; }
+  .chart-card .plot { min-height: 0; position: relative; flex: 1; }
+  .report-main .axis-cards:not(.off-page) ~ .expert-metrics-card details { display: none; }
+  .report-main .axis-cards:not(.off-page) ~ .expert-metrics-card::before { content: '항목별 측정 근거는 다음 장에서 확인하세요.'; color: var(--ink-muted); }
+  .report-main .axis-cards:not(.off-page) ~ .expert-metrics-card { margin-top: 0; }
+  @media(max-height:700px) {
+    .report-main .axis-cards:not(.off-page) ~ .expert-metrics-card::before { content: '다음 장에서 근거 보기 →'; font-size: 14px; }
+  }
+  .report-main .expert-metrics-grid { display: block; }
+  .report-main .expert-metrics-card details > p { display: none; }
+  .report-main .expert-metric-item p { font-size: var(--copy); }
+  .report-main .panel-title span { display: none; }
+  #more-actions { display: none; }
+  #exports:not([popover]),#exports:popover-open { display: grid; gap: 8px; }
+  #exports:popover-open { width: min(90%,360px); border: 1px solid var(--border); padding: 16px; border-radius: var(--radius-lg); background: white; }
+  #exports::backdrop { background: #17233840; }
+  .empty-report { display: grid; place-content: center; gap: 24px; }
+  @media(min-width:851px) {
+    .report-layout .reading { grid-area: 1/2; }
+    .report-layout .report-actions { padding: 0; border: 0; }
+    .reading-bar:has(option:only-child) { display: none; }
+    .reading:has(option:only-child) { grid-template-rows: minmax(0,1fr); }
+  }
+  @media(max-width:850px) {
+    #more-actions { display: flex; }
+    .report-layout .next-goals .actions { grid-template-columns: 1.25fr 1fr .8fr; }
+    .report-layout .next-goals { padding: 0; }
+    .report-layout .next-goals .actions > .btn { padding-inline: 3px; }
+    .report-tabs.workspace-bar { padding: 0; }
+    .reading-bar { padding: 6px 10px; }
+    .report-main .report-scores .score-box { padding: 0; }
+    .report-main .report-header { gap: 10px; }
+    .report-main .axis-cards { gap: 4px; }
+    .report-main .axis-cards .score-box { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 6px 0; }
+    .report-main .axis-cards .score-box p { grid-column: span 2; }
+    .report-main .axis-cards .value { font-size: 20px; }
+    .report-main .axis-cards .meter { display: none; }
+    .report-main .coaching-summary-grid { display: block; }
+  }
+  @media(max-height:700px) {
+    .report-main #report-subtitle,.report-main #report-focus-line { display: none; }
+    .report-main .report-header h1 { font-size: 22px; }
+    .report-main .report-scores { gap: 5px; }
+    .report-main .report-scores .label { font-size: 14px; }
+    .report-main .chart-card .panel-title { display: none; }
+  }
+}
+@media print { .reading-bar,#more-actions,#exports { display: none; } }

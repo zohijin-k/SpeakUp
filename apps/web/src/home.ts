@@ -6,26 +6,37 @@ const el = (id: string) => document.getElementById(id)!;
 const user = getActiveUser();
 const guide = document.querySelector('dialog')!;
 const purposes = guide.querySelectorAll<HTMLButtonElement>('[data-purpose]');
+const content = document.querySelector<HTMLElement>('.guide')!;
+const inputs = content.querySelectorAll<HTMLButtonElement>('[data-input]');
 const descriptions = {
-  general: '카메라, 아바타, 음성 중에서 골라요. 아바타는 카메라로 움직임을 읽고 고양이와 음성만 저장해요.',
-  toeic: '집중 연습에서는 문항과 시간 제한을 고를 수 있어요. 모의고사는 11문항을 순서대로 진행해요.',
-  opic: '주제를 고르고 내 경험을 이야기하세요. 자유 연습에서 답변 틀을 열어 말할 순서를 정할 수 있어요.',
+  general: '아바타는 카메라로 움직임만 읽어요. 실제 장치는 연습 화면에서 직접 켭니다.',
+  toeic: '마이크로 답해요. 집중 연습은 한 문항씩, 모의고사는 11문항을 이어서 녹음해요.',
+  opic: '질문을 듣고 내 경험을 이야기해요. 마이크만 사용하고 답변이 끝나면 직접 종료해요.',
 };
+let mode = 'voice';
 let choice: Practice = 'general';
 let step = 0;
 function draw() {
-  el('tour-title').textContent = ['무엇을 연습할까요?', '어떻게 연습할까요?', '말하고, 다시 들어보세요.'][
-    step
-  ];
-  el('tour-copy').textContent = [
-    '목적을 선택하면 알맞은 연습을 안내해 드려요.',
-    descriptions[choice],
-    '시작 전에 장치 사용을 허용해 주세요. 저장한 답변과 분석은 이 브라우저의 학습 기록에서 확인할 수 있어요.',
+  el('tour-title').textContent = [
+    '무엇을 연습할까요?',
+    choice === 'general' ? '어떻게 연습할까요?' : '음성으로 답해요',
+    '답변을 다듬고 다시 말해요',
   ][step];
+  el('tour-copy').textContent = [
+    '나에게 맞는 연습 방법을 찾아보세요.',
+    descriptions[choice],
+    '학습 기록에서 녹음과 분석을 확인하고 같은 주제로 다시 연습할 수 있어요.',
+  ][step];
+  el('inputs').hidden = step !== 1;
+  el('sample').hidden = step !== 2;
+  for (const b of inputs) {
+    b.hidden = choice !== 'general' && b.dataset.input !== 'voice';
+    b.setAttribute('aria-pressed', String(b.dataset.input === (choice === 'general' ? mode : 'voice')));
+  }
   el('purpose').hidden = step !== 0;
   (el('back') as HTMLButtonElement).disabled = step === 0;
-  el('progress').textContent = step + 1 + ' / 3';
-  el('next').textContent = step === 2 ? '학습 시작' : '다음';
+  el('progress').textContent = '시작 가이드　' + (step + 1) + ' / 3';
+  el('next').textContent = step === 2 ? '학습 시작' : step === 1 ? '복습 예시 보기' : '연습 방법 보기';
   for (const b of purposes) b.setAttribute('aria-pressed', String(b.dataset.purpose === choice));
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
     el('step').animate(
@@ -36,6 +47,11 @@ function draw() {
       { duration: 180 },
     );
 }
+for (const b of inputs)
+  b.onclick = () => {
+    mode = b.dataset.input!;
+    draw();
+  };
 for (const b of purposes)
   b.onclick = () => {
     choice = b.dataset.purpose as Practice;
@@ -46,8 +62,9 @@ el('next').onclick = () => {
     const target = document.querySelector<HTMLAnchorElement>(
       '.site-nav nav a[href="' + routes[choice] + '"]',
     )!;
-    guide.close();
-    target.click();
+    if (choice === 'general') {
+      location.assign(routes.general + '?input=' + mode);
+    } else target.click();
   } else {
     step++;
     draw();
@@ -57,10 +74,24 @@ el('back').onclick = () => {
   step--;
   draw();
 };
-el('skip').onclick = () => guide.close();
-guide.onclose = () => history.replaceState(null, '', location.pathname);
+function inline() {
+  if (!user) {
+    el('inline-guide').append(content);
+    step = 0;
+    draw();
+  }
+}
+el('skip').onclick = () => {
+  if (guide.open) guide.close();
+  else location.assign(routes.general);
+};
+guide.onclose = () => {
+  history.replaceState(null, '', location.pathname);
+  inline();
+};
 function tour() {
   if (location.hash === '#guide') {
+    guide.append(content);
     step = 0;
     draw();
     guide.showModal();
@@ -69,6 +100,7 @@ function tour() {
 window.onhashchange = tour;
 document.querySelector<HTMLAnchorElement>('.help')!.href = '#guide';
 bindGuestNavigation();
+inline();
 tour();
 
 if (!user) {
@@ -76,14 +108,28 @@ if (!user) {
 } else {
   document.querySelector<HTMLElement>('.home-grid')!.hidden = false;
   const read = (key: string) => localStorage.getItem(scoped('speakup-' + key)) || '';
+  const goal = read('goal');
   const exam = read('exam'),
     grade = read('grade'),
     date = read('exam-date');
-  el('greeting').textContent = user.display_name + '님' + (exam ? ' · ' + exam : '');
-  el('home-goal').textContent = grade ? '목표 ' + grade : exam || read('goal') || '목표를 설정해 보세요.';
-  el('target').textContent = [grade && exam, (grade || exam) && read('goal'), date]
+  el('greeting').textContent =
+    user.display_name +
+    '님 · ' +
+    new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+  el('home-goal').textContent = grade
+    ? '목표 ' + grade
+    : exam || (goal ? '나의 학습 목표' : '목표를 설정해 보세요.');
+  const goalLink = document.querySelector<HTMLAnchorElement>('.plan a')!;
+  if (goal || exam || grade || date) goalLink.textContent = '목표 편집';
+  el('target').textContent = [grade && exam, date, goal.length > 24 ? '목표 자세히 보기' : goal]
     .filter(Boolean)
     .join(' · ');
+  if (goal.length > 24) {
+    const link = document.createElement('a');
+    link.href = 'profile.html';
+    link.textContent = el('target').textContent;
+    el('target').replaceChildren(link);
+  }
   if (date) {
     const today = new Date();
     const days =
@@ -93,14 +139,34 @@ if (!user) {
   const action = el('home-action') as HTMLAnchorElement;
   action.href =
     lastPractice() || (exam === '토익스피킹' ? routes.toeic : exam === '오픽' ? routes.opic : routes.general);
+  if (action.href.endsWith(routes.toeic) || action.href.endsWith(routes.opic)) {
+    const toeic = action.href.endsWith(routes.toeic);
+    el('topic').textContent = toeic ? '토익스피킹 · 지문 읽기' : '오픽 · 장소 묘사';
+    el('description').textContent = toeic
+      ? '45초 동안 준비한 다음 지문을 소리 내어 읽어 보세요.'
+      : '좋아하는 공원의 모습과 그곳에서 주로 하는 일을 말해 보세요.';
+  }
   const { records, rowLabel } = await import('./recent-practice');
   const { rows, partial } = await records();
   const latest = rows[0];
   if (latest) {
     el('next-label').textContent = '이어서 연습';
     el('category').textContent = latest.category;
-    el('topic').textContent = latest.title;
-    el('description').textContent = '지난 답변을 떠올리며 같은 주제로 한 번 더 말해 보세요.';
+    el('topic').textContent = latest.title.length > 26 ? latest.category + ' 이어서 연습' : latest.title;
+    if (latest.picture) {
+      const picture = document.createElement('img');
+      picture.src = '/toeic/' + latest.picture;
+      picture.alt = '지난 사진 묘사 문항';
+      picture.onerror = () => picture.remove();
+      document.querySelector('.focus')!.append(picture);
+    }
+    el('description').textContent =
+      (latest.cue && latest.cue.length <= 40 && latest.cue) ||
+      (latest.review
+        ? '지난 답변에서 고칠 부분을 확인하고 한 번 더 말해 보세요.'
+        : '같은 주제로 다시 말하고 이전 답변과 비교해 보세요.');
+    (el('previous') as HTMLAnchorElement).href = latest.href;
+    el('previous').hidden = false;
     action.href = latest.retry;
     action.querySelector('span')!.textContent = '이어서 연습하기';
   }
@@ -114,23 +180,36 @@ if (!user) {
     const day = document.createElement('span');
     const check = document.createElement('b');
     if (done) check.textContent = '✓';
+    if (monday.toDateString() === new Date().toDateString()) day.setAttribute('aria-current', 'date');
+    day.setAttribute('aria-label', label + '요일 ' + (done ? '연습함' : '기록 없음'));
     day.append(label, check);
     el('days').append(day);
     monday.setDate(monday.getDate() + 1);
   }
   el('day-count').textContent = count ? count + '일 학습' : '연습 기록 없음';
   const recent = el('recent-practice');
-  recent.replaceChildren();
-  for (const row of rows
-    .slice()
-    .sort((a, b) => Number(b.review) - Number(a.review))
-    .slice(0, 3)) {
-    const link = document.createElement('a');
-    link.href = row.href;
-    link.append(...rowLabel(row));
-    recent.append(link);
+  const queue = rows.filter((r) => r.review);
+  el('queue').textContent = '복습 필요 ' + queue.length;
+  function activity(review: boolean) {
+    el('queue').setAttribute('aria-pressed', String(review));
+    el('recent').setAttribute('aria-pressed', String(!review));
+    recent.replaceChildren();
+    for (const row of (review ? queue : rows).slice(0, 3)) {
+      const link = document.createElement('a');
+      link.href = row.href;
+      const detail = document.createElement('span');
+      detail.textContent = row.review ? '복습하기' : '다시 듣기';
+      link.append(...rowLabel(row), detail);
+      recent.append(link);
+    }
+    if (partial) recent.append('일부 기록을 불러오지 못했습니다.');
+    else if (!recent.childElementCount)
+      recent.textContent = review
+        ? '현재 복습이 필요한 답변이 없어요.'
+        : '연습을 마치면 여기에서 답변을 다시 들을 수 있어요.';
   }
-  if (partial) recent.append('일부 기록을 불러오지 못했습니다.');
-  else if (!rows.length) recent.textContent = '연습을 마치면 여기에서 답변을 다시 들을 수 있어요.';
+  el('queue').onclick = () => activity(true);
+  el('recent').onclick = () => activity(false);
+  activity(false);
   recent.setAttribute('aria-busy', 'false');
 }

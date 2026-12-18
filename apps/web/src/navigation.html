@@ -1,6 +1,7 @@
 <header class="site-nav">
   <a class="wordmark" href="home.html" aria-label="SpeakUp 홈"><span aria-hidden="true"></span>SpeakUp</a>
-  <nav aria-label="주 메뉴">
+  <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="sections">메뉴</button>
+  <nav id="sections" aria-label="주 메뉴">
     <a href="create-project.html">자유 연습</a>
     <a href="toeic.html">토익스피킹</a>
     <a href="english.html?exam=opic">오픽</a>
@@ -23,6 +24,18 @@
     const current = path === 'create-project.html' && params.has('return')
       ? params.get('return') + '.html' : path;
     const nav = document.querySelector('.site-nav');
+    const toggle = nav.querySelector('.menu-toggle');
+    function closeMenu() { toggle.setAttribute('aria-expanded', 'false'); }
+    toggle.onclick = () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        closeMenu();
+        toggle.focus();
+      }
+    });
+    for (const event of ['click', 'focusin']) document.addEventListener(event, e => {
+      if (!nav.contains(e.target) || (event === 'click' && e.target.closest('a'))) closeMenu();
+    });
     const active = ['','index.html','home.html'].includes(current) ? '.wordmark' :
       current === 'profile.html' ? '.account' :
       current === 'toeic.html' || (current === 'english.html' && params.get('exam') !== 'opic') ? 'nav a:nth-child(2)' :
