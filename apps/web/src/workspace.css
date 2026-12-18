@@ -5,6 +5,7 @@
     --ink-ghost: #71717a;
     --pad: clamp(16px, 2.5vw, 40px);
     --nav: 64px;
+    --toolbar: 64px;
     --viewport: calc(100dvh - var(--nav));
     color-scheme: light;
   }
@@ -759,13 +760,6 @@
     #time audio {
       height: 40px;
     }
-    .dashboard-shell .dashboard-nav {
-      flex-wrap: wrap;
-    }
-    .dashboard-nav nav {
-      order: 4;
-      flex-basis: 100%;
-    }
     .agent-topbar .brand-copy span {
       display: none;
     }
@@ -908,6 +902,9 @@
   .site-nav, .report-tabs { display: none; }
 }
 @media screen {
+  html { background: var(--bg); }
+  #agent-voice-toggle[aria-pressed=true] .off,
+  #agent-voice-toggle[aria-pressed=false] .on { display: none; }
   .site-nav {
     height: var(--nav);
     padding: 0 var(--pad);
@@ -959,7 +956,6 @@
   .site-nav nav a[aria-current] {
     color: var(--accent);
     border-color: currentColor;
-    font-weight: 700;
   }
   .site-nav a:hover { color: var(--accent); }
   .site-nav #theme, .site-nav .account {
@@ -1035,21 +1031,16 @@
     color: var(--accent);
   }
   .profile {
-    grid-template-columns: clamp(220px, 21vw, 300px) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
-  .profile aside, .profile section { overflow: auto; padding: var(--pad); }
-  .profile aside {
-    border-right: 1px solid var(--border);
-    background: var(--card-strong);
-    padding-inline: 20px;
+  .profile section {
+    width: min(100%, 744px);
+    padding: var(--pad);
+    margin-inline: auto;
+    overflow: auto;
   }
-  .profile aside h1 { font-size: 22px; margin: 0 12px 24px; }
-  .profile nav.switches { flex-direction: column; padding: 0; background: none; align-items: stretch; }
-  .profile .switches button { justify-content: flex-start; min-height: 44px; font-size: 16px; }
-  .profile .switches button[aria-pressed=true] { background: var(--tint); }
-  .profile section { width: min(100%, 780px); padding-inline: clamp(24px, 5vw, 80px); }
-  .profile h2 { font-size: 24px; }
+  .profile h2 { font-size: clamp(21px, 2vw, 28px); }
   .profile h3 { margin: 30px 0 6px; font-size: 17px; }
   .profile form, .profile dl { margin: 26px 0; display: grid; gap: 22px; }
   .profile .field { display: grid; gap: 7px; }
@@ -1074,8 +1065,8 @@
     border: 0;
     border-radius: 0;
   }
-  .session-wizard-card .wizard-header h1 { font-size: 28px; font-weight: 700; }
-  .session-setup-shell .session-choice { margin: 0; }
+  .session-wizard-card .wizard-header h1 { font-size: clamp(21px, 2vw, 28px); font-weight: 700; }
+
   .session-wizard-card .wizard-footer { padding-top: 16px; border-top: 1px solid var(--border); }
   .session-wizard-card .field input { background: var(--bg); }
   .wizard-panel .chip { border-radius: 8px; padding: 12px; }
@@ -1089,12 +1080,10 @@
     padding: 0;
     gap: 0;
   }
-  .dashboard-shell .dashboard-nav, .agent-topbar {
+  .agent-topbar {
     padding: 12px var(--pad);
     border-bottom: 1px solid var(--border);
   }
-  .dashboard-shell .dashboard-nav { flex-wrap: nowrap; }
-  .dashboard-nav nav.switches { order: 0; flex-basis: auto; }
   .history-data { width: min(100%, 1240px); margin-inline: auto; border: none; border-radius: 0; }
   .history-columns h2 { font-size: 18px; }
   .history-columns > section { padding-top: 12px; }
@@ -1125,7 +1114,7 @@
     .report-layout .side-panel { border-top: 1px solid var(--border); padding: 10px 14px; }
   }
   @media (max-width: 740px) {
-    :root { --nav: 94px; --pad: 16px; }
+    :root { --nav: 94px; --toolbar: 58px; --pad: 16px; }
     .site-nav {
       display: grid;
       grid-template-columns: 1fr auto auto;
@@ -1141,53 +1130,36 @@
     .guide nav a { padding: 18px 6px; gap: 12px; font-size: 14px; }
     .guide strong { font-size: 17px; }
     .guide svg { width: 40px; height: 40px; padding: 9px; }
-    .profile { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); }
-    .profile aside { border: 0; border-bottom: 1px solid var(--border); padding: 8px; }
-    .profile aside h1 { display: none; }
-    .profile nav.switches { flex-direction: row; }
-    .profile .switches button { font-size: 14px; padding-inline: 4px; justify-content: center; flex: 1 0 auto; }
     .profile section { padding: 20px 16px; }
-    .profile form { gap: 16px; }
-    .dashboard-nav nav.switches { flex: 1; gap: 0; }
-    .dashboard-nav nav.switches button { font-size: 14px; padding-inline: 4px; white-space: nowrap; flex: 1 0 auto; }
-    .dashboard-shell .dashboard-nav { padding: 10px; gap: 6px; }
     .dashboard-nav .btn { flex: none; padding-inline: 9px; }
   }
 }
 
 @media screen {
-  .session-setup-shell:has(.session-choice:not([hidden])) {
-    padding-top: clamp(28px, 8vh, 86px);
-    gap: 10px;
+  main.session-setup-shell {
+    width: 100%;
+    max-width: none;
+    gap: 0;
+    padding: 0;
   }
   .session-choice:not([hidden]) + .session-wizard-card {
     align-self: start;
-    width: min(100%, 680px);
-    padding-inline: 0;
-  }
-  .session-setup-shell:has(.session-choice:not([hidden])) .session-choice {
-    justify-self: center;
-    width: min(100%, 680px);
-    background: transparent;
-    padding: 0 0 12px;
-    border-radius: 0;
-    border-bottom: 1px solid var(--border);
+    width: min(100%, 744px);
   }
   body .session-choice .btn.btn-primary { background: var(--tint); }
-  .session-choice .btn { padding-inline: 18px; font-size: 16px; }
-  .session-choice .btn-ghost { background: transparent; }
   #english-desk {
     width: 100%;
     padding: 0;
   }
   #english-desk .lesson { gap: 0; }
-  #english-desk .lesson-head, #english-desk .transport {
+  #english-desk .transport {
     padding: 12px var(--pad);
     border-bottom: 1px solid var(--border);
   }
   #english-desk .lesson-head { flex-direction: row; align-items: center; }
   #english-desk #policy { margin-right: auto; }
   #english-desk #exam { font-size: 20px; }
+  #english-desk .lesson-head:has(#policy:not([hidden])) #exam { display: none; }
   #english-desk .answer { background: var(--card-strong); }
   #english-desk .transport { border-top: 1px solid var(--border); border-bottom: none; }
   #english-desk .question { padding: var(--pad); }
@@ -1258,10 +1230,9 @@
     #english-desk .question, #english-desk .answer { padding: 14px; gap: 12px; }
     #english-desk .transport { padding-block: 10px; gap: 8px; }
     #english-desk #prompt { font-size: 20px; }
-    #english-desk .lesson-head { padding-block: 9px; gap: 8px; }
+    #english-desk .lesson-head { gap: 8px; }
     #english-desk #time { font-size: 22px; }
     #english-desk #time:has(audio) { width: 66%; }
-    #english-desk .lesson-head:has(#policy:not([hidden])) #exam { display: none; }
     #english-desk #exam { font-size: 16px; }
     #english-desk #tabs, #english-desk #items { width: 100%; }
     #english-desk #data p { font-size: 15px; line-height: 1.5; }
@@ -1272,7 +1243,6 @@
     .report-layout .report-main { padding-block: 14px; }
   }
   @media (max-height: 710px) {
-    .session-setup-shell:has(.session-choice:not([hidden])) { padding-block: 12px; }
     .session-choice:not([hidden]) + .session-wizard-card { gap: 12px; padding-block: 10px; }
     .session-wizard-card .wizard-header h1 { font-size: 22px; }
     .session-setup-shell .focus-grid { gap: 5px; }
@@ -1329,4 +1299,49 @@
     .report-layout .next-goals .actions { grid-template-columns: repeat(6,1fr); gap: 4px; }
     .report-layout .next-goals .btn { font-size: 13px; padding-inline: 3px; }
   }
+}
+
+/* First paint and interactive state share the same two rows on every primary route. */
+@media screen {
+  .workspace-bar, .dashboard-shell .workspace-bar {
+    display: flex;
+    width: 100%;
+    min-height: var(--toolbar);
+    margin: 0;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--pad);
+    background: var(--bg);
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+  }
+  .session-setup-shell .session-choice { justify-content: flex-start; }
+  .workspace-bar .switches, .dashboard-nav nav.switches {
+    padding: 0;
+    gap: 4px;
+    background: transparent;
+  }
+  .workspace-bar .switches button, .workspace-bar.session-choice .btn {
+    min-height: 38px;
+    padding: 7px 16px;
+    border-radius: 7px;
+    line-height: 1.35;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .workspace-bar .switches [aria-pressed=true] { background: var(--tint); }
+  .workspace-bar[inert] > * { visibility: hidden; }
+  @media (max-width: 740px) {
+    .workspace-bar, .dashboard-shell .workspace-bar { padding-inline: 10px; gap: 6px; }
+    .workspace-bar .switches button, .workspace-bar.session-choice .btn {
+      font-size: 14px;
+      padding-inline: 9px;
+      flex: none;
+    }
+    .dashboard-nav nav.switches { gap: 0; }
+    .dashboard-nav nav.switches button { padding-inline: 6px; }
+    .profile .switches button { padding-inline: 7px; }
+  }
+  @media (max-height: 500px) { :root { --toolbar: 52px; } }
 }

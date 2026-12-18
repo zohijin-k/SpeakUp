@@ -38,7 +38,8 @@ for (const button of buttons) button.onclick = () => {
 };
 
 // Avoid edits being overwritten while the account and its saved preferences load.
-document.querySelector<HTMLElement>('.profile')!.hidden = false;
+el('study').hidden = false;
+document.querySelector<HTMLElement>('.profile')!.inert = false;
 
 async function files() {
   const status = el('media-status');

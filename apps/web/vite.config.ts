@@ -1,8 +1,22 @@
 import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 export default defineConfig({
   root: '.',
+  plugins: [{
+    name: 'speakup-navigation',
+    // Include the shared navigation in the first HTML response, before modules or authentication.
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        const navigation = readFileSync(resolve(__dirname, 'src/navigation.html'), 'utf8');
+        // Keep the inline active-tab script after the content so it cannot pause parsing between rows.
+        return html.replace(/(<body[^>]*>)([\s\S]*?)<\/body>/, (_, tag, content) =>
+          tag + '\n' + navigation.replace('<!-- page -->', () => content) + '</body>');
+      },
+    },
+  }],
   build: {
     outDir: '../../services/audio-pipeline/app/static',
     emptyOutDir: true,

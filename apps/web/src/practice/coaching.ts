@@ -198,9 +198,7 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
   function syncAgentVoiceToggle(): void {
     if (!agentVoiceToggle) return;
     agentVoiceToggle.setAttribute('aria-pressed', String(agentVoiceEnabled));
-    const icon = agentVoiceToggle.querySelector('i');
     const label = agentVoiceToggle.querySelector('span');
-    if (icon) icon.className = agentVoiceEnabled ? 'ti ti-volume' : 'ti ti-volume-off';
     if (label) label.textContent = agentVoiceEnabled ? '음성 켜짐' : '음성 꺼짐';
   }
 

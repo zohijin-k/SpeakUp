@@ -225,12 +225,15 @@ function renderRecentSessions() {
   const container = document.getElementById('recent-sessions');
   if (!container) return;
   const sessions = getCompletedSessions();
-  if (sessions.length === 0) return;
+  if (sessions.length === 0) {
+    container.textContent = '저장된 리포트가 없습니다.';
+    return;
+  }
   container.innerHTML = sessions
     .map(
       (session) => `
         <a href="report.html?session=${encodeURIComponent(session.attempt ?? session.sessionId)}">
-          <i class="ti ti-clock-hour-4"></i>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
           <span>${session.mode ? modes[session.mode].label + ' · ' : ''}${session.project.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</span>
           <em>${Math.round(session.report.accuracy_overall)}</em>
         </a>
@@ -321,7 +324,9 @@ function switchView() {
     document.getElementById(button.dataset.view!)!.hidden = !selected;
   });
   if (target === 'growth' && !chartReady) {
-    safe('chart', renderChart);
+    const draw = () => safe('chart', renderChart);
+    if (typeof Chart !== 'undefined') draw();
+    else document.getElementById('chart-lib')?.addEventListener('load', draw, { once: true });
     chartReady = true;
   }
 }

@@ -12,7 +12,6 @@
       // class is the safe bet.
       document.documentElement.classList.add('agent-session-shell');
     </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
     <link rel="stylesheet" href="/src/session.css" />
     <script type="module" src="/src/theme.ts"></script>
   </head>
@@ -112,7 +111,7 @@
               <strong>AI 코치</strong>
               <div class="agent-head-actions">
                 <button type="button" class="btn btn-ghost voice-toggle" id="agent-voice-toggle" aria-pressed="false">
-                  <i class="ti ti-volume-off"></i>
+                  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" d="M17 8q4 4 0 8m3-11q6 7 0 14"/><path class="off" d="m17 10 5 5m0-5-5 5"/></svg>
                   <span>음성 꺼짐</span>
                 </button>
                 <span class="mini-pill" id="agent-state">질문 대기</span>

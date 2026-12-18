@@ -20,7 +20,6 @@
   align-items: center;
   gap: 10px;
 }
-#head,
 #toeic footer {
   padding: 12px var(--pad);
   justify-content: space-between;
@@ -196,7 +195,6 @@
   background: var(--card-strong);
 }
 @media (max-width: 660px), (max-height: 760px) {
-  #head,
   #toeic footer,
   #surface {
     padding: 12px var(--pad);
@@ -417,9 +415,9 @@
   #toeic #studio:has(#navigator:not([hidden])) :is(footer,#surface) { padding-inline: 14px; }
 }
 @media (max-width: 660px) {
-  #head, #surface, #toeic footer { padding-block: 10px; gap: 7px; }
+  #surface, #toeic footer { padding-block: 10px; gap: 7px; }
   #head .switches button, #surface .switches button { font-size: 14px; padding-inline: 4px; }
-  #head .switches { width: auto; flex: 1; }
+  #head .switches { width: auto; }
   #head:has(.switches) > span { font-size: 12px; }
   #head:has(.switches) time { font-size: 19px; }
   #toeic .options select { padding-inline: 6px; }
@@ -445,17 +443,17 @@
 @media (max-width: 660px) {
   #studio .task-heading { font-size: 15px; margin-bottom: 6px; }
   .task-heading span { font-size: 17px; margin-right: 6px; }
-  #head:has(.switches) { gap: 5px; padding-inline: 8px; }
+  #head:has(.switches) { gap: 5px; }
   #head .switches { gap: 1px; }
-  #head .switches button { padding-inline: 1px; }
+  #head .switches button { padding-inline: clamp(2px, 1.8vw, 10px); }
 }
 @media (max-width: 370px) {
-  #toeic #head .switches button { font-size: 13px; }
+  #toeic #head .switches button { font-size: 13px; padding-inline: 2px; }
   #studio .options select { padding-inline: 2px; font-size: 14px; }
   #toeic #controls button { font-size: 14px; padding-inline: 2px; }
   #toeic #studio label { font-size: 13px; }
 }
 @media (max-height: 500px) {
-  #toeic #head, #toeic footer, #toeic #surface { padding-block: 5px; gap: 5px; }
+  #toeic footer, #toeic #surface { padding-block: 5px; gap: 5px; }
   #studio audio { height: 34px; }
 }

@@ -793,7 +793,8 @@ async function render() {
   renderAgentHistory(session);
   renderExpertMetrics(session);
   if (!['failed', 'withheld'].includes(session.stages?.ai?.status ?? '')) renderNextGoals(session);
-  renderChart(session);
+  if (typeof Chart !== 'undefined') renderChart(session);
+  else document.getElementById('chart-lib')?.addEventListener('load', () => renderChart(session), { once: true });
   // A mode-bound replay never offers a switch to another file.
   avatarMode = false;
   if (avatarToggleLink) {

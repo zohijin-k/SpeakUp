@@ -8,7 +8,6 @@
       const savedTheme = localStorage.getItem('speakup-theme');
       document.documentElement.dataset.theme = savedTheme || 'light';
     </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
     <link rel="stylesheet" href="/src/session.css" />
     <script type="module" src="/src/theme.ts"></script>
   </head>
@@ -39,7 +38,7 @@
         </div>
 
         <div class="actions vertical">
-          <button id="btn-start" class="btn btn-primary">연습 시작하기 <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+          <button id="btn-start" class="btn btn-primary">연습 시작하기 <span aria-hidden="true">→</span></button>
         </div>
       </section>
     </main>

@@ -8,19 +8,18 @@
       const savedTheme = localStorage.getItem('speakup-theme');
       document.documentElement.dataset.theme = savedTheme || 'light';
     </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
     <link rel="stylesheet" href="/src/session.css" />
     <script type="module" src="/src/theme.ts"></script>
   </head>
   <body class="session-setup-page">
     <main class="session-setup-shell">
 
-      <section class="session-choice" hidden aria-label="세션 시작 방식">
+      <section class="session-choice workspace-bar" inert aria-label="세션 시작 방식">
         <button type="button" class="btn btn-primary" data-mode-choice="new">새 세션</button>
         <button type="button" class="btn btn-ghost" data-mode-choice="existing">기존 세션</button>
       </section>
 
-      <section class="session-wizard-card" aria-live="polite">
+      <section class="session-wizard-card" aria-live="polite" hidden>
         <div class="wizard-header">
           <div>
             <span class="eyebrow">AI Agent Session</span>
@@ -105,9 +104,8 @@
       import { getActiveUser, listRemoteSessions, loginUser, saveRemoteSession, signupUser } from '/src/app-api.ts';
 
       import { visit } from '/src/preferences.ts';
-      const destination = new URLSearchParams(location.search).get('return');
+      import { bindGuestNavigation } from '/src/guest-navigation.ts';
       const destinations = { toeic: '토익스피킹', english: '영어 말하기', dashboard: '내 기록', profile: '마이페이지' };
-      const destinationName = Object.hasOwn(destinations, destination) ? destinations[destination] : '';
       const panels = [...document.querySelectorAll('[data-step]')];
       const pills = [...document.querySelectorAll('[data-step-pill]')];
       const title = document.getElementById('wizard-title');
@@ -178,10 +176,17 @@
       function render() {
         const key = currentPanelKey();
         if (activeUser) visit('general');
-        document.querySelector('.session-choice').hidden = !activeUser;
+        const choice = document.querySelector('.session-choice');
+        choice.hidden = !activeUser;
+        choice.inert = false;
+        document.querySelector('.session-wizard-card').hidden = false;
         syncModeButtons();
         panels.forEach((panel) => panel.classList.toggle('is-active', panel.dataset.step === key));
         pills.forEach((pill) => pill.classList.toggle('is-current', Number(pill.dataset.stepPill) === step && mode === 'new'));
+        const params = new URLSearchParams(location.search);
+        const destination = params.get('return');
+        const destinationName = destination === 'english' && params.get('exam') === 'opic' ? '오픽'
+          : Object.hasOwn(destinations, destination) ? destinations[destination] : '';
         const titles = {
           0: ['로그인', destinationName ? `${destinationName} 화면으로 이동하려면 로그인하세요.` : '로그인하면 연습 기록을 저장하고 다시 볼 수 있어요.'],
           1: ['무엇을 연습할까요?', '연습 목적을 이름에 넣으면 AI가 그 상황에 맞춰 코칭합니다.'],
@@ -365,6 +370,7 @@
         });
       });
 
+      bindGuestNavigation(render);
       syncFocus();
       document.getElementById('login-btn').disabled = false;
       document.getElementById('signup-btn').disabled = false;

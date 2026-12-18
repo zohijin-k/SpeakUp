@@ -2,6 +2,14 @@
 
 기준은 `phase4.1/learning-quality`의 `50fcb39`, 개편 브랜치는 `ui/workspace-redesign`이다. [화면 비교 열기](compare.html)에서 화면, 해상도와 테마를 바꿀 수 있다. 로컬에서 열 수 있으며 외부 리소스를 요청하지 않는다. 캡처 이미지를 선택하면 원본 크기로 볼 수 있다.
 
+## 메뉴 전환 안정화
+
+개편 직후 커밋 `6994503`에서는 자바스크립트가 실행된 뒤 본문 위에 주 메뉴를 삽입했다. [수정 전](evidence/transition-before.log)에는 1440×900과 390×844에서 주요 화면 5개를 열었을 때 첫 프레임에 주 메뉴가 없었다. 메뉴가 추가되면서 본문 시작 위치가 각각 64px, 94px 내려갔다. 로그인한 사용자의 일반 스피킹 화면에도 로그인 폼이 먼저 그려졌다.
+
+메뉴를 최초 HTML에 넣고 연습 방식, 기록 분류, 프로필 설정 탭의 위치를 맞췄다. [수정 후](evidence/transition-after.log) 같은 조건에서 주 메뉴와 하위 탭의 위치 변화는 모두 0px였다. 로그인 폼은 계정 확인 뒤에만 열리며, 로그아웃 상태에서 메뉴를 바꿀 때는 연습 화면을 경유하지 않고 로그인할 목적지만 바뀐다.
+
+[전환 검사](evidence/transitions.log)는 스크립트 요청을 80ms, 계정 조회를 250ms 늦춘 상태에서 메뉴를 직접 클릭한다. 1440×900, 1280×800, 390×844, 360×740의 두 테마에서 40회 전환을 검사했다. 각 문서에서 본문이 생긴 뒤부터 화면 준비 직후까지 애니메이션 프레임마다 메뉴 위치, 테마, 로그인 폼 노출을 비교했다. 페이지별로 문서를 새로 읽는 구조는 유지했다. 이 검사는 브라우저가 문서 사이에 표시하는 모든 픽셀이나 본문 로딩 시간을 측정하지 않는다.
+
 ## 화면 구성
 
 | 화면 | 개편 전 | 적용 시안 | 확인할 부분 |
@@ -59,6 +67,7 @@
 ```sh
 (cd apps/web && npm run build)
 node artifacts/ui-redesign/tests/navigation.mjs
+node artifacts/ui-redesign/tests/transitions.mjs
 node artifacts/ui-redesign/tests/compare.mjs before
 node artifacts/ui-redesign/tests/compare.mjs after
 node artifacts/ui-redesign/tests/compare.mjs after compact

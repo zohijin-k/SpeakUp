@@ -33,6 +33,8 @@
       import '/src/theme.ts';
       import { getActiveUser } from '/src/app-api.ts';
       import { lastPractice } from '/src/preferences.ts';
+      import { bindGuestNavigation } from '/src/guest-navigation.ts';
+      bindGuestNavigation();
       const last = getActiveUser() && lastPractice();
       if (last && location.hash !== '#guide') location.replace(last);
       else document.querySelector('.guide').hidden = false;

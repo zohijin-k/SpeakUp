@@ -9,16 +9,15 @@
     <link rel="stylesheet" href="/src/workspace.css" />
   </head>
   <body>
-    <main class="profile" hidden>
-      <aside>
-        <h1>마이페이지</h1>
+    <main class="profile" inert>
+      <aside class="workspace-bar" aria-label="마이페이지">
         <nav class="switches" aria-label="설정 메뉴">
           <button data-panel="study" aria-pressed="true">학습 설정</button>
           <button data-panel="account">계정 정보</button>
           <button data-panel="media">개인정보·미디어</button>
         </nav>
       </aside>
-      <section id="study">
+      <section id="study" hidden>
         <h2>학습 설정</h2>
         <p>학습 목표와 기본 모드는 이 브라우저에 계정별로 저장됩니다.</p>
         <form>

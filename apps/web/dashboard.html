@@ -8,13 +8,12 @@
       const savedTheme = localStorage.getItem('speakup-theme');
       document.documentElement.dataset.theme = savedTheme || 'light';
     </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script async id="chart-lib" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="/src/session.css" />
   </head>
   <body>
     <main class="dashboard-shell">
-      <aside class="dashboard-nav">
+      <aside class="dashboard-nav workspace-bar">
         <nav class="switches" aria-label="기록 분류">
           <button data-view="reports" aria-pressed="true">리포트</button>
           <button data-view="english" aria-pressed="false">영어 복습</button>
@@ -25,7 +24,7 @@
       <section class="history-data" id="reports">
         <h1>내 기록</h1>
         <div class="history-columns">
-          <section><h2>일반 스피킹</h2><div id="recent-sessions"><p>저장된 리포트가 없습니다.</p></div></section>
+          <section><h2>일반 스피킹</h2><div id="recent-sessions"></div></section>
           <section><h2>프로젝트 이어서 연습하기</h2><div id="projects"></div></section>
         </div>
       </section>
