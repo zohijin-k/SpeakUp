@@ -832,6 +832,10 @@ function arrangeGoals() {
   const heading = goals.previousElementSibling!;
   const mobile = document.querySelector<HTMLElement>('.mobile-goals')!;
   mobile.hidden = !narrow.matches;
+  if (retryLink) {
+    if (narrow.matches) document.querySelector('.next-goals .actions')!.prepend(retryLink);
+    else document.querySelector('.report-actions')!.append(retryLink);
+  }
   (narrow.matches ? mobile : document.querySelector('.next-goals')!).prepend(heading, goals);
 }
 narrow.addEventListener('change', arrangeGoals);

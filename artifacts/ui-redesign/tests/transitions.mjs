@@ -6,11 +6,11 @@ import {randomUUID} from 'node:crypto';
 const browser = await launch();
 const base = 'http://127.0.0.1:18001/';
 const routes = [
-  ['toeic.html', '.prompt'],
-  ['english.html?exam=opic', '#actions button'],
-  ['dashboard.html', '#projects a'],
-  ['profile.html', '#goal'],
-  ['create-project.html', '#project-name'],
+  ['toeic.html', '.prompt', '#surface .options'],
+  ['english.html?exam=opic', '#actions button', '.prompt-label'],
+  ['dashboard.html', '#projects a', '#reports h1'],
+  ['profile.html', '#goal', '#study h2'],
+  ['create-project.html', '#project-name', '#wizard-title'],
 ];
 
 function observeLayout() {
@@ -68,12 +68,12 @@ try {
   await page.route('**/assets/*.js', delay(80));
   await page.addInitScript(observeLayout);
 
-  for (const [width, height] of [[1440, 900], [1280, 800], [390, 844], [360, 740]]) {
+  for (const [width, height] of [[1440, 900], [1280, 800], [1280, 720], [390, 844], [360, 740]]) {
     await page.setViewportSize({width, height});
-    let links;
+    let links, geometry;
     for (const theme of ['light', 'dark']) {
       if (await page.getAttribute('html', 'data-theme') !== theme) await page.click('#theme');
-      for (const [path, ready] of routes) {
+      for (const [path, ready, heading] of routes) {
         await page.click(`.site-nav a[href="${path}"]`);
         await page.waitForURL(base + path);
         await page.waitForSelector(ready);
@@ -89,6 +89,22 @@ try {
           tabs: [0, navHeight, width, width <= 740 ? 58 : 64],
           links, login: false, theme,
         }], width + ' ' + theme + ' ' + path);
+        // The finished pages should share a reading origin and an action target.
+        const layout = await page.evaluate(selector => {
+          const rect = key => document.querySelector(key).getBoundingClientRect();
+          const action = rect('.workspace-actions .btn-primary');
+          const result = {right: innerWidth - action.right, bottom: innerHeight - action.bottom, height: action.height};
+          if (innerWidth > 900) {
+            const side = rect('.context-list');
+            Object.assign(result, {
+              rail: [side.x, side.y, side.width, side.height].map(Math.round),
+              content: [rect(selector).x, rect(selector).y].map(Math.round),
+            });
+          }
+          return result;
+        }, heading);
+        geometry ??= layout;
+        assert.deepEqual(layout, geometry, width + ' ' + theme + ' ' + path);
       }
       console.log('PASS', width, height, theme, routes.length, 'navigation transitions');
     }

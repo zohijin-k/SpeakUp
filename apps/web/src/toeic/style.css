@@ -127,7 +127,7 @@
 #toeic #data.material {
   display: flex;
   flex-direction: column;
-  justify-content: safe center;
+  justify-content: flex-start;
   scrollbar-gutter: auto;
   gap: 12px;
 }
@@ -341,10 +341,6 @@
 #navigator {
   grid-column: 1;
   grid-row: 2 / 4;
-  padding: 24px 20px;
-  border-right: 1px solid var(--border);
-  background: var(--card-strong);
-  overflow: auto;
 }
 .list-heading, .set-row {
   display: flex;
@@ -398,12 +394,16 @@
   margin-right: 7px;
   mask: url('../mic.svg') center / contain no-repeat;
 }
-#toeic #studio:has(#navigator:not([hidden])) footer,
-#toeic #studio:has(#navigator:not([hidden])) #surface {
-  padding-inline: max(var(--pad), calc((100% - 860px) / 2));
-}
 @media (min-width: 901px) {
-  #studio:has(#navigator:not([hidden])) { grid-template-columns: clamp(246px, 21vw, 320px) minmax(0,1fr); }
+  #studio:has(#navigator:not([hidden])) { grid-template-columns: var(--rail) minmax(0,1fr); }
+  #studio:has(#navigator:not([hidden])) :is(.options, #data, #surface > .switches, audio) { margin-inline: 0; }
+  #studio:has(#navigator:not([hidden])) #surface { padding-inline: var(--inset); }
+  #surface { padding-top: var(--content-top); }
+  #navigator .options :is(.switches, select) { width: 100%; }
+  #navigator .switches { flex-direction: column; align-items: stretch; gap: 4px; padding: 0; background: none; }
+  #navigator .switches button { justify-content: flex-start; padding: 12px; font-size: 16px; }
+  #studio:has(#navigator:not([hidden])) .options { width: 100%; }
+  #toeic footer { padding-inline: var(--inset); }
   #head { grid-column: 1/-1; }
   #studio:has(#navigator:not([hidden])) :is(#surface,footer) { grid-column: 2; }
   .review-grid section:nth-child(3) { grid-area: 1/2; }
@@ -411,7 +411,12 @@
   #toeic #data:not(.material) { scrollbar-gutter: auto; }
 }
 @media (max-width: 900px) {
-  #navigator { display: none; }
+  #navigator:not(:has(.options)) { display: none; }
+  #studio:has(#navigator .options) { grid-template-rows: auto auto minmax(0,1fr) auto; }
+  #navigator:has(.options) { grid-row: 2; background: var(--bg); padding: 10px 14px 0; }
+  #navigator:has(.options) h2 { display: none; }
+  #navigator .switches { width: 100%; padding: 0; background: transparent; }
+  #navigator .switches button { flex: 1; padding-inline: 4px; }
   #toeic #studio:has(#navigator:not([hidden])) :is(footer,#surface) { padding-inline: 14px; }
 }
 @media (max-width: 660px) {

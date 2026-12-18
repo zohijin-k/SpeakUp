@@ -6,6 +6,8 @@ import { historyList } from './drills';
 const el = (id: string) => document.getElementById(id)!;
 const user = getActiveUser()!;
 el('name').textContent = user.display_name;
+el('profile-user').textContent = user.display_name;
+const saveBar = document.querySelector<HTMLElement>('.workspace-actions')!;
 el('email').textContent = user.email;
 el('logout-btn').onclick = () => clearActiveUser().catch(() => {
   el('logout-error').textContent = '로그아웃하지 못했습니다. 연결을 확인하세요.';
@@ -34,11 +36,13 @@ for (const button of buttons) button.onclick = () => {
     b.setAttribute('aria-pressed', String(b === button));
     el(b.dataset.panel!).hidden = b !== button;
   }
+  saveBar.hidden = el('study').hidden;
   if (!loaded && button.dataset.panel === 'media') void files();
 };
 
 // Avoid edits being overwritten while the account and its saved preferences load.
-el('study').hidden = false;
+el('study').hidden = saveBar.hidden = false;
+document.querySelector<HTMLElement>('.account-list')!.hidden = false;
 document.querySelector<HTMLElement>('.profile')!.inert = false;
 
 async function files() {

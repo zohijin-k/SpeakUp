@@ -12,21 +12,21 @@
     <link rel="stylesheet" href="/src/session.css" />
   </head>
   <body>
-    <main class="dashboard-shell">
-      <aside class="dashboard-nav workspace-bar">
+    <main class="dashboard-shell workspace-frame">
+      <header class="dashboard-bar workspace-bar">
         <nav class="switches" aria-label="기록 분류">
           <button data-view="reports" aria-pressed="true">리포트</button>
           <button data-view="english" aria-pressed="false">영어 복습</button>
           <button data-view="growth" aria-pressed="false">성장 추이</button>
         </nav>
-        <a href="create-project.html" class="btn btn-primary">새 연습</a>
+      </header>
+      <aside class="context-list projects-list">
+        <h2>이어서 연습하기</h2>
+        <div id="projects"></div>
       </aside>
       <section class="history-data" id="reports">
-        <h1>내 기록</h1>
-        <div class="history-columns">
-          <section><h2>일반 스피킹</h2><div id="recent-sessions"></div></section>
-          <section><h2>프로젝트 이어서 연습하기</h2><div id="projects"></div></section>
-        </div>
+        <h1>일반 스피킹 리포트</h1>
+        <div id="recent-sessions"></div>
       </section>
       <section class="history-data" id="english" hidden><h1>영어 복습</h1><a class="btn" href="toeic.html#history">토익스피킹 기록 및 오답 복습</a><div id="attempts"></div></section>
       <section class="dashboard-main history-data" id="growth" hidden>
@@ -75,6 +75,9 @@
           </div>
         </section>
       </section>
+      <footer class="workspace-actions dashboard-nav">
+        <a href="create-project.html" class="btn btn-primary">새 연습</a>
+      </footer>
     </main>
     <script type="module" src="/src/dashboard-page.ts"></script>
   </body>

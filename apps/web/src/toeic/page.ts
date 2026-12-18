@@ -166,7 +166,12 @@ function menu(mode = 0, filter = 0) {
   if (mode !== 2) visit('toeic');
   head.append(tabs(['집중 연습', '모의고사', '기록·복습'], mode, (i) => menu(i)));
   const bar = el('div', '', 'options');
-  surface.prepend(bar);
+  if (mode !== 0) {
+    outline.hidden = false;
+    outline.append(el('h2', mode === 1 ? '회차 선택' : '기록 분류'), bar);
+  } else {
+    surface.prepend(bar);
+  }
   if (mode === 0) {
     questionMap(q);
     const group = pool();

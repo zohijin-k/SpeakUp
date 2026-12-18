@@ -12,7 +12,7 @@
   </head>
   <body>
     <main class="desk" id="english-desk">
-      <section class="lesson">
+      <section class="lesson workspace-frame">
         <div class="lesson-head workspace-bar">
           <h1 id="exam"></h1>
           <div class="switches" id="policy" hidden>
@@ -21,9 +21,13 @@
           </div>
           <div id="time">00:00</div>
         </div>
+        <aside class="context-list topic-list" aria-label="문항 선택">
+          <h2>문항 목록</h2>
+          <div class="switches" id="items"></div>
+        </aside>
         <div class="work">
           <section class="question">
-            <div class="switches" id="items"></div>
+            <h2 class="prompt-label">질문</h2>
             <p id="prompt" lang="en"></p>
           </section>
           <section class="answer">
@@ -34,7 +38,7 @@
             <div id="data" tabindex="0"></div>
           </section>
         </div>
-        <footer class="transport">
+        <footer class="transport workspace-actions">
           <div id="notice" role="status">문항을 불러오고 있습니다.</div>
           <div id="actions"></div>
         </footer>

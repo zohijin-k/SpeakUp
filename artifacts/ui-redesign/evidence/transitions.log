@@ -3,6 +3,8 @@ PASS 1440 900 light 5 navigation transitions
 PASS 1440 900 dark 5 navigation transitions
 PASS 1280 800 light 5 navigation transitions
 PASS 1280 800 dark 5 navigation transitions
+PASS 1280 720 light 5 navigation transitions
+PASS 1280 720 dark 5 navigation transitions
 PASS 390 844 light 5 navigation transitions
 PASS 390 844 dark 5 navigation transitions
 PASS 360 740 light 5 navigation transitions

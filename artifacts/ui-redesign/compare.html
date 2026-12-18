@@ -26,6 +26,10 @@ p{margin:0;color:#52525b}strong{color:#2458c7}
 <body>
 <header>
 <h1><span>SpeakUp</span>작업공간 개편</h1>
+<select aria-label="비교 기준" id="baseline">
+<option value="previous">배치 통일 전 · 2867f2e</option>
+<option value="before">최초 개편 전 · 50fcb39</option>
+</select>
 <select aria-label="화면" id="screen"></select>
 <select aria-label="해상도와 테마" id="size">
 <option value="1440-light">1440 × 900 · 라이트</option><option value="1280-dark">1280 × 720 · 다크</option>
@@ -47,9 +51,9 @@ const pages = {
   schedule:['자료 활용','녹음 전 자료, 질문, 답변 시간을 함께 확인합니다.'],
   review:['답변 비교','데스크톱에서 전사와 교정을 나란히 배치하고 최근 답변으로 이동할 수 있게 했습니다.'],
   opic:['오픽','연습 방식과 타이머를 상단에, 녹음 상태와 조작을 하단에 배치했습니다.'],
-  speaking:['일반 스피킹','세션 선택과 입력 영역을 연결하고 새 세션과 기존 세션을 전환합니다.'],
+  speaking:['일반 스피킹','왼쪽에서 진행 순서를 확인하고 하단의 같은 위치에서 다음 단계로 이동합니다.'],
   studio:['녹음·녹화','장치 모드를 직접 선택한 후에만 권한을 요청합니다.'],
-  history:['내 기록','일반 리포트, 영어 복습, 성장 추이를 분리했습니다.'],
+  history:['내 기록','왼쪽에서 이어서 연습할 프로젝트를 선택할 수 있습니다. 새 연습은 하단에서 시작합니다.'],
   report:['리포트','학습 기록을 바꾸거나 코칭, 구간 분석, 지표를 전환해도 복기와 재연습 버튼은 유지됩니다.'],
   entry:['첫 방문','독립 홈을 학습 목적 선택으로 교체했습니다. 재방문 시에는 이전 연습 종류로 이동합니다.'],
   login:['로그인','선택한 학습 화면을 안내하고 로그인 뒤 바로 연결합니다.'],
@@ -58,12 +62,15 @@ const pages = {
   profile:['마이페이지','프로필에서 학습 설정, 계정 정보, 개인정보 및 미디어로 이동합니다.',true]
 };
 const screenBox=document.querySelector('#screen'),size=document.querySelector('#size');
+const baseline=document.querySelector('#baseline');
 const buttons=document.querySelectorAll('button');
 let mode='both';
 for(const [id,[label]] of Object.entries(pages))screenBox.add(new Option(label,id));
 function show(){
   const id=screenBox.value;
-  const [,note,only]=pages[id];
+  const [,note,added]=pages[id];
+  const only=added && baseline.value==='before';
+  document.querySelector('#before figcaption').textContent=baseline.selectedOptions[0].text;
   const view=only?'after':mode;
   document.querySelector('#note').textContent=note;
   document.querySelector('section').classList.toggle('mobile',size.value.startsWith('390'));
@@ -73,10 +80,10 @@ function show(){
   }
   for(const f of document.querySelectorAll('figure')){
     f.hidden=view!=='both' && view!==f.id;
-    if(!f.hidden) f.querySelector('img').src=f.querySelector('a').href=f.id+'/'+id+'-'+size.value+'.jpg';
+    if(!f.hidden) f.querySelector('img').src=f.querySelector('a').href=(f.id==='before'?baseline.value:f.id)+'/'+id+'-'+size.value+'.jpg';
   }
 }
-screenBox.onchange=size.onchange=show;
+baseline.onchange=screenBox.onchange=size.onchange=show;
 for(const b of buttons)b.onclick=()=>{mode=b.dataset.view;show()};
 show();
 </script>

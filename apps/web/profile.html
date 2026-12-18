@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/src/workspace.css" />
   </head>
   <body>
-    <main class="profile" inert>
+    <main class="profile workspace-frame" inert>
       <aside class="workspace-bar" aria-label="마이페이지">
         <nav class="switches" aria-label="설정 메뉴">
           <button data-panel="study" aria-pressed="true">학습 설정</button>
@@ -17,10 +17,15 @@
           <button data-panel="media">개인정보·미디어</button>
         </nav>
       </aside>
+      <aside class="context-list account-list" hidden>
+        <h2>현재 계정</h2>
+        <strong id="profile-user"></strong>
+        <a class="btn" href="index.html#guide">시작 가이드 다시 보기</a>
+      </aside>
       <section id="study" hidden>
         <h2>학습 설정</h2>
         <p>학습 목표와 기본 모드는 이 브라우저에 계정별로 저장됩니다.</p>
-        <form>
+        <form id="settings">
           <label class="field"><span>학습 목표</span><input id="goal" maxlength="120" placeholder="예) 주 3회 토익스피킹 연습" /></label>
           <label class="field"><span>시험일</span><input type="date" id="exam-date" /></label>
           <label class="field"><span>일반 스피킹 기본 모드</span>
@@ -31,13 +36,15 @@
             <small>기본 모드를 맨 앞에 표시합니다. 장치는 직접 선택한 뒤 켜집니다.</small>
           </label>
           <label class="voice-setting"><input type="checkbox" id="voice" /> AI 코치의 답변을 음성으로 듣기 (이 브라우저 공통)</label>
-          <div><button class="btn btn-primary" type="submit">설정 저장</button><span role="status" id="saved"></span></div>
         </form>
       </section>
+      <footer class="workspace-actions" hidden>
+        <span role="status" id="saved"></span>
+        <button class="btn btn-primary" form="settings" type="submit">설정 저장</button>
+      </footer>
       <section id="account" hidden>
         <h2>계정 정보</h2>
         <dl><dt>이름</dt><dd id="name"></dd><dt>이메일</dt><dd id="email"></dd></dl>
-        <a class="btn" href="index.html#guide">시작 가이드 다시 보기</a>
         <button id="logout-btn" class="btn">로그아웃</button>
         <p role="alert" id="logout-error"></p>
       </section>
