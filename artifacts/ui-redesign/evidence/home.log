@@ -1,0 +1,3 @@
+PASS native picker, cancel, arrow keys and selection
+PASS simulated touch viewport, Q11 and long session names
+PASS logo, guest sign-in, scoped goals, repeat visit, guide, logout, viewport and themes

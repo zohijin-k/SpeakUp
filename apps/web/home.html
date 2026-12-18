@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>홈 · SpeakUp</title>
+    <script>document.documentElement.dataset.theme = localStorage.getItem('speakup-theme') || 'light';</script>
+    <link rel="stylesheet" href="/src/brand.css" />
+    <link rel="stylesheet" href="/src/workspace.css" />
+    <link rel="stylesheet" href="/src/home.css" />
+  </head>
+  <body>
+    <main class="home workspace-frame">
+      <header class="workspace-bar">
+        <h1>홈</h1>
+        <a class="guide-link" href="index.html#guide">시작 가이드</a>
+      </header>
+      <aside class="context-list" aria-label="학습 계획">
+        <h2>학습 목표</h2>
+        <p id="home-goal"></p>
+        <p id="home-date" hidden></p>
+        <a class="goal-link" href="profile.html" hidden>목표 및 시험일 설정</a>
+      </aside>
+      <section class="home-content">
+        <h2>오늘의 연습</h2>
+        <nav class="practice-links" aria-label="연습 시작">
+          <a href="create-project.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></svg>
+            <span><strong>일반 스피킹</strong>발표와 면접을 녹음하거나 녹화하고 전달력을 점검하세요.</span>
+          </a>
+          <a href="toeic.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="17" rx="2"/><path d="M9 5V2h6v3M8 13l3 3 5-6"/></svg>
+            <span><strong>토익스피킹</strong>유형별로 집중 연습하거나 11문항 모의고사를 풀어보세요.</span>
+          </a>
+          <a href="english.html?exam=opic">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 8 0 0 0-18 0 8 8 0 0 0 2 5l-2 5 6-2.5A9 8 0 0 0 21 11Z"/><path d="M8 11h.1M12 11h.1M16 11h.1"/></svg>
+            <span><strong>오픽</strong>주제에 맞춰 경험을 설명하고 내 답변을 다시 들어보세요.</span>
+          </a>
+        </nav>
+        <section class="review-links" hidden>
+          <h2>복습</h2>
+          <nav aria-label="기록 바로가기">
+            <a href="dashboard.html">일반 스피킹 리포트</a>
+            <a href="toeic.html#history">토익스피킹 기록</a>
+            <a href="dashboard.html#english">영어 답변 복습</a>
+          </nav>
+        </section>
+      </section>
+      <footer class="workspace-actions" hidden>
+        <span id="home-hint"></span>
+        <a class="btn btn-primary" id="home-action" href="create-project.html">로그인</a>
+      </footer>
+    </main>
+    <script type="module" src="/src/home.ts"></script>
+  </body>
+</html>

@@ -11,7 +11,7 @@ const targets = new Map([
 
 export function bindGuestNavigation(refreshLogin?: () => void) {
   if (getActiveUser()) return;
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('.site-nav a, .guide a')) {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.site-nav a, .guide a, .home a')) {
     const query = targets.get(link.getAttribute('href') ?? '');
     if (query === undefined) continue;
     link.addEventListener('click', event => {

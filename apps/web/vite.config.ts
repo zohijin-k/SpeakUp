@@ -22,6 +22,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
+        home: resolve(__dirname, 'home.html'),
         profile: resolve(__dirname, 'profile.html'),
         toeic: resolve(__dirname, 'toeic.html'),
         english: resolve(__dirname, 'english.html'),

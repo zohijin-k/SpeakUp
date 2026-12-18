@@ -1,5 +1,5 @@
 <header class="site-nav">
-  <a class="wordmark" href="index.html"><span aria-hidden="true"></span>SpeakUp</a>
+  <a class="wordmark" href="home.html" aria-label="SpeakUp 홈"><span aria-hidden="true"></span>SpeakUp</a>
   <nav aria-label="주 메뉴">
     <a href="create-project.html">일반 스피킹</a>
     <a href="toeic.html">토익스피킹</a>
@@ -19,7 +19,8 @@
     const current = path === 'create-project.html' && params.has('return')
       ? params.get('return') + '.html' : path;
     const nav = document.querySelector('.site-nav');
-    const active = current === 'profile.html' ? '.account' :
+    const active = current === 'home.html' ? '.wordmark' :
+      current === 'profile.html' ? '.account' :
       current === 'toeic.html' || (current === 'english.html' && params.get('exam') !== 'opic') ? 'nav a:nth-child(2)' :
       current === 'english.html' ? 'nav a:nth-child(3)' :
       current === 'dashboard.html' || current === 'report.html' ? 'nav a:nth-child(4)' :

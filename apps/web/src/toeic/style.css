@@ -79,15 +79,6 @@
   font-size: 17px;
   line-height: 1.45;
 }
-#studio select {
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background: var(--card);
-  font-weight: 500;
-  cursor: pointer;
-  padding: 8px 14px;
-  height: 42px;
-}
 #studio label {
   flex: none;
   font-size: 15px;
@@ -221,8 +212,7 @@
 }
 @media (max-width: 660px) {
   #toeic .btn,
-  #toeic .switches button,
-  #studio select {
+  #toeic .switches button {
     padding: 8px;
     font-size: 15px;
   }
@@ -425,7 +415,6 @@
   #head .switches { width: auto; }
   #head:has(.switches) > span { font-size: 12px; }
   #head:has(.switches) time { font-size: 19px; }
-  #toeic .options select { padding-inline: 6px; }
   #toeic #controls .btn { padding-inline: 6px; }
   #toeic #data.material { gap: 6px; }
   #studio h1 { font-size: 20px; }
@@ -454,7 +443,6 @@
 }
 @media (max-width: 370px) {
   #toeic #head .switches button { font-size: 13px; padding-inline: 2px; }
-  #studio .options select { padding-inline: 2px; font-size: 14px; }
   #toeic #controls button { font-size: 14px; padding-inline: 2px; }
   #toeic #studio label { font-size: 13px; }
 }

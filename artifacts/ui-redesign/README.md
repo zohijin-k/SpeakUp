@@ -2,9 +2,17 @@
 
 기준은 `phase4.1/learning-quality`의 `50fcb39`, 개편 브랜치는 `ui/workspace-redesign`이다. [화면 비교 열기](compare.html)에서 화면, 해상도와 테마를 바꿀 수 있다. 로컬에서 열 수 있으며 외부 리소스를 요청하지 않는다. 캡처 이미지를 선택하면 원본 크기로 볼 수 있다.
 
+## 홈과 드롭다운
+
+상단의 SpeakUp 로고를 누르면 [홈](home/home-1280-light.jpg)으로 간다. [로그인 전](home/guest.jpg)에는 학습 경로와 로그인만 안내한다. [로그인 후](home/home-390-dark.jpg)에는 현재 계정이 이 브라우저에 저장한 목표, 시험일, 최근 연습 종류를 표시한다. 최근 연습은 해당 연습 화면을 연다. 녹음 중인 세션이나 문항을 복원하지 않는다. 처음 방문한 사람은 기존 시작 가이드를 보고, 연습을 했던 계정으로 기본 주소에 다시 접속하면 마지막 연습 화면을 연다.
+
+[라이트](home/open-light.jpg)와 [다크](home/open-dark.jpg)에서 유형, 문항, 모의고사 회차, 기존 세션, 연습 기록, 기본 모드 선택 상자의 높이와 화살표를 맞췄다. 세부 스타일을 지원하는 데스크톱 브라우저에서는 현재 선택을 체크와 배경색으로 표시한다. 터치 환경과 미지원 브라우저에서는 기기의 기본 선택 목록을 사용한다.
+
+[무음 검사](evidence/home.log)에서 로고, 시작 가이드, 최근 연습, 계정 전환 경계, 키보드 선택과 취소를 확인했다. [320px 터치 화면](home/touch-320.jpg)과 긴 세션명은 Chrome에서 모의 입력으로 검증했다. 실물 휴대폰과 Safari는 확인하지 않았다.
+
 ## 화면을 옮겨도 같은 곳에서 읽고 조작하기
 
-[화면 비교](compare.html)의 기본 비교 대상은 상단 메뉴만 고정했던 직전 커밋 `2867f2e`다. 왼쪽에서 비교 기준을 최초 개편 전으로 바꿀 수 있다. 직전과 현재 화면은 같은 해상도와 테마로 13종씩 촬영했다. [캡처 검사](evidence/gallery.log)에서 두 비교 기준의 파일 경로와 해상도를 확인했다.
+[화면 비교](compare.html)의 기본 비교 대상은 상단 메뉴를 고정했던 커밋 `2867f2e`다. 왼쪽에서 비교 기준을 최초 개편 전으로 바꿀 수 있다. 배치 통일 전과 현재 화면은 같은 해상도와 테마로 13종씩 촬영했다. [캡처 검사](evidence/gallery.log)에서 두 비교 기준의 파일 경로와 해상도를 확인했다.
 
 일반 스피킹의 세션 준비, 토익스피킹 집중 연습, 오픽 주제 연습, 내 기록의 리포트 목록, 프로필의 학습 설정을 기준으로 배치를 맞췄다. 큰 화면에서 모드 탭 아래의 왼쪽 영역에는 진행 단계, 문항, 프로젝트 또는 현재 계정을 표시한다. 본문은 왼쪽 영역 옆에서 시작한다. 다음, 연습 시작, 녹음 시작, 새 연습, 설정 저장은 하단 오른쪽에 있다. 일반 리포트도 왼쪽에 목표와 복기 도구를 두고 다시 연습하기를 하단에 배치했다.
 
@@ -82,6 +90,7 @@
 ```sh
 (cd apps/web && npm run build)
 node artifacts/ui-redesign/tests/navigation.mjs
+node artifacts/ui-redesign/tests/home.mjs
 node artifacts/ui-redesign/tests/transitions.mjs
 node artifacts/ui-redesign/tests/compare.mjs before
 node artifacts/ui-redesign/tests/compare.mjs after

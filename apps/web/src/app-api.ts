@@ -62,7 +62,7 @@ function leaveWorkspace() {
     (new URLSearchParams(location.search).get('exam') === 'opic' ? 'opic' : 'toeic') : ''));
 }
 
-if (!current && !['/', '/index.html', '/create-project.html'].includes(location.pathname)) {
+if (!current && !['/', '/index.html', '/home.html', '/create-project.html'].includes(location.pathname)) {
   leaveWorkspace();
   throw new Error('로그인이 필요합니다.');
 }
