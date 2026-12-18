@@ -1,0 +1,194 @@
+start|나의 이야기|기본 정보
+1|intro|자기소개|좋아하는 활동|Introduce yourself and tell me one thing you enjoy doing.
+2|intro|요즘 생활|기다려지는 시간|Tell me a little about your life these days. What part of your week do you look forward to?
+3|intro|나의 관심사|관심을 가진 계기|Help me get to know you through one of your interests. How did you get into it?
+4|intro|나의 성격|성격을 보여 주는 일화|How would you describe your personality to someone new? Share a moment that illustrates it.
+5|intro|나를 나타내는 역할|그 역할에서 배운 점|Introduce yourself through a role you play in a group. How has it shaped the way you relate to others?
+6|intro|나의 우선순위|생각이 달라진 계기|Give me a sense of who you are by describing how your priorities have shifted and what prompted the change.
+
+home|집과 동네|거주 형태
+1|describe|편한 공간|주변 물건|Describe a comfortable spot in your home. What can you see around you?
+2|routine|귀가 후 일과|쉬는 방법|Walk me through what you normally do when you get home and how you unwind.
+3|past|동네 산책|발견한 장소|Think back to a walk near home. What did you discover along the way?
+4|event|집 주변 소동|이웃의 반응|Recall a day when something unusual happened on your street. How did people react as it unfolded?
+4|compare|두 거주 형태|생활 소음 차이|Compare living in an apartment with living in a detached house. How might everyday sounds differ?
+2|ask|입주 날짜 질문|가구 질문|You are looking at a room for rent. Ask the owner when you can move in and what furniture is included.
+3|role|이웃에게 부탁|택배 수령 방법|Call a neighbor and ask for help with a delivery. Explain where to leave the package.
+5|solve|누수 신고|부재 중 수리 조율|Water is leaking from your ceiling and you have to leave soon. Explain the urgency to the building manager and arrange access while you are away.
+6|opinion|골목 주차에 대한 입장|보행자와 운전자의 이해관계|Should narrow residential streets be closed to parked cars? Defend your position while considering both pedestrians and drivers.
+
+school|학교생활|직업 및 학업
+1|describe|공부 장소|좌석 위치|Describe a place where people study. Where are the seats?
+2|routine|수업 준비|챙기는 도구|How do you usually get ready for a lesson? Tell me what materials you bring.
+3|past|배운 기술|연습 과정|Tell me about a skill you learned in a class and how you practiced it outside class.
+4|event|발표 중 변수|대처 결과|Recall a time a presentation took an unexpected turn. What happened next and how did it end?
+4|compare|온라인과 대면 수업|참여 방식 차이|Compare how students take part in online discussions and in a classroom. What makes it easier to speak up?
+2|ask|개강일 질문|수강 조건 질문|Call a language school. Find out when the next course starts and who can join.
+3|role|스터디 초대|역할 제안|Invite a classmate to a study group. Suggest how the two of you could divide up the reading.
+5|solve|시험 일정 충돌|공정한 대안 요청|Two final exams have been scheduled at the same time. Explain the conflict to an instructor and negotiate a fair alternative.
+6|opinion|조별 과제 평가 입장|기여도 차이 반영|Should everyone on a group project receive the same grade? Explain how your approach would handle unequal contributions.
+
+work|직장생활|직업 및 학업
+1|describe|업무 공간|도구 용도|Picture a workspace you know. What tools are there and what are they for?
+2|routine|하루 계획|먼저 처리하는 일|How do you organize a busy working day? What do you normally tackle first?
+3|past|협업 경험|맡은 일|Tell me about a task you completed with someone else. What was your part in it?
+4|event|촉박한 마감|결과에 영향을 준 결정|Recall a deadline that was hard to meet. What decision made a difference to the outcome?
+4|compare|두 소통 방식|오해가 생기는 차이|Compare giving feedback in writing and in person. When is a misunderstanding more likely?
+2|ask|근무 시간 질문|복장 질문|It is your first day at a new job. Ask about working hours and what to wear.
+3|role|신입 안내|도움 요청 방법|Welcome a new colleague. Show them how to get help if they have trouble with a task.
+5|solve|잘못 보낸 파일|교체와 수신 확인|You sent a client an outdated proposal. Call to explain the mistake, arrange a replacement and check that they will use the right file.
+6|opinion|유연 근무 입장|팀 조율의 어려움|How much control should employees have over their schedules? Explain how you would balance flexibility with coordination across a team.
+
+film|영화와 공연|여가 활동
+1|describe|공연장 모습|무대 위치|Describe a theater you know. Where is the stage in relation to the audience?
+2|routine|영화 선택 과정|참고하는 정보|How do you usually pick a movie to watch? What information do you look for?
+3|past|최근 본 작품|인상적인 장면|Tell me about the last show you watched. Which scene caught your attention?
+4|event|관객 반응|분위기 변화|Remember a moment when an audience reacted strongly. What led up to it and how did the mood change?
+4|compare|원작과 각색|인물 묘사 차이|Compare a story you know in two different versions. How does each portray the main character?
+2|ask|자막 질문|잔여 좌석 질문|At a box office, ask whether a movie has subtitles and which seats are still available.
+3|role|작품 추천|스포일러 없는 이유|Persuade a friend to see a play with you. Explain its appeal without giving away the ending.
+5|solve|중복 예매 상황|동행과 앉을 대안|Someone has a ticket for your seat and you want to sit with your group. Explain the situation to an usher and discuss alternatives if the row is full.
+6|opinion|관람료 지원 입장|지역 문화에 미치는 영향|Should cities subsidize tickets for local performances? Discuss who might benefit and what could happen to smaller venues.
+
+music|음악|취미 및 관심사
+1|describe|곡의 소리|느낌|Describe the sound of a song you like. How does it make you feel?
+2|routine|음악 듣는 때|기기 사용|When do you usually listen to music? How do you play it?
+3|past|처음 들은 가수|첫인상|How did you first hear an artist you know today? Tell me what you thought at the time.
+4|event|음악과 연결된 기억|떠오르는 순간|Tell the story behind a song that brings back a particular memory. What happened when you heard it again?
+4|compare|공연과 음원|소리의 차이|Compare a live performance with a studio recording. What details can you hear more clearly in each?
+2|ask|악기 대여 질문|반납 질문|Ask a music shop how much it costs to rent a guitar and when you must return it.
+3|role|신청곡 요청|선곡 이유|You are calling a radio show. Request a song for someone and tell the host why you chose it.
+5|solve|연습실 사용 충돌|시간 분배 협의|Another band has booked the same rehearsal room. Explain your timing constraints and work out a way for both groups to rehearse.
+6|opinion|음악 추천에 대한 입장|발견과 편향의 근거|Do streaming recommendations broaden musical tastes or narrow them? Defend your view and account for a listener with different habits.
+
+shopping|쇼핑|일상생활
+1|describe|가게 외관|판매 물품|What does a store near you look like from outside? What can people buy there?
+2|routine|장보기 준비|구매량 결정|How do you plan your grocery shopping? How do you decide how much to buy?
+3|past|최근 구매|사용 후기|Tell me about something you bought recently and how it worked out when you used it.
+4|event|충동구매 계기|이후 판단|Recall a time you were tempted by a sale. What did you decide and how did you feel about it later?
+4|compare|온라인과 매장|품질 확인 차이|How does checking the quality of clothing online differ from doing it in a store?
+2|ask|사이즈 질문|색상 질문|Ask a sales assistant whether a jacket comes in your size and what other colors they have.
+3|role|선물 포장 요청|가격표 처리|You are buying a present. Ask the clerk to wrap it and explain what to do with the price tag.
+5|solve|영수증 없는 불량품|구매 증빙과 교환|A kettle broke on its first use, but you lost the receipt. Explain the issue, offer another way to prove the purchase and request an exchange.
+6|opinion|무료 반품 입장|비용 부담 논거|Should retailers offer free returns on every online order? Explain who bears the cost and why that matters.
+
+cafe|카페와 음식점|여가 활동
+1|describe|카페 내부|좌석 특징|What does a cafe you like look like inside? Describe the seating.
+2|routine|평소 주문|메뉴 선택 기준|What do you normally order when you eat out? How do you choose from the menu?
+3|past|낯선 요리|맛에 대한 반응|Tell me about a dish you tried for the first time. How did you react to the taste?
+4|event|특별한 식사|기억에 남은 이유|Take me through a meal that turned into a special occasion. What made it stand out?
+4|compare|혼밥과 단체 식사|식당 선택 차이|Compare choosing a restaurant for yourself with choosing one for a group. What changes?
+2|ask|영업시간 질문|야외 좌석 질문|Call a cafe and ask what time it closes and whether you can sit outside.
+3|role|예약 요청|좌석 선호 전달|Book a table for a small gathering. Tell the host where you would prefer to sit and why.
+5|solve|주문 누락|출발 전 대안|Your meal has not arrived and you have a train to catch. Explain the timing to the server and propose a backup plan if the food is still cooking.
+6|opinion|노트북 사용 입장|회전율과 고객 필요|Should cafes limit laptop use during busy hours? Support your view while addressing the needs of customers and owners.
+
+park|공원|여가 활동
+1|describe|공원 입구|근처 풍경|Describe the entrance to a park. What would I see just inside the gate?
+2|routine|공원 방문 시간|반복하는 활동|When do you usually visit a park and what do you do while you are there?
+3|past|야외 활동|마무리|Tell me about an afternoon you spent outdoors. How did you spend the last part of the day?
+4|event|날씨 변화|계획 변경 과정|Recall an outing when the weather changed suddenly. How did your plans unfold after that?
+4|compare|낮과 밤의 공원|이용자 변화|Compare a park at midday and after sunset. How does the mix of visitors change?
+2|ask|산책로 위치 질문|소요 시간 질문|Ask a ranger where the lakeside trail starts and how long the walk takes.
+3|role|길 안내|눈에 띄는 표지|A visitor wants to find the picnic area. Give directions and point out a landmark along the way.
+5|solve|통제된 경로|이동이 불편한 일행을 위한 우회|Your walking route is fenced off and one person cannot manage stairs. Explain the obstacle and ask a ranger to help plan an accessible detour.
+6|opinion|공원 행사 허가 입장|소음과 공익|Should public parks host large concerts? Explain how much weight you give to noise complaints compared with community benefits.
+
+bike|자전거와 운동|운동
+1|describe|운동 장비|생김새|Name a piece of exercise equipment and describe its shape and size.
+2|routine|운동 빈도|준비 운동|How often do you exercise? Talk me through your usual warm-up.
+3|past|새 운동 도전|어려웠던 동작|Tell me about trying a new sport. Which movement was difficult at first?
+4|event|운동 목표|고비와 결과|Recall working toward a physical goal. When did it get tough and what happened in the end?
+4|compare|실내와 야외 운동|동기 차이|Compare exercising indoors with training outside. How does the setting affect your motivation?
+2|ask|자전거 대여료 질문|헬멧 질문|At a bike rental stand, ask about the hourly rate and whether a helmet is included.
+3|role|함께 타기 제안|속도 조율|Invite a beginner on a bike ride. Reassure them about the pace and suggest a place to stop.
+5|solve|자전거 고장|복귀와 대여 연장 협의|Your rental bike has a flat tire far from the shop. Report your location and negotiate how to get back without paying a late fee.
+6|opinion|도로 공간 배분 입장|이용자 간 상충|Should a city replace a traffic lane with a protected bike lane? Explain the trade-offs for different road users.
+
+local|국내여행|여행 및 휴가
+1|describe|국내 여행지|볼거리|Describe a place worth visiting in your country. What can visitors see there?
+2|routine|여행지 선택|도착 후 일과|How do you usually choose a weekend destination? What do you do first when you get there?
+3|past|짧은 여행|들른 곳|Tell me about a short trip within your country. Where did you stop along the way?
+4|event|뜻밖의 만남|여행에 생긴 변화|Recall meeting someone unexpectedly on a trip. How did the encounter affect the rest of your day?
+4|compare|두 지역|음식 문화 차이|Compare two regions in your country through their food. What do their local dishes have in common or do differently?
+2|ask|출발지 질문|관광 종료 시각 질문|Ask a tour guide where a day trip leaves from and when you will be back.
+3|role|여행 일정 제안|동행 취향 반영|Suggest a day in your town to a visitor who enjoys history. Explain how each stop fits their interests.
+5|solve|배편 결항|숙박과 귀가 대안|The last ferry from an island is canceled. Explain your predicament to a travel agent and explore options for staying overnight and getting home.
+6|opinion|관광객 수 제한 입장|주민 생계와 보존|Should popular villages cap visitor numbers? Defend your view in light of local livelihoods and the preservation of historic streets.
+
+abroad|해외여행|여행 및 휴가
+1|describe|가고 싶은 나라|풍경|Name a country you would like to visit and describe the scenery you expect there.
+2|routine|해외여행 준비|서류 확인|What steps would you normally take before an international trip? How would you check your documents?
+3|past|다른 문화 경험|새로 배운 점|Tell me about a time you encountered a custom from another country. What did you learn?
+4|event|언어 장벽|소통한 과정|Recall trying to communicate without a shared language. What happened and how did you get your message across?
+4|compare|국내외 일정 계획|예산 차이|Compare planning a domestic holiday with planning one abroad. Which costs require different decisions?
+2|ask|환승 게이트 질문|탑승 시각 질문|At an airport information desk, ask where your connecting gate is and when boarding starts.
+3|role|늦은 체크인 요청|도착 예정 전달|Leave a message for a hotel overseas. Give your expected arrival time and ask them to hold your room.
+5|solve|수하물 지연|이동 일정에 맞는 배송|Your suitcase is missing and you leave the city tomorrow. Describe the bag to airport staff and negotiate delivery to your next destination.
+6|opinion|관광객의 언어 준비 입장|현지인 관점|How much of the local language should travelers learn before visiting? Justify your expectations from the perspective of a resident.
+
+stay|집에서 보내는 휴가|여행 및 휴가
+1|describe|휴식 공간|준비물|Describe your ideal setup for a lazy morning at home. What would you keep within reach?
+2|routine|쉬는 날 아침|평소와 다른 행동|What do you normally do on a morning off that you rarely have time for on a busy day?
+3|past|집에서 보낸 휴일|즐긴 활동|Think of a holiday you spent at home. Which activity did you enjoy the most?
+4|event|집에서 시작한 일|예상 밖의 결과|Tell me about a project at home that turned out differently than expected. How did it develop?
+4|compare|계획한 휴가와 즉흥 휴가|휴식 효과|Compare a carefully planned break at home with an open weekend. Which leaves you more rested and why?
+2|ask|대출 가능 여부 질문|대출 기간 질문|You want to read during your break. Ask a librarian whether a book is available and how long you can keep it.
+3|role|집에서 모임 제안|준비 분담|Invite a friend over for a game night during your break. Suggest what each of you could prepare.
+5|solve|휴가 중 업무 요청|경계와 인수인계|A colleague asks you to handle a task during your time off. Explain your limits and propose a handover that still meets the deadline.
+6|opinion|휴가 중 연락 차단 입장|예외와 근거|Should teams disconnect completely during holidays even when people stay home? Explain your reasoning and any exceptions you would allow.
+
+transit|대중교통|일상생활
+1|describe|정류장 위치|시설|Where is a bus stop you know? Describe what is there for passengers.
+2|routine|이동 경로|차 안에서 하는 일|Describe a route you take regularly by public transport. How do you pass the time on board?
+3|past|처음 이용한 노선|길 찾은 방법|Tell me about using an unfamiliar train line. How did you figure out where to get off?
+4|event|잘못 탄 교통편|목적지 도착 과정|Recall getting on the wrong bus or train. When did you realize it and what happened next?
+4|compare|버스와 지하철|혼잡 시간 차이|Compare traveling by bus and subway at rush hour. How predictable is the journey on each?
+2|ask|운임 질문|환승 질문|Ask a station clerk how much the trip costs and whether you need to change trains.
+3|role|분실물 설명|연락 요청|Call the bus depot about a lost umbrella. Describe it and ask the staff to contact you if they find it.
+5|solve|열차 운행 중지|새 경로와 도착 조율|Train service has stopped on the way to an appointment. Call the person waiting, explain your options and agree on a new arrival time.
+6|opinion|심야 노선 투자 입장|수요와 접근성|Should transit agencies run overnight buses even on lightly used routes? Weigh the costs against access for shift workers.
+
+phone|기술과 스마트폰|취미 및 관심사
+1|describe|앱 화면|버튼 기능|Describe the screen of an app you know. What does one of its buttons do?
+2|routine|알림 확인 습관|우선순위|When do you typically check notifications? Which ones get your attention first?
+3|past|새 기능 사용|도움이 된 점|Tell me about learning a new phone feature. How did it help you with a task?
+4|event|기술이 작동하지 않은 순간|그 뒤의 행동|Recall a moment when a device let you down at a critical time. Walk me through what you did next.
+4|compare|지도 앱과 종이 지도|길 찾는 방식 차이|Compare navigating with an app and with a printed map. How does each affect what you notice?
+2|ask|수리비 질문|수리 기간 질문|Ask a repair shop how much a screen replacement costs and how soon it can be done.
+3|role|영상 통화 안내|이해 확인|Talk a first-time user through joining a video call. Check that they can follow your instructions.
+5|solve|중복 결제 신고|환불과 서비스 유지 요청|An app charged you twice. Explain the billing issue to support and request a refund without canceling your subscription.
+6|opinion|앱 권한에 대한 입장|편의와 개인정보|When is it reasonable for an app to request location access? Explain how you balance convenience with privacy and give a borderline case.
+
+health|건강과 일상|일상생활
+1|describe|간식 종류|재료|Describe a snack you enjoy. What is in it?
+2|routine|취침 전 습관|시간대|What do you usually do before bed? When do you start winding down?
+3|past|생활 습관 변경|초기 느낌|Tell me about changing a daily habit. How did you feel during the first few days?
+4|event|피곤했던 하루|이후 일상 변화|Recall a day when you felt unusually tired. What happened that day and what did you change afterward?
+4|compare|평일과 주말|식사 시간 차이|Compare your eating patterns on busy days and free days. How does the timing of meals vary?
+2|ask|체험 수업 시간 질문|준비물 질문|Ask a community center when the trial yoga class meets and what you should bring.
+3|role|산책 제안|일정 맞추기|Suggest a regular lunchtime walk to a friend. Find a time that works for both of you.
+5|solve|예약 시간 변경|가능한 일정 협의|A clinic moved your appointment to a time you cannot attend. Explain the conflict and discuss what to do if no other slots are open this week.
+6|opinion|휴식 시간 보장 입장|자율성과 업무 영향|Should workplaces schedule breaks for everyone or let individuals decide? Support your position and address how it might affect shared work.
+
+green|환경|일상생활
+1|describe|재활용 장소|분리함 특징|Describe a recycling station. How can people tell the bins apart?
+2|routine|쓰레기 줄이는 습관|실천하는 상황|What do you regularly do to reduce waste? When is that habit easiest to follow?
+3|past|재사용한 물건|바꾼 방법|Tell me about giving an old item a new use. How did you adapt it?
+4|event|지역 환경 변화|사람들의 대응|Think back to a change in the local environment you noticed. What were the first signs and how did people respond?
+4|compare|일회용과 다회용|관리 부담 차이|Compare disposable cups with reusable ones. What extra work does each create for a cafe?
+2|ask|수거일 질문|배출 장소 질문|Call the local office to ask when old furniture is collected and where to put it.
+3|role|정화 활동 모집|참여 방법 안내|Recruit a neighbor for a street cleanup. Explain how to join and what volunteers will do.
+5|solve|재활용품 혼합 문제|재발 방지 합의|A recycling pickup was refused because the bags were mixed. Explain the problem to residents and propose a system to avoid another missed collection.
+6|opinion|포장 비용 부담 입장|책임 분배 근거|Who should pay for reducing packaging waste? Defend how you would divide responsibility among producers, shops and consumers.
+
+friends|친구와 인간관계|여가 활동
+1|describe|친구의 성격|특징을 보여 주는 행동|Describe someone you enjoy spending time with. What do they do that shows their personality?
+2|routine|연락 빈도|소식을 나누는 방법|How often do you catch up with friends? How do you share news with each other?
+3|past|처음 만난 사람|대화 주제|Tell me about meeting someone for the first time. What did you talk about?
+4|event|도움을 받은 순간|관계에 생긴 변화|Recall a time someone helped you unexpectedly. What led to it and how did your relationship develop?
+4|compare|오래된 친구와 새 친구|대화 차이|Compare talking with an old friend and someone you just met. How do the topics differ?
+2|ask|모임 장소 질문|동반 가능 여부 질문|A friend invited you to a picnic. Ask where to meet and whether you can bring another guest.
+3|role|약속 취소 사과|다음 만남 제안|Leave a voice message apologizing for canceling dinner. Suggest another way to spend time together.
+5|solve|친구 사이 오해|공정한 중재 방안|Two friends disagree about splitting a shared expense. Summarize both concerns and suggest a compromise that could preserve the friendship.
+6|opinion|솔직함의 범위|배려와 충돌하는 사례|Is complete honesty always helpful in a friendship? Defend your position using a situation where honesty and kindness may conflict.

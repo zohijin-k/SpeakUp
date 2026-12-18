@@ -1,0 +1,54 @@
+BEGIN avatar 159.0.8154.108
+capture {"calls":[{"audio":true,"video":true}],"recorders":["avatar+mic","mic","mic","mic","mic","mic"],"exposures":0,"tracks":[["audio","live"],["video","live"],["video","live"]]}
+tracks released [["audio","ended"],["video","ended"],["video","ended"]]
+report {"mode":"avatar","axes":["gaze","expression","delivery"],"score":50.1,"segments":2,"local":7404,"idb":[["avatar",1420591]]}
+PASS {"mode":"avatar","ws":{"vision":72,"prosody":16},"requests":[["/api/sessions",177],["/api/sessions/sess_2c2a209784f2458f92/messages",220],["/session/start",208],["/transcribe",73049],["/api/sessions/sess_2c2a209784f2458f92/messages",175],["/api/coach/agent-feedback",1112],["/transcribe",73049],["/api/sessions/sess_2c2a209784f2458f92/messages",250],["/api/coach/agent-feedback",1186],["/transcribe",73049],["/analyze",268580],["/session/end",2970],["/session/end",119],["/session/end",118],["/api/sessions",5911],["/convert/mp4",1420834]],"files":[{"path":"/transcribe","size":72746,"mime":"audio/webm;codecs=opus","sha":"54af26ad342190b5cd173496e2c005a8acb127ddecf3985ca613b2d83779e136"},{"path":"/transcribe","size":72746,"mime":"audio/webm;codecs=opus","sha":"28332f520bb958521d2a559db3dcb107d4ac034d731f11d14946e3245f338ef7"},{"path":"/transcribe","size":72746,"mime":"audio/webm;codecs=opus","sha":"159937541a48e552f10b7bb4ef4d7bb05eb4302c0befdfbf3e3cd0ea856d6375"},{"path":"/analyze","size":267999,"mime":"audio/webm;codecs=opus","sha":"1f140430931479055d605a23cefb3f5449d0eea5d52cde3fd27892b9e00c97eb"},{"path":"/convert/mp4","size":1420591,"mime":"video/webm;codecs=vp9,opus","sha":"19c13e097a57b37ef2ace5de2072916bb7df56b37b63767df4bee4a9b6cb4fd8"}],"writes":[{"path":"avatar","size":1420591,"mime":"video/webm;codecs=vp9,opus","sha":"19c13e097a57b37ef2ace5de2072916bb7df56b37b63767df4bee4a9b6cb4fd8"},{"path":"audio","size":267999,"mime":"audio/webm;codecs=opus","sha":"1f140430931479055d605a23cefb3f5449d0eea5d52cde3fd27892b9e00c97eb"}],"saved":"19c13e097a57b37ef2ace5de2072916bb7df56b37b63767df4bee4a9b6cb4fd8","mp4":"ccb02c90a1feda2c6e86758ae2f47ea12560bf5c8c26d08cde3063335738d749","models":["/avatars/cat.vrm","vision_wasm_internal.js","vision_wasm_internal.wasm","vision_wasm_internal.wasm","vision_wasm_internal.wasm","face_landmarker.task","pose_landmarker_lite.task","hand_landmarker.task"]}
+PASS isolated avatar
+BEGIN voice 159.0.8154.108
+capture {"calls":[],"recorders":[],"exposures":0,"tracks":[]}
+FAIL voice AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   {
+-     audio: true,
+-     video: false
+-   }
+- ]
+
+    at file://<repo>/artifacts/phase5/qa-k2RIfE/modes.mjs:39:14 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [],
+  expected: [Array],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+} [] http://127.0.0.1:15175/practice.html?project=%EB%8C%80%EC%A4%91%EA%B5%90%ED%86%B5%20%EB%B0%9C%ED%91%9C&goal=%EB%A7%90%20%EC%86%8D%EB%8F%84,%EC%8B%9C%EC%84%A0%20%EC%B2%98%EB%A6%AC,%EC%B9%A8%EB%AC%B5%20%EA%B5%AC%EA%B0%84,%ED%95%84%EB%9F%AC%20%ED%91%9C%ED%98%84 SpeakUp
+자유 연습
+토익스피킹
+오픽
+학습 기록
+대중교통 발표
+자유 연습 · AI 코치 세션
+어떤 방식으로 연습할까요?
+카메라
+내 모습과 음성을 녹화
+아바타
+카메라로 추적 · 고양이와 음성을 녹화
+음성
+카메라 없이 마이크만 녹음
+모드를 선택하면 필요한 장치의 권한을 요청합니다. [
+  {
+    path: '/transcribe',
+    size: 72746,
+    mime: 'audio/webm;codecs=opus',
+    sha: '7105ff1a23324c48ab1b6a0ca222461114ddcc4cf3cd983b0a40b187da7e27f0'
+  }
+] []
+BEGIN camera 159.0.8154.108
+capture {"calls":[{"audio":true,"video":true}],"recorders":["camera+mic","mic","mic","mic","mic"],"exposures":286,"tracks":[["audio","live"],["video","live"]]}
+tracks released [["audio","ended"],["video","ended"]]
+report {"mode":"camera","axes":["gaze","expression","delivery"],"score":52.9,"segments":3,"local":6743,"idb":[["original",1653688]]}
+PASS {"mode":"camera","ws":{"vision":75,"prosody":16},"requests":[["/api/sessions",177],["/api/sessions/sess_29e99f94f21a49bf93/messages",220],["/session/start",208],["/transcribe",73049],["/api/sessions/sess_29e99f94f21a49bf93/messages",173],["/api/coach/agent-feedback",1109],["/api/sessions/sess_29e99f94f21a49bf93/messages",224],["/transcribe",73049],["/transcribe",73049],["/analyze",1654276],["/session/end",2510],["/session/end",119],["/api/sessions",5291],["/convert/mp4",1653931]],"files":[{"path":"/transcribe","size":72746,"mime":"audio/webm;codecs=opus","sha":"6312d93aec29ef91600e19f4e4bc2e2a7e686cc2a50c51af53a9a556434595e8"},{"path":"/transcribe","size":72746,"mime":"audio/webm;codecs=opus","sha":"d0ff5d39d5c04a89229b7fcb8393229aacd384cd91b41cd8c3149f1b83bc0e8d"},{"path":"/transcribe","size":72746,"mime":"audio/webm;codecs=opus","sha":"928b08c00a9981483821519331832fe73c7b0c6ad751c6ece60a258b847a594f"},{"path":"/analyze","size":1653688,"mime":"video/webm;codecs=vp9,opus","sha":"2f190167d50235c03c081ca08a5f6e10cb0fab8c788933fdd5654a3a891ea21e"},{"path":"/convert/mp4","size":1653688,"mime":"video/webm;codecs=vp9,opus","sha":"2f190167d50235c03c081ca08a5f6e10cb0fab8c788933fdd5654a3a891ea21e"}],"writes":[{"path":"original","size":1653688,"mime":"video/webm;codecs=vp9,opus","sha":"2f190167d50235c03c081ca08a5f6e10cb0fab8c788933fdd5654a3a891ea21e"}],"saved":"2f190167d50235c03c081ca08a5f6e10cb0fab8c788933fdd5654a3a891ea21e","mp4":"effa5790d1eb1e2bae6afe04090c71bb85bf82754a675ec4431ca44c183809ea","models":["vision_wasm_internal.js","vision_wasm_internal.wasm","vision_wasm_internal.wasm","vision_wasm_internal.wasm","pose_landmarker_lite.task","hand_landmarker.task","face_landmarker.task"]}
+PASS isolated camera

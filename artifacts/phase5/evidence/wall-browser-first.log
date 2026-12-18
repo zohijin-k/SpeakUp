@@ -1,0 +1,46 @@
+start 2026-12-18T19:31:55.236Z 0 12
+question 1 199244 0
+question 2 399237 0
+question 3 599238 0
+question 4 799233 0
+question 5 999230 0
+question 6 1199228 0
+question 7 1725191 0
+question 8 1730457 0
+SpeakUp
+자유 연습
+토익스피킹
+오픽
+학습 기록
+세션 2 · 8번 / 12
+10:30
+
+녹음이 비어 있습니다. 장치를 확인해 주세요.
+
+SpeakUp · Riley
+질문 청취 완료
+
+청취 1 / 2 · 남은 재청취 1회
+
+다시 듣기
+답변 녹음 시작
+무응답으로 이동
+조기 종료
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 40000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: '질문 듣기', exact: true })
+
+    at click (<repo>/artifacts/phase5/tests/journey.mjs:10:59)
+    at test (<repo>/artifacts/phase5/tests/journey.mjs:69:9)
+    at async file://<repo>/artifacts/phase5/tests/journey.mjs:101:10 {
+  log: [
+    "  - waiting for getByRole('button', { name: '질문 듣기', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.13.1

@@ -1,0 +1,79 @@
+> web@0.0.0 build
+> tsc && vite build
+
+vite v8.0.13 building client environment for production...
+
+transforming...✓ 165 modules transformed.
+rendering chunks...
+computing gzip size...
+../../services/audio-pipeline/app/static/index.html                                   3.27 kB │ gzip:   1.43 kB
+../../services/audio-pipeline/app/static/practice-situation.html                      4.38 kB │ gzip:   1.89 kB
+../../services/audio-pipeline/app/static/loading.html                                 4.49 kB │ gzip:   1.93 kB
+../../services/audio-pipeline/app/static/focus-selection.html                         5.10 kB │ gzip:   2.04 kB
+../../services/audio-pipeline/app/static/toeic.html                                   5.39 kB │ gzip:   2.14 kB
+../../services/audio-pipeline/app/static/english.html                                 5.44 kB │ gzip:   2.21 kB
+../../services/audio-pipeline/app/static/dashboard.html                               6.26 kB │ gzip:   2.30 kB
+../../services/audio-pipeline/app/static/profile.html                                 8.23 kB │ gzip:   3.10 kB
+../../services/audio-pipeline/app/static/home.html                                    8.25 kB │ gzip:   3.00 kB
+../../services/audio-pipeline/app/static/create-project.html                          9.33 kB │ gzip:   3.21 kB
+../../services/audio-pipeline/app/static/report.html                                 13.29 kB │ gzip:   4.16 kB
+../../services/audio-pipeline/app/static/practice.html                               13.87 kB │ gzip:   4.18 kB
+../../services/audio-pipeline/app/static/assets/desk-BV_xfk_x.css                     2.65 kB │ gzip:   0.98 kB
+../../services/audio-pipeline/app/static/assets/profile-s3U9Y4vl.css                  2.65 kB │ gzip:   0.96 kB
+../../services/audio-pipeline/app/static/assets/report-Bd2aoesZ.css                   3.25 kB │ gzip:   1.10 kB
+../../services/audio-pipeline/app/static/assets/dashboard-D44TGS9m.css                3.66 kB │ gzip:   1.20 kB
+../../services/audio-pipeline/app/static/assets/lesson-CQXuvJY1.css                   6.63 kB │ gzip:   1.94 kB
+../../services/audio-pipeline/app/static/assets/practice-B-2TZD3A.css                 6.67 kB │ gzip:   1.86 kB
+../../services/audio-pipeline/app/static/assets/home-H25-mJwi.css                     6.95 kB │ gzip:   2.17 kB
+../../services/audio-pipeline/app/static/assets/toeic-CtQMKQSl.css                    8.37 kB │ gzip:   2.32 kB
+../../services/audio-pipeline/app/static/assets/workspace-CW_12jTn.css                9.88 kB │ gzip:   3.22 kB
+../../services/audio-pipeline/app/static/assets/session-D1_6yra9.css                 75.04 kB │ gzip:  15.18 kB
+../../services/audio-pipeline/app/static/assets/store-whhH2AtG.js                     0.07 kB │ gzip:   0.08 kB
+../../services/audio-pipeline/app/static/assets/landmarkers-ByLzV1Q8.js               0.07 kB │ gzip:   0.08 kB
+../../services/audio-pipeline/app/static/assets/recent-practice-PepmuvJG.js           0.08 kB │ gzip:   0.09 kB
+../../services/audio-pipeline/app/static/assets/retarget-C_-jtdyS.js                  0.15 kB │ gzip:   0.13 kB
+../../services/audio-pipeline/app/static/assets/store-Bsr5tJrZ.js                     0.28 kB │ gzip:   0.19 kB
+../../services/audio-pipeline/app/static/assets/preferences-D1VRPbnj.js               0.31 kB │ gzip:   0.23 kB
+../../services/audio-pipeline/app/static/assets/modulepreload-polyfill-Da00irRU.js    0.69 kB │ gzip:   0.39 kB
+../../services/audio-pipeline/app/static/assets/guest-navigation-DFkiRj-G.js          0.78 kB │ gzip:   0.45 kB
+../../services/audio-pipeline/app/static/assets/english-B0YcfKyQ.js                   0.82 kB │ gzip:   0.48 kB
+../../services/audio-pipeline/app/static/assets/dial-6u79oq9K.js                      0.86 kB │ gzip:   0.53 kB
+../../services/audio-pipeline/app/static/assets/devices-BSdd_02F.js                   0.96 kB │ gzip:   0.63 kB
+../../services/audio-pipeline/app/static/assets/preload-helper-CQ36nxok.js            1.19 kB │ gzip:   0.68 kB
+../../services/audio-pipeline/app/static/assets/practiceSituation-BZudzuHB.js         1.23 kB │ gzip:   0.65 kB
+../../services/audio-pipeline/app/static/assets/report-utils-CipUZb2i.js              1.37 kB │ gzip:   0.64 kB
+../../services/audio-pipeline/app/static/assets/canvas-record-DOFKQdoJ.js             1.59 kB │ gzip:   0.86 kB
+../../services/audio-pipeline/app/static/assets/store-D8Upcfi-.js                     1.60 kB │ gzip:   0.88 kB
+../../services/audio-pipeline/app/static/assets/focusSelection-DUhH_nr3.js            1.64 kB │ gzip:   0.79 kB
+../../services/audio-pipeline/app/static/assets/upload-analyze-CmsgbckA.js            1.73 kB │ gzip:   1.06 kB
+../../services/audio-pipeline/app/static/assets/vision-hvg3y9vE.js                    2.25 kB │ gzip:   1.29 kB
+../../services/audio-pipeline/app/static/assets/app-api-DFXXxt_i.js                   2.49 kB │ gzip:   1.08 kB
+../../services/audio-pipeline/app/static/assets/english-review-BuoDVgfK.js            3.38 kB │ gzip:   1.79 kB
+../../services/audio-pipeline/app/static/assets/store-Cl7NMfiG.js                     3.51 kB │ gzip:   1.73 kB
+../../services/audio-pipeline/app/static/assets/client-BjVY-YvC.js                    3.81 kB │ gzip:   1.81 kB
+../../services/audio-pipeline/app/static/assets/session-store-CQqpUb84.js             3.96 kB │ gzip:   1.83 kB
+../../services/audio-pipeline/app/static/assets/profile-C4WrLIEl.js                   4.21 kB │ gzip:   1.98 kB
+../../services/audio-pipeline/app/static/assets/progress-CoQ5VTts.js                  4.94 kB │ gzip:   2.40 kB
+../../services/audio-pipeline/app/static/assets/recent-practice-CXyfVvsR.js           5.68 kB │ gzip:   2.69 kB
+../../services/audio-pipeline/app/static/assets/compute-znKWCFbm.js                   6.62 kB │ gzip:   2.65 kB
+../../services/audio-pipeline/app/static/assets/loading-B6aV5yx_.js                   6.86 kB │ gzip:   3.06 kB
+../../services/audio-pipeline/app/static/assets/home-B7KbdjBT.js                      7.01 kB │ gzip:   3.31 kB
+../../services/audio-pipeline/app/static/assets/createProject-ClwxsoKH.js             7.14 kB │ gzip:   2.97 kB
+../../services/audio-pipeline/app/static/assets/dashboard-CGFKLe6i.js                 7.90 kB │ gzip:   3.83 kB
+../../services/audio-pipeline/app/static/assets/english-X-zfoMOm.js                   8.11 kB │ gzip:   3.60 kB
+../../services/audio-pipeline/app/static/assets/toeic-DsGkgpf1.js                    18.23 kB │ gzip:   7.65 kB
+../../services/audio-pipeline/app/static/assets/report-D_yDKVY-.js                   22.78 kB │ gzip:   8.79 kB
+../../services/audio-pipeline/app/static/assets/desk-BgLToQG_.js                     27.49 kB │ gzip:  11.67 kB
+../../services/audio-pipeline/app/static/assets/practice-A1ZKj2JJ.js                 27.74 kB │ gzip:  10.66 kB
+../../services/audio-pipeline/app/static/assets/stage-Bj1fiN65.js                    45.27 kB │ gzip:  13.79 kB
+../../services/audio-pipeline/app/static/assets/drills-DuY-lrIW.js                   71.04 kB │ gzip:  19.24 kB
+../../services/audio-pipeline/app/static/assets/landmarkers-CSdwVLn8.js             135.87 kB │ gzip:  40.36 kB
+../../services/audio-pipeline/app/static/assets/retarget-BUEsFvZ5.js                147.29 kB │ gzip:  35.36 kB
+../../services/audio-pipeline/app/static/assets/three.module-DbTAtpPy.js            545.88 kB │ gzip: 137.03 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 793ms

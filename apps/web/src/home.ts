@@ -141,10 +141,10 @@ if (!user) {
     lastPractice() || (exam === '토익스피킹' ? routes.toeic : exam === '오픽' ? routes.opic : routes.general);
   if (action.href.endsWith(routes.toeic) || action.href.endsWith(routes.opic)) {
     const toeic = action.href.endsWith(routes.toeic);
-    el('topic').textContent = toeic ? '토익스피킹 · 지문 읽기' : '오픽 · 장소 묘사';
+    el('topic').textContent = toeic ? '토익스피킹 · 지문 읽기' : '오픽 · 주제별 연습';
     el('description').textContent = toeic
       ? '45초 동안 준비한 다음 지문을 소리 내어 읽어 보세요.'
-      : '좋아하는 공원의 모습과 그곳에서 주로 하는 일을 말해 보세요.';
+      : '관심 주제를 선택하고 질문에 담긴 상황을 내 경험과 연결해 보세요.';
   }
   const { records, rowLabel } = await import('./recent-practice');
   const { rows, partial } = await records();
@@ -169,6 +169,14 @@ if (!user) {
     el('previous').hidden = false;
     action.href = latest.retry;
     action.querySelector('span')!.textContent = '이어서 연습하기';
+  }
+  const opic = await import('./opic/store');
+  const active = (await opic.list().catch(() => [])).find(r => r.mock && !r.end);
+  if (active && (!latest || active.created > latest.created)) {
+    el('category').textContent = '오픽';
+    el('topic').textContent = '모의고사 이어서 열기';
+    el('description').textContent = active.answers.length + '문항 저장 · 중단 중에도 시험 시간이 흐릅니다.';
+    action.href = opic.reviewUrl(active,0);
   }
   const days = new Set(rows.map((r) => new Date(r.created).toDateString()));
   const monday = new Date();

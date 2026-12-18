@@ -102,7 +102,7 @@ async function show(row?: Entry) {
     add('p', row.text);
   }
   if (row.suggestion && row.suggestion !== row.text) {
-    add('h3', row.category === '자유 연습' ? '코칭' : '교정 답변');
+    add('h3', row.group.startsWith('opic/') ? '연습 방향' : row.category === '자유 연습' ? '코칭' : '교정 답변');
     add('blockquote', row.suggestion);
   }
 

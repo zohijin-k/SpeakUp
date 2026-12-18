@@ -1,0 +1,47 @@
+start 2026-12-18T20:16:25.076Z -1 12
+question 1 2310 0
+question 2 3744 0
+question 3 5178 0
+question 4 6646 0
+question 5 8097 0
+question 6 9543 0
+question 7 10993 0
+question 8 12510 0
+question 9 13942 0
+question 10 15376 0
+question 11 16844 0
+question 12 18308 0
+finish ["완료",12,-1,[583,526,534,539,543,535,528,530,532,534,539,530],true,[{"number":1,"q":"op-start-03","plays":2,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":2,"q":"op-park-03","plays":1,"bytes":5969,"format":"audio/webm","interrupted":false},{"number":3,"q":"op-park-05","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":4,"q":"op-park-04","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":5,"q":"op-abroad-03","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":6,"q":"op-abroad-02","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":7,"q":"op-abroad-07","plays":1,"bytes":5969,"format":"audio/webm","interrupted":false},{"number":8,"q":"op-stay-02","plays":1,"bytes":5969,"format":"audio/webm","interrupted":false},{"number":9,"q":"op-stay-03","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":10,"q":"op-stay-04","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":11,"q":"op-health-06","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":12,"q":"op-health-07","plays":1,"bytes":5969,"format":"audio/webm","interrupted":false}],18533]
+start 2026-12-18T20:16:45.575Z 0 12
+question 1 2310 0
+question 2 3743 0
+question 3 5193 0
+question 4 6660 0
+question 5 8079 0
+question 6 9510 0
+question 7 10966 0
+question 8 12710 0
+question 9 14144 0
+question 10 15611 0
+question 11 17076 0
+question 12 19044 0
+finish ["완료",12,0,[564,533,547,557,541,527,544,538,535,536,549,544],true,[{"number":1,"q":"op-start-03","plays":2,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":2,"q":"op-park-02","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":3,"q":"op-park-03","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":4,"q":"op-park-05","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":5,"q":"op-bike-03","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":6,"q":"op-bike-04","plays":1,"bytes":5969,"format":"audio/webm","interrupted":false},{"number":7,"q":"op-bike-07","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":8,"q":"op-transit-02","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":9,"q":"op-transit-03","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":10,"q":"op-transit-05","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":11,"q":"op-shopping-06","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":12,"q":"op-shopping-08","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false}],19279]
+start 2026-12-18T20:17:06.859Z 1 15
+question 1 2311 0
+question 2 3761 0
+question 3 5194 0
+question 4 6660 0
+question 5 8092 0
+question 6 9526 0
+question 7 10958 0
+question 8 12475 0
+question 9 13909 0
+question 10 15343 0
+question 11 16786 0
+question 12 18243 0
+question 13 20195 0
+question 14 21626 0
+question 15 23612 0
+finish ["완료",15,1,[565,541,535,565,528,532,529,548,529,534,542,542,527,534,561],true,[{"number":1,"q":"op-start-03","plays":2,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":2,"q":"op-park-03","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":3,"q":"op-park-05","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":4,"q":"op-park-04","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":5,"q":"op-cafe-03","plays":1,"bytes":5969,"format":"audio/webm","interrupted":false},{"number":6,"q":"op-cafe-04","plays":1,"bytes":5969,"format":"audio/webm","interrupted":false},{"number":7,"q":"op-cafe-07","plays":1,"bytes":5969,"format":"audio/webm","interrupted":false},{"number":8,"q":"op-work-03","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":9,"q":"op-work-04","plays":1,"bytes":5969,"format":"audio/webm","interrupted":false},{"number":10,"q":"op-work-05","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":11,"q":"op-film-03","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":12,"q":"op-film-04","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":13,"q":"op-film-08","plays":1,"bytes":5969,"format":"audio/webm","interrupted":false},{"number":14,"q":"op-green-06","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false},{"number":15,"q":"op-green-08","plays":1,"bytes":6695,"format":"audio/webm","interrupted":false}],23843]
+PASS mocked post-exam analysis, isolated failure and single retry
+PASS

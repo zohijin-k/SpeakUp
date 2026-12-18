@@ -1,0 +1,6 @@
+PASS type, hide, hint, playback error + retry, atomic abort + retry
+PASS server failure + reload + identical blob retry, real STT, confirmed text, preserved metrics, checkpoint, compare, similar
+PASS home, dashboard, review recommendation
+PASS survey without retention, skipped, disconnect, reload, early finish
+PASS forced timeout while recording
+PASS delete, scoped account isolation, no models, no JS errors

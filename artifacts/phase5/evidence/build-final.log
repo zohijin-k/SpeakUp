@@ -1,0 +1,79 @@
+> web@0.0.0 build
+> tsc && vite build --outDir <repo>/.venv/phase5-build-hzJ3xP
+
+vite v8.0.13 building client environment for production...
+
+transforming...✓ 165 modules transformed.
+rendering chunks...
+computing gzip size...
+../../.venv/phase5-build-hzJ3xP/index.html                                   3.27 kB │ gzip:   1.43 kB
+../../.venv/phase5-build-hzJ3xP/practice-situation.html                      4.38 kB │ gzip:   1.89 kB
+../../.venv/phase5-build-hzJ3xP/loading.html                                 4.49 kB │ gzip:   1.93 kB
+../../.venv/phase5-build-hzJ3xP/focus-selection.html                         5.10 kB │ gzip:   2.04 kB
+../../.venv/phase5-build-hzJ3xP/toeic.html                                   5.39 kB │ gzip:   2.14 kB
+../../.venv/phase5-build-hzJ3xP/english.html                                 5.44 kB │ gzip:   2.21 kB
+../../.venv/phase5-build-hzJ3xP/dashboard.html                               6.26 kB │ gzip:   2.30 kB
+../../.venv/phase5-build-hzJ3xP/profile.html                                 8.23 kB │ gzip:   3.10 kB
+../../.venv/phase5-build-hzJ3xP/home.html                                    8.25 kB │ gzip:   3.00 kB
+../../.venv/phase5-build-hzJ3xP/create-project.html                          9.33 kB │ gzip:   3.21 kB
+../../.venv/phase5-build-hzJ3xP/report.html                                 13.29 kB │ gzip:   4.16 kB
+../../.venv/phase5-build-hzJ3xP/practice.html                               13.87 kB │ gzip:   4.18 kB
+../../.venv/phase5-build-hzJ3xP/assets/desk-BV_xfk_x.css                     2.65 kB │ gzip:   0.98 kB
+../../.venv/phase5-build-hzJ3xP/assets/profile-s3U9Y4vl.css                  2.65 kB │ gzip:   0.96 kB
+../../.venv/phase5-build-hzJ3xP/assets/report-Bd2aoesZ.css                   3.25 kB │ gzip:   1.10 kB
+../../.venv/phase5-build-hzJ3xP/assets/dashboard-D44TGS9m.css                3.66 kB │ gzip:   1.20 kB
+../../.venv/phase5-build-hzJ3xP/assets/lesson-CQXuvJY1.css                   6.63 kB │ gzip:   1.94 kB
+../../.venv/phase5-build-hzJ3xP/assets/practice-B-2TZD3A.css                 6.67 kB │ gzip:   1.86 kB
+../../.venv/phase5-build-hzJ3xP/assets/home-H25-mJwi.css                     6.95 kB │ gzip:   2.17 kB
+../../.venv/phase5-build-hzJ3xP/assets/toeic-CtQMKQSl.css                    8.37 kB │ gzip:   2.32 kB
+../../.venv/phase5-build-hzJ3xP/assets/workspace-CW_12jTn.css                9.88 kB │ gzip:   3.22 kB
+../../.venv/phase5-build-hzJ3xP/assets/session-D1_6yra9.css                 75.04 kB │ gzip:  15.18 kB
+../../.venv/phase5-build-hzJ3xP/assets/store-whhH2AtG.js                     0.07 kB │ gzip:   0.08 kB
+../../.venv/phase5-build-hzJ3xP/assets/landmarkers-ByLzV1Q8.js               0.07 kB │ gzip:   0.08 kB
+../../.venv/phase5-build-hzJ3xP/assets/recent-practice-PepmuvJG.js           0.08 kB │ gzip:   0.09 kB
+../../.venv/phase5-build-hzJ3xP/assets/retarget-C_-jtdyS.js                  0.15 kB │ gzip:   0.13 kB
+../../.venv/phase5-build-hzJ3xP/assets/store-Bsr5tJrZ.js                     0.28 kB │ gzip:   0.19 kB
+../../.venv/phase5-build-hzJ3xP/assets/preferences-D1VRPbnj.js               0.31 kB │ gzip:   0.23 kB
+../../.venv/phase5-build-hzJ3xP/assets/modulepreload-polyfill-Da00irRU.js    0.69 kB │ gzip:   0.39 kB
+../../.venv/phase5-build-hzJ3xP/assets/guest-navigation-DFkiRj-G.js          0.78 kB │ gzip:   0.45 kB
+../../.venv/phase5-build-hzJ3xP/assets/english-B0YcfKyQ.js                   0.82 kB │ gzip:   0.48 kB
+../../.venv/phase5-build-hzJ3xP/assets/dial-6u79oq9K.js                      0.86 kB │ gzip:   0.53 kB
+../../.venv/phase5-build-hzJ3xP/assets/devices-BSdd_02F.js                   0.96 kB │ gzip:   0.63 kB
+../../.venv/phase5-build-hzJ3xP/assets/preload-helper-CQ36nxok.js            1.19 kB │ gzip:   0.68 kB
+../../.venv/phase5-build-hzJ3xP/assets/practiceSituation-BZudzuHB.js         1.23 kB │ gzip:   0.65 kB
+../../.venv/phase5-build-hzJ3xP/assets/report-utils-CipUZb2i.js              1.37 kB │ gzip:   0.64 kB
+../../.venv/phase5-build-hzJ3xP/assets/canvas-record-DOFKQdoJ.js             1.59 kB │ gzip:   0.86 kB
+../../.venv/phase5-build-hzJ3xP/assets/store-D8Upcfi-.js                     1.60 kB │ gzip:   0.88 kB
+../../.venv/phase5-build-hzJ3xP/assets/focusSelection-DUhH_nr3.js            1.64 kB │ gzip:   0.79 kB
+../../.venv/phase5-build-hzJ3xP/assets/upload-analyze-CmsgbckA.js            1.73 kB │ gzip:   1.06 kB
+../../.venv/phase5-build-hzJ3xP/assets/vision-hvg3y9vE.js                    2.25 kB │ gzip:   1.29 kB
+../../.venv/phase5-build-hzJ3xP/assets/app-api-DFXXxt_i.js                   2.49 kB │ gzip:   1.08 kB
+../../.venv/phase5-build-hzJ3xP/assets/english-review-BuoDVgfK.js            3.38 kB │ gzip:   1.79 kB
+../../.venv/phase5-build-hzJ3xP/assets/store-Cl7NMfiG.js                     3.51 kB │ gzip:   1.73 kB
+../../.venv/phase5-build-hzJ3xP/assets/client-BjVY-YvC.js                    3.81 kB │ gzip:   1.81 kB
+../../.venv/phase5-build-hzJ3xP/assets/session-store-CQqpUb84.js             3.96 kB │ gzip:   1.83 kB
+../../.venv/phase5-build-hzJ3xP/assets/profile-C4WrLIEl.js                   4.21 kB │ gzip:   1.98 kB
+../../.venv/phase5-build-hzJ3xP/assets/progress-CoQ5VTts.js                  4.94 kB │ gzip:   2.40 kB
+../../.venv/phase5-build-hzJ3xP/assets/recent-practice-CXyfVvsR.js           5.68 kB │ gzip:   2.69 kB
+../../.venv/phase5-build-hzJ3xP/assets/compute-znKWCFbm.js                   6.62 kB │ gzip:   2.65 kB
+../../.venv/phase5-build-hzJ3xP/assets/loading-B6aV5yx_.js                   6.86 kB │ gzip:   3.06 kB
+../../.venv/phase5-build-hzJ3xP/assets/home-B7KbdjBT.js                      7.01 kB │ gzip:   3.31 kB
+../../.venv/phase5-build-hzJ3xP/assets/createProject-ClwxsoKH.js             7.14 kB │ gzip:   2.97 kB
+../../.venv/phase5-build-hzJ3xP/assets/dashboard-CGFKLe6i.js                 7.90 kB │ gzip:   3.83 kB
+../../.venv/phase5-build-hzJ3xP/assets/english-X-zfoMOm.js                   8.11 kB │ gzip:   3.60 kB
+../../.venv/phase5-build-hzJ3xP/assets/toeic-DsGkgpf1.js                    18.23 kB │ gzip:   7.65 kB
+../../.venv/phase5-build-hzJ3xP/assets/report-D_yDKVY-.js                   22.78 kB │ gzip:   8.79 kB
+../../.venv/phase5-build-hzJ3xP/assets/desk-BgLToQG_.js                     27.49 kB │ gzip:  11.67 kB
+../../.venv/phase5-build-hzJ3xP/assets/practice-A1ZKj2JJ.js                 27.74 kB │ gzip:  10.66 kB
+../../.venv/phase5-build-hzJ3xP/assets/stage-Bj1fiN65.js                    45.27 kB │ gzip:  13.79 kB
+../../.venv/phase5-build-hzJ3xP/assets/drills-DuY-lrIW.js                   71.04 kB │ gzip:  19.24 kB
+../../.venv/phase5-build-hzJ3xP/assets/landmarkers-CSdwVLn8.js             135.87 kB │ gzip:  40.36 kB
+../../.venv/phase5-build-hzJ3xP/assets/retarget-BUEsFvZ5.js                147.29 kB │ gzip:  35.36 kB
+../../.venv/phase5-build-hzJ3xP/assets/three.module-DbTAtpPy.js            545.88 kB │ gzip: 137.03 kB
+
+✓ built in 478ms
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.

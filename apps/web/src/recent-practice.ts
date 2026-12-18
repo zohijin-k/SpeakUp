@@ -155,8 +155,25 @@ async function toeic(): Promise<Entry[]> {
   );
 }
 
+async function interviews(): Promise<Entry[]> {
+  const opic = await import('./opic/store');
+  return (await opic.list()).flatMap(run => run.end ? run.answers.map((a,i) => {
+    const q = run.questions[i];
+    const checks = opic.concerns(a,q);
+    return {
+      created: a.created, category: '오픽', title: q.topic + ' · ' + q.label,
+      context: (run.mock ? '모의고사' : '개별 연습') + ' · 음성', subject: q.question_id,
+      checks, group: 'opic/' + q.question_id + '/' + q.version, cue: q.subtopic,
+      href: opic.reviewUrl(run,i), retry: opic.repeatUrl(q),
+      text: a.confirmed?.text ?? a.result?.text ?? '', suggestion: q.evaluation_guidelines,
+      media: () => opic.audio(a.id), review: !!checks.length,
+      ...measures(a.result), seconds: a.elapsed/1000,
+    };
+  }) : []);
+}
+
 export async function records() {
-  const sources = await Promise.allSettled([general(), english(), toeic()]);
+  const sources = await Promise.allSettled([general(), english(), toeic(), interviews()]);
   const rows = sources
     .flatMap((s) => (s.status === 'fulfilled' ? s.value : []))
     .filter((row) => Number.isFinite(row.created))

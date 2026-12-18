@@ -1,0 +1,10 @@
+{ count12: 601, count15: 599, hits: 2400, same: 159 }
+[
+  { difficulty: 1.7407142857142857, versions: 56 },
+  { difficulty: 2.494285714285714, versions: 129 },
+  { difficulty: 3.1635714285714287, versions: 149 },
+  { difficulty: 3.665, versions: 175 },
+  { difficulty: 4.093571428571429, versions: 155 },
+  { difficulty: 4.355714285714286, versions: 122 }
+]
+PASS 1200 paths, seeded replay, linked topics, uniqueness, shortage, boundaries

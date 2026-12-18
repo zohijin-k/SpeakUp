@@ -1,0 +1,6 @@
+2026-12-19 04:52:05 +0900 Sleep               	Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=active Using AC (Charge:85%) 3 secs
+2026-12-19 04:52:08 +0900 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/ Using AC (Charge:85%) 44 secs
+2026-12-19 04:52:52 +0900 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using AC (Charge:85%) 468 secs
+2026-12-19 05:00:40 +0900 Wake                	Wake from Deep Idle [CDNVA] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty bluetooth-pcie/HID Activity Using AC (Charge:85%)
+caffeinate 00:08:11 PreventUserIdleSystemSleep named: "caffeinate command-line tool"
+pmset -g log | 2026-12-19 05:09:28 to 05:49:29 KST | Sleep / DarkWake / Wake events: 0

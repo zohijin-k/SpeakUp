@@ -88,6 +88,16 @@ async function files() {
           get: () => audio(take.id),
         });
       }
+    const opic = await import('./opic/store');
+    for (const run of await opic.list())
+      run.answers.forEach((a, i) => {
+        if (!a.skipped)
+          rows.push({
+            date: a.created,
+            label: '오픽 · ' + run.questions[i].topic + ' · ' + (i + 1) + '번',
+            get: () => opic.audio(a.id),
+          });
+      });
     for (const item of await historyList()) {
       rows.push({ date: item.created, label: item.title, get: async () => item.audio });
     }

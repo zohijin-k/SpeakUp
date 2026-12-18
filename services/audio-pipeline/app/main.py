@@ -50,6 +50,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 import english
 import toeic
+import opic
 from prosody import analyze_prosody
 from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
@@ -432,6 +433,21 @@ def toeic_review(request: Request, owner: str = Form(...), question: str = Form(
     return toeic.assess(question, text, text, {}, [])
 
 
+@app.get("/api/opic")
+def opic_catalog():
+    return list(opic.BANK.values())
+
+
+@app.post("/api/opic/review")
+def opic_review(request: Request, owner: str = Form(...), question: str = Form(...),
+                text: str = Form(..., max_length=60000)):
+    if owner != str(request.state.uid):
+        raise HTTPException(403, "account changed")
+    if question not in opic.BANK or not re.search("[a-zA-Z]", text):
+        raise HTTPException(422, "invalid prompt or transcript")
+    return opic.assess(question, text.strip(), text.strip(), {}, [])
+
+
 @app.get("/api/english")
 def english_catalog():
     return english.catalog()
@@ -442,11 +458,13 @@ def english_answer(request: Request, question: str = Form(...), owner: str = For
                    audio: UploadFile = File(...)):
     if owner != str(request.state.uid):
         raise HTTPException(403, "account changed")
-    if question not in english.QUESTIONS and question not in toeic.BANK:
+    interview = question in opic.BANK
+    limit = 2700 if interview else 604
+    if not interview and question not in english.QUESTIONS and question not in toeic.BANK:
         raise HTTPException(422, "unknown prompt")
     if stt.provider != "local":
         raise HTTPException(503, "local Whisper required")
-    if not audio.size or audio.size > 16 * 1024 * 1024:
+    if not audio.size or audio.size > (96 if interview else 16) * 1024 * 1024:
         raise HTTPException(413, "invalid audio size")
     with tempfile.TemporaryDirectory() as folder:
         src = Path(folder) / "answer.webm"
@@ -455,12 +473,17 @@ def english_answer(request: Request, question: str = Form(...), owner: str = For
         try:
             subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-protocol_whitelist",
                             "file,pipe", "-f", "webm", "-i", str(src), "-map", "0:a:0",
-                            "-ar", "16000", "-ac", "1", "-t", "605", str(wav)],
+                            "-ar", "16000", "-ac", "1", "-t", str(limit + 1), str(wav)],
                            check=True, capture_output=True, timeout=30)
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
             raise HTTPException(422, "decode failed")
-        if wav.stat().st_size > 604 * 32000:
+        if wav.stat().st_size > limit * 32000:
             raise HTTPException(413, "answer too long")
+        if interview:
+            metrics = english.acoustic(str(wav))
+            result = (stt.transcribe(str(wav), language="en") if metrics["volume"] is not None
+                      else {"full_text": "", "segments": []})
+            return english.evaluate(question, result, metrics, owner, task=opic.assess)
         if question not in toeic.BANK:
             metrics = english.acoustic(str(wav))
             result = stt.transcribe(str(wav), language="en")

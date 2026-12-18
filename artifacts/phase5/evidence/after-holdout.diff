@@ -1,0 +1,25 @@
+--- before/opic_cues.py
++++ after/opic_cues.py
+@@ -40,13 +40,20 @@
+ # Other labels with a specific semantic focus. Missing anchors mean withhold.
+ FACETS = {
+     # A time expression on its own cannot establish a second action.
+-    "반복하는 활동": r"walk\w*|jog\w*|run\w*|cycl\w*|rid(?:e|ing)|read\w*|play\w*|watch\w*|meet\w*|exercise|sit\w*|picnic\w*|skate|stroll\w*|relax\w*|feed\w*|practice|throw|bring|take|hang out|work out|[a-z]{4,}ing",
++    "반복하는 활동": (
++        r"walk(?:s|ing)?|jog(?:s|ging)?|run(?:s|ning)?(?! out| low)|cycl(?:e|ing)|rid(?:e|ing)"
++        r"|read(?:s|ing)?|play(?:s|ing)?|watch(?:ing)?|meet(?:ing)?|exercise|sit(?:ting)?"
++        r"|picnic|skat(?:e|ing)|stroll(?:ing)?|relax(?:ing)?|feed|practice|throw|hang out"
++        r"|work out|badminton|tennis|basketball|soccer|take (?:photos|pictures|a walk)"
++    ),
++    "영수증 없는 불량품": r"broken|broke|faulty|stopped|failed|doesn.t work|not work|defect(?:ive)?|damaged|leaks?|won.t turn on",
+     "준비 운동": r"warm\w*|stretch\w*|walk\w*|jog\w*|movements?|lift\w*|squats?|jump\w*|lunges?|roll\w*|laps?|skip\w*|push.?ups?|bend\w*|rotate|loosen|start with|begin with",
+     "편한 공간": "room|home|place|spot|comfortable|cozy|cosy|favorite|relax|sofa|couch|bedroom|kitchen|balcony",
+     "좌석 선호 전달": "sit|seat|near|by|next to|beside|at the|window|booth|corner|outside|terrace|prefer|quiet",
+     "음악 듣는 때": TIME,
+     "공원 방문 시간": TIME,
+-    "운동 빈도": TIME + "|twice|once|often|rarely|sometimes|never",
++    "운동 빈도": TIME
++    + "|twice|once|often|rarely|sometimes|never|a week|a month|times per",
+     "중복 결제 신고": "charged|charges|twice|duplicate|bill|payment|double",
+     "연습실 사용 충돌": "same|booked|reservation|overlap|both|conflict|room",
+     "기기 사용": "phone|headphones|earbuds|speakers?|radio|laptop|stream|streaming|computer|tablet|stereo|bluetooth|player|app|spotify|youtube",

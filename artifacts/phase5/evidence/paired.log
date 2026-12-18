@@ -1,0 +1,50 @@
+1 normal ['12', '12', '12'] ['12', '12'] True
+2 agreement ['12', '12', '12'] ['12', '12'] True
+3 STT challenge ['', '12', '12'] ['', '12'] True
+4 off topic ['', '', ''] ['', ''] True
+5 partial ['1', '1', '1'] ['1', '1'] True
+6 short ['', '12', '12'] ['', '12'] True
+7 long unrelated ['', '', ''] ['', ''] True
+8 paraphrase ['', '12', '12'] ['', '12'] True
+9 past ['12', '12', '12'] ['12', '12'] True
+10 role omission ['', '1', '1'] ['', '1'] True
+11 ask ['12', '12', '12'] ['12', '12'] True
+12 opinion ['', '1', '1'] ['', '1'] True
+13 modal ['', '12', '12'] ['', '12'] True
+14 style ['12', '12', '12'] ['12', '12'] True
+15 self repair ['', '12', '12'] ['', '12'] True
+16 service request ['', '12', '12'] ['', '12'] True
+17 role unrelated ['', '', ''] ['', ''] True
+18 two tenses ['12', '12', '12'] ['12', '12'] True
+19 conditional ['', '12', '12'] ['', '12'] True
+20 problem ['1', '1', '1'] ['1', '1'] True
+21 question omitted ['', '', ''] ['', ''] True
+22 two requests ['', '', '12'] ['', '12'] True
+23 habit agreement ['12', '12', '12'] ['12', '12'] True
+24 negative past ['12', '12', '12'] ['12', '12'] True
+25 story ['', '12', '12'] ['', '12'] True
+26 new unrelated ['', '', ''] ['', ''] True
+27 new alternative ['', '12', '12'] ['', '12'] True
+28 new solve ['', '12', '12'] ['', '12'] True
+29 new grammar ['12', '12', '12'] ['12', '12'] True
+30 new correct ['12', '12', '12'] ['12', '12'] True
+31 final question ['12', '12', '12'] ['12', '12'] True
+32 final omission ['2', '2', '2'] ['2', '2'] True
+33 final fragment ['1', '1', '1'] ['1', '1'] True
+34 final role ['', '', ''] ['', ''] True
+35 final style ['12', '12', '12'] ['12', '12'] True
+36 held-01 ['2', '12', '12'] ['2', '12'] True
+37 held-02 ['1', '1', '1'] ['1', '1'] True
+38 held-03 ['', '12', '12'] ['', '12'] True
+39 held-04 ['', '', ''] ['', ''] True
+40 held-05 ['', '12', '12'] ['', '12'] True
+41 held-06 ['1', '12', '12'] ['1', '12'] True
+42 held-07 ['12', '12', '12'] ['12', '12'] True
+43 held-08 ['12', '12', '12'] ['12', '12'] True
+44 held-09 ['1', '1', '1'] ['1', '1'] True
+45 held-10 ['', '', ''] ['', ''] True
+46 held-11 ['', '12', '12'] ['', '12'] True
+47 held-12 ['12', '12', '12'] ['12', '12'] True
+48 held-13 ['12', '12', '12'] ['12', '12'] True
+49 held-14 ['', '12', '12'] ['', '12'] True
+50 held-15 ['', '', ''] ['', ''] True
