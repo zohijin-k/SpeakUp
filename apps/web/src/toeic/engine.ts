@@ -135,7 +135,7 @@ export class Session {
       node.disconnect();
     }
   }
-  async execute() {
+  async execute(onMic?: (mic: MediaStream, signal: AbortSignal) => void) {
     const signal = this.control.signal;
     const run = this.run;
     const mock = run.mode === 'mock';
@@ -174,6 +174,7 @@ export class Session {
       signal.throwIfAborted();
       await save(run);
       const { mic } = await requestDevices('voice', signal, () => this.abort('마이크 연결이 끊겼습니다.'));
+      onMic?.(mic, signal);
       const input = mic.getAudioTracks()[0];
       input.addEventListener('mute', () => this.abort('마이크 입력이 중단됐습니다.'), { signal });
       this.active = true;

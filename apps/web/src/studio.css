@@ -1,0 +1,60 @@
+#agent-grid { position: relative; display: block; min-height: 0; overflow: visible; }
+#agent-grid .practice-layout { height: 100%; }
+#agent-grid .agent-sidebar {
+  position: absolute; inset: 0 0 72px auto; height: auto; width: min(100%,390px);
+  z-index: 10; box-shadow: 0 12px 30px #19243a26; border: 1px solid var(--border);
+}
+#agent-grid .left { inset: 0 auto 72px 0; }
+.stage-panel { display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: var(--gap); }
+#live-panel { min-height: 0; width: 100%; height: 100%; border: none; border-radius: 20px; }
+#live-panel:has(#mode-picker:not([hidden])),[data-mode=voice] #live-panel {
+  background: radial-gradient(ellipse at center,#d9e5fc,transparent 72%),var(--bg-soft);
+}
+#mode-picker:not([hidden]),#recovery:not([hidden]) {
+  align-content: safe center; overflow: auto; grid-auto-rows: max-content; grid-template-columns: min(100%,380px);
+  padding: 14px; gap: 13px; color: var(--ink);
+}
+#mode-picker strong { font-size: clamp(18px,1.6vw,24px); letter-spacing: -.03em; }
+#mode-picker .btn {
+  display: grid; grid-template-columns: 44px 1fr auto; text-align: left; padding: 14px;
+  border-radius: 17px; color: var(--ink); gap: 3px 12px; box-shadow: var(--shadow);
+}
+#mode-picker .btn:hover,#mode-picker .preferred { border-color: var(--accent); color: var(--accent); }
+#mode-picker .btn small { grid-area: 2/2/3/4; font-size: 14px; }
+#mode-picker .btn::before { content:''; grid-area: 1/1/3; width: 32px; height: 32px; justify-self: center; background: var(--accent); mask: url('./mic.svg') center/contain no-repeat; }
+#mode-picker [data-mode=camera]::before { mask-image: url('./video.svg'); }
+#mode-picker [data-mode=avatar]::before { mask-image: url('./cat.svg'); }
+#mode-picker .preferred::after { content:'기본'; font-size: 13px; }
+#status { color: var(--ink-muted); font-size: var(--caption); max-height: 10dvh; overflow: auto; }
+.console .timer,.console .record-badge { position: static; background: none; border: none; padding: 0; color: var(--ink); }
+.console .record-badge { font-size: var(--caption); align-self: flex-start; }
+#live-hud { display: flex; }
+#live-hud .hud-card { flex: 1; background: #ffffffb3; border: 0; border-radius: var(--radius-md); text-align: center; }
+#live-hud .hud-card :is(span,strong) { font-size: 14px; }
+#live-hud .hud-card strong { font-size: 17px; }
+#live-controls { display: flex; gap: 8px; }
+#live-controls .btn { flex: 1; padding-inline: 8px; }
+#btn-start:enabled { background: var(--accent); color: white; }
+#btn-pause:disabled,#btn-stop:disabled,body:is([data-state=paused],[data-state=recording],[data-state=error]) #btn-start { display: none; }
+#rescue { align-self: center; color: var(--accent); }
+#practice-root .sidebar-toggle[aria-expanded=true] { color: white; background: var(--accent); }
+@media(max-width:960px) {
+  #live-hud { flex-direction: column; }
+  #live-hud .hud-card { grid-template-columns: 1fr 1fr; }
+  #live-hud .meter { grid-column: 1/-1; }
+}
+@media(max-width:700px) {
+  .stage-panel { padding: 12px; gap: 8px; }
+  #mode-picker:not([hidden]) { gap: 9px; padding: 10px; }
+  #mode-picker .btn { padding: 11px 8px; grid-template-columns: 34px 1fr auto; gap: 3px 7px; }
+  #mode-picker .btn::before { width: 26px; }
+  #mode-picker .btn small { font-size: 13px; }
+  #live-hud { flex-direction: row; grid-area: 2/2; }
+  #live-hud .hud-card { grid-template-columns: 1fr; padding: 4px; }
+  #live-hud .hud-card span { font-size: 13px; }
+  #live-controls,.console .live-coach-toast { grid-column: 1/-1; }
+  #practice-root .console { grid-template-columns: 92px 1fr; gap: 6px; padding: 10px; }
+  #practice-root .dial { width: 90px; }
+  #practice-root .dial time { font-size: 22px; }
+  .console .record-badge { justify-self: center; }
+}

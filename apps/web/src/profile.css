@@ -1,0 +1,33 @@
+#settings { min-height: 0; }
+#study { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); height: 100%; }
+#study > div,.profile > section { display: flex; flex-direction: column; gap: clamp(16px,3dvh,36px); }
+#study label:not(.row) { display: grid; gap: 7px; }
+#study label { font-weight: 600; }
+#study label :is(input,small,select) { font-weight: 400; }
+.profile label.row { min-height: 44px; cursor: pointer; }
+.profile input[type=checkbox] { width: 22px; height: 22px; }
+#study .row { border-top: 1px solid var(--border); padding-top: var(--gap); }
+#study .workspace-actions { margin-top: auto; }
+#study .workspace-actions button { flex: none; }
+.profile dl { display: grid; grid-template-columns: 80px 1fr; gap: 20px; }
+.profile dt { color: var(--ink-muted); }
+.profile dd { margin: 0; }
+#account { width: min(100%,680px); height: fit-content; max-height: 100%; place-self: center; }
+#logout-btn { align-self: start; background: var(--warning-bg); color: var(--warning); }
+#media h3 { margin: 0; }
+#media { gap: 14px; }
+#files > div { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; align-items: center; border-top: 1px solid var(--border); }
+#files button { flex: none; }
+@media(max-width:700px) {
+  .profile header { flex-direction: column; align-items: start; }
+  .profile header .switches { width: 100%; }
+  .profile header .switches button { flex: 1 auto; padding-inline: 4px; }
+  #study { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  #study > div { gap: 6px; padding-block: 10px; }
+  #study h2 { font-size: 17px; }
+  #study label:not(.row) { grid-template-columns: 86px 1fr; align-items: center; }
+  #study label { font-size: 14px; }
+  #study label small { grid-column: 1/-1; font-size: 13px; }
+  #study .row { padding-top: 6px; }
+  #study > div:last-child { max-height: 39dvh; }
+}

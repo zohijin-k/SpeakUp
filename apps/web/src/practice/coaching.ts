@@ -1,6 +1,6 @@
 import { formatClock } from '../clock';
 import type { Mode } from './mode';
-import { getActiveUser, listAgentMessages, listRemoteSessions, saveAgentMessage } from '../app-api';
+import { scoped, getActiveUser, listAgentMessages, listRemoteSessions, saveAgentMessage } from '../app-api';
 import type { LiveCoachingEvent } from '../session-store';
 import type { LiveHudResponse } from '../ws/client';
 import type { VisionFrame } from '../signals/compute';
@@ -117,7 +117,7 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
   const liveCoachingEvents: LiveCoachingEvent[] = [];
   let currentSessionSeconds = 0;
   let liveCoachToastTimer = 0;
-  let agentVoiceEnabled = localStorage.getItem('speakup-agent-voice') === 'true';
+  let agentVoiceEnabled = localStorage.getItem(scoped('speakup-agent-voice')) === 'true';
   let speechRecognition: SpeechRecognitionLike | null = null;
   let speechAgentListening = false;
   let speechChunkRecorder: MediaRecorder | null = null;
@@ -648,7 +648,7 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
     'click',
     () => {
       agentVoiceEnabled = !agentVoiceEnabled;
-      localStorage.setItem('speakup-agent-voice', String(agentVoiceEnabled));
+      localStorage.setItem(scoped('speakup-agent-voice'), String(agentVoiceEnabled));
       if (!agentVoiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
       syncAgentVoiceToggle();
     },

@@ -1,253 +1,3 @@
-#toeic {
-  width: 100%;
-  max-width: none;
-  padding: 0;
-}
-#studio {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-columns: minmax(0, 1fr);
-  background: var(--card);
-  min-height: 0;
-}
-#head,
-#toeic footer,
-.options,
-#controls,
-#toeic .switches,
-#studio label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-#toeic footer {
-  padding: 12px var(--pad);
-  justify-content: space-between;
-}
-#head {
-  border-bottom: 1px solid var(--border);
-}
-#toeic footer {
-  background: var(--card);
-  border-top: 1px solid var(--border);
-}
-#message,
-.muted {
-  color: var(--ink-muted);
-  font-size: 15px;
-}
-#studio time {
-  font: 650 28px/1 var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.02em;
-}
-#head span {
-  margin-left: auto;
-  font-weight: 600;
-}
-[data-state='answer'] #head span:before {
-  content: '';
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 6px;
-  background: #df4242;
-  border-radius: 50%;
-}
-#toeic .switches {
-  gap: 5px;
-  flex-wrap: nowrap;
-}
-#surface {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  gap: 12px;
-  padding: clamp(14px, 2.5dvh, 26px) var(--pad);
-}
-#surface > * {
-  flex: none;
-}
-#toeic #data {
-  flex: 1;
-  min-height: 0;
-  width: min(100%, 860px);
-  margin: auto;
-  scrollbar-gutter: stable both-edges;
-}
-#studio h2 {
-  font-size: 17px;
-  line-height: 1.45;
-}
-#studio label {
-  flex: none;
-  font-size: 15px;
-  color: var(--ink-muted);
-  margin-left: auto;
-  cursor: pointer;
-  gap: 6px;
-  min-height: 42px;
-}
-#studio input[type='checkbox'] {
-  appearance: none;
-  flex: none;
-  cursor: pointer;
-  margin: 0 2px 0 0;
-  padding: 3px;
-  width: 38px;
-  border-radius: 16px;
-  background: var(--border-strong);
-}
-#studio input[type='checkbox']::before {
-  content: '';
-  display: block;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: white;
-}
-#studio input:checked {
-  background: var(--accent);
-}
-#studio input:checked::before {
-  transform: translateX(14px);
-}
-#controls .btn-primary {
-  padding-inline: clamp(14px, 2.5vw, 30px);
-}
-#toeic #data.material {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  scrollbar-gutter: auto;
-  gap: 12px;
-}
-#toeic .material p {
-  margin: 0;
-  font-size: 18px;
-}
-#toeic .material .prompt {
-  color: var(--ink);
-  font-size: clamp(20px, 1.85vw, 28px);
-  line-height: 1.55;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-#toeic .material table ~ .prompt {
-  font-size: 18px;
-}
-#toeic .photo {
-  text-align: center;
-}
-#toeic .photo img {
-  display: block;
-  min-height: 0;
-  flex: 1;
-  width: 100%;
-  object-fit: contain;
-}
-#studio table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 12px auto;
-  font-size: 17px;
-  line-height: 1.45;
-}
-#studio th,
-#studio td {
-  text-align: left;
-  padding: 12px;
-  border-bottom: 1px solid var(--border);
-}
-#studio th {
-  white-space: nowrap;
-  font-weight: 600;
-  background: var(--tint);
-  color: var(--accent);
-}
-#studio audio {
-  display: block;
-  width: min(100%, 860px);
-  height: 46px;
-  margin: 0 auto;
-}
-#studio .entry {
-  display: flex;
-  text-align: left;
-  gap: 8px;
-  flex-wrap: wrap;
-  width: 100%;
-  justify-content: space-between;
-  border-width: 0 0 1px;
-  border-radius: 0;
-  padding: 16px 4px;
-}
-#studio .entry:hover {
-  background: var(--card-strong);
-}
-@media (max-width: 660px), (max-height: 760px) {
-  #toeic footer,
-  #surface {
-    padding: 12px var(--pad);
-    gap: 8px;
-  }
-  #studio table {
-    font-size: 16px;
-    margin: 4px auto;
-  }
-  #studio th,
-  #studio td {
-    padding: 9px;
-  }
-  #toeic #data.material {
-    gap: 9px;
-  }
-  #toeic .material .prompt {
-    font-size: clamp(19px, 1.85vw, 24px);
-  }
-  #toeic .material table ~ .prompt,
-  #toeic .material p {
-    font-size: 16px;
-  }
-}
-@media (max-width: 660px) {
-  #toeic .btn,
-  #toeic .switches button {
-    padding: 8px;
-    font-size: 15px;
-  }
-  #toeic .switches,
-  #controls {
-    width: 100%;
-    gap: 4px;
-  }
-  #toeic .switches button,
-  #controls button {
-    flex: 1;
-    white-space: nowrap;
-  }
-  #toeic footer {
-    flex-direction: column;
-    align-items: start;
-  }
-  #studio label {
-    font-size: 14px;
-    gap: 2px;
-  }
-  .options {
-    gap: 4px;
-  }
-  #toeic #data {
-    scrollbar-gutter: auto;
-  }
-  #studio th,
-  #studio td {
-    padding: 8px 5px;
-  }
-  #studio time {
-    font-size: 24px;
-  }
-}
 #studio textarea {
   display: block;
   width: 100%;
@@ -268,7 +18,7 @@
 .review-grid section {
   border: 1px solid var(--border);
   padding: 14px 18px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow: auto;
   max-height: 19dvh;
   overflow-wrap: anywhere;
@@ -314,53 +64,11 @@
   }
 }
 
-#head .switches, #surface > .switches, .options .switches {
-  background: transparent;
-  padding: 0;
-}
-#head .switches button, #surface .switches button {
-  font-size: 16px;
-  color: var(--ink-muted);
-  min-height: 38px;
-  padding: 7px 16px;
-  border-radius: 7px;
-}
-#studio .switches [aria-pressed='true'] { color: var(--accent); background: var(--tint); }
-#head > span { color: var(--ink-muted); font-size: 15px; }
-[data-state='answer'] #head > span { color: var(--warning); }
-#navigator {
-  grid-column: 1;
-  grid-row: 2 / 4;
-}
-.list-heading, .set-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.list-heading { margin-bottom: 16px; }
-.list-heading span, .recorded-key { font-size: 14px; color: var(--ink-muted); }
-.set-row { padding: 9px 0; }
-.set-row > span { width: 38px; font-weight: 600; font-size: 15px; }
-.set-row button.btn { font-size: 15px; padding: 4px; min-height: 38px; flex: 1; position: relative; }
-.set-row button[aria-pressed=true] { color: var(--accent); background: var(--tint); border-color: var(--accent); }
-.set-row button:disabled { opacity: .75; }
-.has-recording::after,.recorded-key::before {
-  content: '';
-  display: inline-block;
-  background: var(--accent);
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-.has-recording::after { position: absolute; right: 4px; top: 4px; }
-.recorded-key { margin-top: 12px; }
-.recorded-key::before { margin: 0 6px 2px 0; }
 .recent-answer {
   width: 100%;
   text-align: left;
   display: grid;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   gap: 3px;
   border: none;
   border-bottom: 1px solid var(--border);
@@ -372,81 +80,71 @@
 .recent-answer small { color: var(--ink-muted); font-size: 14px; }
 .recent-answer:hover { background: var(--bg-soft); }
 .recent-answer[aria-pressed=true] { background: var(--tint); color: var(--accent); }
-#studio .options, #surface > .switches { width: min(100%, 860px); margin-inline: auto; }
-#toeic footer { gap: 12px; }
-#controls .btn { min-height: 44px; }
-#controls .btn-primary { font-weight: 700; }
-[data-state='setup'] #controls .btn-primary::before {
-  content:'';
-  background: currentColor;
-  width: 19px;
-  height: 19px;
-  margin-right: 7px;
-  mask: url('../mic.svg') center / contain no-repeat;
-}
-@media (min-width: 901px) {
-  #studio:has(#navigator:not([hidden])) { grid-template-columns: var(--rail) minmax(0,1fr); }
-  #studio:has(#navigator:not([hidden])) :is(.options, #data, #surface > .switches, audio) { margin-inline: 0; }
-  #studio:has(#navigator:not([hidden])) #surface { padding-inline: var(--inset); }
-  #surface { padding-top: var(--content-top); }
-  #navigator .options :is(.switches, select) { width: 100%; }
-  #navigator .switches { flex-direction: column; align-items: stretch; gap: 4px; padding: 0; background: none; }
-  #navigator .switches button { justify-content: flex-start; padding: 12px; font-size: 16px; }
-  #studio:has(#navigator:not([hidden])) .options { width: 100%; }
-  #toeic footer { padding-inline: var(--inset); }
-  #head { grid-column: 1/-1; }
-  #studio:has(#navigator:not([hidden])) :is(#surface,footer) { grid-column: 2; }
+.options,.strip,.question-tools label { display: flex; align-items: center; gap: 8px; }
+.options strong { margin-right: auto; }
+.options select { font-size: var(--caption); }
+.strip .btn { min-height: 42px; padding: 5px; font-size: 15px; flex: 1; position: relative; border-radius: var(--radius-sm); }
+.strip .btn[aria-pressed=true] { background: var(--accent); color: white; }
+.strip .btn:disabled { opacity: 1; }
+.strip .has-recording::after { content: ''; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: currentColor; bottom: 4px; }
+.question-tools { border-top: 1px solid var(--border); padding-top: var(--gap); }
+.question-tools label { min-height: 44px; cursor: pointer; color: var(--ink-muted); }
+.question-tools input { width: 20px; height: 20px; }
+#data.material { display: flex; flex-direction: column; justify-content: safe center; gap: 12px; }
+#data.material p { margin: 0; font-size: var(--copy); }
+#data.material .prompt { font-size: clamp(20px,1.7vw,27px); line-height: 1.57; letter-spacing: -.01em; }
+#data.material table ~ .prompt { font-size: 18px; }
+#studio .material h1 { font-size: clamp(21px,2vw,30px); }
+.task-heading span { margin-right: 12px; color: var(--accent); }
+#data.photo img { min-height: 0; width: 100%; flex: 1; object-fit: contain; }
+#studio table { width: 100%; border-collapse: collapse; font-size: 17px; margin: 12px auto; line-height: 1.4; }
+#studio th,#studio td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
+#studio th { color: var(--accent); background: var(--bg-soft); white-space: nowrap; }
+#studio .entry { display: flex; flex-wrap: wrap; gap: 8px; text-align: left; width: 100%; padding: 15px 8px; justify-content: space-between; background: transparent; border-bottom: 1px solid var(--border); border-radius: 0; }
+#studio .entry:hover { background: var(--bg); }
+[data-state=setup]:not(.reviewing) #controls .btn-primary::before { content:''; width: 20px; height: 20px; mask: url('../mic.svg') center/contain no-repeat; background: currentColor; }
+.reviewing .practice-layout { grid-template-columns: var(--rail) 1fr; grid-template-rows: minmax(0,1fr) auto; }
+.reviewing .practice-layout:has(#navigator[hidden]) { grid-template-columns: 1fr; }
+#navigator { grid-row: 1/-1; padding: 18px; }
+#navigator .switches { flex-direction: column; align-items: stretch; width: 100%; margin-top: 16px; }
+.reviewing .console { display: flex; flex-direction: row; align-items: center; padding: 12px 16px; }
+.reviewing .console > :is(h2,.row,.wave,.dial) { display: none; }
+.reviewing #message { background: none; padding: 0; }
+.reviewing #controls { flex-direction: row; flex: none; }
+.reviewing #controls .btn { padding-inline: 13px; }
+@media(min-width:901px) {
   .review-grid section:nth-child(3) { grid-area: 1/2; }
-  #studio .review-grid section { padding: 18px; }
-  #toeic #data:not(.material) { scrollbar-gutter: auto; }
 }
-@media (max-width: 900px) {
+@media(max-width:1000px) {
+  .strip { gap: 4px; }
+  .options strong { display: none; }
+  .options select { flex: 1 auto; padding-inline: 5px; }
+  .reviewing .practice-layout { grid-template-columns: 1fr; }
   #navigator:not(:has(.options)) { display: none; }
-  #studio:has(#navigator .options) { grid-template-rows: auto auto minmax(0,1fr) auto; }
-  #navigator:has(.options) { grid-row: 2; background: var(--bg); padding: 10px 14px 0; }
-  #navigator:has(.options) h2 { display: none; }
-  #navigator .switches { width: 100%; padding: 0; background: transparent; }
-  #navigator .switches button { flex: 1; padding-inline: 4px; }
-  #toeic #studio:has(#navigator:not([hidden])) :is(footer,#surface) { padding-inline: 14px; }
+  .reviewing .practice-layout:has(#navigator .options) { grid-template-rows: auto minmax(0,1fr) auto; }
+  #navigator:has(.options) { grid-row: 1; padding: 0; background: none; box-shadow: none; }
+  #navigator h2 { display: none; }
+  #navigator .switches { flex-direction: row; margin: 0; }
+  #navigator button { flex: 1; }
 }
-@media (max-width: 660px) {
-  #surface, #toeic footer { padding-block: 10px; gap: 7px; }
-  #head .switches button, #surface .switches button { font-size: 14px; padding-inline: 4px; }
-  #head .switches { width: auto; }
-  #head:has(.switches) > span { font-size: 12px; }
-  #head:has(.switches) time { font-size: 19px; }
-  #toeic #controls .btn { padding-inline: 6px; }
-  #toeic #data.material { gap: 6px; }
-  #studio h1 { font-size: 20px; }
-  #studio th, #studio td { padding-block: 6px; }
-}
-#studio .task-heading {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.5;
-  margin-bottom: 10px;
-  color: var(--ink-muted);
-}
-.task-heading span {
-  display: inline-block;
-  color: var(--accent);
-  font-weight: 750;
-  margin-right: 10px;
-  font-size: 20px;
-}
-@media (max-width: 660px) {
-  #studio .task-heading { font-size: 15px; margin-bottom: 6px; }
-  .task-heading span { font-size: 17px; margin-right: 6px; }
-  #head:has(.switches) { gap: 5px; }
-  #head .switches { gap: 1px; }
-  #head .switches button { padding-inline: clamp(2px, 1.8vw, 10px); }
-}
-@media (max-width: 370px) {
-  #toeic #head .switches button { font-size: 13px; padding-inline: 2px; }
-  #toeic #controls button { font-size: 14px; padding-inline: 2px; }
-  #toeic #studio label { font-size: 13px; }
-}
-@media (max-height: 500px) {
-  #toeic footer, #toeic #surface { padding-block: 5px; gap: 5px; }
-  #studio audio { height: 34px; }
+@media(max-width:700px) {
+  #toeic header { flex-wrap: wrap; gap: 6px; }
+  #toeic header:has(.switches) > div:first-child,.reviewing #toeic header > div:first-child { display: none; }
+  #head:has(.switches),#studio .switches { width: 100%; }
+  #studio .switches button { flex: 1; padding-inline: 3px; }
+  #surface { padding: 13px; gap: 9px; }
+  #surface .strip { display: none; }
+  #surface .options select:first-of-type:not(:only-child) { display: none; }
+  .options select { font-size: 15px; }
+  #studio #data.material { gap: 8px; }
+  #studio #data.material .prompt { font-size: 17px; line-height: 1.5; }
+  #studio .material h1 { font-size: 18px; }
+  .question-tools { padding-top: 5px; }
+  #studio table { font-size: 14px; margin-block: 3px; }
+  #studio td,#studio th { padding: 5px 4px; }
+  .reviewing .console { flex-direction: column; padding: 9px; gap: 6px; }
+  .reviewing #controls { width: 100%; }
+  .reviewing #controls .btn { padding-inline: 3px; font-size: 14px; }
+  .reviewing #head { width: 100%; }
+  .reviewing #head select { font-size: 14px; }
 }

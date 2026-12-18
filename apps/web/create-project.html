@@ -3,13 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>일반 스피킹 - SpeakUp</title>
-    <script>
-      const savedTheme = localStorage.getItem('speakup-theme');
-      document.documentElement.dataset.theme = savedTheme || 'light';
-    </script>
+    <title>자유 연습 - SpeakUp</title>
     <link rel="stylesheet" href="/src/session.css" />
-    <script type="module" src="/src/theme.ts"></script>
   </head>
   <body class="session-setup-page">
     <main class="session-setup-shell workspace-frame">
@@ -20,7 +15,7 @@
       </section>
 
       <aside class="context-list setup-steps" aria-label="세션 준비 순서" hidden>
-        <h2>연습 순서</h2>
+        <h2>자유 연습</h2>
         <ol>
           <li data-step-pill="1">세션 이름</li>
           <li data-step-pill="2">집중 항목</li>
@@ -64,8 +59,9 @@
           <section class="wizard-panel" data-step="1">
             <label class="field">
               <span>세션 이름</span>
-              <input id="project-name" type="text" placeholder="예: 최종 면접 1차 리허설" />
+              <input id="project-name" type="text" placeholder="예) 최종 면접 1차 리허설" />
             </label>
+            <a class="link" href="practice.html?project=자유%20연습&amp;type=free&amp;goal=말%20속도,필러%20표현,침묵%20구간">설정 없이 바로 연습 →</a>
             <p class="session-name-helper">
               세션명에 적은 목적을 AI agent가 연습 맥락으로 사용합니다. 예: 경진대회 발표, 최종 면접, 협상 리허설
             </p>
@@ -113,7 +109,7 @@
 
       import { visit } from '/src/preferences.ts';
       import { bindGuestNavigation } from '/src/guest-navigation.ts';
-      const destinations = { toeic: '토익스피킹', english: '영어 말하기', dashboard: '내 기록', profile: '마이페이지' };
+      const destinations = { home: '홈', toeic: '토익스피킹', english: '영어 말하기', dashboard: '학습 기록', profile: '마이페이지' };
       const panels = [...document.querySelectorAll('[data-step]')];
       const pills = [...document.querySelectorAll('[data-step-pill]')];
       const title = document.getElementById('wizard-title');
@@ -229,6 +225,7 @@
             : await loginUser(email, password);
 
           const params = new URLSearchParams(location.search);
+          if (params.get('return') === 'home') return location.replace('home.html');
           if (params.get('return') === 'toeic') return location.replace('toeic.html');
           if (params.get('return') === 'english') return location.replace('english.html?exam=' + (params.get('exam') === 'opic' ? 'opic' : 'toeic'));
           if (params.get('return') === 'profile') return location.replace('profile.html');

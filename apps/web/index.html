@@ -1,43 +1,10 @@
 <!doctype html>
 <html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>시작 가이드 · SpeakUp</title>
-    <script>document.documentElement.dataset.theme = localStorage.getItem('speakup-theme') || 'light';</script>
-    <link rel="stylesheet" href="/src/brand.css" />
-    <link rel="stylesheet" href="/src/workspace.css" />
-  </head>
-  <body>
-    <main class="guide" hidden>
-      <section>
-        <h1>어떤 말하기를 연습할까요?</h1>
-        <p>목적에 맞는 연습을 선택하세요. 다음부터는 마지막으로 연습한 화면이 열립니다.</p>
-        <nav aria-label="학습 목적">
-          <a href="create-project.html">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></svg>
-            <span><strong>발표·면접 연습</strong>일반 스피킹에서 녹음·녹화하고 전달 방식을 점검해요.</span>
-          </a>
-          <a href="toeic.html">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="17" rx="2"/><path d="M9 5V2h6v3M8 13l3 3 5-6"/></svg>
-            <span><strong>토익스피킹 준비</strong>유형별로 연습하거나 실전 모의고사 11문항을 풀어요.</span>
-          </a>
-          <a href="english.html?exam=opic">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 11a9 8 0 0 0-18 0 8 8 0 0 0 2 5l-2 5 6-2.5A9 8 0 0 0 21 11Z"/><path d="M8 11h.1M12 11h.1M16 11h.1"/></svg>
-            <span><strong>오픽 준비</strong>장소와 경험에 관한 질문에 내 이야기로 답해요.</span>
-          </a>
-        </nav>
-      </section>
-    </main>
-    <script type="module">
-      import '/src/theme.ts';
-      import { getActiveUser } from '/src/app-api.ts';
-      import { lastPractice } from '/src/preferences.ts';
-      import { bindGuestNavigation } from '/src/guest-navigation.ts';
-      bindGuestNavigation();
-      const last = getActiveUser() && lastPractice();
-      if (last && location.hash !== '#guide') location.replace(last);
-      else document.querySelector('.guide').hidden = false;
-    </script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SpeakUp</title>
+  <script>location.replace('home.html' + location.hash);</script>
+</head>
+<body><a href="home.html">SpeakUp 홈</a></body>
 </html>

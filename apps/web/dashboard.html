@@ -2,82 +2,62 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>내 기록 · SpeakUp</title>
-    <script>
-      const savedTheme = localStorage.getItem('speakup-theme');
-      document.documentElement.dataset.theme = savedTheme || 'light';
-    </script>
-    <script async id="chart-lib" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="/src/session.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>학습 기록 · SpeakUp</title>
+    <link rel="stylesheet" href="/src/workspace.css" />
+    <link rel="stylesheet" href="/src/history.css" />
   </head>
   <body>
-    <main class="dashboard-shell workspace-frame overview">
-      <header class="dashboard-bar workspace-bar">
+    <main class="page history">
+      <header class="row">
+        <div>
+          <h1>학습 기록</h1>
+          <p id="count" role="status"></p>
+        </div>
         <nav class="switches" aria-label="기록 분류">
-          <button data-view="reports" aria-pressed="true">리포트</button>
-          <button data-view="english" aria-pressed="false">영어 복습</button>
-          <button data-view="growth" aria-pressed="false">성장 추이</button>
+          <button data-view="reports" aria-pressed="true">연습·복습</button>
+          <button data-view="growth" aria-pressed="false">성장 분석</button>
         </nav>
       </header>
-      <section class="history-data overview-content" id="reports">
-        <h1>일반 스피킹 리포트</h1>
-        <div id="recent-sessions"></div>
-        <section class="projects-list">
-          <h2>이어서 연습하기</h2>
-          <div id="projects"></div>
-        </section>
+      <section id="reports">
+        <div class="paper library">
+          <select id="filter" aria-label="기록 필터">
+            <option>전체</option>
+            <option>복습 필요</option>
+            <option>자유 연습</option>
+            <option>토익스피킹</option>
+            <option>오픽</option>
+          </select>
+          <select id="record-picker" aria-label="연습 기록 선택"></select>
+          <div class="scroll" id="recent-sessions"></div>
+          <a class="link" href="toeic.html#history">토익스피킹 회차별 기록 →</a>
+        </div>
+        <div class="paper detail">
+          <div class="scroll" id="preview"></div>
+          <div class="actions-row">
+            <a class="btn" id="retry"></a><a class="btn btn-primary" id="open"></a>
+          </div>
+        </div>
       </section>
-      <section class="history-data overview-content" id="english" hidden><h1>영어 복습</h1><a class="btn" href="toeic.html#history">토익스피킹 기록 및 오답 복습</a><div id="attempts"></div></section>
-      <section class="dashboard-main history-data overview-content" id="growth" hidden>
-        <h1>성장 추이</h1>
-        <section class="metric-row">
-          <div class="score-box"><div class="label">Average</div><div class="value" data-metric="average">—</div><p data-metric-note="average">데이터 준비 중</p></div>
-          <div class="score-box"><div class="label">Sessions</div><div class="value" data-metric="sessions">—</div><p data-metric-note="sessions">데이터 준비 중</p></div>
-          <div class="score-box"><div class="label">Practice time</div><div class="value" data-metric="time">—</div><p data-metric-note="time">데이터 준비 중</p></div>
-          <div class="score-box"><div class="label">Streak</div><div class="value" data-metric="streak">—</div><p data-metric-note="streak">데이터 준비 중</p></div>
-        </section>
-
-        <section class="card growth-summary" id="growth-summary" hidden>
-          <div class="panel-title">
-            <h2>첫 세션 대비 성장</h2>
-            <span class="growth-caption" id="growth-caption"></span>
+      <section id="growth" hidden>
+        <div class="paper chart">
+          <div class="row">
+            <h2>반복 연습 기록</h2>
+            <select id="metric" aria-label="측정 지표"></select>
           </div>
-          <div class="growth-grid" id="growth-grid"></div>
-        </section>
-
-        <section class="card goal-banner">
-          <div>
-            <h2>이번 목표</h2>
-            <p id="goal-banner-copy">분석 결과가 쌓이면 다음 목표가 표시됩니다.</p>
-          </div>
-          <div class="meter"><i id="goal-banner-meter" style="width: 0%"></i></div>
-        </section>
-
-        <section class="card chart-card">
-          <div class="panel-title">
-            <h2>같은 모드·평가 항목의 점수 변화</h2>
-          </div>
-          <canvas id="growth-chart" height="130"></canvas>
-        </section>
-
-        <section class="habit-grid">
-          <div class="card habit-card" data-habit="filler"><h2>필러 표현</h2><div class="bar-list"><i style="height: 0%"></i><i style="height: 0%"></i><i style="height: 0%"></i></div><p>데이터 준비 중</p></div>
-          <div class="card habit-card" data-habit="delivery"><h2>말 속도</h2><div class="bar-list"><i style="height: 0%"></i><i style="height: 0%"></i><i style="height: 0%"></i></div><p>데이터 준비 중</p></div>
-          <div class="card habit-card" data-habit="gaze"><h2>시선 안정</h2><div class="bar-list"><i style="height: 0%"></i><i style="height: 0%"></i><i style="height: 0%"></i></div><p>데이터 준비 중</p></div>
-          <div class="card habit-card" data-habit="silence"><h2>침묵 구간</h2><div class="bar-list"><i style="height: 0%"></i><i style="height: 0%"></i><i style="height: 0%"></i></div><p>데이터 준비 중</p></div>
-        </section>
-
-        <section class="card">
-          <h2>같은 기준의 세션별 평균</h2>
-          <div id="scenario-breakdown">
-            <div class="axis-row"><span class="axis-label">연습 기록 준비 중</span><span class="axis-bar"><span class="axis-fill" style="width: 0%"></span></span><span class="axis-score">—</span></div>
-          </div>
-        </section>
+          <select id="group" aria-label="비교할 유형"></select>
+          <div id="graph"></div>
+          <p id="definition"></p>
+        </div>
+        <div class="paper summary">
+          <h2>최근 측정</h2>
+          <strong id="value"></strong>
+          <div class="row">첫 연습<b id="first"></b></div>
+          <div class="row">최근 연습<b id="last"></b></div>
+          <p id="note"></p>
+          <a class="btn btn-primary" id="repeat">재연습</a>
+        </div>
       </section>
-      <footer class="workspace-actions dashboard-nav">
-        <a href="create-project.html" class="btn btn-primary">새 연습</a>
-      </footer>
     </main>
     <script type="module" src="/src/dashboard-page.ts"></script>
   </body>

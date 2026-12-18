@@ -1,76 +1,153 @@
-import { historyList } from './drills';
-import { getCompletedSessions } from './session-store';
-import { list as toeicRuns } from './toeic/store';
+import { historyList, type Result } from './drills';
+import { getCompletedSessions, sessionMedia } from './session-store';
+import { audio, labels, list, type Question } from './toeic/store';
+import { getDisplayAxisScores, scoreGroup } from './report-utils';
+import { extractSessionMetrics } from './growth-metrics';
+import { practiceCondition } from './toeic/progress';
+import { modes } from './practice/mode';
 
-interface Entry {
+export interface Entry {
   created: number;
+  seconds?: number;
   category: string;
   title: string;
+  group: string;
+  context: string;
   href: string;
+  retry: string;
+  text: string;
+  suggestion?: string;
+  media: () => Promise<Blob | undefined>;
+  speed?: number | null;
+  filler?: number | null;
+  silence?: number | null;
+  score?: number;
+  verbal?: number | null;
+  prosody?: number | null;
+  nonverbal?: number | null;
+  gaze?: number | null;
+  review: boolean;
+}
+
+function measures(result?: Result) {
+  if (!result) return {};
+  const { seconds, quiet } = result.metrics;
+  return {
+    seconds,
+    speed: result.wpm,
+    filler: result.fillers && seconds > 0 ? (result.fillers.length * 60) / seconds : null,
+    silence: seconds > 0 ? (100 * quiet.reduce((sum, [a, b]) => sum + b - a, 0)) / seconds : null,
+  };
 }
 
 async function general(): Promise<Entry[]> {
-  return getCompletedSessions().slice(0, 3).map(session => ({
-    created: Date.parse(session.createdAt),
-    category: '일반 스피킹',
-    title: session.project,
-    href: 'report.html?session=' + encodeURIComponent(session.attempt ?? session.sessionId),
-  }));
-}
-
-async function english(): Promise<Entry[]> {
-  const attempts = await historyList();
-  return attempts.map(({created, exam, id, title}) => ({
-    created,
-    category: exam === 'opic' ? '오픽' : '토익스피킹',
-    title: title.replace(/^(오픽|토익스피킹) · /, ''),
-    href: 'english.html?' + new URLSearchParams({exam, id}),
-  }));
-}
-
-async function toeic(): Promise<Entry[]> {
-  const runs = await toeicRuns();
-  return runs.filter(run => run.takes.length).slice(0, 3).map(run => {
-    const item = /^s(\d+)q(\d+)$/.exec(run.takes[0].question);
-    const drill = item ? '집중 연습 · ' + item[1] + '회 ' + item[2] + '번' : '집중 연습';
-    const mock = '모의고사 · ' + run.takes.length + '/' + run.questions.length + '문항';
+  return getCompletedSessions().map((s) => {
+    const mode = s.mode ? modes[s.mode].label : s.source === 'upload' ? '업로드' : '이전 기록';
+    const params = new URLSearchParams({ project: s.project, type: s.type, goal: s.goal.join(',') });
+    if (s.sessionId && s.source === 'live') params.set('sessionId', s.sessionId);
+    if (s.situation) params.set('situation', s.situation);
+    const m = extractSessionMetrics(s);
     return {
-      created: run.created,
-      category: '토익스피킹',
-      title: run.mode === 'mock' ? mock : drill,
-      href: 'toeic.html#run=' + encodeURIComponent(run.id),
+      created: Date.parse(s.createdAt),
+      category: '자유 연습',
+      title: s.project,
+      group: JSON.stringify(['general', s.type, s.situation, scoreGroup(s)]),
+      context:
+        mode +
+        ' · ' +
+        (s.situation ||
+          ({ presentation: '발표', interview: '면접', free: '자유 주제' } as Record<string, string>)[
+            s.type
+          ] ||
+          s.type),
+      href: 'report.html?session=' + encodeURIComponent(s.attempt ?? s.sessionId),
+      retry: 'practice.html?' + params,
+      text: (s.report.subtitle_segments ?? []).map((x) => x.text).join(' '),
+      suggestion: s.report.improvements[0]?.text || s.report.overall_summary,
+      media: async () => (await sessionMedia(s, 'replay'))?.blob,
+      seconds: m.durationMin * 60,
+      speed: m.wpm,
+      filler: m.fillersPerMin,
+      gaze: m.gazeScore,
+      ...getDisplayAxisScores(s.report),
+      score: s.report.accuracy_per_axis.some((a) => a.available && a.score != null) ? m.overall : undefined,
+      review: !!s.report.improvements.length,
     };
   });
 }
+async function english(): Promise<Entry[]> {
+  return (await historyList()).map(({ created, exam, id, title, question, result, audio }) => ({
+    created,
+    category: exam === 'opic' ? '오픽' : '토익스피킹',
+    title: title.replace(/^(오픽|토익스피킹) · /, ''),
+    context: title.split(' · ').at(-1)! + ' · 음성',
+    group: 'english/' + exam + '/' + question,
+    href: 'english.html?' + new URLSearchParams({ exam, id }),
+    retry: 'english.html?' + new URLSearchParams({ exam, question }),
+    text: result?.text || '',
+    suggestion: result?.feedback?.status === 'withheld' ? undefined : result?.feedback?.revised,
+    media: async () => audio,
+    review: !result || !!result.feedback?.edits.length,
+    ...measures(result),
+  }));
+}
+async function toeic(): Promise<Entry[]> {
+  const runs = await list();
+  if (!runs.length) return [];
+  const bank: Question[] = await fetch('/api/toeic')
+    .then((r) => (r.ok ? r.json() : []))
+    .then((body) => (Array.isArray(body) ? body : []))
+    .catch(() => []);
+  const questions = new Map(bank.map((q) => [q.id, q]));
+  // The run owns the timestamp. Keep the newest take first without changing its review index.
+  return runs.flatMap((run) =>
+    run.takes
+      .map((take, i) => {
+        const q = questions.get(take.question);
+        const kind = q ? labels[q.kind] : take.question;
+        const mode = practiceCondition(run);
+        const task = take.confirmed?.task ?? take.result?.task;
+        return {
+          created: run.created,
+          category: '토익스피킹',
+          title: kind + (q ? ' · ' + q.set + '회 Q' + q.number : ''),
+          context: kind + ' · ' + mode,
+          group: 'toeic/' + mode + '/' + (q?.kind ?? take.question),
+          href: 'toeic.html#' + new URLSearchParams({ run: run.id, take: String(i) }),
+          retry: 'toeic.html?' + new URLSearchParams({ question: take.question, timed: String(run.timed) }),
+          text: take.confirmed?.text ?? take.result?.text ?? '',
+          suggestion: task?.status === 'checked' ? task.corrected : undefined,
+          media: () => audio(take.id),
+          review: task?.status !== 'checked' || !task.coverage || !!task.grammar.length,
+          ...measures(take.result),
+          seconds: take.elapsed / 1000,
+        };
+      })
+      .reverse(),
+  );
+}
 
-export async function renderRecent(container: HTMLElement) {
+export async function records() {
   const sources = await Promise.allSettled([general(), english(), toeic()]);
-  const rows = sources.flatMap(source => source.status === 'fulfilled' ? source.value : [])
-    .filter(row => Number.isFinite(row.created))
-    .sort((a, b) => b.created - a.created)
-    .slice(0, 3);
-  const format = new Intl.DateTimeFormat('ko-KR', {
-    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
-  });
-  container.replaceChildren();
-  for (const row of rows) {
-    const link = document.createElement('a');
-    link.href = row.href;
-    const category = document.createElement('span');
-    category.textContent = row.category;
-    const title = document.createElement('strong');
-    title.textContent = row.title;
-    const time = document.createElement('time');
-    time.dateTime = new Date(row.created).toISOString();
-    time.textContent = format.format(row.created);
-    link.append(category, title, time);
-    container.append(link);
-  }
-  if (sources.some(source => source.status === 'rejected')) {
-    const note = document.createElement('p');
-    note.textContent = rows.length ? '일부 기록을 불러오지 못했습니다.' : '최근 기록을 불러오지 못했습니다.';
-    container.append(note);
-  } else if (!rows.length) {
-    container.textContent = '저장한 연습이 생기면 여기에 최근 기록 3개가 표시됩니다.';
-  }
+  const rows = sources
+    .flatMap((s) => (s.status === 'fulfilled' ? s.value : []))
+    .filter((row) => Number.isFinite(row.created))
+    .sort((a, b) => b.created - a.created);
+  return { rows, partial: sources.some((s) => s.status === 'rejected') };
+}
+
+export function rowLabel(row: Entry) {
+  const title = document.createElement('strong');
+  title.textContent = row.title;
+  const caption = document.createElement('small');
+  caption.textContent =
+    row.category +
+    ' · ' +
+    new Date(row.created).toLocaleString('ko-KR', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  return [title, caption];
 }

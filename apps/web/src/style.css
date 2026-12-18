@@ -99,9 +99,6 @@ p {
   color: #1f2a3d;
 }
 
-:root[data-theme="dark"] .brand-badge {
-  background: rgba(175, 203, 255, 0.82);
-}
 
 .brand-copy strong {
   display: block;
@@ -187,12 +184,6 @@ p {
     background 0.2s ease;
 }
 
-:root[data-theme="dark"] .field input,
-:root[data-theme="dark"] .field select {
-  background: #2a2d36;
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.05);
-}
 
 .field input::placeholder {
   color: var(--text-subtle);
@@ -240,30 +231,12 @@ button.btn-primary {
   color: #1f2a3d;
 }
 
-:root[data-theme="dark"] .btn-primary,
-:root[data-theme="dark"] button.btn-primary {
-  background: rgba(175, 203, 255, 0.86);
-  color: #111827;
-}
 
 .btn-soft {
   background: var(--card);
 }
 
-.theme-toggle {
-  min-width: 34px;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border-radius: 999px;
-  background: var(--card-strong);
-  font-size: 0.9rem;
-  line-height: 1;
-}
 
-:root[data-theme="dark"] .theme-toggle {
-  background: #2a2d36;
-}
 
 button:disabled {
   cursor: not-allowed;
@@ -333,9 +306,6 @@ button:disabled {
   font-family: var(--font-mono);
 }
 
-:root[data-theme="dark"] .mini-pill {
-  background: rgba(175, 203, 255, 0.12);
-}
 
 .chip {
   position: relative;
@@ -436,25 +406,10 @@ button:disabled {
   background: var(--mist);
 }
 
-:root[data-theme="dark"] .chip[data-tone="blue"] {
-  background: rgba(175, 203, 255, 0.14);
-}
 
-:root[data-theme="dark"] .chip[data-tone="mint"] {
-  background: rgba(165, 216, 204, 0.14);
-}
 
-:root[data-theme="dark"] .chip[data-tone="pink"] {
-  background: rgba(243, 201, 208, 0.12);
-}
 
-:root[data-theme="dark"] .chip[data-tone="yellow"] {
-  background: rgba(246, 230, 168, 0.12);
-}
 
-:root[data-theme="dark"] .chip[data-tone="purple"] {
-  background: rgba(203, 196, 255, 0.12);
-}
 
 .chip-check {
   width: 16px;
@@ -517,9 +472,6 @@ button:disabled {
   border: 1px solid var(--line);
 }
 
-:root[data-theme="dark"] .file-row {
-  background: rgba(255, 255, 255, 0.02);
-}
 
 .file-row strong {
   display: block;
@@ -574,10 +526,6 @@ button:disabled {
   color: var(--text-subtle);
 }
 
-:root[data-theme="dark"] .status,
-:root[data-theme="dark"] .debug {
-  background: rgba(30, 33, 40, 0.92);
-}
 
 .status {
   top: 14px;
@@ -740,9 +688,6 @@ button:disabled {
   font-size: 0.95rem;
 }
 
-:root[data-theme="dark"] .summary-line {
-  background: rgba(175, 203, 255, 0.08);
-}
 
 @keyframes dot-fade {
   0%,

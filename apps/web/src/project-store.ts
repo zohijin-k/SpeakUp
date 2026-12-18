@@ -12,22 +12,6 @@ export interface SpeakUpProject {
   sessions?: string[];
 }
 
-const DEFAULT_PROJECTS: SpeakUpProject[] = [
-  {
-    id: 'demo_startup_pitch',
-    name: '창업 경진대회 발표',
-    createdAt: '2026-05-30T09:00:00.000Z',
-    updatedAt: '2026-05-30T09:00:00.000Z',
-    sessions: [],
-  },
-  {
-    id: 'demo_grad_interview',
-    name: '대학원 면접 준비',
-    createdAt: '2026-05-29T09:00:00.000Z',
-    updatedAt: '2026-05-29T09:00:00.000Z',
-    sessions: [],
-  },
-];
 
 function canUseDomStorage(): boolean {
   return typeof window !== 'undefined' && typeof localStorage !== 'undefined';
@@ -82,14 +66,6 @@ function hydrateLegacyProjects(): SpeakUpProject[] {
   return projects;
 }
 
-function hydrateDefaultProjects(): SpeakUpProject[] {
-  const projects = DEFAULT_PROJECTS.map((project) => ({ ...project, sessions: [...(project.sessions ?? [])] }));
-  persistProjects(projects);
-  if (canUseDomStorage() && !localStorage.getItem(scoped(CURRENT_PROJECT_KEY)) && projects[0]) {
-    localStorage.setItem(scoped(CURRENT_PROJECT_KEY), projects[0].id);
-  }
-  return projects;
-}
 
 export function getProjects(): SpeakUpProject[] {
   if (!canUseDomStorage()) return [];
@@ -98,9 +74,7 @@ export function getProjects(): SpeakUpProject[] {
   if (projects.length === 0) {
     projects = hydrateLegacyProjects();
   }
-  if (projects.length === 0) {
-    projects = hydrateDefaultProjects();
-  }
+
   return projects.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 

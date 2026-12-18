@@ -2,47 +2,53 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>영어 말하기 · SpeakUp</title>
-    <script>
-      document.documentElement.dataset.theme = localStorage.getItem('speakup-theme') || 'light';
-    </script>
-    <link rel="stylesheet" href="/src/brand.css" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>주제 연습 · SpeakUp</title>
     <link rel="stylesheet" href="/src/workspace.css" />
+    <link rel="stylesheet" href="/src/lesson.css" />
   </head>
   <body>
-    <main class="desk" id="english-desk">
-      <section class="lesson workspace-frame">
-        <div class="lesson-head workspace-bar">
-          <h1 id="exam"></h1>
-          <div class="switches" id="policy" hidden>
-            <button aria-pressed="true" id="drill">자유 연습</button
-            ><button aria-pressed="false" id="timed">실전 연습</button>
+    <main class="page lesson" id="english-desk">
+      <header class="row">
+        <div>
+          <h1 id="exam">오픽</h1>
+          <p>질문을 읽고 내 경험을 이야기해 보세요.</p>
+        </div>
+        <div class="switches" id="policy" hidden>
+          <button aria-pressed="true" id="drill">자유 연습</button
+          ><button aria-pressed="false" id="timed">실전 연습</button>
+        </div>
+      </header>
+      <div class="practice-layout">
+        <section class="paper material-panel">
+          <div class="row topic-picker">
+            <span class="kicker">주제 연습</span>
+            <div class="switches" id="items"></div>
           </div>
-          <div id="time">00:00</div>
-        </div>
-        <aside class="context-list topic-list" aria-label="문항 선택">
-          <h2>문항 목록</h2>
-          <div class="switches" id="items"></div>
-        </aside>
-        <div class="work">
-          <section class="question">
-            <h2 class="prompt-label">질문</h2>
+          <div class="question scroll">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M20 13v-7q0-2-2-2H5q-2 0-2 2v9q0 2 2 2h2v4l5-4h6q2 0 2-2v-2M8 10h.1m3.4 0h.1m3.4 0h.1"
+              />
+            </svg>
             <p id="prompt" lang="en"></p>
-          </section>
-          <section class="answer">
-            <div class="switches" id="tabs" hidden>
-              <button data-tab="coach">피드백</button><button data-tab="text">내 답변</button
-              ><button data-tab="signals">음성 측정</button>
-            </div>
-            <div id="data" tabindex="0"></div>
-          </section>
-        </div>
-        <footer class="transport workspace-actions">
+          </div>
+          <div class="switches" id="tabs" hidden>
+            <button data-tab="coach">피드백</button><button data-tab="text">내 답변</button
+            ><button data-tab="signals">음성 측정</button>
+          </div>
+          <div id="data" tabindex="0"></div>
+        </section>
+        <footer class="glass console">
+          <h2>답변 녹음</h2>
+          <div class="row muted"><span id="state">대기 중</span>음성 모드</div>
+          <div class="dial" id="time"><time>00:00</time><small>답변 시간</small></div>
+          <div class="wave" aria-hidden="true"></div>
+          <div id="player"></div>
           <div id="notice" role="status">문항을 불러오고 있습니다.</div>
           <div id="actions"></div>
         </footer>
-      </section>
+      </div>
     </main>
     <script type="module" src="/src/english.ts"></script>
   </body>

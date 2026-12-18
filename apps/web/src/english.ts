@@ -1,11 +1,10 @@
-import './theme';
+import { monitor, updateDial } from './practice/dial';
 import { visit } from './preferences';
 import { getActiveUser } from './app-api';
 import { analysis, save, load, type Attempt } from './drills';
 import { review } from './english-review';
 import { requestDevices, deviceError } from './practice/devices';
 import { record } from './recorder/canvas-record';
-import { formatClock } from './clock';
 
 interface Policy {
   label: string;
@@ -53,6 +52,9 @@ function transition(next: State, message: string) {
   state = next;
   document.body.dataset.state = state;
   notice.textContent = message;
+  el('state').textContent =
+    next === 'recording' ? '녹음 중' : next === 'ready' ? '대기 중' : message.split(' · ')[0];
+  el('player').replaceChildren();
   actions.replaceChildren();
   data.replaceChildren();
   tabs.hidden = next !== 'results';
@@ -77,8 +79,8 @@ function reset(position = index) {
   player.removeAttribute('src');
   index = position;
   visit(exam === 'opic' ? 'opic' : 'toeic');
-  history.replaceState(null, '', '?exam=' + exam);
-  el('time').textContent = '00:00';
+  history.replaceState(null, '', '?' + new URLSearchParams({ exam, question: question().id }));
+  updateDial(0, 0, '답변 시간');
   transition('ready', '마이크만 사용 · 녹음과 결과는 이 브라우저에 저장됩니다.');
   el('drill').setAttribute('aria-pressed', String(!timed));
   el('timed').setAttribute('aria-pressed', String(timed));
@@ -112,7 +114,11 @@ function countdown(seconds: number, done: () => void, elapsed = false) {
   const start = performance.now();
   const update = () => {
     const passed = Math.floor((performance.now() - start) / 1000);
-    el('time').textContent = formatClock(elapsed ? passed : Math.max(0, seconds - passed));
+    updateDial(
+      elapsed ? passed : seconds - passed,
+      seconds,
+      state === 'preparing' ? '준비 시간' : '답변 시간',
+    );
     if (passed >= seconds) {
       clearInterval(ticker);
       done();
@@ -134,6 +140,7 @@ async function start() {
       transition('starting', '녹음 시작 중');
       try {
         writer = record({ mode: 'voice' }, mic, session.signal, fail);
+        monitor(mic, session.signal);
         transition('recording', '녹음 중');
         data.textContent = timed ? '답변을 마치면 종료하세요.' : '녹음을 끝낸 후 내 답변을 들을 수 있습니다.';
         button('답변 종료', finish, true);
@@ -192,7 +199,7 @@ async function persist(item: Attempt) {
 function playback(item: Attempt) {
   if (player.src) URL.revokeObjectURL(player.src);
   player.src = URL.createObjectURL(item.audio);
-  el('time').replaceChildren(player);
+  el('player').replaceChildren(player);
 }
 function pending(item: Attempt, message = '녹음이 저장됐습니다.') {
   transition('pending', message);
@@ -247,7 +254,10 @@ async function retryModel(item: Attempt) {
       e instanceof Error && e.message === '403' ? '근거가 만료됐습니다. ' : '기존 결과를 유지했습니다. ',
     );
     if (e instanceof Error && e.message === '403') {
-      notice.replaceChildren('근거 만료 · ', button('녹음 재분석', () => evaluate(item)));
+      notice.replaceChildren(
+        '근거 만료 · ',
+        button('녹음 재분석', () => evaluate(item)),
+      );
     }
   }
 }
@@ -294,7 +304,7 @@ for (const event of ['workspaceleave', 'pagehide'])
   });
 async function init() {
   policy = (await (await fetch('/api/english')).json())[exam];
-  el('exam').textContent = exam === 'opic' ? '주제 연습' : policy.label;
+  el('exam').textContent = exam === 'opic' ? '오픽' : policy.label;
   el('drill').onclick = () => {
     timed = false;
     reset();
@@ -310,7 +320,13 @@ async function init() {
     el('items').append(b);
   });
   const id = params.get('id');
-  if (!id) return reset();
+  if (!id)
+    return reset(
+      Math.max(
+        0,
+        policy.items.findIndex((q) => q.id === params.get('question')),
+      ),
+    );
   const item = await load(id);
   if (!item || item.exam !== exam || !policy.items.some((q) => q.id === item.question)) {
     reset();

@@ -1,4 +1,3 @@
-import './theme';
 import { uploadForAnalysis } from './audio-upload';
 import { modes } from './practice/mode';
 import { touchProject } from './project-store';
@@ -103,7 +102,7 @@ async function run() {
   const pending = getPendingAnalysis();
   if (!pending) return setStatus('진행 중인 분석이 없습니다.');
   if (pending.mode && Object.hasOwn(modes, pending.mode)) {
-    document.querySelector('.brand-copy span')!.textContent =
+    document.querySelector('#analysis-mode')!.textContent =
       modes[pending.mode].label + ' 모드 · AI 코칭 준비 중';
     items[0].hidden = pending.mode === 'voice';
     items[0].querySelector('strong')!.textContent = '비언어 신호 수집 단계';

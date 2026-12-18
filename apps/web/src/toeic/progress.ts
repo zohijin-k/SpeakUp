@@ -145,6 +145,9 @@ function frequent(items: string[]) {
       .join('\n') || '—'
   );
 }
+export function practiceCondition(run: Run) {
+  return run.mode === 'mock' ? '모의고사' : run.timed ? '집중 연습' : '시간 제한 없음';
+}
 export function growth(data: HTMLElement, runs: Run[], lookup: (id: string) => Question) {
   const mocks = runs.filter((r) => r.mode === 'mock');
   line(
@@ -152,42 +155,48 @@ export function growth(data: HTMLElement, runs: Run[], lookup: (id: string) => Q
     '실전 완료 ' + mocks.filter((r) => r.complete).length + ' / ' + mocks.length + '회',
     '같은 문항의 첫 시도 → 최근 시도 순서입니다. 기록에 기반한 학습 지표입니다.',
   );
-  for (const [kind, label] of Object.entries(labels)) {
-    const takes = runs.flatMap((r) => r.takes).filter((t) => lookup(t.question).kind === kind);
-    const planned = runs
-      .flatMap((r) => (r.complete ? r.questions : r.questions.slice(0, r.takes.length + 1)))
-      .filter((id) => lookup(id).kind === kind);
-    const results = takes.flatMap((t) => (t.result ? [t.result] : []));
-    const checked = results.filter((r) => r.task.coverage !== null);
-    const rates = results.flatMap((r) => (r.wpm === null ? [] : [r.wpm]));
-    const trend = [...new Set(takes.map((t) => t.question))].flatMap((id) => {
-      const group = takes.filter((t) => t.question === id);
-      if (group.length < 2) return [];
-      const q = lookup(id);
-      return [q.set + '회 ' + q.number + '번\n' + summary(group.at(-1)!) + '\n→ ' + summary(group[0])];
-    });
-    line(
-      data,
-      label + ' · ' + planned.length + '회',
-      '녹음 완료 ' +
-        takes.length +
-        ' · 요구 단서 충족 ' +
-        checked.filter((r) => r.task.coverage).length +
-        ' / ' +
-        checked.length +
-        ' · 미분석 및 보류 ' +
-        (takes.length - checked.length) +
-        (results.length
-          ? '\n평균 ' +
-            (rates.length ? Math.round(rates.reduce((a, b) => a + b) / rates.length) : '—') +
-            ' WPM · 필러 후보 ' +
-            results.flatMap((r) => r.fillers ?? []).length +
-            '회 · 저음량 ' +
-            results.flatMap((r) => r.metrics.quiet).length +
-            '구간'
-          : '') +
-        (trend.length ? '\n' + trend.join('\n') : ''),
-    );
+  for (const condition of new Set(runs.map(practiceCondition))) {
+    const subset = runs.filter((run) => practiceCondition(run) === condition);
+    for (const [kind, label] of Object.entries(labels)) {
+      const takes = subset.flatMap((r) => r.takes).filter((t) => lookup(t.question).kind === kind);
+      const planned = subset
+        .flatMap((r) => (r.complete ? r.questions : r.questions.slice(0, r.takes.length + 1)))
+        .filter((id) => lookup(id).kind === kind);
+      if (!planned.length) continue;
+      const results = takes.flatMap((t) => (t.result ? [t.result] : []));
+      const checked = results.filter((r) => r.task.coverage !== null);
+      const rates = results.flatMap((r) => (r.wpm === null ? [] : [r.wpm]));
+      const trend = [...new Set(takes.map((t) => t.question))].flatMap((id) => {
+        const group = takes.filter((t) => t.question === id);
+        if (group.length < 2) return [];
+        const q = lookup(id);
+        return [q.set + '회 ' + q.number + '번\n' + summary(group.at(-1)!) + '\n→ ' + summary(group[0])];
+      });
+      line(
+        data,
+        condition + ' · ' + label + ' · ' + planned.length + '회',
+        '녹음 완료 ' +
+          takes.length +
+          ' · 요구 단서 충족 ' +
+          checked.filter((r) => r.task.coverage).length +
+          ' / ' +
+          checked.length +
+          ' · 미분석 및 보류 ' +
+          (takes.length - checked.length) +
+          (results.length
+            ? '\n평균 ' +
+              (rates.length ? Math.round(rates.reduce((a, b) => a + b) / rates.length) : '—') +
+              ' WPM · 필러 후보 ' +
+              (results.some((r) => r.fillers != null)
+                ? results.flatMap((r) => r.fillers ?? []).length
+                : '—') +
+              '회 · 저음량 ' +
+              results.flatMap((r) => r.metrics.quiet).length +
+              '구간'
+            : '') +
+          (trend.length ? '\n' + trend.join('\n') : ''),
+      );
+    }
   }
   const tasks = runs.flatMap((r) => r.takes.flatMap((t) => (t.result ? [t.result.task] : [])));
   line(data, '반복 문법 오류', frequent(tasks.flatMap((t) => t.grammar.map((e) => e.reason))));

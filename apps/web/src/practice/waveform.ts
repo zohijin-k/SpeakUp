@@ -19,7 +19,7 @@ export function waveform(panel: HTMLElement) {
       peaks.shift();
     }
     ctx.clearRect(0, 0, 960, 240);
-    ctx.fillStyle = '#94b8ff';
+    ctx.fillStyle = '#4675d4';
     peaks.forEach((peak, i) => {
       const height = 4 + peak * 230;
       ctx.beginPath();

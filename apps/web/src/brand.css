@@ -1,63 +1,3 @@
-/* SpeakUp Design Tokens v1.0 */
-:root {
-  --bg: #FFFFFF;
-  --bg-soft: #F4F4F5;
-  --card: #FFFFFF;
-  --card-strong: #fafafa;
-  --border: #E4E4E7;
-  --border-strong: #d4d4d8;
-  --ink: #18181B;
-  --ink-muted: #71717A;
-  --ink-faint: #71717A;
-  --ink-ghost: #a1a1aa;
-  --accent: #2458C7;
-  --accent-text: #fff;
-  --positive: #059669;
-  --warning: #c52f36;
-  --warning-bg: #FEF2F2;
-  --positive-bg: #ECFDF5;
-  --line: var(--border);
-  --line-strong: var(--border-strong);
-  --text: var(--ink);
-  --text-subtle: var(--ink-muted);
-  --primary: var(--accent);
-  --secondary: var(--bg-soft);
-  --pink: var(--warning);
-  --yellow: var(--ink-faint);
-  --purple: var(--ink-ghost);
-  --shadow: none;
-  --shadow-hover: none;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
-  --radius-pill: 9999px;
-  --font-body: "Apple SD Gothic Neo", "AppleGothic", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
-  --font-display: var(--font-body);
-  --font-mono: var(--font-body);
-}
-
-:root[data-theme="dark"] {
-  --bg: #18181b;
-  --bg-soft: #27272a;
-  --card: #18181b;
-  --card-strong: #202023;
-  --border: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(255, 255, 255, 0.22);
-  --ink: #f5f7fb;
-  --warning: #ff8689;
-  --ink-muted: #a1a1aa;
-  --ink-faint: #71717A;
-  --ink-ghost: #596173;
-  --accent: #94b8ff;
-  --accent-text: #071e38;
-  --line: var(--border);
-  --line-strong: var(--border-strong);
-  --text: var(--ink);
-  --text-subtle: var(--ink-muted);
-  --primary: var(--accent);
-}
-
 body, button, input, textarea, select, option, pre, code, kbd, samp, time {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
@@ -133,10 +73,6 @@ p {
   font-size: 0.88rem;
 }
 
-:root[data-theme="dark"] .brand-badge {
-  background: var(--accent);
-  color: var(--accent-text);
-}
 
 .brand-copy strong {
   color: var(--ink);
@@ -187,11 +123,6 @@ button.btn-primary {
   border: none;
 }
 
-:root[data-theme="dark"] .btn-primary,
-:root[data-theme="dark"] button.btn-primary {
-  background: var(--accent);
-  color: var(--accent-text);
-}
 
 .btn-ghost {
   background: transparent;
@@ -199,14 +130,6 @@ button.btn-primary {
   color: var(--ink-muted);
 }
 
-.theme-toggle {
-  min-width: 32px;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  background: var(--card-strong);
-  font-size: 0.85rem;
-}
 
 .icon-btn {
   min-width: 34px;
@@ -249,12 +172,6 @@ button.btn-primary {
   font-size: 0.82rem;
 }
 
-:root[data-theme="dark"] .field input,
-:root[data-theme="dark"] .field select,
-:root[data-theme="dark"] .device-pick select {
-  background: #202023;
-  color: #FFFFFF;
-}
 
 .field input::placeholder {
   color: var(--ink-ghost);
@@ -507,10 +424,6 @@ button.btn-primary {
   font-size: 0.82rem;
 }
 
-:root[data-theme="dark"] .project-modal-form input {
-  background: #202023;
-  color: #FFFFFF;
-}
 
 .project-create-inline {
   justify-content: flex-start;
@@ -1370,7 +1283,7 @@ button.btn-primary {
   display: grid;
   grid-template-rows: auto auto 1fr;
   gap: 18px;
-  place-items: center;
+  justify-items: stretch;
   padding: 22px;
 }
 
@@ -2213,7 +2126,6 @@ body.agent-session-page .container.app-shell > .app-nav {
 
   .topbar,
   .progress-steps,
-  .theme-toggle,
   .next-goals .actions,
   .video-modal,
   dialog {
@@ -2327,7 +2239,7 @@ body.agent-session-page .container.app-shell > .app-nav {
 }
 
 #live-panel { aspect-ratio: auto; }
-#live-panel #avatar { object-fit: contain; background: #263449; }
+#live-panel #avatar { object-fit: contain; object-position: center bottom; background: #263449; }
 #live-panel:has(.mode-picker:not([hidden])) { background: var(--bg-soft); }
 #live-panel:has(.mode-picker:not([hidden])) :is(.record-badge, .timer, .status),
 #live-panel [hidden], #live-hud [hidden], .next-goals button[hidden],
@@ -2349,10 +2261,6 @@ body.agent-session-page .container.app-shell > .app-nav {
 #live-panel :is(.record-badge,.timer,.status) { background: var(--card); color: var(--ink); }
 #live-panel .status { max-width: calc(100% - 24px); }
 #waveform { position: absolute; width: 88%; left: 6%; top: 55%; transform: translateY(-50%); }
-body[data-mode="voice"] #live-panel:not(:has(#recovery:not([hidden]))) .timer {
-  top: 22%; right: 50%; transform: translateX(50%);
-  background: transparent; color: #fff; font: 500 clamp(2rem,4vw,3.5rem) var(--font-mono); border: 0;
-}
 .loading-step[hidden], #transcript[hidden] { display:none; }
 #transcript summary { cursor: pointer; font-weight: 600; }
 #segments button { display:block; text-align:left; background:none; color:var(--ink); border:0; padding:8px 0; cursor:pointer; }
@@ -2361,7 +2269,7 @@ body[data-mode="voice"] #live-panel:not(:has(#recovery:not([hidden]))) .timer {
 body[data-mode="voice"] .axis-cards { grid-template-columns:1fr; }
 
 #mode-label { color:var(--accent-text); background:var(--accent); }
-body[data-state="recording"] #status { display:none; }
+
 #live-hud { grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr)); }
 html.agent-session-shell { padding:0; display:block; }
 #practice-root .agent-topbar { width:100%; }

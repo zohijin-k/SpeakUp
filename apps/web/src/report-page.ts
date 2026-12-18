@@ -1,4 +1,3 @@
-import './theme';
 import { modes } from './practice/mode';
 import {
   average,

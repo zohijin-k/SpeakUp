@@ -5,15 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AI 코치 세션 - SpeakUp</title>
     <script>
-      const savedTheme = localStorage.getItem('speakup-theme');
-      document.documentElement.dataset.theme = savedTheme || 'light';
       // Tag <html> so body+html height locks fire together. Selector
       // approaches with :has() get inconsistent across browsers — a literal
       // class is the safe bet.
       document.documentElement.classList.add('agent-session-shell');
     </script>
     <link rel="stylesheet" href="/src/session.css" />
-    <script type="module" src="/src/theme.ts"></script>
+    <link rel="stylesheet" href="/src/lesson.css" />
+    <link rel="stylesheet" href="/src/studio.css" />
   </head>
   <body class="agent-session-page">
     <main id="practice-root" class="agent-session-shell">
@@ -21,16 +20,54 @@
         <div class="session-heading">
           <div class="brand-copy">
             <strong id="page-title">오늘의 말하기 연습</strong>
-            <span id="session-context">일반 스피킹</span>
+            <span id="session-context">자유 연습</span>
           </div>
         </div>
         <div class="agent-topbar-actions">
-          <button type="button" class="btn icon-btn sidebar-toggle" id="left-sidebar-toggle" aria-label="세션 사이드바 접기" title="세션 사이드바"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16 M16 9l-3 3 3 3"/></svg></button>
-          <button type="button" class="btn icon-btn sidebar-toggle" id="right-sidebar-toggle" aria-label="AI 코치 사이드바 접기" title="AI 코치 사이드바"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16 M8 9l3 3-3 3"/></svg></button>
+          <button
+            type="button"
+            class="btn icon-btn sidebar-toggle"
+            id="left-sidebar-toggle"
+            aria-label="세션 사이드바 접기"
+            title="세션 사이드바"
+          >
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.6"
+            >
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <path d="M9 4v16 M16 9l-3 3 3 3" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="btn icon-btn sidebar-toggle"
+            id="right-sidebar-toggle"
+            aria-label="AI 코치 사이드바 접기"
+            title="AI 코치 사이드바"
+          >
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.6"
+            >
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <path d="M15 4v16 M8 9l3 3-3 3" />
+            </svg>
+          </button>
         </div>
       </header>
 
-      <section class="agent-grid" id="agent-grid">
+      <section class="agent-grid is-left-collapsed is-right-collapsed" id="agent-grid">
         <aside class="agent-sidebar left" id="session-sidebar">
           <div class="agent-sidebar-head">
             <strong>세션 목록</strong>
@@ -41,43 +78,41 @@
           </div>
         </aside>
 
-        <section class="agent-center">
-          <section class="agent-session-statusbar">
-            <section class="progress-steps" aria-label="진행 단계">
-              <span>1 준비</span>
-              <span class="is-current">2 세션</span>
-              <span>3 리포트</span>
-            </section>
-
-            <div class="live-coach-toast" id="live-coach-toast" hidden aria-live="polite">
-              <span id="live-coach-time">00:00</span>
-              <strong id="live-coach-message">실시간 코칭</strong>
-            </div>
-          </section>
-
-          <section class="screen practice-main-panel">
+        <section class="practice-layout">
+          <section class="paper stage-panel">
             <div class="practice-agent-head">
-              <span class="mini-pill is-strong" id="mode-label">실시간 코칭</span>
+              <span class="mini-pill is-strong" id="mode-label">연습 모드 선택</span>
               <div class="focus-inline" id="focus-inline"></div>
             </div>
 
             <section class="stage practice-video" id="live-panel">
               <div id="mode-picker" class="mode-picker">
-                <strong>연습 모드 선택</strong>
-                <button type="button" class="btn btn-ghost" disabled data-mode="camera">카메라 <small>내 모습과 음성을 녹화</small></button>
-                <button type="button" class="btn btn-ghost" disabled data-mode="avatar">아바타 <small>카메라로 추적 · 고양이와 음성을 녹화</small></button>
-                <button type="button" class="btn btn-ghost" disabled data-mode="voice">음성 <small>카메라 없이 마이크만 녹음</small></button>
+                <strong>어떤 방식으로 연습할까요?</strong>
+                <button type="button" class="btn btn-ghost" disabled data-mode="camera">
+                  카메라 <small>내 모습과 음성을 녹화</small>
+                </button>
+                <button type="button" class="btn btn-ghost" disabled data-mode="avatar">
+                  아바타 <small>카메라로 추적 · 고양이와 음성을 녹화</small>
+                </button>
+                <button type="button" class="btn btn-ghost" disabled data-mode="voice">
+                  음성 <small>카메라 없이 마이크만 녹음</small>
+                </button>
               </div>
               <div id="recovery" hidden>
                 <button class="btn btn-ghost" id="retry">다시 시도</button>
                 <button class="btn btn-ghost" id="use-voice">음성 모드로 연습</button>
               </div>
-              <div class="record-badge"><span></span>대기 중</div>
-              <div class="timer">00:00</div>
-              <div id="status" class="status" role="status">모드 선택 대기</div>
-
             </section>
-
+            <div id="status" role="status">모드를 선택하면 필요한 장치의 권한을 요청합니다.</div>
+          </section>
+          <section class="console glass">
+            <h2>실시간 코칭</h2>
+            <div class="record-badge"><span></span>대기 중</div>
+            <div class="dial"><time class="timer">00:00</time><small>연습 시간</small></div>
+            <div class="live-coach-toast" id="live-coach-toast" hidden aria-live="polite">
+              <span id="live-coach-time">00:00</span>
+              <strong id="live-coach-message">실시간 코칭</strong>
+            </div>
             <section class="hud-grid" id="live-hud" aria-label="실시간 지표">
               <div class="hud-card is-muted" data-hud-card="wpm">
                 <span>말 속도</span>
@@ -96,11 +131,10 @@
               </div>
             </section>
 
-
             <section class="controls practice-controls" id="live-controls">
               <button id="btn-start" class="btn btn-ghost" disabled>모드 선택 대기</button>
               <button id="btn-pause" class="btn btn-ghost" disabled>일시정지</button>
-              <button id="btn-stop" class="btn btn-primary" disabled>제출</button>
+              <button id="btn-stop" class="btn btn-primary" disabled>종료 및 제출</button>
             </section>
           </section>
         </section>
@@ -110,8 +144,27 @@
             <div class="agent-sidebar-head">
               <strong>AI 코치</strong>
               <div class="agent-head-actions">
-                <button type="button" class="btn btn-ghost voice-toggle" id="agent-voice-toggle" aria-pressed="false">
-                  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" d="M17 8q4 4 0 8m3-11q6 7 0 14"/><path class="off" d="m17 10 5 5m0-5-5 5"/></svg>
+                <button
+                  type="button"
+                  class="btn btn-ghost voice-toggle"
+                  id="agent-voice-toggle"
+                  aria-pressed="false"
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M3 9h4l6-5v16l-6-5H3z" />
+                    <path class="on" d="M17 8q4 4 0 8m3-11q6 7 0 14" />
+                    <path class="off" d="m17 10 5 5m0-5-5 5" />
+                  </svg>
                   <span>음성 꺼짐</span>
                 </button>
                 <span class="mini-pill" id="agent-state">질문 대기</span>
@@ -120,8 +173,22 @@
             <div class="agent-chat-feed" id="agent-chat-feed" aria-live="polite"></div>
             <form class="agent-chat-input" id="agent-chat-form">
               <input id="agent-chat-input" type="text" placeholder="지금 내 발표 어때?" />
-              <button type="submit" class="btn btn-primary agent-send-button" aria-label="AI 코치에게 질문 보내기">
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M3 4l18 8-18 8 3-8z M6 12h15"/></svg>
+              <button
+                type="submit"
+                class="btn btn-primary agent-send-button"
+                aria-label="AI 코치에게 질문 보내기"
+              >
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="1.8"
+                >
+                  <path d="M3 4l18 8-18 8 3-8z M6 12h15" />
+                </svg>
               </button>
             </form>
           </section>
@@ -146,18 +213,20 @@
         free: '자유 연습',
       };
       document.getElementById('page-title').textContent = project;
-      document.getElementById('session-context').textContent = `${typeLabel[type] || '자유 연습'} · AI 코치 세션`;
+      document.getElementById('session-context').textContent =
+        `${typeLabel[type] || '자유 연습'} · AI 코치 세션`;
       const grid = document.getElementById('agent-grid');
       const leftToggle = document.getElementById('left-sidebar-toggle');
       const rightToggle = document.getElementById('right-sidebar-toggle');
 
-      const compact = matchMedia('(max-width: 1180px)');
       function panels(side) {
-        for (const [name,button,label] of [['left',leftToggle,'세션'],['right',rightToggle,'코치']]) {
-          const panel = grid.querySelector('.'+name);
-          const closed = side === name ? !grid.classList.contains('is-'+name+'-collapsed') :
-            compact.matches || !!side && grid.classList.contains('is-'+name+'-collapsed');
-          grid.classList.toggle('is-'+name+'-collapsed',closed);
+        for (const [name, button, label] of [
+          ['left', leftToggle, '세션'],
+          ['right', rightToggle, '코치'],
+        ]) {
+          const panel = grid.querySelector('.' + name);
+          const closed = side === name ? !grid.classList.contains('is-' + name + '-collapsed') : true;
+          grid.classList.toggle('is-' + name + '-collapsed', closed);
           panel.inert = closed;
           button.setAttribute('aria-expanded', String(!closed));
           button.setAttribute('aria-label', label + (closed ? ' 열기' : ' 닫기'));
@@ -165,8 +234,9 @@
       }
       leftToggle.onclick = () => panels('left');
       rightToggle.onclick = () => panels('right');
-      compact.onchange = () => panels();
-      document.addEventListener('keydown',e=>{if(e.key==='Escape'&&compact.matches) panels()});
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') panels();
+      });
       panels();
     </script>
     <script type="module" src="/src/practice.ts"></script>

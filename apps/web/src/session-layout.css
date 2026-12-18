@@ -1,0 +1,617 @@
+/* Shared screen geometry. Print keeps the continuous report. */
+@media screen {
+  button.icon-btn {
+    width: 42px;
+    padding: 0;
+    flex: none;
+    font-size: 18px;
+  }
+  :is(.field, .agent-chat-input) :is(input, textarea) {
+    font-size: 16px;
+    min-height: 44px;
+    background: var(--card-strong);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+  }
+  .agent-topbar,
+  .topbar.app-nav {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    flex-direction: row;
+    width: 100%;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .field > span {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .field small {
+    margin-left: 4px;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+  .field input:focus, #studio textarea:focus {
+    border-color: var(--accent);
+    outline: 3px solid var(--tint);
+  }
+  .report-main,
+  .next-goals ol,
+  .wizard-error,
+  .existing-session-detail,
+  .agent-chat-feed,
+  .agent-session-list,
+  #modal-feedback {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+  .session-wizard-card {
+    grid-row: 2;
+    min-height: 0;
+    padding: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0;
+  }
+  .wizard-body {
+    padding: var(--content-top) var(--inset);
+    overflow: auto;
+    display: grid;
+    align-content: start;
+    gap: 22px;
+  }
+  .wizard-body > * { max-width: 760px; }
+  .wizard-header .eyebrow,
+  .focus-intro,
+  .session-name-helper,
+  .progress-steps,
+  .report-header .eyebrow {
+    display: none;
+  }
+  .wizard-header h1 {
+    margin: 0;
+  }
+  .session-setup-shell:has(.session-choice[hidden]) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .session-choice[hidden] ~ .session-wizard-card {
+    grid-row: 1;
+    width: min(100%, 488px);
+    max-height: 100%;
+    margin: auto;
+    align-self: center;
+    padding: clamp(20px, 4dvh, 38px) clamp(20px, 5vw, 38px);
+    border-radius: var(--radius-lg);
+  }
+  .session-choice[hidden] ~ .session-wizard-card .wizard-body { padding: 0; }
+  .session-choice[hidden] ~ .session-wizard-card .wizard-header {
+    display: grid;
+    text-align: left;
+    justify-content: start;
+    gap: 12px;
+  }
+  .wizard-header p {
+    margin: 6px 0 0;
+    text-wrap: pretty;
+    word-break: keep-all;
+  }
+  .wizard-footer:has(#start-session[hidden]),
+  .wizard-error:empty {
+    display: none;
+  }
+  .auth-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .auth-grid .field {
+    display: grid;
+    gap: 6px;
+  }
+  .auth-grid input {
+    width: 100%;
+    min-height: 46px;
+  }
+  .wizard-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .wizard-actions .btn {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .wizard-actions .btn-ghost {
+    color: var(--accent);
+    background: var(--tint);
+    border-color: transparent;
+  }
+  .wizard-panel.is-active {
+    min-height: 0;
+    gap: 16px;
+  }
+  .wizard-error {
+    max-height: 10dvh;
+    margin: 0;
+    color: var(--warning);
+  }
+  .existing-session-detail {
+    max-height: 25dvh;
+  }
+  .focus-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .focus-grid .chip,
+  .chip-group .chip {
+    font-size: 15px;
+    min-height: 42px;
+  }
+  .container.app-shell.page-center {
+    width: 100%;
+    height: var(--viewport);
+    min-height: 0;
+    padding: var(--pad);
+    display: grid;
+    place-items: center;
+  }
+  .page-center .screen {
+    display: grid;
+    gap: 16px;
+    max-width: 100%;
+    padding: var(--pad);
+  }
+  .page-center .page-heading {
+    margin: 0;
+  }
+  .loading-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .loading-note button {
+    flex: none;
+  }
+  .loading-note span {
+    max-height: 12dvh;
+    overflow: auto;
+  }
+  .report-layout {
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr) 298px;
+    min-height: 0;
+  }
+  .report-main {
+    display: block;
+    padding: var(--pad);
+    height: 100%;
+  }
+  .report-main > * + * {
+    margin-top: 16px;
+  }
+  .report-main .card,
+  .next-goals {
+    box-shadow: none;
+    background: var(--card);
+  }
+  .report-layout .side-panel {
+    min-height: 0;
+    display: block;
+  }
+  .side-panel .next-goals {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 14px;
+    max-height: 100%;
+    height: 100%;
+  }
+  .next-goals ol {
+    margin: 0;
+  }
+  .next-goals .actions {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .next-goals .btn {
+    width: 100%;
+  }
+  #report-subtitle,
+  #page-title {
+    white-space: normal;
+    max-height: 44px;
+    overflow: auto;
+    display: block;
+  }
+  #video-modal[open] {
+    background: var(--card);
+    color: var(--ink);
+    width: min(94vw, 760px);
+    max-height: 94dvh;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  #modal-video:not(audio) {
+    width: 100%;
+    height: 40dvh;
+    object-fit: contain;
+  }
+  #modal-feedback {
+    max-height: 20dvh;
+  }
+  #modal-moment-meta {
+    max-height: 9dvh;
+    overflow: auto;
+    margin-right: 40px;
+  }
+  #video-modal .modal-controls {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  #video-modal .modal-controls .btn {
+    padding: 8px;
+  }
+  .console .live-coach-toast {
+    position: static;
+    transform: none;
+    width: 100%;
+    max-height: 10dvh;
+    overflow: auto;
+    white-space: normal;
+    pointer-events: auto;
+  }
+  .live-coach-toast strong {
+    white-space: normal;
+    overflow: visible;
+  }
+  #focus-inline {
+    display: flex;
+    flex-wrap: wrap;
+    max-height: 9dvh;
+    overflow: auto;
+  }
+  #mode-label {
+    flex: none;
+  }
+  #live-hud {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #live-hud .hud-card {
+    padding: 9px;
+  }
+  #agent-grid.is-left-collapsed .left,
+  #agent-grid.is-right-collapsed .right {
+    display: none;
+  }
+    .agent-chat-panel { display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .agent-sidebar-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .agent-sidebar-head .btn {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+  .agent-chat-input {
+    display: flex;
+    align-items: center;
+  }
+  .agent-chat-input input {
+    flex: 1;
+  }
+  .agent-chat-input button {
+    flex: none;
+    width: 44px;
+    padding: 6px;
+  }
+  .agent-bubble p,
+  .agent-session-item strong,
+  .agent-session-item span {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    display: block;
+    font-size: 14px;
+  }
+  @media (max-width: 1180px) {
+    .report-layout {
+      grid-template-columns: minmax(0, 1fr) 240px;
+    }
+  }
+  @media (max-width: 850px) {
+    .report-layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+    .next-goals .actions {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .next-goals .btn {
+      font-size: 14px;
+      padding: 7px;
+    }
+    .report-layout .next-goals {
+      grid-template-rows: auto;
+      padding: 0;
+      border: none;
+      background: none;
+    }
+  }
+  @media (max-width: 620px) {
+    .agent-topbar .brand-copy span {
+      display: none;
+    }
+    .focus-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .wizard-footer,
+    .session-choice {
+      flex-direction: row;
+      flex-wrap: nowrap;
+    }
+    .session-choice .btn,
+    .wizard-actions .btn,
+    .wizard-footer .btn {
+      padding-inline: 10px;
+      width: auto;
+    }
+    .report-layout .next-goals .actions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .report-header,
+    .coaching-summary-grid,
+    .report-scores,
+    .axis-cards,
+    .expert-metrics-grid,
+    .growth-grid,
+    .habit-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .report-header {
+      display: grid;
+    }
+    .report-scores {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .report-scores .score-box {
+      padding: 8px;
+    }
+    .report-scores .value {
+      font-size: 20px;
+    }
+    .agent-topbar-actions {
+      gap: 5px;
+    }
+    #practice-root .agent-topbar .brand {
+      flex: 1;
+    }
+    #practice-root .agent-topbar-actions {
+      width: auto;
+      flex: none;
+    }
+    #practice-root .agent-topbar-actions button {
+      display: flex;
+    }
+    #live-hud .hud-card {
+      padding: 6px;
+    }
+    #live-hud .hud-card strong {
+      font-size: 16px;
+    }
+    #live-hud .hud-card span {
+      font-size: 13px;
+    }
+  }
+}
+@media screen {
+  .field .chip input[type='checkbox'] {
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    inset: 50% auto auto 50%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .chip:focus-within {
+    outline: 2px solid var(--ink);
+  }
+  #live-hud .hud-card {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+  }
+  #live-hud .meter {
+    margin-top: 2px;
+  }
+  #practice-root .practice-agent-head {
+    flex-direction: row;
+    align-items: center;
+  }
+  #mode-label {
+    background: transparent;
+    color: var(--ink);
+    border: 0;
+    padding: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .agent-sidebar.right .agent-chat-panel {
+    border: none;
+    padding: 0;
+  }
+  #practice-root .agent-sidebar.left .agent-sidebar-head {
+    justify-content: space-between;
+  }
+  @media (max-width: 620px) {
+    #focus-inline .mini-pill {
+      padding: 4px 7px;
+      font-size: 13px;
+    }
+    #practice-root .practice-agent-head {
+      gap: 6px;
+    }
+  }
+}
+@media screen {
+  html { background: var(--bg); }
+  #agent-voice-toggle[aria-pressed=true] .off,
+  #agent-voice-toggle[aria-pressed=false] .on { display: none; }
+  .session-wizard-card .wizard-header h1 { font-size: clamp(21px, 2vw, 28px); font-weight: 700; }
+
+  .session-wizard-card .field input { background: var(--bg); }
+  .wizard-panel .chip { border-radius: 8px; padding: 12px; }
+  .wizard-panel .chip:not(.is-selected) { background: var(--card); color: var(--ink); }
+  .wizard-panel .chip.is-selected { background: var(--tint); color: var(--accent); }
+  .page-center .screen { max-height: 100%; overflow: auto; }
+  .agent-topbar { gap: 10px; }
+  #practice-root .agent-topbar-actions { flex: none; }
+  .session-heading { font-size: 18px; }
+  .container.app-shell:has(.report-tabs:not([hidden])) { grid-template-rows: auto minmax(0,1fr); }
+  .report-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+    gap: 10px;
+  }
+
+  #report-list { width: min(40%, 320px); }
+  .report-layout .report-main { padding: var(--content-top) var(--inset); display: block; border: 0; border-radius: var(--radius-lg); }
+  .report-main .card { padding: 0; border: none; border-radius: var(--radius-lg); }
+  .report-main .coaching-summary-item { background: var(--card-strong); border-radius: 8px; }
+  .report-main .ai-feedback-box { padding: 14px 18px; line-height: 1.6; font-size: 15px; background: var(--tint); }
+  .report-main .coaching-summary-item p { font-size: 14px; }
+  .report-layout[data-panel=summary] :is(.chart-card,.axis-cards,.focus-analysis-card,.expert-metrics-card,.agent-history-card),
+  .report-layout[data-panel=timeline] :is(#ai-summary,.coaching-summary-card,.axis-cards,.focus-analysis-card,.expert-metrics-card),
+  .report-layout[data-panel=metrics] :is(#ai-summary,.coaching-summary-card,.chart-card,#transcript,.agent-history-card) {
+    display: none;
+  }
+  .report-main #transcript { border-top: 1px solid var(--border); padding: 14px 0; }
+  #report-subtitle { color: var(--ink-muted); font-size: 14px; }
+  @media (max-width: 850px) {
+    .report-tabs { padding: 8px 12px; flex-wrap: wrap; gap: 6px; }
+    .report-tabs .switches { width: 100%; }
+    .report-tabs button { flex: 1; }
+    #report-list { width: 100%; }
+    .report-layout .report-main { padding-block: 14px; }
+  }
+  @media (max-height: 710px) {
+    .wizard-body { gap: 12px; }
+    .session-wizard-card .wizard-header h1 { font-size: 22px; }
+    .session-setup-shell .focus-grid { gap: 5px; }
+  }
+}
+/* Compact devices keep the transport outside the scrollable content. */
+@media screen {
+  @media (max-height: 500px) and (min-width: 640px) {
+    .report-tabs { flex-wrap: nowrap; }
+    .report-tabs .switches { width: auto; }
+    #report-list { width: 36%; }
+    .report-layout .side-panel { padding-block: 5px; }
+    .report-layout .next-goals .actions { grid-template-columns: repeat(6,1fr); gap: 4px; }
+    .report-layout .next-goals .btn { font-size: 13px; padding-inline: 3px; }
+  }
+}
+@media screen {
+  .context-list > h2 { margin-bottom: 16px; }
+  .workspace-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px var(--inset);
+    border-top: 1px solid var(--border);
+    background: transparent;
+  }
+  .workspace-actions .btn { min-height: 44px; }
+  .workspace-actions .btn-primary { min-width: 144px; }
+  .workspace-actions.report-actions { justify-content: flex-end; }
+  .session-choice:not([hidden]) ~ .session-wizard-card { width: 100%; }
+  .session-setup-shell .wizard-error { max-height: 12dvh; font-size: 15px; }
+  .setup-steps ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .setup-steps li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px;
+    color: var(--ink-muted);
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .setup-steps li::before {
+    counter-increment: step;
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    background: var(--bg-soft);
+    border-radius: 50%;
+    font-size: 14px;
+  }
+  .setup-steps li[aria-current] { background: var(--tint); color: var(--accent); border-radius: 8px; }
+  .setup-steps li[aria-current]::before { background: var(--accent); color: var(--accent-text); }
+  @media (min-width: 851px) {
+    .report-layout {
+      grid-template-columns: var(--rail) minmax(0,1fr);
+      grid-template-rows: minmax(0,1fr) auto;
+    }
+    .report-layout .side-panel { grid-area: 1 / 1 / -1 / 2; }
+    .report-layout .report-main, .report-layout .report-actions { grid-column: 2; }
+  }
+  @media (max-width: 850px) {
+    .report-actions { display: none; }
+    .report-tabs.workspace-bar { padding-block: 8px; }
+    .report-tabs.workspace-bar .switches button { flex: 1; padding-inline: 4px; }
+  }
+  @media (max-width: 660px) {
+    .workspace-actions { padding: 10px 14px; gap: 7px; }
+    .workspace-actions .btn-primary { min-width: 0; }
+    .workspace-actions .btn { flex: 1; }
+    .wizard-body { padding-inline: 16px; }
+  }
+}
+@media screen {
+  .session-setup-shell .session-wizard-card { padding: 0; }
+  .session-choice { grid-column: 1/-1; justify-self: end; }
+  .session-setup-shell .setup-steps { grid-area: 2/1; width: 100%; }
+  .session-setup-shell .session-choice:not([hidden]) ~ .session-wizard-card { grid-area: 2/2; }
+  .session-choice:not([hidden]) ~ .session-wizard-card .wizard-body { align-content: safe center; justify-items: center; }
+  .wizard-body > * { width: 100%; }
+  .setup-steps { overflow: auto; }
+  .session-wizard-card .wizard-footer { padding: var(--inset); }
+  .session-choice[hidden] ~ .session-wizard-card .wizard-footer { display: none; }
+  .container.app-shell:not(.page-center) { grid-template-rows: minmax(0,1fr); }
+  .report-layout .side-panel { padding: 0; }
+  .report-layout .next-goals { border: 0; padding: 18px; }
+  .report-layout { gap: var(--gap); }
+  .agent-topbar .brand-copy { display: flex; gap: 12px; align-items: baseline; }
+  #page-title { font-size: var(--heading); letter-spacing: -.04em; }
+  #session-context { font-size: var(--caption); color: var(--ink-muted); }
+  #agent-grid .agent-sidebar { padding: 16px; }
+  @media(min-width:901px) {
+    main.session-setup-shell:has(.session-choice:not([hidden])) { grid-template-columns: var(--rail) 1fr; }
+  }
+  @media(max-width:900px) {
+    .setup-steps { display: none; }
+    .session-setup-shell .session-choice:not([hidden]) ~ .session-wizard-card { grid-column: 1; }
+    .session-choice { justify-self: center; }
+  }
+  @media(max-width:850px) {
+    .report-layout .next-goals { padding: 8px; }
+  }
+}

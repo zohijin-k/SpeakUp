@@ -10,27 +10,14 @@ const statusBox = document.getElementById('report-status') as HTMLElement;
 const review = document.getElementById('review') as HTMLElement;
 const retryLink = document.getElementById('retry-link') as HTMLAnchorElement;
 const printButton = document.getElementById('print-link') as HTMLButtonElement;
-const themeToggle = document.querySelector('[data-theme-toggle]') as HTMLButtonElement;
 
-function syncThemeToggle(): void {
-  const theme = document.documentElement.dataset.theme || 'light';
-  themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
-  themeToggle.setAttribute('aria-label', theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
-}
 
-themeToggle.addEventListener('click', () => {
-  const nextTheme = (document.documentElement.dataset.theme || 'light') === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = nextTheme;
-  localStorage.setItem('speakup-theme', nextTheme);
-  syncThemeToggle();
-});
 
 printButton.addEventListener('click', () => {
   window.print();
 });
 
 async function main(): Promise<void> {
-  syncThemeToggle();
 
   const params = new URLSearchParams(location.search);
   const id = params.get('id');

@@ -1,7 +1,6 @@
-import '../theme';
 import { visit } from '../preferences';
 import { getActiveUser } from '../app-api';
-import { formatClock } from '../clock';
+import { monitor, updateDial } from '../practice/dial';
 import { review } from '../english-review';
 import { asset, Session, type Stage } from './engine';
 import {
@@ -15,7 +14,7 @@ import {
   type Run,
   type Kind,
 } from './store';
-import { feedback, growth, summary } from './progress';
+import { feedback, growth, summary, practiceCondition } from './progress';
 
 const byId = (id: string) => document.getElementById(id)!;
 const outline = byId('navigator'),
@@ -68,6 +67,9 @@ let refresh: ((id: string) => void) | undefined;
 function reset(view: string) {
   refresh = undefined;
   document.body.dataset.state = view;
+  document.body.classList.toggle('reviewing', view === 'result' || view === 'confirm');
+  byId('state').textContent = '대기 중';
+  updateDial(0, 0, '준비 시간');
   preview.pause();
   surface.querySelectorAll('audio').forEach((a) => a.pause());
   urls.forEach((u) => URL.revokeObjectURL(u));
@@ -118,36 +120,33 @@ function material(item: Question, stage?: Stage, mock = false) {
 }
 // The overview never changes the order of a running exam.
 function questionMap(item: Question, locked = false) {
-  outline.hidden = false;
-  const available = bank.filter(entry => entry.kind === item.kind);
-  const recorded = new Set(all().map(t => t.question));
-  const count = available.filter(entry => recorded.has(entry.id)).length;
-  const heading = el('div', '', 'list-heading');
-  heading.append(el('h2', '문항 목록'), el('span', count + ' / ' + available.length + ' 녹음'));
-  outline.append(heading);
-  for (const set of new Set(available.map(entry => entry.set))) {
-    const row = el('div', '', 'set-row');
-    row.append(el('span', set + '회'));
-    for (const entry of available.filter(e => e.set === set)) {
-      const pick = button(entry.number + '번', () => {
-        q = entry;
-        menu();
-      });
-      pick.setAttribute('aria-label', title(entry) + (recorded.has(entry.id) ? ' 녹음 있음' : ''));
-      pick.classList.toggle('has-recording', recorded.has(entry.id));
-      pick.setAttribute('aria-pressed', String(item.id === entry.id));
-      pick.disabled = locked;
-      row.append(pick);
-    }
-    outline.append(row);
+  const strip = el('div', '', 'strip');
+  strip.setAttribute('aria-label', '문항 진행');
+  const recorded = new Set(all().map((t) => t.question));
+  for (const entry of bank.filter((x) => x.set === item.set)) {
+    const pick = button(String(entry.number), () => {
+      q = entry;
+      menu();
+    });
+    pick.setAttribute('aria-label', title(entry) + (recorded.has(entry.id) ? ' 녹음 있음' : ''));
+    pick.classList.toggle('has-recording', recorded.has(entry.id));
+    pick.setAttribute('aria-pressed', String(item.id === entry.id));
+    pick.disabled = locked;
+    strip.append(pick);
   }
-  outline.append(el('p', '녹음한 문항', 'recorded-key'));
+  surface.querySelector('.strip')?.remove();
+  data.before(strip);
 }
 
 function recent(run: Run, index: number) {
   outline.hidden = false;
   outline.append(el('h2', '최근 답변'));
-  const date = new Intl.DateTimeFormat('ko-KR', {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'});
+  const date = new Intl.DateTimeFormat('ko-KR', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
   let remaining = 6;
   for (const other of runs) {
     for (const [i, t] of other.takes.entries()) {
@@ -155,7 +154,10 @@ function recent(run: Run, index: number) {
       const b = button('', () => show(other, i));
       b.className = 'recent-answer';
       b.setAttribute('aria-pressed', String(other === run && index === i));
-      b.append(el('strong', labels[item.kind] + ' · ' + title(item)), el('small', date.format(other.created)));
+      b.append(
+        el('strong', labels[item.kind] + ' · ' + title(item)),
+        el('small', date.format(other.created)),
+      );
       outline.append(b);
       if (--remaining === 0) return;
     }
@@ -164,20 +166,35 @@ function recent(run: Run, index: number) {
 function menu(mode = 0, filter = 0) {
   reset('setup');
   if (mode !== 2) visit('toeic');
+  else document.body.classList.add('reviewing');
+  const search = new URLSearchParams({ question: q.id, timed: String(timed) });
+  history.replaceState(null, '', mode === 2 ? '#history' : mode === 1 ? '?mock=' + number : '?' + search);
   head.append(tabs(['집중 연습', '모의고사', '기록·복습'], mode, (i) => menu(i)));
   const bar = el('div', '', 'options');
-  if (mode !== 0) {
+  if (mode === 2) {
     outline.hidden = false;
-    outline.append(el('h2', mode === 1 ? '회차 선택' : '기록 분류'), bar);
+    outline.append(el('h2', '기록 분류'), bar);
   } else {
     surface.prepend(bar);
   }
   if (mode === 0) {
     questionMap(q);
+    bar.append(
+      el('strong', 'QUESTION ' + q.number + ' / 11', 'kicker'),
+      select(
+        '연습 세트',
+        [1, 2, 3, 4, 5].map((n) => '모의 세트 ' + n),
+        q.set - 1,
+        (i) => {
+          q = bank.find((x) => x.set === i + 1 && x.number === q.number)!;
+          menu();
+        },
+      ),
+    );
     const group = pool();
     bar.append(
       select('유형', Object.values(labels), kinds.indexOf(q.kind), (i) => {
-        q = bank.find((x) => x.kind === kinds[i])!;
+        q = bank.find((x) => x.kind === kinds[i] && x.set === q.set)!;
         menu();
       }),
       select('문항', group.map(title), group.indexOf(q), (i) => {
@@ -194,13 +211,23 @@ function menu(mode = 0, filter = 0) {
       menu();
     };
     toggle.append(box, '시간 제한');
-    bar.append(toggle);
-    head.append(el('span', '녹음 대기'), el('time', '00:00'));
+    const bottom = el('div', '', 'row question-tools');
+    const next = button('다음 문항 →', () => {
+      q = bank.find((x) => x.set === q.set && x.number === (q.number % 11) + 1)!;
+      menu();
+    });
+    bottom.append(toggle, next);
+    surface.append(bottom);
+    updateDial(timed ? q.prepare : 0, 0, timed ? '준비 시간' : '답변 시간');
     material(q);
     if (!q.image && !q.sheet) {
       const intro = el('h1', '', 'task-heading');
-      const cue = q.kind === 'read' ? '지문을 소리 내어 읽으세요.' :
-        q.kind === 'opinion' ? '의견과 그 이유를 말하세요.' : '질문에 답하세요.';
+      const cue =
+        q.kind === 'read'
+          ? '지문을 소리 내어 읽으세요.'
+          : q.kind === 'opinion'
+            ? '의견과 그 이유를 말하세요.'
+            : '질문에 답하세요.';
       intro.append(el('span', 'Q' + q.number), cue);
       data.prepend(intro);
     }
@@ -222,6 +249,7 @@ function menu(mode = 0, filter = 0) {
       ),
     );
     const items = bank.filter((x) => x.set === number);
+    updateDial(0, 0, '11문항');
     data.append(el('h1', '11문항 · 약 12분 + 분석'));
     const table = el('table');
     for (const kind of kinds) {
@@ -314,17 +342,22 @@ async function start(items: Question[], mock: boolean) {
   msg.textContent = '자료와 마이크를 준비하고 있습니다.';
   if (!mock) questionMap(items[0], true);
   const name = el('strong', title(items[0])),
-    clock = el('time', '00:00'),
     status = el('span');
-  head.append(name, status, clock);
+  head.append(name, status);
   status.setAttribute('role', 'status');
-  let last = '';
+  let last = '',
+    duration = 0;
   const session = new Session(items, mock, timed, (item, stage, seconds, play) => {
-    clock.textContent = formatClock(seconds);
+    if (last !== item.id + stage + play) {
+      questionMap(item, true);
+      duration = stage === 'answer' && !mock && !timed ? 600 : seconds;
+    }
+    updateDial(seconds, duration, stages[stage]);
     if (last === item.id + stage + play) return;
     last = item.id + stage + play;
     document.body.dataset.state = stage;
     name.textContent = title(item);
+    byId('state').textContent = stages[stage];
     status.textContent = stages[stage] + (play ? ' ' + play + '/' + item.plays : '');
     msg.textContent =
       labels[item.kind] + ' · ' + (mock || timed ? '답변 ' + item.seconds + '초' : '최대 10분');
@@ -338,7 +371,7 @@ async function start(items: Question[], mock: boolean) {
     session.stop();
   });
   controls.append(stop);
-  const run = await session.execute();
+  const run = await session.execute(monitor);
   runs.unshift(run);
   if (run.complete) evaluate(run);
   show(run, 0);
@@ -457,6 +490,8 @@ function confirmTranscript(run: Run, index: number) {
 }
 function show(run: Run, index: number, tab = 0) {
   reset('result');
+  if (run.takes.length)
+    history.replaceState(null, '', '#' + new URLSearchParams({ run: run.id, take: String(index) }));
   const take = run.takes[index];
   head.append(
     button('기록', () => menu(2)),
@@ -483,14 +518,22 @@ function show(run: Run, index: number, tab = 0) {
     material(q);
     if (!q.image && !q.sheet) {
       const intro = el('h1', '', 'task-heading');
-      const cue = q.kind === 'read' ? '지문을 소리 내어 읽으세요.' :
-        q.kind === 'opinion' ? '의견과 그 이유를 말하세요.' : '질문에 답하세요.';
+      const cue =
+        q.kind === 'read'
+          ? '지문을 소리 내어 읽으세요.'
+          : q.kind === 'opinion'
+            ? '의견과 그 이유를 말하세요.'
+            : '질문에 답하세요.';
       intro.append(el('span', 'Q' + q.number), cue);
       data.prepend(intro);
     }
     if (q.audio) surface.append(button('질문 듣기', () => listen(q.audio!)));
   } else if (tab === 3) {
-    const takes = all().filter((t) => t.question === take.question);
+    const takes = runs
+      .filter((r) => practiceCondition(r) === practiceCondition(run))
+      .flatMap((r) => r.takes)
+      .filter((t) => t.question === take.question);
+    data.append(el('h2', practiceCondition(run)));
     for (const [i, t] of [takes.at(-1)!, takes[0]].entries()) {
       if (i && takes.length === 1) {
         data.append(el('p', '한 번 더 답하면 최근 시도와 비교할 수 있습니다.'));
@@ -499,6 +542,17 @@ function show(run: Run, index: number, tab = 0) {
       data.append(el('h2', i ? '최근 시도' : '첫 시도'));
       void player(t, data);
       data.append(el('p', summary(t)), el('p', t.result?.text || '전사 없음'));
+    }
+    const others = runs.filter((r) => practiceCondition(r) !== practiceCondition(run));
+    for (const condition of new Set(others.map(practiceCondition))) {
+      const other = others
+        .filter((r) => practiceCondition(r) === condition)
+        .flatMap((r) => r.takes)
+        .find((t) => t.question === take.question);
+      if (!other) continue;
+      data.append(el('h2', condition + ' · 별도 녹음'), el('p', '진행 조건이 달라 비교에서 제외했습니다.'));
+      void player(other, data);
+      data.append(el('p', other.result?.text || '전사 없음'));
     }
   } else {
     void player(take, surface);
@@ -575,12 +629,16 @@ try {
   if (!response.ok) throw Error();
   bank = await response.json();
   runs = await list();
-  q = bank[0];
+  const params = new URLSearchParams(location.search);
+  q = bank.find((x) => x.id === params.get('question')) || bank[0];
+  timed = params.get('timed') !== 'false';
+  number = [1, 2, 3, 4, 5].find((n) => String(n) === params.get('mock')) ?? 1;
   // The fragment identifies a review in the current user's local history only.
   const reviewId = new URLSearchParams(location.hash.slice(1)).get('run');
-  const saved = reviewId && runs.find(run => run.id === reviewId);
-  if (saved && saved.takes.length) show(saved, 0);
-  else menu(reviewId || location.hash === '#history' ? 2 : 0);
+  const saved = reviewId && runs.find((run) => run.id === reviewId);
+  const index = Number(new URLSearchParams(location.hash.slice(1)).get('take'));
+  if (saved && saved.takes.length) show(saved, saved.takes[index] ? index : 0);
+  else menu(reviewId || location.hash === '#history' ? 2 : params.has('mock') ? 1 : 0);
 } catch {
   data.textContent = '문제 또는 기록을 열 수 없습니다. 브라우저 저장 권한과 서버 연결을 확인하세요.';
   controls.append(button('다시 연결', () => location.reload()));

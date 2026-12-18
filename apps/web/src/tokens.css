@@ -1,0 +1,67 @@
+/* SpeakUp Design Tokens · Liquid */
+:root {
+  --bg: #F7F9FD;
+  --bg-soft: #EAF0FC;
+  --card: #FFFFFF;
+  --card-strong: #F7F9FD;
+  --border: #DCE3EF;
+  --border-strong: #bdcce3;
+  --ink: #19243A;
+  --ink-muted: #606D85;
+  --ink-faint: #606D85;
+  --ink-ghost: #657793;
+  --accent: #2458C7;
+  --accent-text: #fff;
+  --positive: #059669;
+  --warning: #c52f36;
+  --warning-bg: #FEF2F2;
+  --positive-bg: #ECFDF5;
+  --line: var(--border);
+  --line-strong: var(--border-strong);
+  --text: var(--ink);
+  --text-subtle: var(--ink-muted);
+  --primary: var(--accent);
+  --secondary: var(--bg-soft);
+  --pink: var(--warning);
+  --yellow: var(--ink-faint);
+  --purple: var(--ink-ghost);
+  --shadow: 0 8px 25px #506b9a12;
+  --shadow-hover: 0 5px 16px #2956bf24;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-xl: 30px;
+  --radius-pill: 9999px;
+  --font-body: "Apple SD Gothic Neo", "AppleGothic", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: var(--font-body);
+}
+
+
+:root {
+  color-scheme: only light;
+  --tint: var(--bg-soft);
+  --glass: linear-gradient(165deg,#ffffffbd,transparent 72%),#f7faff99;
+  --reflection: inset 0 1px 1px #fff, inset 0 -1px 2px #a0b4d133, 0 6px 20px #506b9a17;
+  --lens: inset 0 1px 1px white, inset 0 -1px 2px #bacbe34d, 0 2px 7px #506b9a20;
+  --heading: clamp(25px,2.25vw,36px);
+  --copy: clamp(16px,1.2vw,19px);
+  --caption: clamp(14px,1.04vw,16px);
+  --nav: clamp(86px,11dvh,112px);
+  --gap: clamp(16px,2.3dvh,26px);
+  --pad: clamp(18px,3.5vw,52px);
+  --inset: clamp(22px,2.5vw,40px);
+  --content-top: var(--inset);
+  --viewport: calc(100dvh - var(--nav));
+  --rail: clamp(250px,22vw,320px);
+  --width: min(100% - var(--pad) * 2, 1480px);
+}
+@media (max-width: 960px) {
+  :root { --inset: 20px; --pad: 18px; --gap: 14px; }
+}
+@media (max-width: 700px) {
+  :root { --nav: 116px; --gap: 12px; --pad: 12px; --inset: 17px; }
+}
+@media (max-height: 580px) {
+  :root { --gap: 8px; --inset: 12px; --nav: 64px; }
+}

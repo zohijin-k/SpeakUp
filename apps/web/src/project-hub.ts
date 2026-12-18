@@ -1,7 +1,6 @@
 import { scoped } from './app-api';
 import { createProject, getCurrentProject, getProjects, setCurrentProjectId, deleteProject } from './project-store';
 
-const themeToggle = document.querySelector('[data-theme-toggle]') as HTMLButtonElement | null;
 const createToggle = document.getElementById('project-create-toggle') as HTMLButtonElement | null;
 const projectShell = document.querySelector('.project-shell') as HTMLDivElement | null;
 const sidebarHead = document.querySelector('.project-sidebar-head') as HTMLDivElement | null;
@@ -27,12 +26,6 @@ function syncSidebarState() {
   else projectShell.classList.remove('is-collapsed');
 }
 
-function syncThemeToggle() {
-  if (!themeToggle) return;
-  const theme = document.documentElement.dataset.theme || 'light';
-  themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
-  themeToggle.setAttribute('aria-label', theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
-}
 
 function syncModalState() {
   if (!modal) return;
@@ -150,12 +143,6 @@ function maybeAutoOpenProjectModal() {
   openModal();
 }
 
-themeToggle?.addEventListener('click', () => {
-  const nextTheme = (document.documentElement.dataset.theme || 'light') === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = nextTheme;
-  localStorage.setItem('speakup-theme', nextTheme);
-  syncThemeToggle();
-});
 
 createToggle?.addEventListener('click', () => {
   openModal();
@@ -188,7 +175,6 @@ if (sidebarHead) {
     localStorage.setItem(SIDEBAR_COLLAPSED_KEY, isSidebarCollapsed ? 'true' : 'false');
     syncSidebarState();
   });
-  // place it before the theme toggle for visibility
   sidebarHead.insertBefore(collapseBtn, sidebarHead.firstChild);
 }
 
@@ -242,7 +228,6 @@ nextButton?.addEventListener('click', () => {
   location.href = next.toString();
 });
 
-syncThemeToggle();
 if (situationInput) {
   const savedSituation = localStorage.getItem(scoped('speakup-practice-situation')) || '';
   if (savedSituation) situationInput.value = savedSituation;

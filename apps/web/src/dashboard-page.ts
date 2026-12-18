@@ -1,335 +1,262 @@
-import './theme';
-import { getProjects } from './project-store';
-import { historyList } from './drills';
-import { modes } from './practice/mode';
-import { comparable, average, estimateSessionDuration, getDisplayAxisScores } from './report-utils';
-import { getCompletedSessions } from './session-store';
-import { computeGrowth, extractSessionMetrics } from './growth-metrics';
+import { records, rowLabel, type Entry } from './recent-practice';
+import { getActiveUser, scoped } from './app-api';
 
-declare const Chart: any;
-
-const TYPE_LABEL: Record<string, string> = {
-  presentation: '발표',
-  interview: '면접',
-  negotiation: '협상',
-  persuasion: '설득',
-  daily: '일상 대화',
-  phone: '전화',
-  online: '온라인',
-  free: '자유 연습',
-};
-
-function setMetric(key: string, value: string, note: string) {
-  const valueEl = document.querySelector<HTMLElement>(`[data-metric="${key}"]`);
-  const noteEl = document.querySelector<HTMLElement>(`[data-metric-note="${key}"]`);
-  if (valueEl) valueEl.textContent = value;
-  if (noteEl) noteEl.textContent = note;
+const el = (id: string) => document.getElementById(id)!;
+const select = (id: string) => el(id) as HTMLSelectElement;
+function link(id: string, href: string, text: string) {
+  const a = el(id) as HTMLAnchorElement;
+  a.href = href;
+  a.textContent = text;
 }
-
-function computeStreak(days: string[]): number {
-  if (days.length === 0) return 0;
-  const unique = [...new Set(days)].sort().reverse();
+function add(tag: string, text: string) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  el('preview').append(node);
+}
+const { rows, partial } = await records();
+function activitySummary(entries: Entry[]) {
+  const days = new Set(entries.map((row) => new Date(row.created).toDateString()));
+  const cursor = new Date(entries[0].created);
   let streak = 0;
-  let cursor = new Date(unique[0]);
-  for (const day of unique) {
-    const current = new Date(day);
-    if (current.toDateString() === cursor.toDateString()) {
-      streak += 1;
-      cursor.setDate(cursor.getDate() - 1);
-    } else {
-      break;
-    }
+  while (days.has(cursor.toDateString())) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
   }
-  return streak;
+  const seconds = entries.reduce((total, row) => total + (row.seconds || 0), 0);
+  const duration =
+    seconds > 0
+      ? ' · 약 ' + (seconds < 60 ? Math.ceil(seconds) + '초' : Math.round(seconds / 60) + '분')
+      : '';
+  return '답변 ' + entries.length + '개' + duration + ' · 최근 연습까지 ' + streak + '일 연속';
 }
-
-function renderChart() {
-  const sessions = comparable(getCompletedSessions()).reverse();
-  const canvas = document.getElementById('growth-chart') as HTMLCanvasElement | null;
-  if (!canvas || sessions.length === 0) return;
-  const labels = sessions.map((_, index) => `${index + 1}회`);
-  const overall = sessions.map((session) => Number(session.report.accuracy_overall.toFixed(1)));
-  const verbal = sessions.map((session) => getDisplayAxisScores(session.report).verbal ?? null);
-  const prosody = sessions.map((session) => getDisplayAxisScores(session.report).prosody ?? null);
-  const nonverbal = sessions.map((session) => getDisplayAxisScores(session.report).nonverbal ?? null);
-
-  Chart.defaults.font.family = getComputedStyle(canvas).fontFamily;
-  new Chart(canvas, {
-    type: 'line',
-    data: {
-      labels,
-      datasets: [
-        {
-          label: '전체',
-          data: overall,
-          borderColor: '#2458C7',
-          backgroundColor: '#2458C7',
-          borderWidth: 2.2,
-          tension: 0.28,
-        },
-        {
-          label: '언어',
-          data: verbal,
-          borderColor: '#dc657b',
-          borderDash: [4, 4],
-          borderWidth: 1.8,
-          tension: 0.28,
-        },
-        {
-          label: '준언어',
-          data: prosody,
-          borderColor: '#d08d18',
-          borderDash: [4, 4],
-          borderWidth: 1.8,
-          tension: 0.28,
-        },
-        {
-          label: '비언어',
-          data: nonverbal,
-          borderColor: '#11a181',
-          borderDash: [4, 4],
-          borderWidth: 1.8,
-          tension: 0.28,
-        },
-      ],
-    },
-    options: {
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { min: 0, max: 100, grid: { color: 'rgba(151, 165, 188, 0.18)' } },
-        x: { grid: { display: false } },
-      },
-    },
-  });
+el('count').textContent = partial
+  ? '일부 기록을 불러오지 못했습니다.'
+  : rows.length
+    ? activitySummary(rows)
+    : '첫 연습을 시작해 보세요.';
+let url = '';
+let current: Entry | undefined;
+function release() {
+  current = undefined;
+  el('preview').querySelector('audio,video')?.remove();
+  if (url) URL.revokeObjectURL(url);
+  url = '';
 }
-
-function renderGrowthSummary() {
-  const card = document.getElementById('growth-summary');
-  const grid = document.getElementById('growth-grid');
-  const caption = document.getElementById('growth-caption');
-  if (!card || !grid) return;
-
-  const sessions = getCompletedSessions();
-  const deltas = computeGrowth(sessions);
-  if (deltas.length === 0) return; // 세션 2개 미만 — 카드 숨김 유지
-
-  card.hidden = false;
-  if (caption) caption.textContent = `1회차 → ${sessions.length}회차 실측 비교`;
-  grid.innerHTML = deltas
-    .map((delta) => {
-      const tone = delta.improved === null ? 'is-flat' : delta.improved ? 'is-up' : 'is-down';
-      return `
-        <div class="growth-item ${tone}">
-          <span class="growth-label">${delta.label}</span>
-          <strong class="growth-delta">${delta.deltaText}</strong>
-          <span class="growth-range">${delta.firstText} → ${delta.latestText}</span>
-        </div>
-      `;
-    })
-    .join('');
-}
-
-// 습관 카드 — 실측 지표를 세션별 막대로 (최근 8세션, 과거→최신).
-const HABIT_BAR_COLORS = ['#2458C7', '#11a181', '#dc657b', '#d08d18'];
-
-function renderHabits() {
-  const sessions = getCompletedSessions().slice(0, 8).reverse();
-  if (sessions.length === 0) return;
-  const metrics = sessions.map((session) => extractSessionMetrics(session));
-  const latest = metrics[metrics.length - 1];
-
-  const configs = [
-    {
-      key: 'filler',
-      // 필러/분 → 적을수록 좋음: 0회=100, 4회/분 이상=바닥
-      values: metrics.map((m) => (m.fillersPerMin === null ? 0 : Math.max(8, 100 - m.fillersPerMin * 25))),
-      titles: metrics.map((m) => (m.fillersPerMin === null ? '전사 없음' : `${m.fillersPerMin}회/분`)),
-      note:
-        latest.fillersPerMin === null
-          ? '전사 데이터가 없어요.'
-          : `최근 세션 필러 ${latest.fillersPerMin}회/분`,
-    },
-    {
-      key: 'delivery',
-      // 안정 구간(110~160wpm) 근접도
-      values: metrics.map((m) => (m.wpm === null ? 0 : Math.max(8, 100 - Math.abs(m.wpm - 135) * 1.5))),
-      titles: metrics.map((m) => (m.wpm === null ? '전사 없음' : `${m.wpm} wpm`)),
-      note: latest.wpm === null ? '전사 데이터가 없어요.' : `최근 평균 ${latest.wpm} wpm`,
-    },
-    {
-      key: 'gaze',
-      values: metrics.map((m) => m.gazeScore ?? 0),
-      titles: metrics.map((m) => (m.gazeScore === null ? '측정 없음' : `${Math.round(m.gazeScore)}점`)),
-      note:
-        latest.gazeScore === null
-          ? '시선 데이터가 없어요.'
-          : `최근 시선 안정 ${Math.round(latest.gazeScore)}점`,
-    },
-    {
-      key: 'silence',
-      // 긴 침묵 횟수 → 적을수록 좋음
-      values: metrics.map((m) => (m.silenceCount === null ? 0 : Math.max(8, 100 - m.silenceCount * 18))),
-      titles: metrics.map((m) => (m.silenceCount === null ? '측정 없음' : `긴 침묵 ${m.silenceCount}회`)),
-      note: latest.silenceCount === null ? '측정 없음' : `최근 세션 긴 침묵 ${latest.silenceCount}회`,
-    },
-  ];
-
-  configs.forEach((config) => {
-    const card = document.querySelector<HTMLElement>(`[data-habit="${config.key}"]`);
-    if (!card) return;
-    const list = card.querySelector<HTMLElement>('.bar-list');
-    if (list) {
-      list.innerHTML = config.values
-        .map((value, index) => {
-          const height = Math.max(0, Math.min(100, value));
-          const color = HABIT_BAR_COLORS[index % HABIT_BAR_COLORS.length];
-          return `<i style="height: ${height}%; background: ${color}" title="${index + 1}회차 · ${config.titles[index]}"></i>`;
-        })
-        .join('');
-    }
-    const note = card.querySelector<HTMLElement>('p');
-    if (note) note.textContent = config.note;
-  });
-}
-
-function renderScenarioBreakdown() {
-  const container = document.getElementById('scenario-breakdown');
-  if (!container) return;
-  const sessions = getCompletedSessions();
-  if (sessions.length === 0) return;
-
-  const scores = new Map<string, number[]>();
-  comparable(sessions).forEach((session) => {
-    const key = session.situation || TYPE_LABEL[session.type] || session.type || '기타';
-    const row = scores.get(key) ?? [];
-    row.push(session.report.accuracy_overall);
-    scores.set(key, row);
-  });
-
-  container.innerHTML = [...scores.entries()]
-    .slice(0, 4)
-    .map(([label, values]) => {
-      const score = average(values) ?? 0;
-      return `
-        <div class="axis-row">
-          <span class="axis-label">${label.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</span>
-          <span class="axis-bar"><span class="axis-fill" style="width: ${Math.round(score)}%"></span></span>
-          <span class="axis-score">${Math.round(score)}</span>
-        </div>
-      `;
-    })
-    .join('');
-}
-
-function renderRecentSessions() {
-  const container = document.getElementById('recent-sessions');
-  if (!container) return;
-  const sessions = getCompletedSessions();
-  if (sessions.length === 0) {
-    container.textContent = '저장된 리포트가 없습니다.';
+for (const event of ['workspaceleave', 'pagehide']) window.addEventListener(event, release);
+async function show(row?: Entry) {
+  release();
+  current = row;
+  const panel = el('preview');
+  panel.replaceChildren();
+  panel.scrollTop = 0;
+  if (!row) {
+    add('h2', '아직 저장된 답변이 없어요.');
+    add('p', '연습을 마치면 녹음과 함께 피드백을 확인할 수 있어요.');
+    link('retry', 'create-project.html?mode=existing', '기존 세션');
+    link('open', 'create-project.html', '새 연습');
     return;
   }
-  container.innerHTML = sessions
-    .map(
-      (session) => `
-        <a href="report.html?session=${encodeURIComponent(session.attempt ?? session.sessionId)}">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
-          <span>${session.mode ? modes[session.mode].label + ' · ' : ''}${session.project.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</span>
-          <em>${Math.round(session.report.accuracy_overall)}</em>
-        </a>
-      `,
-    )
-    .join('');
-}
-
-function renderMetrics() {
-  const sessions = getCompletedSessions();
-  if (sessions.length === 0) return;
-  const avgScore = average(comparable(sessions).map((session) => session.report.accuracy_overall)) ?? 0;
-  const totalMinutes =
-    sessions.reduce((sum, session) => sum + estimateSessionDuration(session.report), 0) / 60;
-  const streak = computeStreak(sessions.map((session) => session.createdAt.slice(0, 10)));
-
-  setMetric('average', `${Math.round(avgScore)}`, '최근과 같은 모드·평가 항목 기준이에요.');
-  setMetric('sessions', `${sessions.length}`, '지금까지 쌓인 연습 세션 수예요.');
-  setMetric('time', `${Math.round(totalMinutes)}m`, '누적 연습 시간 기준이에요.');
-  setMetric('streak', `${streak}일`, '연속으로 연습한 흐름이에요.');
-
-  const latest = sessions[0];
-  const goalCopy = document.getElementById('goal-banner-copy');
-  const goalMeter = document.getElementById('goal-banner-meter');
-  if (goalCopy) {
-    const firstDrill = latest.report.training_prescriptions[0];
-    goalCopy.textContent = firstDrill
-      ? `${firstDrill.title}에 집중해보세요. ${firstDrill.steps[0] ?? firstDrill.addresses}`
-      : latest.report.improvements[0]?.text || '가장 최근 세션의 개선 포인트를 다음 목표로 이어가보세요.';
+  add('small', row.category + ' · ' + new Date(row.created).toLocaleString('ko-KR'));
+  add('h2', row.title);
+  link('retry', row.retry, '다시 연습하기');
+  link('open', row.href, row.category === '자유 연습' ? '리포트 보기' : '답변 복습');
+  if (localStorage.getItem(scoped('speakup-hide-preview')) === 'true') {
+    add('p', '미리보기가 꺼져 있어요. 마이페이지의 개인정보·미디어에서 변경할 수 있습니다.');
+    return;
   }
-  if (goalMeter) {
-    goalMeter.style.width = `${Math.round(latest.report.accuracy_overall)}%`;
+  const player = document.createElement('div');
+  panel.append(player);
+  const stats = document.createElement('div');
+  stats.className = 'stats';
+  for (const [label, value] of [
+    ['말하기 속도', format(row.speed, 'WPM')],
+    ['필러율', format(row.filler, '회/분')],
+    ['무음 비율', format(row.silence, '%')],
+  ]) {
+    const cell = document.createElement('small');
+    const strong = document.createElement('strong');
+    strong.textContent = value;
+    cell.append(label, strong);
+    stats.append(cell);
   }
-}
-
-// 한 구획이 실패해도(예: 차트 CDN 미로딩) 나머지 구획은 계속 그린다.
-function safe(name: string, fn: () => void) {
-  try {
-    fn();
-  } catch (error) {
-    console.error(`[dashboard] ${name} 렌더 실패`, error);
+  panel.append(stats);
+  if (row.text) {
+    add('h3', '내 답변');
+    add('p', row.text);
   }
+  if (row.suggestion && row.suggestion !== row.text) {
+    add('h3', row.category === '자유 연습' ? '코칭' : '교정 답변');
+    add('blockquote', row.suggestion);
+  }
+
+  const blob = await row.media().catch(() => undefined);
+  if (!player.isConnected || current !== row || !getActiveUser()) return;
+  if (!blob) {
+    player.textContent = '저장된 미디어를 열 수 없습니다.';
+    return;
+  }
+  const media = document.createElement(blob.type.startsWith('video/') ? 'video' : 'audio');
+  media.controls = true;
+  media.preload = 'metadata';
+  media.src = url = URL.createObjectURL(blob);
+  player.append(media);
 }
-
-function render() {
-  safe('metrics', renderMetrics);
-  safe('growth-summary', renderGrowthSummary);
-
-  safe('habits', renderHabits);
-  safe('scenario', renderScenarioBreakdown);
-  safe('recent', renderRecentSessions);
+function filter() {
+  const list = el('recent-sessions');
+  const box = select('filter');
+  const filtered = rows.filter(
+    (r) => box.selectedIndex === 0 || (box.selectedIndex === 1 ? r.review : r.category === box.value),
+  );
+  const picker = select('record-picker');
+  picker.replaceChildren();
+  picker.disabled = !filtered.length;
+  picker.onchange = () => list.querySelectorAll('button')[picker.selectedIndex]?.click();
+  list.replaceChildren();
+  for (const [index, row] of filtered.entries()) {
+    const date = new Date(row.created).toLocaleString('ko-KR', {
+      month: 'numeric',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    picker.add(new Option(row.title + ' · ' + date, String(index)));
+    const b = document.createElement('button');
+    b.append(...rowLabel(row));
+    b.onclick = () => {
+      list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-pressed', 'true');
+      picker.selectedIndex = index;
+      void show(row);
+    };
+    list.append(b);
+  }
+  if (!filtered.length) {
+    list.textContent = partial ? '기록을 불러오지 못했습니다.' : '표시할 기록이 없습니다.';
+    picker.add(new Option(list.textContent));
+    void show();
+  } else list.querySelector('button')!.click();
 }
-
-void render();
-
-function link(container: string, href: string, label: string) {
-  const a = document.createElement('a');
-  a.href = href;
-  a.textContent = label;
-  document.getElementById(container)!.append(a);
+const metrics = {
+  speed: ['말하기 속도', 'WPM', '분당 단어 수'],
+  filler: ['필러율', '회/분', '녹음 1분당 필러 후보 횟수'],
+  silence: ['무음 비율', '%', '녹음에서 −45 dBFS 미만으로 0.7초 이상 이어진 구간의 비율'],
+  score: ['종합 점수', '점', '같은 모드와 평가 항목의 자유 연습 점수'],
+  verbal: ['언어 표현', '점', '논리 항목을 측정한 자유 연습 점수'],
+  prosody: ['전달력', '점', '전달력을 측정한 자유 연습 점수'],
+  nonverbal: ['비언어 표현', '점', '시선·자세·표정·동작 중 측정한 항목의 평균'],
+  gaze: ['시선 안정', '점', '시선을 측정한 자유 연습의 시선 점수'],
+};
+function format(n: number | null | undefined, unit: string) {
+  return n == null || !Number.isFinite(n) ? '—' : Number(n.toFixed(1)) + ' ' + unit;
 }
-for (const project of getProjects())
-  link('projects', 'practice.html?projectId=' + encodeURIComponent(project.id), project.name);
-const attempts = document.getElementById('attempts')!;
-historyList()
-  .then((rows) => {
-    if (!rows.length) attempts.textContent = '이 브라우저에 저장된 영어 답변이 없습니다.';
-    for (const row of rows.sort((a, b) => b.created - a.created)) {
-      link(
-        'attempts',
-        'english.html?' + new URLSearchParams({ exam: row.exam, id: row.id }),
-        new Date(row.created).toLocaleString('ko-KR') +
-          ' · ' +
-          row.title +
-          (row.result ? '' : ' · 분석 대기'),
-      );
+const groups = new Map<string, Entry[]>();
+for (const row of rows) {
+  if (!groups.has(row.group)) groups.set(row.group, []);
+  groups.get(row.group)!.unshift(row);
+}
+const group = select('group');
+const metric = select('metric');
+for (const [key, items] of groups)
+  group.add(new Option(items[0].category + ' · ' + items[0].context + ' · ' + items.length + '회', key));
+for (const [key, [name]] of Object.entries(metrics)) metric.add(new Option(name, key));
+if (!group.length) group.add(new Option('저장된 기록 없음', ''));
+group.disabled = !groups.size;
+function draw() {
+  if (el('growth').hidden) return;
+  const items = groups.get(group.value) || [];
+  const key = metric.value as keyof typeof metrics;
+  const [name, unit, definition] = metrics[key];
+  const values = items.map((item) => item[key]);
+  const valid = values.filter((x): x is number => typeof x === 'number' && Number.isFinite(x));
+  const graph = el('graph');
+  graph.replaceChildren();
+  el('definition').textContent = definition;
+  el('value').textContent = format(valid.at(-1), unit);
+  el('first').textContent = format(values[0], unit);
+  el('last').textContent = format(values.at(-1), unit);
+  const mean = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : undefined;
+  el('note').textContent = '평균 ' + format(mean, unit) + ' · ' + valid.length + '회 측정';
+  link('repeat', items.at(-1)?.retry ?? 'create-project.html', items.length ? '재연습' : '첫 연습 시작');
+  if (valid.length < 2) {
+    graph.textContent =
+      items.length > 1 && !valid.length
+        ? '이 유형에서 측정한 값이 없어요.'
+        : '같은 유형에서 두 번 이상 측정하면 변화가 표시돼요.';
+    return;
+  }
+  const width = graph.clientWidth,
+    height = graph.clientHeight;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', name + ' · ' + values.map((v) => format(v, unit)).join(', '));
+  function mark(tag: string, attrs: Record<string, string | number>, text = '') {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    node.textContent = text;
+    svg.append(node);
+    return node;
+  }
+  const top = Math.ceil(Math.max(...valid, 1) * 1.1 * 10) / 10;
+  const y = (n: number) => height - 32 - (n / top) * (height - 54);
+  for (let i = 0; i <= 4; i++) {
+    const n = (top * i) / 4;
+    mark('line', { x1: 44, x2: width - 20, y1: y(n), y2: y(n), stroke: 'var(--border)' });
+    mark('text', { x: 36, y: y(n) + 5, 'text-anchor': 'end' }, String(+n.toFixed(1)));
+  }
+  let previous: [number, number] | undefined;
+  values.forEach((v, i) => {
+    const x = 48 + (i / (values.length - 1)) * (width - 70);
+    if (i === 0 || i === values.length - 1 || values.length < width / 50)
+      mark('text', { x, y: height - 6, 'text-anchor': 'middle' }, i + 1 + '회');
+    if (v == null || !Number.isFinite(v)) {
+      previous = undefined;
+      return;
     }
-  })
-  .catch(() => (attempts.textContent = '브라우저 저장소를 열 수 없습니다.'));
-let chartReady = false;
+    if (previous)
+      mark('line', {
+        x1: previous[0],
+        x2: x,
+        y1: previous[1],
+        y2: y(v),
+        stroke: 'var(--accent)',
+        'stroke-width': 3,
+      });
+    const dot = mark('circle', {
+      cx: x,
+      cy: y(v),
+      r: 5,
+      fill: 'var(--accent)',
+      stroke: 'white',
+      'stroke-width': 2,
+    });
+    const title = document.createElementNS(ns, 'title');
+    title.textContent = i + 1 + '회 · ' + format(v, unit);
+    dot.append(title);
+    previous = [x, y(v)];
+  });
+  graph.append(svg);
+}
+metric.onchange = group.onchange = draw;
+new ResizeObserver(draw).observe(el('graph'));
+select('filter').onchange = filter;
 const views = document.querySelectorAll<HTMLButtonElement>('[data-view]');
 function switchView() {
-  const name = location.hash.slice(1);
-  const target = ['growth', 'english'].includes(name) ? name : 'reports';
-  views.forEach((button) => {
-    const selected = button.dataset.view === target;
-    button.setAttribute('aria-pressed', String(selected));
-    document.getElementById(button.dataset.view!)!.hidden = !selected;
-  });
-  if (target === 'growth' && !chartReady) {
-    const draw = () => safe('chart', renderChart);
-    if (typeof Chart !== 'undefined') draw();
-    else document.getElementById('chart-lib')?.addEventListener('load', draw, { once: true });
-    chartReady = true;
-  }
+  const growth = location.hash === '#growth';
+  el('reports').hidden = growth;
+  el('growth').hidden = !growth;
+  for (const b of views) b.setAttribute('aria-pressed', String(!el(b.dataset.view!).hidden));
+  if (growth) {
+    release();
+    draw();
+  } else filter();
 }
-views.forEach((button) => (button.onclick = () => (location.hash = button.dataset.view!)));
+views.forEach(
+  (b) =>
+    (b.onclick = () => {
+      location.hash = b.dataset.view!;
+    }),
+);
 window.onhashchange = switchView;
 switchView();

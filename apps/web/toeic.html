@@ -4,23 +4,34 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>토익스피킹 · SpeakUp</title>
-    <script>
-      document.documentElement.dataset.theme = localStorage.getItem('speakup-theme') || 'light';
-    </script>
-    <link rel="stylesheet" href="/src/brand.css" />
     <link rel="stylesheet" href="/src/workspace.css" />
+    <link rel="stylesheet" href="/src/lesson.css" />
     <link rel="stylesheet" href="/src/toeic/style.css" />
   </head>
   <body>
-    <main class="desk" id="toeic">
-      <section id="studio" class="workspace-frame">
-        <div id="head" class="workspace-bar"></div>
-        <aside id="navigator" class="context-list" aria-label="문항 탐색" hidden></aside>
-        <div id="surface"><div id="data">문제를 불러오는 중입니다.</div></div>
-        <footer class="workspace-actions">
-          <div role="status" id="message"></div>
-          <div id="controls"></div>
-        </footer>
+    <main id="toeic">
+      <section id="studio" class="page lesson">
+        <header class="row">
+          <div>
+            <h1>토익스피킹</h1>
+            <p>준비하고, 말하고, 다시 들어보세요.</p>
+          </div>
+          <div id="head" class="row"></div>
+        </header>
+        <div class="practice-layout">
+          <aside id="navigator" class="paper scroll" aria-label="문항 탐색" hidden></aside>
+          <section id="surface" class="paper material-panel">
+            <div id="data">문제를 불러오는 중입니다.</div>
+          </section>
+          <footer class="glass console">
+            <h2>연습 조작</h2>
+            <div class="row muted"><span id="state">대기 중</span>음성 모드</div>
+            <div class="dial"><time>00:00</time><small>준비 시간</small></div>
+            <div class="wave" aria-hidden="true"></div>
+            <div role="status" id="message"></div>
+            <div id="controls"></div>
+          </footer>
+        </div>
       </section>
     </main>
     <script type="module" src="/src/toeic/page.ts"></script>

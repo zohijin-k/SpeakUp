@@ -69,7 +69,7 @@ async function practice(mode: Mode) {
     start.textContent = active ? action + ' 중' : action + ' 시작';
     pause.disabled = stop.disabled = !active;
     pause.textContent = state === 'paused' ? '재개' : '일시정지';
-    stop.textContent = '제출';
+    stop.textContent = '종료 및 제출';
     badge.dataset.state = state === 'recording' ? 'recording' : state === 'saving' ? 'done' : 'idle';
     badge.replaceChildren(
       document.createElement('span'),
