@@ -1,12 +1,12 @@
 PASS survey 390x844: 3 choices, count shown, primary in view, browser back keeps the choices
 PASS survey re-entry: tab round trip keeps the draft, saved survey restores after reload, edit applies to the topic list
-toeic take 1 {"seconds":2,"auto":"I'm job every evening. I didn't ran yesterday.","state":"localized","regions":[{"word":"I'm","start":0.14,"end":0.8}],"grammar":1}
-toeic seek {"at":1.67,"duration":"3.537"}
-toeic region 0.14–0.8s replayed from 0.00s, stopped at 1.29s
+toeic take 1 {"seconds":1,"auto":"I'm job every evening. I didn't ran yesterday.","state":"localized","regions":[{"word":"I'm","start":0.14,"end":0.8}],"grammar":1}
+toeic seek {"at":1.66,"duration":"3.537"}
+toeic region 0.14–0.8s replayed from 0.00s, stopped at 1.30s
 toeic headline 전사부터 확인하세요
 toeic confirmed {"seconds":0,"headline":"문법 · 먼저 고칠 곳","grammar":1}
 toeic take 2 {"auto":"I work out at the gym every other day. He worked there too.","state":"clear","regions":[],"grammar":0}
-toeic compare first take seek {"at":1.66,"duration":"3.537"}
+toeic compare first take seek {"at":1.67,"duration":"3.537"}
 toeic compare 두 답변의 전사를 모두 확인하면 같은 교정 후보가 반복됐는지 볼 수 있습니다.
 PASS toeic journey: 2 real recordings, 2 audio analyses and 1 confirmed-text review on local models; first take, its automatic transcript and audio unchanged; records and home show both
 opic answer 1 {"seconds":5,"auto":"We didn't saw the sunset. We hiked all afternoon and then took a taxi home.","state":"localized","regions":[{"word":"and","start":3.06,"end":3.84}]}

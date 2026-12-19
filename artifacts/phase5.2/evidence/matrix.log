@@ -280,6 +280,27 @@ empty-profile 768x1024 []
 empty-profile 390x844 []
 empty-profile 320x568 []
 empty-opic-home earlier drill link hidden
+opic-home-legacy 1920x1080 []
+opic-home-legacy 1440x900 []
+opic-home-legacy 1280x800 []
+opic-home-legacy 1280x720 []
+opic-home-legacy 768x1024 []
+opic-home-legacy 390x844 []
+opic-home-legacy 320x568 ["scroll paper"]
+opic-legacy-answer 1920x1080 ["scroll data"] primary ok
+opic-legacy-answer 1440x900 ["scroll data"] primary ok
+opic-legacy-answer 1280x800 ["scroll data"] primary ok
+opic-legacy-answer 1280x720 ["scroll data"] primary ok
+opic-legacy-answer 768x1024 ["scroll data"] primary ok
+opic-legacy-answer 390x844 ["scroll data"] primary ok
+opic-legacy-answer 320x568 ["scroll data"] primary ok
+opic-legacy-pending 1920x1080 [] primary ok
+opic-legacy-pending 1440x900 [] primary ok
+opic-legacy-pending 1280x800 [] primary ok
+opic-legacy-pending 1280x720 [] primary ok
+opic-legacy-pending 768x1024 [] primary ok
+opic-legacy-pending 390x844 [] primary ok
+opic-legacy-pending 320x568 [] primary ok
 fault-avatar-model 1920x1080 []
 fault-avatar-model 1440x900 []
 fault-avatar-model 1280x800 []

@@ -1,0 +1,7 @@
+PASS entry: link reads “이전 방식 저장 답변 3개”, opens the latest saved answer, stored answers identical to the b6305f3 fixture
+PASS saved recording: 503 keeps it, reload keeps it, real analysis adds the result {"text":"We was outside playing tennis. We finished the day with a picnic.","sha":"3d22915281df"} other answers unchanged
+PASS saved answer: transcript of the earlier analysis shown, tabs render, replay seeks {"at":1.62,"duration":"Infinity"}
+PASS navigation: three saved answers in turn, &legacy opens the latest, &question opens that question, unknown id explains and offers the workspace
+PASS new practice: “새 연습”, records and home lead to the current workspace; saved answers still listed and opened {"action":"english.html?exam=opic","previous":"english.html?exam=opic&id=c03becc6-5073-4956-847e-37463e5fb574","note":"이전 방식 답변 · 새 연습은 오픽 연습에서 이어집니다."} microphone never opened
+PASS other account: no link, earlier addresses open the current workspace, the first account’s answer is not readable
+PASS earlier TOEIC drill unchanged: free and timed recording, 503 and reload recovery, real analysis ["I work out at the gym every other day. He worked there too.","I'm job every evening. I didn't ran yesterday."] {"streams":2,"recordings":2,"video":0}

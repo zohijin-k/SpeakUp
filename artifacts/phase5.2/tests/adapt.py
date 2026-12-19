@@ -3,7 +3,9 @@
 The verifiers of Phases 4.3, 5 and 5.1 are run unchanged except for the selectors and labels that
 Phase 5.2 renamed or moved. Every rule names the file it applies to and must match at least once,
 so a rule that no longer applies fails loudly instead of being skipped. What a verifier checks
-(stored data, requests, hashes, privacy, layout limits) is not changed.
+(stored data, requests, hashes, privacy, layout limits) is not changed, with one exception from the
+final review: recording with the earlier OPIc drill was retired on the user's decision, so the three
+places that recorded with it are cut or pointed at the current OPIc workspace (see `cuts` below).
 
 usage: adapt.py <source.mjs> <output.mjs> <output root for screenshots>
 """
@@ -29,12 +31,28 @@ rules = {
     # picker while there is nothing to chart. before/empty-growth-*.jpg shows the same on b6305f3.
     ("phase4.3", "flow.mjs"): [("await matrix(touch, 'empty-growth', '#repeat,#metric');", "await matrix(touch, 'empty-growth', '#repeat');")],
     # Guests already see the guide on the home page; the header link is hidden for them and the help icon remains.
-    ("phase4.3", "screens.mjs"): [(".review-grid", ".review-flow"), ("guest.click('.home header .link')", "guest.click('.help')")],
+    ("phase4.3", "screens.mjs"): [
+        (".review-grid", ".review-flow"),
+        ("guest.click('.home header .link')", "guest.click('.help')"),
+        # Final review: the earlier OPIc drill has no start screen any more. The same page now shows a saved
+        # answer, so the account gets the answers that b6305f3 stored (legacy-seed.mjs) and the page is
+        # measured with one of them open.
+        # They are removed again before the other screens, whose expectations assume the original records.
+        ("  for (const [name, path, selector] of [\n    ['toeic', 'toeic.html', '.prompt'],",
+         "  {\n    const kit = await import('../tests/kit.mjs');\n    await kit.seedLegacy(p);\n"
+         "    await p.goto(root + 'english.html?exam=opic&legacy');\n    await p.waitForSelector('#player audio', { timeout: 6000 });\n"
+         "    await shots(p, 'opic');\n    await kit.clearLegacy(p);\n  }\n"
+         "  for (const [name, path, selector] of [\n    ['toeic', 'toeic.html', '.prompt'],"),
+        ("    ['opic', 'english.html?exam=opic', '#actions button'],\n", ""),
+    ],
     ("phase4.3", "workspace.mjs"): [
         (".review-grid", ".review-flow"),
         ("await click('.home header .link');", "await click('.help');"),
         # The question strip marks the current question; the separate "QUESTION n / 11" label was removed.
         ("assert.match(await p.innerText('.options strong'), /3 \\/ 11/);", "assert.equal(await p.innerText('.strip [aria-pressed=true]'), '3');"),
+        # Final review: the earlier OPIc drill does not record, so it has no recording to guard. The leave
+        # guard of the current OPIc workspace is checked by the Phase 5 privacy and loop verifiers.
+        ("    ['english.html?exam=opic', '#actions button', 'recording'],\n", ""),
     ],
     # A mock answer reopens as a one-question drill and the button now says so.
     ("phase4.3", "journey.mjs"): [("await choice('답변', 4);\n  await click('다시 연습');", "await choice('답변', 4);\n  await click('이 문항 연습');")],
@@ -58,14 +76,30 @@ rules = {
         ("assert.equal(await p.getByText(/녹음과 대조할 구간/).count(), 0);", "assert.equal(await p.locator('.spoken .unsure').count(), 0);"),
     ],
 }
+# Final review: recording with the earlier OPIc drill was retired. The scenario that drove it is cut from the
+# copy; saved answers, recovery of a saved recording and the earlier TOEIC drill (same page code, free and
+# timed recording, 503 and reload) are verified by artifacts/phase5.2/tests/legacy.mjs.
+cuts = {
+    ("phase4.3", "flow.mjs"): [(
+        "  const { p, trace } = await setup(b);\n  await p.goto(base + 'english.html?exam=opic');\n",
+        "  console.log('PASS question audio, OPIc manual, 503/reload, single-question mode, compare');\n  await p.close();\n",
+        "  console.log('RETIRED earlier OPIc drill recording, see artifacts/phase5.2/tests/legacy.mjs');\n",
+    )],
+}
+for start, end, new in cuts.get((phase, name), []):
+    if text.count(start) != 1 or text.count(end) != 1:
+        sys.exit(f"adapt: cut no longer applies in {source}: {start[:60]!r}")
+    text = text[: text.index(start)] + new + text[text.index(end) + len(end):]
 for old, new in rules.get((phase, name), []):
     if old not in text:
         sys.exit(f"adapt: rule no longer applies in {source}: {old[:60]!r}")
     text = text.replace(old, new)
 # Screenshots and evidence of the copy go to the Phase 5.2 working folder, never to the older phases.
 if phase == "phase4.3":
-    # Same rewrite as the Phase 5 and 5.1 regression runners: these scenarios drive the earlier OPIc drill.
-    text = text.replace("artifacts/phase4.3/", root + "/").replace("english.html?exam=opic", "english.html?exam=opic&legacy")
+    text = text.replace("artifacts/phase4.3/", root + "/")
+    # No scenario may still expect to record with the earlier OPIc drill.
+    if "exam=opic" in text.replace("english.html?exam=opic&legacy", ""):
+        sys.exit(f"adapt: {source} still opens the OPIc page")
 text = text.replace("artifacts/phase5/screens/", root + "/screens/")
 text = text.replace("dir + 'screens/", "'" + root + "/screens/").replace("d + 'screens/", "'" + root + "/screens/")
 open(target, "w", encoding="utf8").write(text)

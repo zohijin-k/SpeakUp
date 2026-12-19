@@ -1,6 +1,7 @@
 entry
 guide
 login
+opic
 toeic
 schedule
 photo
@@ -10,7 +11,6 @@ mock 320 light [ 'scroll data 102' ]
 mock
 review 320 light [ 'scroll data 37' ]
 review
-opic
 speaking
 studio
 history 320 light [ 'scroll preview 107' ]

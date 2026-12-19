@@ -3,7 +3,7 @@ PASS voice live Whisper + manual Agent {
   follow_up: false,
   windows: 1,
   seconds: 4.5,
-  words: 5,
+  words: 4,
   wpm: null,
   band: '자료 부족'
 }

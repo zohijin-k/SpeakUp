@@ -2,7 +2,6 @@ import { bindReading } from './report-reading';
 import { modes } from './practice/mode';
 import {
   average,
-  deriveNextTarget,
   findAxis,
   findPreviousSession,
   formatTimeShort,
@@ -21,7 +20,6 @@ const reportHeading = document.getElementById('report-heading') as HTMLElement |
 const reportSubtitle = document.getElementById('report-subtitle') as HTMLElement | null;
 const focusLine = document.getElementById('report-focus-line') as HTMLElement | null;
 const currentScoreEl = document.getElementById('current-score') as HTMLElement | null;
-const targetScoreEl = document.getElementById('target-score') as HTMLElement | null;
 const deltaScoreEl = document.getElementById('delta-score') as HTMLElement | null;
 const summaryEl = document.getElementById('ai-summary') as HTMLElement | null;
 const priorityCard = document.getElementById('priority-card') as HTMLElement | null;
@@ -752,7 +750,6 @@ async function render() {
   }
   const previous = findPreviousSession(sessions, session);
   const previousScore = previous?.report.accuracy_overall ?? null;
-  const targetScore = deriveNextTarget(session.report.accuracy_overall, previousScore);
   const axisScores = getDisplayAxisScores(session.report);
   const goalText = session.goal.length ? session.goal.join(', ') : '말하기 흐름';
 
@@ -760,7 +757,6 @@ async function render() {
   if (reportSubtitle) reportSubtitle.textContent = session.mode ? modes[session.mode].label+' 모드 · 리포트' : '리포트';
   if (focusLine) focusLine.textContent = `이번 연습의 집중 항목은 ${goalText}입니다.`;
   if (currentScoreEl) currentScoreEl.textContent = `${Math.round(session.report.accuracy_overall)}`;
-  if (targetScoreEl) targetScoreEl.textContent = `${Math.round(targetScore)}`;
   if (deltaScoreEl) {
     const delta = session.report.accuracy_overall - (previousScore ?? 0);
     deltaScoreEl.textContent = previousScore == null ? '—' : `${delta >= 0 ? '+' : ''}${Math.round(delta)}`;

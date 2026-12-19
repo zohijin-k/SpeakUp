@@ -36,6 +36,7 @@ run() { bash artifacts/phase4.3/tests/run.sh "$@"; }
 d=artifacts/phase5.2
 run $d/tests/matrix.mjs       # 7개 크기 × 화면·상태 배치 검사 → evidence/matrix.log
 run $d/tests/journey.mjs      # 실제 녹음과 로컬 분석으로 학습 여정 → evidence/journey.log, journey/
+run $d/tests/legacy.mjs       # 이전 방식 오픽 저장 답변의 조회·복기와 호환 → evidence/legacy.log
 bash $d/tests/regress.sh      # Phase 4.3 · 5 · 5.1 검증 재실행 → evidence/regression/
 ```
 
@@ -45,6 +46,12 @@ bash $d/tests/regress.sh      # Phase 4.3 · 5 · 5.1 검증 재실행 → evide
 
 ```sh
 run $d/tests/sessions.mjs     # 음성 · 카메라 · 아바타 각 16초, 로컬 분석 포함
+```
+
+`legacy.mjs`, `matrix.mjs`의 이전 방식 장면, `capture.mjs`의 `opic-legacy` 장면, `regress.sh`의 `screens`는 `.venv/phase52-legacy.json`이 필요하다. 기준 버전이 실제로 저장한 이전 방식 오픽 답변 세 개(분석한 답변 둘, 피드백 전 녹음 하나)다. 지금 소스는 이전 방식으로 녹음하지 않으므로 4번의 기준 버전 서버(15176)를 띄운 상태에서 만든다.
+
+```sh
+run $d/tests/legacy-seed.mjs  # b6305f3 화면에서 녹음하고 실제 분석 → .venv/phase52-legacy.json, evidence/legacy-seed.log
 ```
 
 ## 4. 전후 캡처

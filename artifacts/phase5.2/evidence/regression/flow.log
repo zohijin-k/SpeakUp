@@ -3,11 +3,7 @@ tested empty-home
 tested empty-records
 tested empty-growth
 PASS touch, keyboard, menu escape, guide mode after signup, no devices, reduced motion, privacy dialog
-tested opic-hint
-tested opic-record
-tested opic-pending
-tested opic-results
-PASS question audio, OPIc manual, 503/reload, single-question mode, compare
+RETIRED earlier OPIc drill recording, see artifacts/phase5.2/tests/legacy.mjs
 tested avatar
 tested camera
 tested voice

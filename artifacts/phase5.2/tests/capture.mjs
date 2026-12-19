@@ -1,6 +1,6 @@
 // Before/after captures of the screens Phase 5.2 changes, at identical sizes.
 // node capture.mjs before|after [scene-prefix ...]
-import { browser, setup, seedToeic, seedOpic, seedReports, audit, dir, assert, fs } from './kit.mjs';
+import { browser, setup, seedToeic, seedOpic, seedReports, seedLegacy, legacyFile, audit, dir, assert, fs } from './kit.mjs';
 const stage = process.argv[2];
 assert(['before', 'after'].includes(stage));
 const only = process.argv.slice(3);
@@ -204,6 +204,30 @@ try {
       }
     }
     assert.deepEqual(fresh.trace.errors, []);
+    await q.close();
+  }
+  // An account that holds answers of the earlier OPIc drill: the way in, and one saved answer.
+  if (want('opic-legacy') && fs.existsSync(legacyFile)) {
+    const old = await setup(b, stage);
+    const q = old.p;
+    await q.goto(old.root + 'home.html');
+    const items = await seedLegacy(q);
+    for (const [name, path, selector] of [
+      ['opic-legacy-entry', 'english.html?exam=opic&legacy', '#actions button'],
+      ['opic-legacy-answer', 'english.html?exam=opic&id=' + items[0].id, '[data-state=results] #actions .btn-primary'],
+    ]) {
+      await q.goto(old.root + 'home.html');
+      await q.goto(old.root + path);
+      await q.waitForSelector(selector);
+      await q.waitForTimeout(600);
+      for (const [width, height] of [wide, phone]) {
+        await q.setViewportSize({ width, height });
+        await q.waitForTimeout(220);
+        log.push(name + ' ' + width + 'x' + height + ' ' + JSON.stringify(await audit(q)));
+        await q.screenshot({ path: dir + stage + '/' + name + '-' + width + 'x' + height + '.jpg', quality: 80, type: 'jpeg' });
+      }
+    }
+    assert.deepEqual(old.trace.errors, []);
     await q.close();
   }
   // Device and model failures: the tracking model is withheld, or the microphone is refused.

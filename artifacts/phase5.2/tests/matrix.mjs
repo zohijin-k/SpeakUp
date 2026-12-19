@@ -2,7 +2,7 @@
 // Phase 5.1 analysis results (the analysis itself is not run here: see journey.mjs for that).
 // Fails on page scroll, horizontal overflow, clipped panels, unreachable controls and small touch targets.
 // node matrix.mjs [scene-prefix ...]
-import { browser, setup, seedToeic, seedOpic, seedReports, audit, sizes, dir, assert, fs } from './kit.mjs';
+import { browser, setup, seedToeic, seedOpic, seedReports, seedLegacy, legacyFile, audit, sizes, dir, assert, fs } from './kit.mjs';
 const only = process.argv.slice(2);
 const want = (name) => !only.length || only.some((x) => name.startsWith(x));
 const b = await browser();
@@ -201,6 +201,30 @@ try {
     say('empty-opic-home earlier drill link hidden');
     assert.deepEqual(fresh.trace.errors, []);
     await fresh.p.context().close();
+  }
+  // An account that holds answers of the earlier OPIc drill, stored by the Frontend V1 source.
+  if (want('legacy') && fs.existsSync(legacyFile)) {
+    const old = await setup(b);
+    const q = old.p;
+    const miss = (selector) => async () => {
+      const m = await reachable(q, selector);
+      if (m) failures.push(m);
+      return m || 'primary ok';
+    };
+    await q.goto(old.root + 'home.html');
+    const items = await seedLegacy(q);
+    await q.goto(old.root + 'english.html?exam=opic');
+    await q.waitForSelector('#earlier-drill:visible');
+    await sweep(q, 'opic-home-legacy');
+    await q.goto(old.root + 'english.html?exam=opic&id=' + items[0].id);
+    await q.waitForSelector('[data-state=results] #data .answer-text');
+    await q.getByRole('button', { name: '다른 답변', exact: true }).waitFor();
+    await sweep(q, 'opic-legacy-answer', miss('#actions .btn-primary'));
+    await q.goto(old.root + 'english.html?exam=opic&id=' + items[2].id);
+    await q.waitForSelector('[data-state=pending] audio');
+    await sweep(q, 'opic-legacy-pending', miss('#actions .btn-primary'));
+    assert.deepEqual(old.trace.errors, []);
+    await q.context().close();
   }
   if (want('fault')) {
     for (const [name, fault, mode] of [

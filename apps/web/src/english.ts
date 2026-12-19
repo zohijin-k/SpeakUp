@@ -1,7 +1,7 @@
 import { monitor, updateDial } from './practice/dial';
 import { visit } from './preferences';
 import { getActiveUser } from './app-api';
-import { analysis, save, load, type Attempt } from './drills';
+import { analysis, save, load, historyList, type Attempt } from './drills';
 import { review } from './english-review';
 import { requestDevices, deviceError } from './practice/devices';
 import { record } from './recorder/canvas-record';
@@ -25,6 +25,10 @@ type State =
   | 'error';
 const params = new URLSearchParams(location.search);
 const exam = params.get('exam') === 'opic' ? 'opic' : 'toeic';
+// The earlier OPIc drill only shows answers that were saved with it: replay, feedback, and feedback for a
+// recording that never got one. New OPIc practice starts in the current OPIc workspace.
+const archive = exam === 'opic';
+const workspace = 'english.html?exam=opic';
 const el = (id: string) => document.getElementById(id)!;
 const actions = el('actions'),
   data = el('data'),
@@ -166,7 +170,7 @@ function countdown(seconds: number, done: () => void, elapsed = false) {
   update();
 }
 async function start() {
-  if (state !== 'ready') return;
+  if (state !== 'ready' || archive) return;
   transition('permission', '마이크 연결 중');
   const session = (active = new AbortController());
   try {
@@ -242,7 +246,8 @@ function playback(item: Attempt) {
 function pending(item: Attempt, message = '녹음이 저장됐습니다.') {
   transition('pending', message);
   playback(item);
-  button('다시 연습', () => reset());
+  if (archive) button('새 연습', () => location.assign(workspace));
+  else button('다시 연습', () => reset());
   button('피드백 요청', () => evaluate(item), true);
 }
 async function evaluate(item: Attempt) {
@@ -299,8 +304,10 @@ async function retryModel(item: Attempt) {
     }
   }
 }
+let shown = '';
 function show(item: Attempt) {
-  transition('results', '이 브라우저에 저장됨');
+  shown = item.id;
+  transition('results', archive ? '이전 방식으로 저장한 답변' : '이 브라우저에 저장됨');
   playback(item);
   const controls = tabs.querySelectorAll('button');
   controls.forEach(
@@ -326,8 +333,31 @@ function show(item: Attempt) {
     const retry = button('AI 재시도', () => retryModel(item));
     notice.replaceChildren(retry);
   }
+  if (archive) {
+    void others(item);
+    button('새 연습', () => location.assign(workspace), true);
+    return;
+  }
   button('다음 문항', () => reset((index + 1) % policy.items.length));
   button('다시 연습', () => reset(), true);
+}
+const saved = async () =>
+  (await historyList())
+    .filter((a) => a.exam === exam && policy.items.some((q) => q.id === a.question))
+    .sort((a, b) => b.created - a.created);
+function open(item: Attempt) {
+  index = policy.items.findIndex((q) => q.id === item.question);
+  history.replaceState(null, '', '?exam=' + exam + '&id=' + item.id);
+  if (item.result) show(item);
+  else pending(item);
+}
+// One step to the next older saved answer, wrapping around.
+async function others(item: Attempt) {
+  const all = await saved();
+  // The list arrives later; another answer may be open by then.
+  if (all.length < 2 || state !== 'results' || shown !== item.id) return;
+  const next = all[(all.findIndex((a) => a.id === item.id) + 1) % all.length];
+  actions.prepend(button('다른 답변', () => open(next)));
 }
 window.addEventListener('beforeunload', (e) => {
   if (active) {
@@ -359,6 +389,19 @@ async function init() {
     el('items').append(b);
   });
   const id = params.get('id');
+  if (archive) {
+    el('lead').textContent = '이전 방식으로 저장한 답변을 다시 듣고 피드백을 확인합니다.';
+    el('console-title').textContent = '저장한 답변';
+    const all = await saved();
+    const item = id ? all.find((a) => a.id === id) : (all.find((a) => a.question === params.get('question')) ?? all[0]);
+    if (item) return open(item);
+    // Nothing was saved with the earlier drill: there is nothing to look at here.
+    if (!id) return location.replace(workspace);
+    transition('error', '이 계정에서 답변을 찾지 못했습니다.');
+    el('prompt').textContent = '';
+    button('오픽 연습으로', () => location.assign(workspace), true);
+    return;
+  }
   if (!id)
     return reset(
       Math.max(

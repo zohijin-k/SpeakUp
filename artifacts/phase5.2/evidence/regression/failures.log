@@ -11,6 +11,6 @@ PASS encoder avatar test encoder failure {"calls":[{"audio":true,"video":true}],
 PASS async avatar 기록 중 오류가 발생했습니다. {"calls":[{"audio":true,"video":true}],"recorders":["avatar+mic","mic","mic"],"exposures":0,"tracks":[["audio","ended"],["video","ended"],["video","ended"]]}
 PASS disconnect avatar 장치 연결이 끊겼습니다. {"calls":[{"audio":true,"video":true}],"recorders":["avatar+mic","mic","mic"],"exposures":0,"tracks":[["audio","ended"],["video","ended"],["video","ended"]]}
 PASS disconnect voice 장치 연결이 끊겼습니다. {"calls":[{"audio":true,"video":false}],"recorders":["mic","mic"],"exposures":0,"tracks":[["audio","ended"]]}
-PASS disconnect camera 장치 연결이 끊겼습니다. {"calls":[{"audio":true,"video":true}],"recorders":["camera+mic","mic"],"exposures":38,"tracks":[["audio","ended"],["video","ended"]]}
+PASS disconnect camera 장치 연결이 끊겼습니다. {"calls":[{"audio":true,"video":true}],"recorders":["camera+mic","mic"],"exposures":34,"tracks":[["audio","ended"],["video","ended"]]}
 PASS leave voice [ [ 'audio', 'ended' ] ]
 PASS logout avatar [ [ 'audio', 'ended' ], [ 'video', 'ended' ], [ 'video', 'ended' ] ]

@@ -94,8 +94,10 @@ async function english(): Promise<Entry[]> {
       ...(result?.fillers?.length ? ['필러 후보'] : []),
     ],
     group: 'english/' + exam + '/' + question,
+    cue: exam === 'opic' ? '이전 방식 답변 · 새 연습은 오픽 연습에서 이어집니다.' : undefined,
     href: 'english.html?' + new URLSearchParams({ exam, id }),
-    retry: 'english.html?' + new URLSearchParams({ exam, question }),
+    // Answers of the earlier OPIc drill are kept for review; practising again starts in the current workspace.
+    retry: exam === 'opic' ? 'english.html?exam=opic' : 'english.html?' + new URLSearchParams({ exam, question }),
     text: result?.text || '',
     suggestion: result?.feedback?.status === 'withheld' ? undefined : result?.feedback?.revised,
     media: async () => audio,

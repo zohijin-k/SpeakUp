@@ -134,7 +134,7 @@ flowchart TD
 
 공개 한국어 모어 화자 2명의 영어 낭독 16건에 대한 별도 STT 실험에서는 WER(단어 오류율)가 base 23.57%, small 19.29%, medium 13.57%였습니다. 즉흥 발화나 실제 시험 등급, 장기 학습 효과를 검증한 결과는 아닙니다. [모델 비교](artifacts/phase5.1/MODEL_COMPARISON.md) · [최종 검증 보고서](artifacts/phase5.1/VERIFICATION.md)
 
-위 수치는 Phase 5.1 기준이며 Phase 5.2에서 평가 정책과 서버 코드를 바꾸지 않았습니다. Phase 5.2(화면 완성도와 학습 동선)에서는 7개 화면 크기의 배치 검사 314건, 실제 로컬 모델을 쓴 토익스피킹·오픽 학습 여정, 이전 단계 검증 21개 묶음을 다시 통과했고 판정은 Conditional Go입니다. 작업자의 자체 화면 검증이며 실제 학습자의 사용성 검증은 하지 않았습니다. [Phase 5.2 검증 결과](artifacts/phase5.2/VERIFICATION.md)
+위 수치는 Phase 5.1 기준이며 Phase 5.2에서 평가 정책과 서버 코드를 바꾸지 않았습니다. Phase 5.2(화면 완성도와 학습 동선)에서는 7개 화면 크기의 배치 검사 335건, 실제 로컬 모델을 쓴 토익스피킹·오픽 학습 여정, 이전 단계 검증 21개 묶음을 다시 통과했고 판정은 Conditional Go입니다. 작업자의 자체 화면 검증이며 실제 학습자의 사용성 검증은 하지 않았습니다. [Phase 5.2 검증 결과](artifacts/phase5.2/VERIFICATION.md)
 
 ## 로컬 실행
 

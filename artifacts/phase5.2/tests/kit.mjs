@@ -194,3 +194,118 @@ export const audit = (p, scrollers = '') =>
     }
     return issues;
   }, scrollers);
+
+// Virtual microphone for the earlier one-question drill: a Web Audio stream fed with synthetic speech from
+// the Phase 5.1 sample set. The clip named in localStorage.qaClip plays when a recording starts.
+export async function mic(p, ids) {
+  const clips = Object.fromEntries(ids.map((id) => [id, sample(id)]));
+  await p.addInitScript((clips) => {
+    const prior = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    const start = MediaRecorder.prototype.start;
+    let ctx, out;
+    const count = (key) => localStorage.setItem('qa-' + key, String(Number(localStorage.getItem('qa-' + key) || 0) + 1));
+    window.qa = {};
+    navigator.mediaDevices.getUserMedia = async (c) => {
+      if (c.video) {
+        count('video');
+        return prior(c);
+      }
+      ctx = new AudioContext();
+      out = ctx.createMediaStreamDestination();
+      count('streams');
+      return out.stream;
+    };
+    MediaRecorder.prototype.start = function (...args) {
+      count('recordings');
+      const name = localStorage.qaClip;
+      if (ctx && name)
+        ctx.decodeAudioData(Uint8Array.from(atob(clips[name]), (ch) => ch.charCodeAt(0)).buffer).then((buffer) => {
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(out);
+          source.start(ctx.currentTime + 0.5);
+          window.qa.playing = buffer.duration;
+        });
+      return start.apply(this, args);
+    };
+  }, Object.fromEntries(Object.entries(clips).map(([id, c]) => [id, c.encoded])));
+  return {
+    use: (id) => p.evaluate((id) => ((window.qa.playing = 0), localStorage.setItem('qaClip', id)), id),
+    speak: async (id) => {
+      await p.waitForFunction(() => window.qa.playing > 0);
+      await p.waitForTimeout((clips[id].r.auto.metrics.seconds + 1.6) * 1000);
+    },
+    counts: () =>
+      p.evaluate(() => Object.fromEntries(['streams', 'recordings', 'video'].map((k) => [k, Number(localStorage.getItem('qa-' + k) || 0)]))),
+  };
+}
+
+// Answers recorded with the earlier OPIc drill as the Frontend V1 source (b6305f3) stored them
+// (legacy-seed.mjs). They are written with the plain IndexedDB API, not with the current store code, so
+// the page under test reads data exactly as an existing account holds it.
+export const legacyFile = '.venv/phase52-legacy.json';
+export async function seedLegacy(p) {
+  const { items } = JSON.parse(fs.readFileSync(legacyFile, 'utf8'));
+  await p.evaluate(async (items) => {
+    const { scoped } = await import('/src/app-api.ts');
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open(scoped('speakup-drills'), 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('answers', { keyPath: 'id' });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const tx = db.transaction('answers', 'readwrite');
+    for (const { audio, type, sha, ...rest } of items)
+      tx.objectStore('answers').put({
+        ...rest,
+        audio: new Blob([Uint8Array.from(atob(audio), (c) => c.charCodeAt(0))], { type }),
+      });
+    await new Promise((resolve, reject) => ((tx.oncomplete = resolve), (tx.onabort = () => reject(tx.error))));
+    db.close();
+  }, items);
+  return items;
+}
+export const clearLegacy = (p) =>
+  p.evaluate(async () => {
+    const { scoped } = await import('/src/app-api.ts');
+    await new Promise((resolve, reject) => {
+      const req = indexedDB.open(scoped('speakup-drills'), 1);
+      req.onsuccess = () => {
+        const tx = req.result.transaction('answers', 'readwrite');
+        tx.objectStore('answers').clear();
+        tx.oncomplete = () => (req.result.close(), resolve());
+        tx.onabort = () => reject(tx.error);
+      };
+      req.onerror = () => reject(req.error);
+    });
+  });
+// Stored drill answers with the hash of each recording, read with the plain IndexedDB API.
+export const drills = (p) =>
+  p.evaluate(async () => {
+    const { scoped } = await import('/src/app-api.ts');
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open(scoped('speakup-drills'), 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('answers', { keyPath: 'id' });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const all = await new Promise((resolve, reject) => {
+      const req = db.transaction('answers').objectStore('answers').getAll();
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    const out = [];
+    for (const { audio, ...rest } of all) {
+      const bytes = new Uint8Array(await audio.arrayBuffer());
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      out.push({
+        ...rest,
+        type: audio.type,
+        sha: [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((x) => x.toString(16).padStart(2, '0')).join(''),
+        audio: btoa(binary),
+      });
+    }
+    return out.sort((a, b) => a.created - b.created);
+  });

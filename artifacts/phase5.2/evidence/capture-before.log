@@ -83,3 +83,7 @@ fault-mic-denied 1440x900 []
 fault-mic-denied 390x844 []
 fault-mic-denied state {"badge":"오류","dot":"rgb(5, 150, 105)","status":"마이크 권한이 거부됐어요. 사이트 설정에서 권한을 확인해 주세요.","video":0,"calls":1}
 
+opic-legacy-entry 1440x900 []
+opic-legacy-entry 390x844 []
+opic-legacy-answer 1440x900 ["scroll data"]
+opic-legacy-answer 390x844 ["scroll data"]

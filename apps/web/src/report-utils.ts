@@ -45,13 +45,6 @@ export function estimateSessionDuration(report: ComprehensiveReport): number {
   return Math.max(timelineMax, momentMax, clipMax);
 }
 
-export function deriveNextTarget(currentScore: number, previousScore?: number | null): number {
-  if (typeof previousScore === 'number' && Number.isFinite(previousScore)) {
-    return Math.min(100, Math.max(currentScore, Math.round(previousScore + 5)));
-  }
-  return Math.min(100, Math.max(80, Math.round(currentScore + 5)));
-}
-
 export function scoreGroup(session: CompletedSession) {
   const axes = session.report.accuracy_per_axis
     .filter((a) => a.available && a.score != null)

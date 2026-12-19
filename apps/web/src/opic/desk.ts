@@ -111,15 +111,15 @@ function home(mode = 0) {
       '&legacy"></a><a class="link" href="profile.html">시험일과 목표 등급 설정</a></div>',
     tabs(mode),
   );
-  // The earlier two-question drill stays reachable for accounts that hold answers recorded with it.
-  // New accounts see one way in: the topic and type lists above cover the same question types.
+  // Answers recorded with the earlier two-question drill stay available for replay and review.
+  // The link shows only for accounts that hold such answers; all new practice starts from the lists above.
   void import('../drills')
     .then((drills) => drills.historyList())
     .then((saved) => {
       const count = saved.filter((a) => a.exam === 'opic').length;
       const link = document.getElementById('earlier-drill');
       if (!count || !link) return;
-      link.textContent = '이전 방식 연습 · 저장 답변 ' + count + '개';
+      link.textContent = '이전 방식 저장 답변 ' + count + '개';
       link.hidden = false;
     })
     .catch(() => {});
