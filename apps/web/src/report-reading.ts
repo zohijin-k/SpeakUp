@@ -34,7 +34,8 @@ export function bindReading() {
         summary.push({ name: '코칭 ' + (i + 1), sections: '.coaching-summary-card', item }),
       );
       if (transcript) summary.push({ name: '음성 전사', sections: '#transcript' });
-      if (!document.querySelector('#next-goals-list[hidden]'))
+      // Evidence-backed cards already carry each practice suggestion; older reports list goals separately.
+      if (!document.querySelector('#next-goals-list[hidden]') && !pane.querySelector('.coaching-summary-item[data-evidence]'))
         summary.push({ name: '다음 목표', sections: '.mobile-goals' });
     }
     const timeline = [

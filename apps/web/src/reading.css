@@ -22,12 +22,36 @@
   .report-main .expert-metrics-card details > p { display: none; }
   .report-main .expert-metric-item p { font-size: var(--copy); }
   .report-main .panel-title span { display: none; }
+  /* One save/export menu: listed in the rail on wide screens, opened from one button on narrow ones. */
   #more-actions { display: none; }
-  #exports:not([popover]),#exports:popover-open { display: grid; gap: 8px; }
-  #exports:popover-open { width: min(90%,360px); border: 1px solid var(--border); padding: 16px; border-radius: var(--radius-lg); background: white; }
+  #exports:not([popover]),#exports:popover-open { display: grid; }
+  #exports h3 { font-size: 13px; font-weight: 600; color: var(--ink-muted); padding: 4px 2px 6px; }
+  #exports .btn {
+    justify-content: space-between; min-height: 44px; padding: 0 2px; border: 0; border-top: 1px solid var(--border);
+    border-radius: 0; background: none; box-shadow: none; font-weight: 500; font-size: var(--caption); color: var(--ink); text-align: left;
+  }
+  #exports .btn::after { content: '↓'; color: var(--accent); }
+  #exports a.btn::after { content: '→'; }
+  #exports #avatar-toggle-link::after { content: none; }
+  #exports .btn:hover:enabled,#exports a.btn:hover { color: var(--accent); transform: none; }
+  #exports .btn:disabled { color: var(--ink-ghost); opacity: 1; }
+  #exports .btn:disabled::after { content: none; }
+  #exports:popover-open { width: min(90%,360px); border: 1px solid var(--border); padding: 14px 16px 8px; border-radius: var(--radius-lg); background: white; }
   #exports::backdrop { background: #17233840; }
+  #replay { border-color: var(--accent); color: var(--accent); }
+  #replay::before { content: '▶'; font-size: .7em; margin-right: 7px; }
+  .side-panel .next-goals ol { align-content: start; overflow: auto; min-height: 0; font-size: var(--caption); line-height: 1.55; gap: 10px; }
+  #score-scope { grid-column: 1/-1; font-size: 13px; line-height: 1.45; color: var(--ink-muted); }
+  .report-main .coaching-summary-item span { font-size: 13px; letter-spacing: 0; }
+  .report-main .coaching-summary-item strong { font-size: var(--caption); }
+  .report-main .coaching-summary-item p { font-size: var(--caption); line-height: 1.55; }
+  .moment-graph-guide { font-size: 13px; }
   .empty-report { display: grid; place-content: center; gap: 24px; }
   @media(min-width:851px) {
+    /* The rail lists each practice suggestion as a goal, so the card keeps the measurement and its reading. */
+    .report-main .coaching-summary-item[data-evidence] p { display: none; }
+    .report-main .coaching-summary-grid:has([data-evidence]) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); grid-template-rows: auto auto; gap: 4px var(--gap); }
+    .report-main .coaching-summary-item[data-evidence] { grid-row: span 2; grid-template-rows: subgrid; gap: 4px; }
     .report-layout .reading { grid-area: 1/2; }
     .report-layout .report-actions { padding: 0; border: 0; }
     .reading-bar:has(option:only-child) { display: none; }

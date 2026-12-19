@@ -1,4 +1,5 @@
 import type { Result } from './drills';
+import { regions as marks } from './transcript';
 
 export function guidance(result: Result) {
   const info = result.review;
@@ -17,7 +18,7 @@ export function guidance(result: Result) {
     case 'unaligned':
       return '단어와 녹음 시각을 연결하지 못했습니다. 전사 전체를 확인해 주세요.';
   }
-  const regions = info?.regions ?? result.words.filter((w) => w.prob == null || w.prob < 0.55);
+  const regions = marks(result);
   if (!regions.length) return result.uncertain.length ? '확인할 단어 · ' + result.uncertain.join(', ') : '';
   const shortlist = regions
     .slice(0, 3)

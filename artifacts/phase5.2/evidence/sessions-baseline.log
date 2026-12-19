@@ -1,0 +1,2 @@
+PASS camera real pipeline report {"axes":["gaze","expression","delivery"],"score":49.8,"bytes":2174024}
+PASS avatar real pipeline report {"axes":["gaze","expression","delivery"],"score":50.3,"bytes":1835796}

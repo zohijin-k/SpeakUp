@@ -36,6 +36,8 @@ SpeakUp은 녹음 자체보다 **다음 답변을 어떻게 개선할지**에 �
 
 [Frontend V1 전체 화면 96장 (데스크톱 48 · 모바일 48)](docs/frontendver1/)
 
+위 캡처는 Frontend V1 기준입니다. 이후 Phase 5.2에서 모바일 오픽 설문, 답변 복습, 전사 확인, 자유 연습 리포트 화면을 손봤습니다. 바뀐 화면은 [Phase 5.2 전후 비교](artifacts/phase5.2/README.md)에 있습니다.
+
 ## 주요 기능
 
 | 학습 영역 | 제공 기능 |
@@ -132,6 +134,8 @@ flowchart TD
 
 공개 한국어 모어 화자 2명의 영어 낭독 16건에 대한 별도 STT 실험에서는 WER(단어 오류율)가 base 23.57%, small 19.29%, medium 13.57%였습니다. 즉흥 발화나 실제 시험 등급, 장기 학습 효과를 검증한 결과는 아닙니다. [모델 비교](artifacts/phase5.1/MODEL_COMPARISON.md) · [최종 검증 보고서](artifacts/phase5.1/VERIFICATION.md)
 
+위 수치는 Phase 5.1 기준이며 Phase 5.2에서 평가 정책과 서버 코드를 바꾸지 않았습니다. Phase 5.2(화면 완성도와 학습 동선)에서는 7개 화면 크기의 배치 검사 314건, 실제 로컬 모델을 쓴 토익스피킹·오픽 학습 여정, 이전 단계 검증 21개 묶음을 다시 통과했고 판정은 Conditional Go입니다. 작업자의 자체 화면 검증이며 실제 학습자의 사용성 검증은 하지 않았습니다. [Phase 5.2 검증 결과](artifacts/phase5.2/VERIFICATION.md)
+
 ## 로컬 실행
 
 ### 요구사항
@@ -195,6 +199,7 @@ Vite 개발 서버는 실행 중인 audio 서비스(기본 8000)로 API 및 WebS
 - [자유 연습 모드 구조와 검증](artifacts/phase2/README.md) · [미디어 보호](artifacts/phase2/PRIVACY.md)
 - [토익스피킹 엔진·문항·음원](artifacts/phase4/README.md) · [오픽 엔진·문항·음원](artifacts/phase5/README.md)
 - [학습 신뢰성 개선](artifacts/phase5.1/README.md) · [실패 사례](artifacts/phase5.1/FAILURE_CASES.md) · [사용자 검증 계획](artifacts/phase5.1/USER_TEST_PLAN.md)
+- [화면 완성도와 학습 동선 개선](artifacts/phase5.2/README.md) · [남은 문제](artifacts/phase5.2/ISSUES_AND_RISKS.md)
 - [Frontend V1 전체 화면](docs/frontendver1/)
 
 ## 개발 이력과 기여

@@ -95,3 +95,65 @@ body:not([data-state=results]) #english-desk #actions .btn { flex: auto; }
   [data-state=pending] #english-desk #actions { flex: none; }
 body:not([data-state=results]) #english-desk #actions .btn { flex: auto; }
 }
+
+/* Answer review shared by TOEIC Speaking and OPIc: what I said, what to check, what to fix first. */
+.review-flow { display: grid; gap: clamp(14px,2.2dvh,22px); max-width: 780px; }
+.review-flow > section { display: grid; gap: 6px; justify-items: start; }
+.review-flow > section + section:not(.focus) { border-top: 1px solid var(--border); padding-top: clamp(12px,2dvh,18px); }
+:is(#data,#interview) .review-flow h2 { font-size: 15px; font-weight: 650; letter-spacing: 0; color: var(--ink-muted); }
+.review-flow h2 small,.pair small,.review-flow > section > small { font-size: 14px; font-weight: 500; color: var(--ink-muted); }
+.review-flow h2 small { margin-left: 6px; }
+:is(#data,#interview) .review-flow p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink); white-space: pre-line; }
+:is(#data,#interview) .spoken { margin: 0; font-size: clamp(17px,1.35vw,20px); line-height: 1.65; color: var(--ink); word-break: normal; }
+:is(#data,#interview) .hint { margin: 0; color: var(--ink-muted); font-size: var(--caption); line-height: 1.5; }
+.review-flow .focus { border-left: 3px solid var(--accent); padding-left: 14px; }
+:is(#data,#interview) .review-flow .focus h2 { font-size: clamp(18px,1.4vw,21px); font-weight: 700; color: var(--ink); letter-spacing: -.02em; }
+.review-flow .fix h2:not(:first-child) { margin-top: 10px; }
+.review-flow > .link { justify-self: start; }
+.review-flow .focus > .btn { margin-top: 6px; }
+/* A word to compare with the recording. A dotted accent rule reads as “check this”, not as an error. */
+.unsure { font: inherit; color: inherit; padding: 0 3px; border: 0; border-bottom: 2px dotted var(--accent); border-radius: 5px 5px 0 0; background: var(--bg-soft); }
+.unsure:hover,.unsure[aria-pressed=true] { background: #d5e3ff; }
+.regions { display: inline-flex; flex-wrap: wrap; gap: 6px; vertical-align: middle; margin-left: 4px; }
+.regions .unsure { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--ink); font-size: 16px; }
+.regions .unsure::before { content: ''; border: 6px solid transparent; border-left: 9px solid var(--accent); border-right: 0; }
+.regions small { color: var(--ink-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.edit { display: grid; gap: 2px; }
+.edit + .edit { margin-top: 10px; }
+:is(#data,#interview) .edit p:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: clamp(17px,1.3vw,19px); font-weight: 650; word-break: normal; }
+.edit del { color: var(--ink-muted); font-weight: 500; }
+.edit ins { color: var(--accent); text-decoration: none; }
+.edit span { color: var(--ink-muted); }
+:is(#data,#interview) .edit .in { color: var(--ink-muted); font-size: var(--caption); }
+.edit .in::before { content: '“'; }
+.edit .in::after { content: '”'; }
+.replay:empty { display: none; }
+.measures { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); margin: 0; max-width: 780px; }
+.measures dt,.measures dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 16px; line-height: 1.45; }
+.measures dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-weight: 650; }
+.measures dt small { font-size: 14px; font-weight: 400; color: var(--ink-muted); }
+.measures dd { text-align: right; font-variant-numeric: tabular-nums; }
+.measures + .hint { margin-top: 10px; }
+#studio .words,.words { width: 100%; margin: 0 0 8px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+#studio .words :is(th,td),.words :is(th,td) { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border); background: none; color: var(--ink); font-weight: 400; }
+#studio .words th,.words th { color: var(--ink-muted); font-size: 14px; }
+#studio .words .check td,.words .check td { background: var(--bg-soft); }
+/* First and latest answers to the same question, side by side. */
+.pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.pair > section,details > section { display: grid; gap: 6px; align-content: start; }
+.pair > section + section { border-left: 1px solid var(--border); padding-left: var(--inset); margin-left: var(--inset); }
+.pair h3 { font-size: 16px; }
+:is(#data,#interview) .vacant p { color: var(--ink-muted); font-size: var(--caption); }
+:is(#data,#interview) .change { margin: 0; border-left: 3px solid var(--accent); padding-left: 12px; font-size: 16px; color: var(--ink); }
+#data.compare { display: flex; flex-direction: column; gap: 14px; }
+#data.compare > * { flex: none; }
+#data.compare details > section { padding-bottom: 12px; }
+#data.confirm { display: flex; flex-direction: column; gap: 10px; }
+#data.confirm > * { flex: none; margin: 0; }
+#studio #data.confirm textarea { flex: 1 0 110px; height: auto; }
+@media(max-width:700px) {
+  .pair { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .pair > section + section { border-left: 0; padding: 12px 0 0; margin: 0; border-top: 1px solid var(--border); }
+  .review-flow { gap: 12px; }
+  .measures dt,.measures dd { padding: 8px 0; font-size: 15px; }
+}

@@ -1,0 +1,122 @@
+tested focus
+tested empty-home
+tested empty-records
+empty-growth 1440 [
+  [
+    '#metric',
+    {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0
+    }
+  ]
+]
+empty-growth 1280 [
+  [
+    '#metric',
+    {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0
+    }
+  ]
+]
+empty-growth 1024 [
+  [
+    '#metric',
+    {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0
+    }
+  ]
+]
+empty-growth 768 [
+  [
+    '#metric',
+    {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0
+    }
+  ]
+]
+empty-growth 390 [
+  [
+    '#metric',
+    {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0
+    }
+  ]
+]
+empty-growth 320 [
+  [
+    '#metric',
+    {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0
+    }
+  ]
+]
+tested empty-growth
+PASS touch, keyboard, menu escape, guide mode after signup, no devices, reduced motion, privacy dialog
+tested opic-hint
+tested opic-record
+tested opic-pending
+tested opic-results
+PASS question audio, OPIc manual, 503/reload, single-question mode, compare
+tested avatar
+tested camera
+tested voice
+{ issues: 6 }
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+6 !== 0
+
+    at file://<repo>/artifacts/phase5.2/qa-reBhfW/flow.mjs:189:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 6,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.1

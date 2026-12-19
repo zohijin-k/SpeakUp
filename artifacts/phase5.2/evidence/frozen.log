@@ -1,0 +1,17 @@
+services/audio-pipeline/app/english.py: OK
+services/audio-pipeline/app/main.py: OK
+services/audio-pipeline/app/opic.py: OK
+services/audio-pipeline/app/opic_cues.py: OK
+services/audio-pipeline/app/reliability.py: OK
+services/audio-pipeline/app/toeic.py: OK
+apps/web/src/drills.ts: OK
+apps/web/src/review-guidance.ts: FAILED
+apps/web/src/opic/coaching.ts: OK
+apps/web/src/opic/review.ts: FAILED
+apps/web/src/opic/store.ts: OK
+apps/web/src/toeic/page.ts: FAILED
+apps/web/src/toeic/progress.ts: FAILED
+apps/web/src/toeic/store.ts: OK
+artifacts/phase5.1/tests/score.py: OK
+artifacts/phase5.1/tests/run.py: OK
+shasum: WARNING: 4 computed checksums did NOT match

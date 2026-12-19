@@ -93,3 +93,16 @@
 @media(max-width:700px) {
   #practice-root #live-panel #avatar { object-fit: cover; object-position: center; }
 }
+
+/* Status dot: green only when ready, red while recording, warning on failure, neutral while preparing or paused. */
+.record-badge:is([data-state=wait],[data-state=error]) span { background: var(--ink-ghost); box-shadow: none; }
+.record-badge[data-state=error] { color: var(--warning); }
+.record-badge[data-state=error] span { background: var(--warning); }
+body[data-state=error] #status { color: var(--warning); }
+/* Voice practice has no picture: the waveform strip, state, time and coaching carry the screen. */
+@media(min-width:701px) { [data-mode=voice] #agent-grid { max-height: 460px; } }
+@media(max-width:700px) {
+  [data-mode=voice] #practice-root { grid-template-rows: auto minmax(0,max-content); align-content: start; }
+  [data-mode=voice] #practice-root .practice-layout { grid-template-rows: auto auto; height: auto; }
+  [data-mode=voice] #live-panel { height: clamp(150px,30dvh,260px); }
+}

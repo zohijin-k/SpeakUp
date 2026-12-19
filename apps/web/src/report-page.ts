@@ -591,6 +591,12 @@ function renderChart(session: ReturnType<typeof getCompletedSession>) {
   const canvas = document.getElementById('score-chart') as HTMLCanvasElement | null;
   if (!canvas || !session) return;
   if (typeof Chart === 'undefined') return;
+  if (session.report.score_timeline.length < 2) {
+    canvas.parentElement!.hidden = true;
+    const guide = document.getElementById('moment-graph-guide');
+    if (guide) guide.textContent = '연습이 짧아 구간별 점수를 그릴 수 없습니다. 5초 구간이 두 개 이상 필요합니다.';
+    return;
+  }
   const labels = session.report.score_timeline.map((sample) => formatTimeShort(sample.t));
   const data = session.report.score_timeline.map((sample) => Number(sample.score.toFixed(1)));
   const topMoments = getTopMoments(session.report, 8);
@@ -663,8 +669,14 @@ function renderChart(session: ReturnType<typeof getCompletedSession>) {
         },
       },
       scales: {
-        y: { min: 0, max: 100, grid: { color: 'rgba(151, 165, 188, 0.18)' } },
-        x: { grid: { display: false } },
+        y: {
+          min: 0,
+          max: 100,
+          ticks: { stepSize: 20, font: { size: 13 } },
+          title: { display: true, text: '구간 점수', font: { size: 13 } },
+          grid: { color: 'rgba(151, 165, 188, 0.18)' },
+        },
+        x: { ticks: { font: { size: 13 } }, title: { display: true, text: '연습 시간', font: { size: 13 } }, grid: { display: false } },
       },
     },
   });
@@ -752,6 +764,20 @@ async function render() {
   if (deltaScoreEl) {
     const delta = session.report.accuracy_overall - (previousScore ?? 0);
     deltaScoreEl.textContent = previousScore == null ? '—' : `${delta >= 0 ? '+' : ''}${Math.round(delta)}`;
+  }
+  // The overall score covers only the axes that were measured in this session.
+  const scope = document.getElementById('score-scope');
+  if (scope) {
+    const names: Record<string, string> = { delivery: '말의 리듬', gaze: '시선', posture: '자세', expression: '표정', gesture: '제스처' };
+    const axes = session.report.accuracy_per_axis.filter((a) => names[a.axis]);
+    const measured = axes.filter((a) => a.available && a.score != null).map((a) => names[a.axis]);
+    const missing = axes.filter((a) => !(a.available && a.score != null)).map((a) => names[a.axis]);
+    scope.hidden = !measured.length;
+    scope.textContent =
+      '점수 범위 · ' +
+      measured.join(' · ') +
+      (voice ? ' (음성 모드 · 비언어 항목은 평가하지 않음)' : missing.length ? ' (' + missing.join(' · ') + ' 미측정)' : '') +
+      (previous ? '' : ' · 같은 조건의 이전 연습 없음');
   }
   if (summaryEl) {
     const partial = session.stages?.ai?.status === 'failed';
@@ -849,7 +875,6 @@ function arrangeGoals() {
   const mobile = document.querySelector<HTMLElement>('.mobile-goals')!;
   mobile.hidden = !narrow.matches;
   const exports = document.getElementById('exports')!;
-  for (const node of document.querySelectorAll('.next-goals .actions > :is(a,button):not(#more-actions,#retry-link,#replay)')) exports.append(node);
   if (narrow.matches) exports.setAttribute('popover','auto');
   else exports.removeAttribute('popover');
   if (retryLink) {

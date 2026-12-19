@@ -1,0 +1,314 @@
+home-records 1920x1080 [] primary ok
+home-records 1440x900 [] primary ok
+home-records 1280x800 [] primary ok
+home-records 1280x720 [] primary ok
+home-records 768x1024 [] primary ok
+home-records 390x844 [] primary ok
+home-records 320x568 ["scroll recent-practice"] primary ok
+records 1920x1080 ["scroll recent-sessions"]
+records 1440x900 ["scroll recent-sessions"]
+records 1280x800 ["scroll recent-sessions"]
+records 1280x720 ["scroll recent-sessions","scroll preview"]
+records 768x1024 ["scroll recent-sessions"]
+records 390x844 ["scroll preview"]
+records 320x568 ["scroll preview"]
+growth 1920x1080 [] ticks 0/50/100/150/200
+growth 1440x900 [] ticks 0/50/100/150/200
+growth 1280x800 [] ticks 0/50/100/150/200
+growth 1280x720 [] ticks 0/50/100/150/200
+growth 768x1024 [] ticks 0/50/100/150/200
+growth 390x844 [] ticks 0/50/100/150/200
+growth 320x568 [] ticks 0/200
+toeic-drill 1920x1080 [] primary ok
+toeic-drill 1440x900 [] primary ok
+toeic-drill 1280x800 [] primary ok
+toeic-drill 1280x720 [] primary ok
+toeic-drill 768x1024 [] primary ok
+toeic-drill 390x844 [] primary ok
+toeic-drill 320x568 [] primary ok
+toeic-mock rows ["1 · 2 지문 읽기 각 45초 각 45초","3 · 4 사진 묘사 각 45초 각 30초","5 · 6 · 7 질문 답변 각 3초 15 · 15 · 30초","8 · 9 · 10 자료 활용 자료 읽기 45초 + 각 3초 15 · 15 · 30초","11 의견 제시 45초 60초"]
+toeic-mock 1920x1080 [] primary ok
+toeic-mock 1440x900 [] primary ok
+toeic-mock 1280x800 [] primary ok
+toeic-mock 1280x720 [] primary ok
+toeic-mock 768x1024 ["scroll data"] primary ok
+toeic-mock 390x844 ["scroll data"] primary ok
+toeic-mock 320x568 ["scroll data"] primary ok
+toeic-records 1920x1080 []
+toeic-records 1440x900 []
+toeic-records 1280x800 []
+toeic-records 1280x720 []
+toeic-records 768x1024 []
+toeic-records 390x844 []
+toeic-records 320x568 ["scroll data"]
+toeic-review-clean 1920x1080 [] primary ok
+toeic-review-clean 1440x900 [] primary ok
+toeic-review-clean 1280x800 [] primary ok
+toeic-review-clean 1280x720 [] primary ok
+toeic-review-clean 768x1024 [] primary ok
+toeic-review-clean 390x844 [] primary ok
+toeic-review-clean 320x568 ["scroll data"] primary ok
+toeic-review-check 1920x1080 [] primary ok
+toeic-review-check 1440x900 [] primary ok
+toeic-review-check 1280x800 [] primary ok
+toeic-review-check 1280x720 ["scroll data"] primary ok
+toeic-review-check 768x1024 [] primary ok
+toeic-review-check 390x844 [] primary ok
+toeic-review-check 320x568 ["scroll data"] primary ok
+toeic-review-grammar 1920x1080 ["scroll data"] primary ok
+toeic-review-grammar 1440x900 ["scroll data"] primary ok
+toeic-review-grammar 1280x800 ["scroll data"] primary ok
+toeic-review-grammar 1280x720 ["scroll data"] primary ok
+toeic-review-grammar 768x1024 ["scroll data"] primary ok
+toeic-review-grammar 390x844 ["scroll data"] primary ok
+toeic-review-grammar 320x568 ["scroll data"] primary ok
+toeic-review-long 1920x1080 [] primary ok
+toeic-review-long 1440x900 [] primary ok
+toeic-review-long 1280x800 [] primary ok
+toeic-review-long 1280x720 [] primary ok
+toeic-review-long 768x1024 [] primary ok
+toeic-review-long 390x844 [] primary ok
+toeic-review-long 320x568 ["scroll data"] primary ok
+toeic-transcript 1920x1080 []
+toeic-transcript 1440x900 []
+toeic-transcript 1280x800 []
+toeic-transcript 1280x720 []
+toeic-transcript 768x1024 []
+toeic-transcript 390x844 []
+toeic-transcript 320x568 []
+toeic-confirm 1920x1080 [] primary ok
+toeic-confirm 1440x900 [] primary ok
+toeic-confirm 1280x800 [] primary ok
+toeic-confirm 1280x720 [] primary ok
+toeic-confirm 768x1024 [] primary ok
+toeic-confirm 390x844 [] primary ok
+toeic-confirm 320x568 [] primary ok
+toeic-metrics 1920x1080 []
+toeic-metrics 1440x900 []
+toeic-metrics 1280x800 []
+toeic-metrics 1280x720 ["scroll data"]
+toeic-metrics 768x1024 []
+toeic-metrics 390x844 []
+toeic-metrics 320x568 ["scroll data"]
+toeic-compare 1920x1080 []
+toeic-compare 1440x900 []
+toeic-compare 1280x800 []
+toeic-compare 1280x720 []
+toeic-compare 768x1024 []
+toeic-compare 390x844 ["scroll data"]
+toeic-compare 320x568 ["scroll data"]
+toeic-compare-single 1920x1080 []
+toeic-compare-single 1440x900 []
+toeic-compare-single 1280x800 []
+toeic-compare-single 1280x720 []
+toeic-compare-single 768x1024 []
+toeic-compare-single 390x844 []
+toeic-compare-single 320x568 ["scroll data"]
+opic-home 1920x1080 []
+opic-home 1440x900 []
+opic-home 1280x800 []
+opic-home 1280x720 []
+opic-home 768x1024 []
+opic-home 390x844 []
+opic-home 320x568 ["scroll paper"]
+opic-interests 1920x1080 [] primary ok
+opic-interests 1440x900 [] primary ok
+opic-interests 1280x800 [] primary ok
+opic-interests 1280x720 [] primary ok
+opic-interests 768x1024 [] primary ok
+opic-interests 390x844 ["scroll body"] primary ok
+opic-interests 320x568 ["scroll body"] primary ok
+opic-survey-all 1920x1080 [] primary ok picked 17개 선택 overlap 0
+opic-survey-all 1440x900 [] primary ok picked 17개 선택 overlap 0
+opic-survey-all 1280x800 [] primary ok picked 17개 선택 overlap 0
+opic-survey-all 1280x720 [] primary ok picked 17개 선택 overlap 0
+opic-survey-all 768x1024 [] primary ok picked 17개 선택 overlap 0
+opic-survey-all 390x844 ["scroll body"] primary ok picked 17개 선택 overlap 0
+opic-survey-all 320x568 ["scroll body"] primary ok picked 17개 선택 overlap 0
+opic-level 1920x1080 []
+opic-level 1440x900 []
+opic-level 1280x800 []
+opic-level 1280x720 []
+opic-level 768x1024 []
+opic-level 390x844 []
+opic-level 320x568 []
+opic-review 1920x1080 ["scroll body"] primary ok
+opic-review 1440x900 ["scroll body"] primary ok
+opic-review 1280x800 ["scroll body"] primary ok
+opic-review 1280x720 ["scroll body"] primary ok
+opic-review 768x1024 ["scroll body"] primary ok
+opic-review 390x844 ["scroll body"] primary ok
+opic-review 320x568 ["scroll body"] primary ok
+opic-review-check 1920x1080 ["scroll body"] primary ok
+opic-review-check 1440x900 ["scroll body"] primary ok
+opic-review-check 1280x800 ["scroll body"] primary ok
+opic-review-check 1280x720 ["scroll body"] primary ok
+opic-review-check 768x1024 ["scroll body"] primary ok
+opic-review-check 390x844 ["scroll body"] primary ok
+opic-review-check 320x568 ["scroll body"] primary ok
+opic-records 1920x1080 ["scroll paper"]
+opic-records 1440x900 ["scroll paper"]
+opic-records 1280x800 ["scroll paper"]
+opic-records 1280x720 ["scroll paper"]
+opic-records 768x1024 ["scroll paper"]
+opic-records 390x844 ["scroll paper"]
+opic-records 320x568 ["scroll paper"]
+report-camera-coaching 1920x1080 [] primary ok
+report-camera-coaching 1440x900 [] primary ok
+report-camera-coaching 1280x800 [] primary ok
+report-camera-coaching 1280x720 [] primary ok
+report-camera-coaching 768x1024 [] primary ok
+report-camera-coaching 390x844 [] primary ok
+report-camera-coaching 320x568 ["scroll screen report-main"] primary ok
+report-camera-timeline 1920x1080 []
+report-camera-timeline 1440x900 []
+report-camera-timeline 1280x800 []
+report-camera-timeline 1280x720 []
+report-camera-timeline 768x1024 []
+report-camera-timeline 390x844 []
+report-camera-timeline 320x568 []
+report-camera-metrics 1920x1080 []
+report-camera-metrics 1440x900 []
+report-camera-metrics 1280x800 []
+report-camera-metrics 1280x720 []
+report-camera-metrics 768x1024 []
+report-camera-metrics 390x844 []
+report-camera-metrics 320x568 ["scroll screen report-main"]
+report-voice-coaching 1920x1080 [] primary ok
+report-voice-coaching 1440x900 [] primary ok
+report-voice-coaching 1280x800 [] primary ok
+report-voice-coaching 1280x720 [] primary ok
+report-voice-coaching 768x1024 [] primary ok
+report-voice-coaching 390x844 [] primary ok
+report-voice-coaching 320x568 ["scroll screen report-main"] primary ok
+report-voice-timeline 1920x1080 []
+report-voice-timeline 1440x900 []
+report-voice-timeline 1280x800 []
+report-voice-timeline 1280x720 []
+report-voice-timeline 768x1024 []
+report-voice-timeline 390x844 []
+report-voice-timeline 320x568 []
+report-voice-metrics 1920x1080 []
+report-voice-metrics 1440x900 []
+report-voice-metrics 1280x800 []
+report-voice-metrics 1280x720 []
+report-voice-metrics 768x1024 []
+report-voice-metrics 390x844 []
+report-voice-metrics 320x568 []
+report-avatar-coaching 1920x1080 [] primary ok
+report-avatar-coaching 1440x900 [] primary ok
+report-avatar-coaching 1280x800 [] primary ok
+report-avatar-coaching 1280x720 [] primary ok
+report-avatar-coaching 768x1024 [] primary ok
+report-avatar-coaching 390x844 [] primary ok
+report-avatar-coaching 320x568 ["scroll screen report-main"] primary ok
+report-avatar-timeline 1920x1080 []
+report-avatar-timeline 1440x900 []
+report-avatar-timeline 1280x800 []
+report-avatar-timeline 1280x720 []
+report-avatar-timeline 768x1024 []
+report-avatar-timeline 390x844 []
+report-avatar-timeline 320x568 []
+report-avatar-metrics 1920x1080 []
+report-avatar-metrics 1440x900 []
+report-avatar-metrics 1280x800 []
+report-avatar-metrics 1280x720 []
+report-avatar-metrics 768x1024 []
+report-avatar-metrics 390x844 []
+report-avatar-metrics 320x568 ["scroll screen report-main"]
+free-picker 1920x1080 []
+free-picker 1440x900 []
+free-picker 1280x800 []
+free-picker 1280x720 []
+free-picker 768x1024 []
+free-picker 390x844 []
+free-picker 320x568 []
+free-voice-ready 1920x1080 [] primary ok
+free-voice-ready 1440x900 [] primary ok
+free-voice-ready 1280x800 [] primary ok
+free-voice-ready 1280x720 [] primary ok
+free-voice-ready 768x1024 [] primary ok
+free-voice-ready 390x844 [] primary ok
+free-voice-ready 320x568 [] primary ok
+empty-home 1920x1080 []
+empty-home 1440x900 []
+empty-home 1280x800 []
+empty-home 1280x720 []
+empty-home 768x1024 []
+empty-home 390x844 []
+empty-home 320x568 []
+empty-records 1920x1080 []
+empty-records 1440x900 []
+empty-records 1280x800 []
+empty-records 1280x720 []
+empty-records 768x1024 []
+empty-records 390x844 []
+empty-records 320x568 []
+empty-growth 1920x1080 []
+empty-growth 1440x900 []
+empty-growth 1280x800 []
+empty-growth 1280x720 []
+empty-growth 768x1024 []
+empty-growth 390x844 []
+empty-growth 320x568 []
+empty-toeic-records 1920x1080 []
+empty-toeic-records 1440x900 []
+empty-toeic-records 1280x800 []
+empty-toeic-records 1280x720 []
+empty-toeic-records 768x1024 []
+empty-toeic-records 390x844 []
+empty-toeic-records 320x568 []
+empty-opic-home 1920x1080 []
+empty-opic-home 1440x900 []
+empty-opic-home 1280x800 []
+empty-opic-home 1280x720 []
+empty-opic-home 768x1024 []
+empty-opic-home 390x844 []
+empty-opic-home 320x568 ["scroll paper"]
+empty-opic-records 1920x1080 []
+empty-opic-records 1440x900 []
+empty-opic-records 1280x800 []
+empty-opic-records 1280x720 []
+empty-opic-records 768x1024 []
+empty-opic-records 390x844 []
+empty-opic-records 320x568 []
+empty-profile 1920x1080 []
+empty-profile 1440x900 []
+empty-profile 1280x800 []
+empty-profile 1280x720 []
+empty-profile 768x1024 []
+empty-profile 390x844 []
+empty-profile 320x568 []
+empty-opic-home earlier drill link hidden
+fault-avatar-model 1920x1080 []
+fault-avatar-model 1440x900 []
+fault-avatar-model 1280x800 []
+fault-avatar-model 1280x720 []
+fault-avatar-model 768x1024 []
+fault-avatar-model 390x844 []
+fault-avatar-model 320x568 []
+fault-avatar-model state {"badge":"오류","dot":"rgb(197, 47, 54)","status":"초기화 실패 · MediaPipe 추적 모델을 불러오지 못했습니다.","live":[],"calls":1}
+fault-camera-denied 1920x1080 []
+fault-camera-denied 1440x900 []
+fault-camera-denied 1280x800 []
+fault-camera-denied 1280x720 []
+fault-camera-denied 768x1024 []
+fault-camera-denied 390x844 []
+fault-camera-denied 320x568 []
+fault-camera-denied state {"badge":"오류","dot":"rgb(197, 47, 54)","status":"카메라 또는 마이크 권한이 거부됐어요. 사이트 설정에서 권한을 확인해 주세요.","live":[],"calls":1}
+fault-mic-denied 1920x1080 []
+fault-mic-denied 1440x900 []
+fault-mic-denied 1280x800 []
+fault-mic-denied 1280x720 []
+fault-mic-denied 768x1024 []
+fault-mic-denied 390x844 []
+fault-mic-denied 320x568 []
+fault-mic-denied state {"badge":"오류","dot":"rgb(197, 47, 54)","status":"마이크 권한이 거부됐어요. 사이트 설정에서 권한을 확인해 주세요.","live":[],"calls":1}
+guest-home 1920x1080 []
+guest-home 1440x900 []
+guest-home 1280x800 []
+guest-home 1280x720 []
+guest-home 768x1024 []
+guest-home 390x844 []
+guest-home 320x568 []
+guest-home one guide, no duplicate header link

@@ -76,6 +76,8 @@ el('back').onclick = () => {
 };
 function inline() {
   if (!user) {
+    // The guide already sits on the guest home, so the header does not offer it a second time.
+    document.querySelector<HTMLElement>('.home a[href="#guide"]')!.hidden = true;
     el('inline-guide').append(content);
     step = 0;
     draw();

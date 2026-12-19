@@ -206,7 +206,10 @@ function draw() {
   const valid = values.filter((x): x is number => typeof x === 'number' && Number.isFinite(x));
   const graph = el('graph');
   graph.replaceChildren();
-  el('definition').textContent = definition;
+  // What the axes mean, which attempts are compared, and how many of them carry this measurement.
+  el('definition').textContent = items.length
+    ? name + ' (' + unit + ') · ' + definition + ' · 같은 유형 ' + items.length + '회 중 ' + valid.length + '회 측정'
+    : definition;
   el('value').textContent = format(valid.at(-1), unit);
   el('first').textContent = format(values[0], unit);
   el('last').textContent = format(values.at(-1), unit);
@@ -234,14 +237,19 @@ function draw() {
     svg.append(node);
     return node;
   }
-  const top = Math.ceil(Math.max(...valid, 1) * 1.1 * 10) / 10;
-  const y = (n: number) => height - 32 - (n / top) * (height - 54);
+  // Round axis steps (1, 2, 2.5 or 5 times a power of ten) so every label is a readable number.
   const ticks = height < 110 ? 1 : height < 170 ? 2 : 4;
+  const rough = Math.max(...valid, unit === '점' ? 100 : 0.5) / ticks;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((m) => m >= rough)!;
+  const top = step * ticks;
+  const y = (n: number) => height - 32 - (n / top) * (height - 62);
   for (let i = 0; i <= ticks; i++) {
-    const n = (top * i) / ticks;
+    const n = step * i;
     mark('line', { x1: 44, x2: width - 20, y1: y(n), y2: y(n), stroke: 'var(--border)' });
-    mark('text', { x: 36, y: y(n) + 5, 'text-anchor': 'end' }, String(+n.toFixed(1)));
+    mark('text', { x: 36, y: y(n) + 5, 'text-anchor': 'end' }, String(+n.toFixed(2)));
   }
+  mark('text', { x: 8, y: 14, class: 'unit' }, unit);
   let previous: [number, number] | undefined;
   values.forEach((v, i) => {
     const x = 48 + (i / (values.length - 1)) * (width - 70);

@@ -9,36 +9,6 @@
   padding: 12px;
   line-height: 1.6;
 }
-.review-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 8px 0 14px;
-}
-.review-grid section {
-  border-top: 1px solid var(--border);
-  padding: 14px 10px;
-
-  overflow-wrap: anywhere;
-}
-.review-grid section:last-child {
-  border-top-color: var(--accent);
-}
-#studio .review-grid section:last-child h2 {
-  color: var(--accent);
-}
-#studio .review-grid p {
-  color: var(--ink);
-}
-#studio .review-grid h2 {
-  font-size: 15px;
-  margin: 0;
-  color: var(--ink-muted);
-}
-#studio .review-grid p {
-  margin: 5px 0 0;
-  line-height: 1.5;
-}
 #studio details {
   overflow-wrap: anywhere;
 }
@@ -46,21 +16,6 @@
   cursor: pointer;
   padding: 6px 0;
 }
-@media (max-width: 660px) {
-  .review-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-  .review-grid section {
-    padding: 8px 12px;
-
-  }
-  #studio .review-grid p {
-    font-size: 15px;
-    margin-top: 2px;
-  }
-}
-
 .recent-answer {
   width: 100%;
   text-align: left;
@@ -78,7 +33,6 @@
 .recent-answer:hover { background: var(--bg-soft); }
 .recent-answer[aria-pressed=true] { background: var(--tint); color: var(--accent); }
 .options,.strip,.question-tools label { display: flex; align-items: center; gap: 8px; }
-.options strong { margin-right: auto; }
 .options select { font-size: max(15px,var(--caption)); }
 @media(min-width:701px) {
   [data-lesson=drill] #studio:not(:has(.photo,table)),
@@ -124,6 +78,8 @@
 #studio table { width: 100%; border-collapse: collapse; font-size: 17px; margin: 12px auto; line-height: 1.4; }
 #studio th,#studio td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
 #studio th { color: var(--accent); background: var(--bg-soft); white-space: nowrap; }
+#studio thead th { color: var(--ink-muted); background: none; font-size: 14px; font-weight: 600; padding-block: 6px; }
+#studio .timing td { font-variant-numeric: tabular-nums; }
 #studio .entry { display: flex; flex-wrap: wrap; gap: 8px; text-align: left; width: 100%; padding: 15px 8px; justify-content: space-between; background: transparent; border-bottom: 1px solid var(--border); border-radius: 0; }
 #studio .entry:hover { background: var(--bg); }
 [data-state=setup]:not(.reviewing) #controls .btn-primary::before { content:''; width: 20px; height: 20px; mask: url('../mic.svg') center/contain no-repeat; background: currentColor; }
@@ -136,12 +92,8 @@
 .reviewing #message { background: none; padding: 0; }
 .reviewing #controls { flex-direction: row; flex: none; }
 .reviewing #controls .btn { padding-inline: 13px; }
-@media(min-width:901px) {
-  .review-grid section:nth-child(3) { grid-area: 1/2; }
-}
 @media(max-width:1000px) {
   .strip { gap: 4px; }
-  .options strong { display: none; }
   .strip { gap: 0; }
   .options select { flex: 1 auto; padding-inline: 8px 26px; background-position: right 6px center; }
   .reviewing .practice-layout { grid-template-columns: 1fr; }
@@ -166,6 +118,8 @@
   #studio .material h1 { font-size: 18px; }
   .question-tools { padding-top: 5px; }
   #studio table { font-size: 14px; margin-block: 3px; }
+  #studio .timing :is(th,td) { padding: 7px 4px; }
+  #studio .timing td:nth-child(2) { white-space: nowrap; }
   #studio td,#studio th { padding: 5px 4px; }
   .reviewing .console { flex-direction: column; padding: 9px; gap: 6px; }
   .reviewing #controls { width: 100%; }

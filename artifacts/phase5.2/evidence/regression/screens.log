@@ -1,0 +1,31 @@
+entry
+guide
+login
+toeic
+schedule
+photo
+mock 768 light [ 'scroll data 73' ]
+mock 390 light [ 'scroll data 17' ]
+mock 320 light [ 'scroll data 102' ]
+mock
+review 320 light [ 'scroll data 37' ]
+review
+opic
+speaking
+studio
+history 320 light [ 'scroll preview 107' ]
+history
+growth
+report
+timeline
+metrics
+profile
+account
+media 1024 light [ 'scroll files 164' ]
+media 1440 light [ 'scroll files 52' ]
+media 1280 light [ 'scroll files 124' ]
+media 390 light [ 'scroll files 106' ]
+media 320 light [ 'scroll files 278' ]
+media
+home 320 light [ 'scroll recent-practice 58' ]
+home

@@ -22,6 +22,7 @@ export function note(message: string) {
   if (alert) {
     alert.textContent = message;
     alert.parentElement!.scrollTop = 0;
+    alert.nextElementSibling?.scrollTo(0, 0);
   }
 }
 root.addEventListener('click', async (e) => {
@@ -36,9 +37,11 @@ root.addEventListener('click', async (e) => {
     el.disabled = false;
   }
 });
-let objectUrl = '';
-export function page(title: string, content: string, side = '', stage = false) {
-  if (objectUrl) URL.revokeObjectURL(objectUrl);
+let objectUrls: string[] = [];
+// `foot` keeps the next action in view while only the body above it scrolls.
+export function page(title: string, content: string, side = '', stage = false, foot = '') {
+  objectUrls.forEach((url) => URL.revokeObjectURL(url));
+  objectUrls = [];
   root.innerHTML =
     '<header class="row"><h1>' +
     title +
@@ -48,13 +51,15 @@ export function page(title: string, content: string, side = '', stage = false) {
     (stage ? 'stage' : 'body') +
     '">' +
     content +
-    '</div></section>';
+    '</div>' +
+    (foot ? '<div class="foot">' + foot + '</div>' : '') +
+    '</section>';
   const current = new Set(
     Array.from(root.querySelectorAll<HTMLElement>('[data-action]'), (e) => Number(e.dataset.action)),
   );
   for (const key of handlers.keys()) if (!current.has(key)) handlers.delete(key);
 }
-export function player(blob?: Blob) {
-  const el = byId('answer') as HTMLAudioElement;
-  if (el && blob) el.src = objectUrl = URL.createObjectURL(blob);
+export function player(blob?: Blob, id = 'answer') {
+  const el = byId(id) as HTMLAudioElement;
+  if (el && blob) objectUrls.push((el.src = URL.createObjectURL(blob)));
 }

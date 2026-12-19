@@ -1,7 +1,7 @@
 import { scoped } from '../app-api';
 import { preflight, type Question } from './plan';
 import { list, remove, reviewUrl, concerns, route, type Run } from './store';
-import { btn, primary, byId, page, esc, note } from './ui';
+import { btn, primary, byId, page, esc, note, root } from './ui';
 import { check, resume, start } from './live';
 import { review } from './review';
 const params = new URLSearchParams(location.search);
@@ -11,6 +11,35 @@ let bank: Question[] = [],
   survey: string[] = [],
   level = 3;
 let remember = false;
+// Ticks made in this visit, kept in memory only so leaving and reopening the survey does not lose them.
+let draft: { topics: string[]; keep: boolean } | undefined;
+type View =
+  | { v: 'home'; mode: number }
+  | { v: 'choose'; mode: number; title: string }
+  | { v: 'survey'; mock: boolean }
+  | { v: 'level' };
+// Steps below the lists are history entries, so the browser's back button returns to the previous step.
+function enter(view: View) {
+  history.pushState({ desk: view, pushed: true }, '', route);
+  show(view);
+}
+function show(view: View) {
+  if (view.v === 'home') return home(view.mode);
+  if (view.v === 'survey') return surveyPage(view.mock);
+  if (view.v === 'level') return levelPage();
+  const key = view.mode ? 'label' : 'topic';
+  choose(
+    view.title,
+    bank.filter((q) => q[key] === view.title),
+    view.mode,
+  );
+}
+const leave = (mode = 0) => (history.state?.pushed ? history.back() : home(mode));
+window.addEventListener('popstate', (e) => {
+  // A device check, an answer or a review owns the page. Reload instead of drawing a list over it.
+  if (document.body.dataset.state || !bank.length) return location.replace(route);
+  show(e.state?.desk ?? { v: 'home', mode: 0 });
+});
 const recent = () => runs.slice(0, 8).flatMap((r) => r.questions.map((q) => q.question_id));
 const setup = () => ({
   level,
@@ -30,7 +59,7 @@ const groups = () =>
   Array.from(new Set(bank.filter((q) => q.question_type !== 'intro').map((q) => q.survey_tags[0])));
 const tile = (title: string, caption: string, handler: () => unknown) =>
   btn('<strong>' + esc(title) + '</strong><span>' + esc(caption) + '</span>', handler, 'option');
-const back = () => btn('연습 목록', () => home(), 'link');
+const back = () => btn('연습 목록', () => leave(), 'link');
 function tabs(mode: number) {
   return (
     '<nav class="switches" aria-label="오픽 연습 분류">' +
@@ -46,7 +75,7 @@ function tabs(mode: number) {
   );
 }
 function home(mode = 0) {
-  history.replaceState(null, '', route + (mode === 3 ? '&records' : ''));
+  history.replaceState({ desk: { v: 'home', mode } }, '', route + (mode === 3 ? '&records' : ''));
   if (mode === 2) return surveyPage(true);
   if (mode === 3) return records();
   const key = mode ? 'label' : 'topic';
@@ -66,22 +95,34 @@ function home(mode = 0) {
       '<div><div class="row"><h2>' +
       (mode ? '어떤 말하기를 연습할까요?' : '어떤 이야기를 해 볼까요?') +
       '</h2>' +
-      btn('관심 주제 설정', () => surveyPage(false), 'link') +
+      btn('관심 주제 설정', () => enter({ v: 'survey', mock: false }), 'link') +
       '</div><p>SpeakUp 자체 연습 분류 · 주제나 유형을 고른 뒤 질문의 난이도를 선택하세요.</p></div>' +
       '<section class="tiles choices">' +
       topics
         .map((t) => {
           const questions = bank.filter((q) => q[key] === t);
           return tile(t, (survey.includes(t) ? '관심 주제 · ' : '') + questions.length + '문항', () =>
-            choose(t, questions, mode),
+            enter({ v: 'choose', mode, title: t }),
           );
         })
         .join('') +
-      '</section><div class="bar"><a class="link" href="' +
+      '</section><div class="bar"><a class="link" id="earlier-drill" hidden href="' +
       route +
-      '&legacy">기존 장소 묘사 · 과거 경험</a><a class="link" href="profile.html">시험일과 목표 등급 설정</a></div>',
+      '&legacy"></a><a class="link" href="profile.html">시험일과 목표 등급 설정</a></div>',
     tabs(mode),
   );
+  // The earlier two-question drill stays reachable for accounts that hold answers recorded with it.
+  // New accounts see one way in: the topic and type lists above cover the same question types.
+  void import('../drills')
+    .then((drills) => drills.historyList())
+    .then((saved) => {
+      const count = saved.filter((a) => a.exam === 'opic').length;
+      const link = document.getElementById('earlier-drill');
+      if (!count || !link) return;
+      link.textContent = '이전 방식 연습 · 저장 답변 ' + count + '개';
+      link.hidden = false;
+    })
+    .catch(() => {});
 }
 function choose(title: string, questions: Question[], mode: number) {
   const ordered = questions
@@ -108,13 +149,14 @@ function choose(title: string, questions: Question[], mode: number) {
         )
         .join('') +
       '</section>',
-    btn('목록', () => home(mode), 'link'),
+    btn('목록', () => leave(mode), 'link'),
   );
 }
 function practice(q: Question) {
   return start(bank, { ...setup(), survey: [], level: q.difficulty }, q);
 }
 function surveyPage(mock: boolean) {
+  const picked = draft?.topics ?? survey;
   page(
     mock ? '실전 모의고사' : '관심 주제',
     '<div><h2>이야기하고 싶은 주제를 골라 주세요</h2><p>실제 신상 정보는 입력하지 마세요. 비워 두면 여러 주제에서 고릅니다. 관심 밖의 일상 상황도 출제됩니다.</p></div>' +
@@ -122,7 +164,9 @@ function surveyPage(mock: boolean) {
       groups()
         .map(
           (group) =>
-            '<section><h2>' +
+            '<section role="group" aria-label="' +
+            esc(group) +
+            '"><h2>' +
             esc(group) +
             '</h2><div class="bar">' +
             bank
@@ -132,7 +176,7 @@ function surveyPage(mock: boolean) {
                   '<label><input name="topic" type="checkbox" value="' +
                   esc(q.topic) +
                   '" ' +
-                  (survey.includes(q.topic) ? 'checked' : '') +
+                  (picked.includes(q.topic) ? 'checked' : '') +
                   '>' +
                   esc(q.topic) +
                   '</label>',
@@ -141,43 +185,53 @@ function surveyPage(mock: boolean) {
             '</div></section>',
         )
         .join('') +
-      '</section><div class="line"><div class="bar"><label><input type="checkbox" id="save-survey" ' +
-      (remember ? 'checked' : '') +
-      '>이 계정의 브라우저에 설문 저장 및 재사용</label></div><p>해제하면 저장한 관심 설정을 지웁니다. 이미 동의해 보관한 시험별 설문은 해당 기록과 함께 삭제할 수 있습니다. 미동의 시 설문 원본은 보관하지 않습니다.</p></div>' +
+      '</section><p class="line" id="save-note">저장을 해제하면 저장한 관심 설정을 지웁니다. 이미 동의해 보관한 시험별 설문은 해당 기록과 함께 삭제할 수 있습니다. 미동의 시 설문 원본은 보관하지 않습니다.</p>',
+    mock ? tabs(2) : back(),
+    false,
+    '<label class="keep"><input type="checkbox" id="save-survey" aria-describedby="save-note" ' +
+      ((draft?.keep ?? remember) ? 'checked' : '') +
+      '><span><i>이 계정의 브라우저에 </i>설문 저장<i> 및 재사용</i></span></label><span id="picked" role="status"></span>' +
       primary(mock ? '난이도 선택' : '설정 적용', () => {
-        survey = Array.from(
-          document.querySelectorAll<HTMLInputElement>('input[name=topic]:checked'),
-          (el) => el.value,
-        );
+        survey = selected();
         remember = (byId('save-survey') as HTMLInputElement).checked;
         if (remember) localStorage.setItem(surveyKey, JSON.stringify(survey));
         else localStorage.removeItem(surveyKey);
-        if (!mock) return home();
-        page(
-          '연습 수준 선택',
-          '<p>공식 등급과 무관한 SpeakUp 연습 수준입니다. 7번까지 답한 후 조정할 수 있어요.</p><section class="tiles">' +
-            levels
-              .map((label, i) =>
-                tile('수준 ' + (i + 1), label, () => {
-                  level = i + 1;
-                  const config = { ...setup(), survey };
-                  preflight(bank, config);
-                  check(
-                    {
-                      audio_asset: '/opic/park.mp3',
-                      prompt:
-                        'Describe a park you like. What does it look like, and what do you usually do there?',
-                    },
-                    () => start(bank, config, undefined, remember),
-                  );
-                }),
-              )
-              .join('') +
-            '</section><p>시험과 음성은 이 브라우저에 보관합니다. 종료 후 분석할 때만 서버에 문항 ID와 음성 또는 확인한 전사를 보냅니다.</p>',
-          btn('설문 수정', () => surveyPage(true), 'link'),
-        );
+        if (!mock) return leave();
+        enter({ v: 'level' });
       }),
-    mock ? back() + tabs(2) : back(),
+  );
+  const selected = () =>
+    Array.from(root.querySelectorAll<HTMLInputElement>('input[name=topic]:checked'), (el) => el.value);
+  const sync = () => {
+    const topics = selected();
+    draft = { topics, keep: (byId('save-survey') as HTMLInputElement).checked };
+    byId('picked').textContent = topics.length ? topics.length + '개 선택' : '선택 없음';
+  };
+  root.querySelector('.paper')!.addEventListener('change', sync);
+  sync();
+}
+function levelPage() {
+  page(
+    '연습 수준 선택',
+    '<p>공식 등급과 무관한 SpeakUp 연습 수준입니다. 7번까지 답한 후 조정할 수 있어요.</p><section class="tiles">' +
+      levels
+        .map((label, i) =>
+          tile('수준 ' + (i + 1), label, () => {
+            level = i + 1;
+            const config = { ...setup(), survey };
+            preflight(bank, config);
+            check(
+              {
+                audio_asset: '/opic/park.mp3',
+                prompt: 'Describe a park you like. What does it look like, and what do you usually do there?',
+              },
+              () => start(bank, config, undefined, remember),
+            );
+          }),
+        )
+        .join('') +
+      '</section><p>시험과 음성은 이 브라우저에 보관합니다. 종료 후 분석할 때만 서버에 문항 ID와 음성 또는 확인한 전사를 보냅니다.</p>',
+    btn('설문 수정', () => leave(2), 'link'),
   );
 }
 function records() {
@@ -270,7 +324,7 @@ function records() {
             )
             .join('')
         : '<p>아직 저장한 연습이 없습니다.</p>'),
-    back() + tabs(3),
+    tabs(3),
   );
 }
 async function boot() {

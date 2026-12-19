@@ -1,4 +1,5 @@
 import { guidance } from '../review-guidance';
+import { editHtml as edit, esc, marked, regions, type Edit } from '../transcript';
 import { labels, type Take, type Run, type Question, type Grade } from './store';
 
 function line(panel: HTMLElement, title: string, value: string) {
@@ -27,45 +28,135 @@ export function summary(t: Take) {
           : (r.task.coverage ? '단서 충족' : '내용 확인') + ' · 문법 ' + r.task.grammar.length))
   );
 }
-export function feedback(panel: HTMLElement, r: Grade, q: Question, confirmed?: Take['confirmed']) {
+export interface ReviewLinks {
+  // Open the recording and transcript editor. `check` marks it as the next step instead of an option.
+  confirm: () => void;
+  check: boolean;
+  // Earlier takes of the same question under the same condition.
+  compare?: () => void;
+  attempts: number;
+}
+// Reading order: what I said, what to verify, the one thing to fix first, the correction and its
+// reason, then the evidence. Nothing is repeated to fill the panel.
+export function feedback(
+  panel: HTMLElement,
+  r: Grade,
+  q: Question,
+  confirmed: Take['confirmed'],
+  links: ReviewLinks,
+) {
   const t = confirmed?.task ?? r.task;
-  const grid = document.createElement('div');
-  grid.className = 'review-grid';
-  const block = (title: string, value: string) => {
-    const card = document.createElement('section');
-    line(card, title, value);
-    grid.append(card);
-  };
+  const text = confirmed?.text || r.text;
+  const check = confirmed ? '' : guidance(r);
+  const marks = confirmed ? [] : regions(r);
   const missing = t.checks.filter((c) => !c.quote).map((c) => c.label);
-  const edit = t.grammar[0];
-  const focus =
-    (!confirmed && guidance(r)) ||
-    (edit
-      ? edit.source + ' → ' + edit.replacement + ' · ' + edit.reason
-      : t.clarity
-        ? '의미 확인 · “' + t.clarity.source + '” · ' + t.clarity.reason
-        : t.status !== 'checked'
-          ? '전체 판단 보류 · 질문에 직접 답한 부분부터 다시 말해 보세요.'
-          : t.reading?.changes[0]
-            ? '원문과 대조 · ' + t.reading.changes[0]
-            : missing.length
-              ? '단서 확인 · ' + missing[0]
-              : '같은 내용을 다른 표현으로 한 번 더 말해 보세요.');
-  block(
-    confirmed ? '내가 확인한 전사 · 텍스트 분석' : '내 답변 · 자동 전사',
-    confirmed?.text || r.text || '인식된 발화 없음',
+  const first = t.grammar[0];
+  const flow = document.createElement('div');
+  flow.className = 'review-flow';
+  const part = (name: string, html: string) => {
+    const s = document.createElement('section');
+    s.className = name;
+    s.innerHTML = html;
+    flow.append(s);
+    return s;
+  };
+  const said = part(
+    'said',
+    '<h2>내 답변 <small>' +
+      (confirmed ? '확인한 전사' : '자동 전사') +
+      '</small></h2><p class="spoken" lang="en">' +
+      (confirmed ? esc(text) : text ? marked(r) : '인식된 발화 없음') +
+      '</p>' +
+      (marks.length
+        ? '<p class="hint">밑줄 친 ' +
+          marks.length +
+          '곳은 인식이 불확실합니다. 누르면 그 부분의 녹음을 들을 수 있어요.</p>'
+        : ''),
   );
-  block('핵심 오류와 확인할 점', focus);
-  if (q.kind === 'read') {
-    block('다시 읽을 원문', q.prompt);
-  } else if (t.status === 'checked') {
-    block('교정 문장', edit ? t.corrected : '확인된 문법 교정 없음');
-    block('추천 답변 · 내 표현 활용', t.spoken || '사진·자료와 전사를 대조한 뒤 다시 말해 보세요.');
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.className = links.check ? 'btn' : 'link';
+  open.textContent = links.check ? '녹음과 전사 확인' : '전사 수정';
+  open.onclick = links.confirm;
+  if (!links.check) said.append(open);
+
+  let title: string,
+    body: string,
+    shown: Edit | undefined;
+  if (check) {
+    title = '전사부터 확인하세요';
+    body = marks.length
+      ? (r.review?.state === 'repeated'
+          ? '다시 인식해도 같은 전사였지만 과제 근거를 찾지 못했습니다. '
+          : '') + '표시한 단어를 녹음과 비교해 전사를 확정하면 답변 전체를 다시 검토합니다.'
+      : check;
+  } else if (first) {
+    title = confirmed ? '문법 · 먼저 고칠 곳' : '문법 후보 · 먼저 볼 곳';
+    body = '';
+    shown = first;
+  } else if (t.clarity) {
+    title = '의미가 모호할 수 있는 표현';
+    body = '“' + t.clarity.source + '” · ' + t.clarity.reason;
+  } else if (t.status !== 'checked') {
+    title = '판단을 보류했습니다';
+    body = '근거가 부족해 요구 충족 여부를 판단하지 않았습니다. 질문에 직접 답한 부분부터 다시 말해 보세요.';
+  } else if (t.reading?.changes[0]) {
+    title = '원문과 다르게 읽은 부분';
+    body = t.reading.changes[0];
+  } else if (missing.length) {
+    title = '답변에서 찾지 못한 내용';
+    body = missing.join(' · ') + '\n다른 표현으로 말했다면 녹음과 대조해 보세요.';
+  } else {
+    title = '고칠 점을 찾지 못했습니다';
+    body = '검사한 문법 규칙과 요구 단서 기준입니다. 발음은 평가하지 않습니다.';
   }
-  panel.append(grid);
+  const focus = part(
+    'focus',
+    '<span class="kicker">핵심 피드백</span><h2>' +
+      esc(title) +
+      '</h2>' +
+      (body ? '<p>' + esc(body) + '</p>' : '') +
+      (shown ? edit(shown) : ''),
+  );
+  // When the transcript has to be verified first, that is the action of the headline itself.
+  if (links.check) focus.append(open);
+
+  // Corrections beyond the headline. A corrected or polished answer is shown only when it differs.
+  const more = t.grammar.filter((e) => e !== shown);
+  const corrected = t.grammar.length && t.corrected && t.corrected !== text ? t.corrected : '';
+  const polished =
+    t.status === 'checked' && t.spoken && t.spoken !== text && t.spoken !== corrected ? t.spoken : '';
+  const fixes =
+    (more.length
+      ? '<h2>' +
+        (confirmed ? '문법 교정' : '문법 후보') +
+        (confirmed ? '' : ' <small>전사 확인 전</small>') +
+        '</h2>' +
+        more.map((e) => edit(e)).join('')
+      : '') +
+    (corrected ? '<h2>교정한 문장</h2><p class="spoken" lang="en">' + esc(corrected) + '</p>' : '') +
+    (t.clarity && !title.startsWith('의미')
+      ? '<h2>의미 확인</h2><p>“' + esc(t.clarity.source) + '” · ' + esc(t.clarity.reason) + '</p>'
+      : '') +
+    (t.style.length
+      ? '<h2>선택 표현 <small>고치지 않아도 됩니다</small></h2>' + t.style.map((e) => edit(e)).join('')
+      : '') +
+    (polished ? '<h2>다듬은 답변 <small>내 표현 활용</small></h2><p class="spoken" lang="en">' + esc(polished) + '</p>' : '') +
+    (q.kind === 'read' ? '<h2>읽을 원문</h2><p class="spoken" lang="en">' + esc(q.prompt) + '</p>' : '');
+  if (fixes) part('fix', fixes);
+  if (links.compare) {
+    const compare = document.createElement('button');
+    compare.type = 'button';
+    compare.className = 'link';
+    compare.textContent = '같은 문항 답변 ' + links.attempts + '개 비교 →';
+    compare.onclick = links.compare;
+    flow.append(compare);
+  }
+  panel.append(flow);
+
   const details = document.createElement('details');
   const label = document.createElement('summary');
-  label.textContent = '분석 근거와 다음 연습';
+  label.textContent = '분석 근거';
   details.append(label);
   panel.append(details);
   panel = details;
@@ -85,8 +176,6 @@ export function feedback(panel: HTMLElement, r: Grade, q: Question, confirmed?: 
       '전사 기반 초안',
       '녹음과 다른 부분이 있으면 전사 탭에서 먼저 수정하세요. 문법 규칙만으로 모든 오류를 찾을 수는 없습니다.',
     );
-  if (t.clarity)
-    line(panel, '의미 확인 · 표현이 모호할 수 있어요', '“' + t.clarity.source + '” · ' + t.clarity.reason);
   if (t.reading) {
     const d = t.reading;
     line(
@@ -96,7 +185,6 @@ export function feedback(panel: HTMLElement, r: Grade, q: Question, confirmed?: 
     );
   }
   if (t.checks.length) {
-    const missing = t.checks.filter((c) => !c.quote);
     line(
       panel,
       '요구사항별 전사 근거',
@@ -109,24 +197,10 @@ export function feedback(panel: HTMLElement, r: Grade, q: Question, confirmed?: 
       line(
         panel,
         '보충하거나 다시 확인할 내용',
-        missing.map((c) => c.label).join(' / ') + '\n다른 표현을 썼다면 녹음과 대조하세요.',
+        missing.join(' / ') + '\n다른 표현을 썼다면 녹음과 대조하세요.',
       );
   }
-  if (t.corrected || t.grammar.length || t.style.length) {
-    for (const [name, edits] of [
-      [confirmed ? '문법 교정' : '전사 기반 문법 후보', t.grammar],
-      ['선택 표현', t.style],
-    ] as const) {
-      line(
-        panel,
-        name,
-        edits
-          .map((e) => e.source + ' → ' + e.replacement + '\n' + e.sentence + '\n' + e.reason)
-          .join('\n\n') || '확인된 교정 없음',
-      );
-    }
-  }
-  line(panel, '다음 연습', t.notes.join('\n'));
+  if (t.notes.length) line(panel, '검토 범위와 확인할 점', t.notes.join('\n'));
   if (t.repeated.length) line(panel, '반복 어휘와 표현', t.repeated.join(' · '));
   line(
     panel,

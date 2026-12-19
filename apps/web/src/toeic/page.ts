@@ -1,4 +1,5 @@
 import { guidance, recurring } from '../review-guidance';
+import { chips, listen as replayRegions, marked, regions, wordTable } from '../transcript';
 import { visit } from '../preferences';
 import { getActiveUser } from '../app-api';
 import { monitor, updateDial } from '../practice/dial';
@@ -65,6 +66,14 @@ const title = (item: Question) => item.set + '회 · ' + item.number + '번';
 const preview = new Audio();
 let urls: string[] = [];
 let refresh: ((id: string) => void) | undefined;
+// Uncertain words in a transcript replay their part of the answer in the panel's own player.
+replayRegions(surface, () => surface.querySelector<HTMLAudioElement>('.replay audio'));
+const stamp = new Intl.DateTimeFormat('ko-KR', {
+  month: 'short',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 function reset(view: string) {
   refresh = undefined;
   delete document.body.dataset.lesson;
@@ -143,12 +152,7 @@ function questionMap(item: Question, locked = false) {
 function recent(run: Run, index: number) {
   outline.hidden = false;
   outline.append(el('h2', '최근 답변'));
-  const date = new Intl.DateTimeFormat('ko-KR', {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const date = stamp;
   let remaining = 6;
   for (const other of runs) {
     for (const [i, t] of other.takes.entries()) {
@@ -183,7 +187,6 @@ function menu(mode = 0, filter = 0) {
   if (mode === 0) {
     questionMap(q);
     bar.append(
-      el('strong', 'QUESTION ' + q.number + ' / 11', 'kicker'),
       select(
         '연습 세트',
         [1, 2, 3, 4, 5].map((n) => '모의 세트 ' + n),
@@ -215,7 +218,8 @@ function menu(mode = 0, filter = 0) {
     };
     toggle.append(box, '시간 제한');
     const bottom = el('div', '', 'row question-tools');
-    const next = button('다음 문항 →', () => {
+    // After the last question the same control returns to the first one, and says so.
+    const next = button(q.number === 11 ? '1번 문항으로 →' : '다음 문항 →', () => {
       q = bank.find((x) => x.set === q.set && x.number === (q.number % 11) + 1)!;
       menu();
     });
@@ -263,13 +267,29 @@ function menu(mode = 0, filter = 0) {
     data.append(brief);
     data.prepend(el('h1', '11문항 · 약 12분 + 분석'));
     const table = el('table');
+    table.className = 'timing';
+    const names = table.createTHead().insertRow();
+    for (const name of ['문항', '유형', '준비 시간', '답변 시간']) {
+      const cell = el('th', name);
+      cell.scope = 'col';
+      names.append(cell);
+    }
+    const body = table.createTBody();
+    const each = (values: number[]) =>
+      new Set(values).size > 1
+        ? values.join(' · ') + '초'
+        : (values.length > 1 ? '각 ' : '') + values[0] + '초';
     for (const kind of kinds) {
       const group = items.filter((item) => item.kind === kind);
-      const row = table.insertRow();
+      const row = body.insertRow();
+      const reading = group.find((x) => x.preview)?.preview;
+      const first = el('th', group.map((x) => x.number).join(' · '));
+      first.scope = 'row';
       row.append(
-        el('th', group.map((x) => x.number).join(' · ')),
+        first,
         el('td', labels[kind]),
-        el('td', group.map((x) => x.seconds + '초').join(' / ')),
+        el('td', (reading ? '자료 읽기 ' + reading + '초 + ' : '') + each(group.map((x) => x.prepare))),
+        el('td', each(group.map((x) => x.seconds))),
       );
     }
     data.insertBefore(table, brief);
@@ -455,20 +475,28 @@ async function player(take: Take, container: HTMLElement) {
     a.replaceWith(el('p', '저장된 녹음을 열지 못했습니다.'));
   }
 }
-function confirmTranscript(run: Run, index: number) {
+function confirmTranscript(run: Run, index: number, from = 1) {
   const take = run.takes[index];
   reset('confirm');
   head.append(el('strong', title(q) + ' · 전사 확인'));
+  data.className = 'confirm';
   data.append(el('p', '녹음을 듣고 실제로 말한 내용만 입력하세요. 자동 전사는 그대로 보관합니다.'));
-  if (!take.confirmed && guidance(take.result!)) data.append(el('p', guidance(take.result!)));
+  const marks = take.confirmed ? [] : regions(take.result!);
+  if (marks.length) {
+    const cues = el('p', '', 'hint');
+    cues.innerHTML = '먼저 들어 볼 곳 ' + chips(marks);
+    data.append(cues);
+  } else if (!take.confirmed && guidance(take.result!)) data.append(el('p', guidance(take.result!), 'hint'));
+  const replay = el('div', '', 'replay');
+  data.append(replay);
+  void player(take, replay);
   const input = el('textarea');
   input.setAttribute('aria-label', '확인한 전사');
   input.lang = 'en';
   input.maxLength = 6000;
   input.value = take.confirmed?.text ?? take.result!.text;
   data.append(input);
-  void player(take, surface);
-  const cancel = button('취소', () => show(run, index, 1));
+  const cancel = button('취소', () => show(run, index, from));
   const submit = button(
     '확인 후 분석',
     async () => {
@@ -527,6 +555,11 @@ function show(run: Run, index: number, tab = 0) {
   q = question(take.question);
   recent(run, index);
   surface.prepend(tabs(['피드백', '전사', '측정', '비교', '문제'], tab, (i) => show(run, index, i)));
+  // Takes of this question under the same condition, newest first. Other conditions are not compared.
+  const peers = runs
+    .filter((r) => practiceCondition(r) === practiceCondition(run))
+    .flatMap((r) => r.takes.map((t) => ({ t, created: r.created })))
+    .filter((x) => x.t.question === take.question);
   if (tab === 4) {
     material(q);
     if (!q.image && !q.sheet) {
@@ -542,27 +575,57 @@ function show(run: Run, index: number, tab = 0) {
     }
     if (q.audio) surface.append(button('질문 듣기', () => listen(q.audio!)));
   } else if (tab === 3) {
-    const takes = runs
-      .filter((r) => practiceCondition(r) === practiceCondition(run))
-      .flatMap((r) => r.takes)
-      .filter((t) => t.question === take.question);
-    data.append(el('h2', practiceCondition(run)));
-    for (const [i, t] of [takes.at(-1)!, takes[0]].entries()) {
-      if (i && takes.length === 1) {
-        data.append(el('p', '한 번 더 답하면 최근 시도와 비교할 수 있습니다.'));
-        break;
-      }
-      data.append(el('h2', i ? '최근 시도' : '첫 시도'));
-      void player(t, data);
-      data.append(
-        el('p', summary(t) + (t.confirmed ? ' · 자동 분석 기준' : '')),
-        el('p', t.confirmed ? '확인한 전사 · ' + t.confirmed.text : t.result?.text || '전사 없음'),
+    data.className = 'compare';
+    data.append(el('h2', practiceCondition(run) + ' · 같은 문항 답변 ' + peers.length + '개'));
+    const answer = (name: string, x: (typeof peers)[number]) => {
+      const part = el('section');
+      part.append(
+        el('h3', name + (x.t === take ? ' · 지금 보는 답변' : '')),
+        el('small', stamp.format(x.created)),
       );
+      void player(x.t, part);
+      const text = el('p', x.t.confirmed?.text ?? (x.t.result?.text || '전사 없음'), 'spoken');
+      text.lang = 'en';
+      part.append(
+        text,
+        el(
+          'small',
+          (x.t.confirmed ? '확인한 전사 · ' : x.t.result ? '자동 전사 · ' : '') +
+            summary(x.t) +
+            (x.t.confirmed ? ' · 자동 분석 기준' : ''),
+        ),
+      );
+      return part;
+    };
+    const pair = el('div', '', 'pair');
+    pair.append(answer('첫 시도', peers.at(-1)!));
+    if (peers.length > 1) pair.append(answer('최근 시도', peers[0]));
+    else {
+      const next = el('section', '', 'vacant');
+      next.append(el('h3', '최근 시도'), el('p', '한 번 더 답하면 최근 시도와 비교할 수 있습니다.'));
+      pair.append(next);
     }
-    const first = takes.at(-1)?.confirmed,
-      last = takes[0]?.confirmed;
-    if (takes.length > 1 && first && last && first.task.grammar.length)
-      data.append(el('p', recurring(first.task.grammar, last.task.grammar)));
+    data.append(pair);
+    const first = peers.at(-1)!.t.confirmed,
+      last = peers[0].t.confirmed;
+    if (peers.length > 1 && first && last && first.task.grammar.length)
+      data.append(el('p', recurring(first.task.grammar, last.task.grammar), 'change'));
+    else if (peers.length > 1)
+      data.append(
+        el(
+          'p',
+          first && last
+            ? '첫 시도에서 확인한 문법 교정 후보가 없어 반복 여부를 세지 않았습니다.'
+            : '두 답변의 전사를 모두 확인하면 같은 교정 후보가 반복됐는지 볼 수 있습니다.',
+          'change',
+        ),
+      );
+    if (peers.length > 2) {
+      const between = el('details');
+      between.append(el('summary', '그 사이 답변 ' + (peers.length - 2) + '개'));
+      for (const x of peers.slice(1, -1).reverse()) between.append(answer('', x));
+      data.append(between);
+    }
     const others = runs.filter((r) => practiceCondition(r) !== practiceCondition(run));
     for (const condition of new Set(others.map(practiceCondition))) {
       const other = others
@@ -570,12 +633,21 @@ function show(run: Run, index: number, tab = 0) {
         .flatMap((r) => r.takes)
         .find((t) => t.question === take.question);
       if (!other) continue;
-      data.append(el('h2', condition + ' · 별도 녹음'), el('p', '진행 조건이 달라 비교에서 제외했습니다.'));
-      void player(other, data);
-      data.append(el('p', other.result?.text || '전사 없음'));
+      const apart = el('details');
+      // With no second take to compare under this condition, the other recording is the one to hear.
+      apart.open = peers.length < 2;
+      apart.append(
+        el('summary', condition + ' · 별도 녹음'),
+        el('p', '진행 조건이 달라 비교에서 제외했습니다.'),
+      );
+      void player(other, apart);
+      apart.append(el('p', other.result?.text || '전사 없음'));
+      data.append(apart);
     }
   } else {
-    void player(take, surface);
+    const replay = el('div', '', 'replay');
+    data.before(replay);
+    void player(take, replay);
   }
   const retry = button('분석 계속', () => evaluate(run));
   const defer = button('나중에 분석', () => {
@@ -613,22 +685,54 @@ function show(run: Run, index: number, tab = 0) {
     }
     rendered = true;
     if (tab === 0) {
-      if (
-        !take.confirmed &&
-        (take.result.review
-          ? guidance(take.result) && !['quiet', 'silent'].includes(take.result.review.state)
-          : take.result.task.status !== 'checked')
-      )
-        data.append(button('녹음과 전사 확인', () => confirmTranscript(run, index)));
-      feedback(data, take.result, q, take.confirmed);
+      feedback(data, take.result, q, take.confirmed, {
+        confirm: () => confirmTranscript(run, index, 0),
+        check:
+          !take.confirmed &&
+          (take.result.review
+            ? !!guidance(take.result) && !['quiet', 'silent'].includes(take.result.review.state)
+            : take.result.task.status !== 'checked'),
+        compare: peers.length > 1 ? () => show(run, index, 3) : undefined,
+        attempts: peers.length,
+      });
+    } else if (tab === 1) {
+      // The automatic transcript is always kept. A confirmed one is shown next to it, never instead of it.
+      const marks = regions(take.result);
+      const flow = el('div', '', 'review-flow');
+      if (take.confirmed) {
+        const mine = el('section', '', 'said');
+        const text = el('p', take.confirmed.text, 'spoken');
+        text.lang = 'en';
+        mine.append(el('h2', '확인한 전사'), el('small', '피드백 분석에 사용'), text);
+        flow.append(mine);
+      }
+      const auto = el('section', '', 'said');
+      auto.innerHTML =
+        '<h2>자동 전사 <small>' +
+        (take.confirmed ? '원본 보존' : marks.length ? '확인할 곳 ' + marks.length : '확인 표시 없음') +
+        '</small></h2><p class="spoken" lang="en">' +
+        (take.result.text ? marked(take.result) : '인식된 발화가 없습니다.') +
+        '</p>' +
+        (marks.length
+          ? '<p class="hint">밑줄 친 단어를 누르면 그 부분의 녹음을 들을 수 있어요. 인식이 불확실하다는 표시이며 오류라는 뜻은 아닙니다.</p>'
+          : '');
+      auto.append(button('전사 확인·수정', () => confirmTranscript(run, index)));
+      flow.append(auto);
+      const detail = el('details');
+      detail.append(el('summary', '단어별 시각과 인식 확률'));
+      detail.insertAdjacentHTML('beforeend', wordTable(take.result));
+      data.append(flow, detail);
     } else {
-      review(take.result, tab === 1 ? 'text' : 'signals');
-      if (tab === 1) data.prepend(button('전사 확인·수정', () => confirmTranscript(run, index)));
+      review(take.result, 'signals');
     }
   };
   refresh(run.id);
   if (run.takes.length > 1)
-    controls.append(button('다음 답변', () => show(run, (index + 1) % run.takes.length)));
+    controls.append(
+      button(index + 1 === run.takes.length ? '첫 답변으로' : '다음 답변', () =>
+        show(run, (index + 1) % run.takes.length),
+      ),
+    );
   else
     controls.append(
       button('다음 문제', () => {
@@ -639,7 +743,8 @@ function show(run: Run, index: number, tab = 0) {
     );
   controls.append(
     button(
-      '다시 연습',
+      // A mock answer reopens as a single-question drill; only a drill answer restarts recording at once.
+      run.mode === 'drill' ? '다시 연습' : '이 문항 연습',
       () => {
         timed = run.timed;
         if (run.mode === 'drill') void start([q], false);

@@ -1,0 +1,9 @@
+PASS first home, light-only, guide skip/replay/purpose/destination, no media
+PASS mobile record picker, hidden preview and direct review
+PASS settings reload, D-14, week dedup, direct Q3, grouped charts and missing values, review reload
+PASS real local signup, logout cancel/confirm, 401, account isolation, login restoration
+PASS mock order, latest same-run take, group mean, first and last measurements
+PASS free practice setup, preferred mode, no automatic permissions
+PASS leave guard, cancel, release english.html?exam=opic&legacy
+PASS leave guard, cancel, release toeic.html?timed=false
+PASS leave guard, cancel, release practice.html?project=QA

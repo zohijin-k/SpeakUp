@@ -212,3 +212,76 @@
 @media(max-width:359px) {
   #interview .tiles.choices { grid-template-columns: 1fr; }
 }
+
+/* A page with a foot scrolls only its body, so the next action never leaves the screen. */
+#interview .paper:has(> .foot) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 0;
+  overflow: hidden;
+}
+#interview .paper:has(> .foot) > .note { grid-row: 1; margin: var(--inset) var(--inset) 0; }
+#interview .paper:has(> .foot) > .body {
+  grid-row: 2;
+  margin: 0;
+  padding: var(--inset);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#interview .foot {
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+  padding: 12px var(--inset);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: #f9fbff;
+}
+#interview .foot .btn { flex: none; }
+#interview .foot > :first-child:not(:only-child) { margin-right: auto; }
+#interview .keep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: var(--caption);
+  cursor: pointer;
+}
+#interview .keep i { font-style: normal; }
+#picked { color: var(--ink-muted); font-size: var(--caption); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#interview .survey + .line { padding-top: 12px; }
+@media(max-width:700px) {
+  /* The active tab already names the page, as on the TOEIC screens. */
+  #interview header:has(.switches) h1 { display: none; }
+  #interview .paper:has(> .foot) > .body { padding: 14px var(--inset); }
+  #interview .foot { padding: 9px 14px; gap: 8px 10px; }
+  #interview .foot .btn { min-height: 46px; }
+  #interview .keep i { display: none; }
+  #interview .survey section { grid-template-columns: 86px 1fr; align-items: start; padding-top: 0; }
+  #interview .survey h2 { font-size: 15px; line-height: 1.35; padding-block: 12px 4px; min-width: 0; white-space: normal; word-break: keep-all; }
+  #interview .survey .bar { gap: 0 14px; }
+}
+@media(max-width:359px) {
+  #interview .survey section { grid-template-columns: 1fr; padding-top: 6px; }
+  #interview .survey h2 { padding-block: 0; }
+}
+
+/* Review: the answer first, one headline, then corrections. Actions stay in the foot. */
+#interview .body > .review-flow { max-width: none; }
+#interview .review-flow > section { justify-items: stretch; }
+#interview .editor { border-top: 0; }
+#interview .editor textarea { margin-block: 6px 10px; }
+#interview .picker .btn { min-width: 46px; padding-inline: 10px; }
+#interview .pair h3 { font-size: 16px; }
+#interview .pair audio { width: 100%; }
+#interview details.line > summary { padding-block: 0 6px; }
+#interview .foot .done { color: var(--positive); font-weight: 650; font-size: var(--caption); }
+#interview .foot a.btn { text-align: center; }
+@media(max-width:700px) {
+  #interview .foot:has(a.btn) { flex-wrap: wrap; }
+  #interview .foot:has(a.btn) > * { flex: 1 1 auto; margin: 0; }
+  #interview .foot .btn { padding-inline: 10px; }
+}
+#earlier-drill[hidden] { display: none; }

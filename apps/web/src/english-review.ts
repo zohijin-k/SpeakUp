@@ -8,7 +8,7 @@ function line(title: string, value: string) {
   panel.append(heading, detail);
 }
 const intervals = (ranges: number[][] | null) =>
-  ranges?.map(([a, b]) => a + '–' + b + '초').join(', ') || (ranges ? '없음' : '측정 불가');
+  ranges?.map(([a, b]) => a + '–' + b + '초').join(', ') || (ranges ? '없음' : '미측정');
 export function review(r: Result, tab: string) {
   panel.replaceChildren();
   panel.scrollTop = 0;
@@ -32,22 +32,39 @@ export function review(r: Result, tab: string) {
         .join('\n') || '시간 정보 없음',
     );
   } else if (tab === 'signals') {
-    line('녹음 시간 · 영어 말 속도', m.seconds + '초 · ' + (r.wpm ?? '—') + ' WPM (전체 녹음 기준)');
-    line(
-      '필러 후보 · 문맥 확인 필요',
-      r.fillers ? r.fillers.length + '회  ' + r.fillers.join(', ') : '전사 없음',
-    );
-    line('저음량 구간 · −45 dBFS 미만 0.7초 이상', intervals(m.quiet));
-    line('단어 사이 공백 · 0.7초 이상', intervals(r.gaps));
-    line('억양 · 유성음 음높이 10–90백분위', (m.pitch ?? '—') + ' 반음');
-    line(
-      '음량 중앙값 · 강세 단서',
-      (m.volume ?? '—') + ' dBFS · 상위 10% 경계와 중앙값 차이 ' + (m.emphasis ?? '—') + ' dB',
-    );
-    line(
-      '측정 범위',
-      '강세의 정확성이나 발음 점수는 판단하지 않습니다. — 표시는 측정 자료가 부족한 경우입니다.',
-    );
+    // One row per measure: what was measured, by which rule, and the value. Missing data stays unmeasured.
+    const rows: [string, string, string][] = [
+      ['녹음 시간', '', m.seconds + '초'],
+      ['말 속도', '전체 녹음 기준', r.wpm == null ? '미측정' : r.wpm + ' WPM'],
+      [
+        '필러 후보',
+        '문맥 확인 필요',
+        r.fillers ? r.fillers.length + '회' + (r.fillers.length ? ' · ' + r.fillers.join(', ') : '') : '미측정',
+      ],
+      ['저음량 구간', '−45 dBFS 미만 0.7초 이상', intervals(m.quiet)],
+      ['단어 사이 공백', '0.7초 이상', intervals(r.gaps)],
+      ['억양', '유성음 음높이 10–90백분위', m.pitch == null ? '미측정' : m.pitch + ' 반음'],
+      ['음량 중앙값', '', m.volume == null ? '미측정' : m.volume + ' dBFS'],
+      ['강세 단서', '상위 10% 경계와 중앙값 차이', m.emphasis == null ? '미측정' : m.emphasis + ' dB'],
+    ];
+    const list = document.createElement('dl');
+    list.className = 'measures';
+    for (const [name, rule, value] of rows) {
+      const term = document.createElement('dt'),
+        detail = document.createElement('dd');
+      term.textContent = name;
+      if (rule) {
+        const small = document.createElement('small');
+        small.textContent = rule;
+        term.append(small);
+      }
+      detail.textContent = value;
+      list.append(term, detail);
+    }
+    const scope = document.createElement('p');
+    scope.className = 'hint';
+    scope.textContent = '강세의 정확성이나 발음 점수는 판단하지 않습니다.';
+    panel.append(list, scope);
   } else {
     line(
       '전사 신뢰도 · 단어 확률 평균',
@@ -74,7 +91,10 @@ export function review(r: Result, tab: string) {
     for (const edit of f.edits)
       line(edit.source + ' → ' + edit.replacement, edit.sentence + '\n' + edit.reason);
     if (f.edits.length) line('교정한 답변', f.revised);
-    line('다시 말하기 · 내 표현 활용', f.spoken || f.revised);
+    // The same sentence is not offered again as a suggestion.
+    const again = f.spoken || f.revised;
+    if (again && again !== r.text && !(f.edits.length && again === f.revised))
+      line('다시 말하기 · 내 표현 활용', again);
     line('내용 보충하기 · 빈칸에 내 경험 넣기', f.scaffold);
     if (f.order) line('전개 순서 · 표현이 등장한 순서', f.order);
     line(

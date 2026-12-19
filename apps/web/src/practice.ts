@@ -70,7 +70,17 @@ async function practice(mode: Mode) {
     pause.disabled = stop.disabled = !active;
     pause.textContent = state === 'paused' ? '재개' : '일시정지';
     stop.textContent = '종료 및 제출';
-    badge.dataset.state = state === 'recording' ? 'recording' : state === 'saving' ? 'done' : 'idle';
+    // Green means ready to record only: never while preparing, paused or failed.
+    badge.dataset.state =
+      state === 'recording'
+        ? 'recording'
+        : state === 'saving' || state === 'analysis'
+          ? 'done'
+          : state === 'error'
+            ? 'error'
+            : state === 'ready'
+              ? 'idle'
+              : 'wait';
     badge.replaceChildren(
       document.createElement('span'),
       state === 'paused'
@@ -81,7 +91,9 @@ async function practice(mode: Mode) {
             ? '오류'
             : state === 'saving' || state === 'analysis'
               ? action + ' 완료'
-              : '대기 중',
+              : state === 'ready'
+                ? '대기 중'
+                : '준비 중',
     );
   }
 

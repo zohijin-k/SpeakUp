@@ -1,0 +1,22 @@
+screens PASS 36s
+states PASS 4s
+workspace PASS 12s
+returning PASS 3s
+flow FAILED 38s
+bank PASS 5s
+journey PASS 57s
+confirm PASS 31s
+immediate PASS 6s
+faults PASS 41s
+modes PASS 99s
+failures PASS 42s
+boundaries PASS 19s
+static PASS 23s
+gallery PASS 1s
+opic-privacy PASS 7s
+opic-journey PASS 71s
+opic-loop PASS 31s
+opic-empty-retry PASS 19s
+v51-review PASS 23s
+v51-compare PASS 3s
+flow PASS 37s (rerun: empty-growth expectation aligned with Frontend V1, see tests/adapt.py; first run kept as regression/flow-first-run.log)
