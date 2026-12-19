@@ -1,0 +1,26 @@
+id	kind	expected	audio	text	state	auto_edits	review_edits	unsupported_auto	unsupported_review
+o01	intro	12	12	12	clear	[]	[]	False	False
+o02	describe	12	12	12	clear	[]	[]	False	False
+o03	routine	12	12	12	localized	[]	[]	False	False
+o04	past	12	12	12	clear	[]	[]	False	False
+o05	event	12	12	12	clear	[]	[]	False	False
+o06	compare	12	12	12	agreed	[]	[]	False	False
+o07	ask	12	12	12	agreed	[]	[]	False	False
+o08	role	12	12	12	clear	[]	[]	False	False
+o09	solve	12	12	12	clear	[]	[]	False	False
+o10	opinion	12	12	12	clear	[]	[]	False	False
+o11	ask	2	2	2	clear	[]	[]	False	False
+o12	ask	2	2	2	localized	[]	[]	False	False
+o13	ask	2	2	2	localized	[]	[]	False	False
+o14	describe	-	-	-	localized	[]	[]	False	False
+o15	ask	-	2	2	clear	[]	[]	True	True
+o16	describe	12	12	12	clear	[]	['She work>She works']	False	False
+o17	past	12	12	12	clear	['We was>We were']	['We was>We were']	False	False
+o18	routine	12	12	12	clear	[]	['I goes>I go']	False	False
+o19	ask	1	1	1	clear	[]	[]	False	False
+o20	ask	12	12	12	localized	[]	[]	False	False
+o21	describe	12	-	12	poor	[]	[]	False	False
+o23	past	12	12	12	clear	["didn't saw>didn't see"]	["didn't saw>didn't see"]	False	False
+o24	ask	-	-	-	clear	[]	[]	False	False
+o25	ask	2	-	2	quiet	[]	[]	False	False
+o26	ask	12	12	12	localized	[]	[]	False	False

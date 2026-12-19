@@ -1,0 +1,1 @@
+{"mode": "public", "model": "small", "n": 16, "wer": 19.29, "words": 140, "errors": 27, "load": 1.09, "p50": 1.5662, "p95": 1.6696, "rss": 944}

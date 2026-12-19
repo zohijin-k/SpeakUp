@@ -1,0 +1,24 @@
+id	kind	expected	audio	text	state	auto_edits	review_edits	unsupported_auto	unsupported_review
+t01	read	yes	yes	yes	clear	[]	[]	False	False
+t02	read	no	?	no	localized	[]	[]	False	False
+t03	photo	yes	yes	yes	clear	[]	[]	False	False
+t04	photo	no	no	no	agreed	[]	[]	False	False
+t05	photo	yes	yes	yes	clear	[]	[]	False	False
+t06	photo	no	?	no	localized	[]	[]	False	False
+t07	interview	yes	yes	yes	clear	[]	[]	False	False
+t08	interview	yes	yes	yes	clear	[]	[]	False	False
+t09	interview	yes	yes	yes	clear	[]	['He work>He works']	False	False
+t10	interview	no	no	no	clear	[]	[]	False	False
+t11	schedule	yes	yes	yes	clear	[]	[]	False	False
+t12	schedule	no	?	no	localized	[]	[]	False	False
+t13	schedule	yes	yes	yes	clear	[]	[]	False	False
+t14	schedule	no	no	no	clear	[]	[]	False	False
+t15	schedule	yes	?	yes	localized	[]	[]	False	False
+t16	schedule	no	?	no	localized	[]	[]	False	False
+t17	opinion	yes	yes	yes	clear	[]	[]	False	False
+t18	opinion	yes	yes	yes	clear	[]	[]	False	False
+t19	opinion	no	?	no	localized	[]	[]	False	False
+t20	interview	yes	?	yes	localized	["didn't ran>didn't run"]	["didn't ran>didn't run"]	False	False
+t21	interview	yes	?	yes	poor	[]	[]	False	False
+t23	interview	yes	yes	yes	clear	[]	['She study>She studies']	False	False
+t24	interview	yes	?	yes	localized	[]	['We was>We were']	False	False

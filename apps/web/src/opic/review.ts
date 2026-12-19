@@ -1,3 +1,4 @@
+import { guidance } from '../review-guidance';
 import { comparison, practiceCue } from './coaching';
 import { getActiveUser } from '../app-api';
 import { audio, grade, task, save, route, repeatUrl, reviewUrl, type Run, type Answer } from './store';
@@ -12,6 +13,18 @@ export async function review(run: Run, runs: Run[], bank: Question[], index: num
   const result = answer.result,
     checked = answer.confirmed,
     report = checked?.task ?? result?.task;
+  const check = result && !checked ? guidance(result) : '';
+  const edit = report?.grammar[0];
+  const missing = q.expected_communicative_tasks.find((name) => !report?.evidence[name]);
+  const priority =
+    check ||
+    (edit
+      ? edit.source + ' → ' + edit.replacement + ' · ' + edit.reason
+      : report?.clarity
+        ? '의미 확인 · “' + report.clarity.source + '” · ' + report.clarity.reason
+        : missing
+          ? '먼저 확인할 내용 · ' + missing
+          : '두 과제의 근거를 찾았습니다. 같은 내용을 다른 말로 전해 보세요.');
   const clip = await audio(answer.id);
   const previous = runs
     .flatMap((r) =>
@@ -71,12 +84,12 @@ export async function review(run: Run, runs: Run[], bank: Question[], index: num
         const json = await response.json();
         if (text) {
           const revised = task.parse(json);
-          if (revised.status === 'failed' && a.confirmed) throw Error();
+          if (revised.status === 'failed') throw Error();
           update = { confirmed: { text, task: revised }, failed: false };
         } else {
           const next = grade.parse(json);
           if (a.result && next.task.status === 'failed') throw Error();
-          update = { result: next, failed: false };
+          update = { original: a.original ?? a.result, result: next, failed: false };
         }
       } catch {
         if (text) {
@@ -172,13 +185,15 @@ export async function review(run: Run, runs: Run[], bank: Question[], index: num
  ${
    result
      ? `<div class="line"><h2>${checked ? '확인한 전사' : '자동 전사'} · ${result.task.silent ? '무응답 감지' : result.text ? '영어' : '인식 보류'}</h2>
- <p>단어 신뢰도 평균 ${result.confidence ?? '—'} · 불확실한 단어 ${esc(result.uncertain.join(', ') || '표시 없음')} · 실제 음성과 대조해 수정하세요.</p>
+ <p>${esc(priority)}</p>
  <textarea aria-label="영어 전사" id="transcript" maxlength="60000" lang="en">${esc(checked?.text ?? result.text)}</textarea>
  <div class="bar">${primary('전사 확인 후 검토', () => {
    const t = (byId('transcript') as HTMLTextAreaElement).value.trim();
    return /[a-z]/i.test(t) ? analyze([answer], t) : note('녹음을 확인하고 영어 전사를 입력해 주세요.');
  })}</div>
  <details><summary>원래 전사와 음성 측정 · ${measures(answer)}</summary><p>${esc(result.text)}</p>
+ <p>자동 전사 단어 신뢰도 평균 ${result.confidence ?? '—'} · 불확실한 단어 ${esc(result.uncertain.join(', ') || '표시 없음')}</p>
+ ${answer.original ? '<p>최초 자동 전사 · ' + esc(answer.original.text) + '</p>' : ''}
  <p>단어 사이 멈춤(초) ${esc(result.gaps?.map((r) => r.join('–')).join(', ') || '확인된 구간 없음')}</p>
  <p>무음 구간(초) ${esc(result.metrics.quiet.map((r) => r.join('–')).join(', ') || '없음')} · 필러 후보 ${esc(result.fillers?.join(', ') || '없음')}</p>
  <p>${result.words.map((w) => esc(w.word) + ' [' + w.start + '–' + w.end + 's · ' + (w.prob?.toFixed(2) ?? '—') + ']').join(' ')}</p></details></div>`
@@ -191,6 +206,7 @@ export async function review(run: Run, runs: Run[], bank: Question[], index: num
    .map(([k, v]) => esc(k) + ' “' + esc(v) + '”')
    .join(' · ')}</p>
  <h2>${checked ? '문법 수정' : '문법 후보 · 전사 확인 전'}</h2>${edits(report.grammar) || '<p>확인된 수정 항목이 없어요.</p>'}
+ ${report.clarity ? '<h2>의미 확인</h2><p>“' + esc(report.clarity.source) + '” · ' + esc(report.clarity.reason) + '</p>' : ''}
  <h2>선택 표현</h2>${edits(report.style) || '<p>원래 표현을 유지해 보세요.</p>'}</div>`
      : ''
  }

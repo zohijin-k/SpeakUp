@@ -1,0 +1,57 @@
+s1q1 matched 0 cues Welcome to the new Riverside Library. Starting this Saturday, visitors can borrow musical instruments as well as books. Please bring your library card and a photo identification document to the service desk. If you would like to try an instrument before taking it home, ask a staff member to reserve a practice room for you.
+s1q2 matched 0 cues Passengers traveling to Vancouver this afternoon should proceed to the east end of the terminal. Our departure gate has changed because of maintenance work near the main entrance. An airport shuttle will leave from the information desk every ten minutes. Please keep your boarding pass ready and check the monitors for updates.
+s1q3 matched 5 cues A florist wearing an apron is arranging a bouquet on the counter.
+s1q4 matched 5 cues Two players are playing chess at a table in the park.
+s1q5 matched 3 cues I take a train for thirty minutes.
+s1q6 matched 3 cues I rode the bus to school yesterday.
+s1q7 matched 3 cues I prefer cheaper fares because it saves money.
+s1q8 matched 2 cues It will be held on May 12 at Harbor Hall.
+s1q9 matched 2 cues No, Solar Power starts at 10:00 AM, not 11:00 AM.
+s1q10 matched 2 cues There are two events. Clean Transport starts at 1:00 PM. Energy Storage starts at 3:00 PM.
+s1q11 matched 4 cues I think cities should invest in parks because trees help us relax. For example, my family walks there.
+s2q1 matched 0 cues Looking for a fresh way to spend your Sunday morning? Visit the farmers market outside City Hall. Local growers will offer seasonal vegetables, fresh fruit, and homemade jam. Bring your own shopping bag to receive a discount at participating stands. Live music begins at noon, just across from the fountain.
+s2q2 matched 0 cues This is a reminder that our building will undergo a safety inspection on Thursday. During the inspection, the elevators in the north wing will be unavailable. Employees who need assistance reaching their offices should contact reception by Wednesday afternoon. We appreciate your patience while we complete this important work.
+s2q3 matched 5 cues A mechanic with glasses is fixing a bike in a workshop.
+s2q4 matched 5 cues The presenter is pointing to a graph in an office. I see a laptop.
+s2q5 matched 3 cues I make soup every day.
+s2q6 matched 3 cues My mother taught me to cook years ago.
+s2q7 matched 3 cues I like my own dish because I enjoy cooking.
+s2q8 matched 2 cues It will be held on June 18 at Lake Studio.
+s2q9 matched 2 cues No, Portrait Lighting starts at 11:00 AM, not 9:00 AM.
+s2q10 matched 2 cues There are two events. Street Photography starts at 2:00 PM. Photo Editing starts at 4:00 PM.
+s2q11 matched 4 cues I would take a class because it helps me learn. For instance, I studied coding last year.
+s3q1 matched 0 cues Thank you for joining our evening tour of the science museum. Our first stop will be the space gallery, where you can see a model of a lunar vehicle. Photography is welcome, but please turn off your flash. After the tour, light refreshments will be available on the terrace.
+s3q2 matched 0 cues Here is your morning traffic report. Heavy rain has slowed traffic on the coastal highway, especially near the tunnel. Drivers heading downtown should consider taking the bridge instead. The rain is expected to clear by lunchtime, and we will bring you another update immediately after the news.
+s3q3 matched 5 cues A worker is carrying a parcel between shelves.
+s3q4 matched 5 cues Two men in life jackets are rowing a boat on the water.
+s3q5 matched 3 cues I use my laptop every day for meetings.
+s3q6 matched 3 cues My last call with my boss lasted ten minutes.
+s3q7 matched 3 cues I would turn my camera off because I want privacy.
+s3q8 matched 2 cues It will be held on July 21 at Pine Hotel.
+s3q9 matched 2 cues No, Garden Tour starts at 9:00 AM, not 10:00 AM.
+s3q10 matched 2 cues There are two events. Boat Ride starts at 1:00 PM. Cooking Class starts at 5:00 PM.
+s3q11 matched 4 cues I disagree because I use my phone to study. For example, I read books during lunch.
+s4q1 matched 0 cues You have reached the reservation line for the Garden Restaurant. We are closed on Mondays, but you can leave a message at any time. Please include your name, your telephone number, and the number of guests in your party. A member of our team will return your call on the next business day.
+s4q2 matched 0 cues Our annual neighborhood cleanup takes place next weekend. Volunteers will meet at the entrance to Maple Park and work in small groups along the river. Gloves and drinking water will be provided. Please wear comfortable shoes and arrive early enough to collect your supplies before the opening announcements.
+s4q3 matched 5 cues A baker is holding a tray next to an oven.
+s4q4 matched 5 cues A lady is walking a puppy on the beach. I see a leash.
+s4q5 matched 3 cues I read novels daily.
+s4q6 matched 3 cues I read at home in the evening.
+s4q7 matched 3 cues I choose an electronic book because it saves space.
+s4q8 matched 2 cues It will be held on August 14 at Cedar Center.
+s4q9 matched 2 cues No, Safety Training starts at 11:00 AM, not 8:00 AM.
+s4q10 matched 2 cues There are two events. Office Tour starts at 1:00 PM. Benefits Review starts at 2:00 PM.
+s4q11 matched 4 cues I think durability matters because I need a sturdy chair. For example, my last chair broke.
+s5q1 matched 0 cues Attention, members of the community sports center. Swimming lessons for adults will begin next month. Whether you are learning to swim or preparing for a competition, our instructors can help you reach your goals. Registration opens on Friday, and space in each class is limited to eight participants.
+s5q2 matched 0 cues Before we announce the winners of this year's design competition, we would like to thank everyone who submitted a project. The judges were especially impressed by the creative use of recycled materials. All of the final entries will be on display in the lobby throughout the week, so please take a moment to explore them.
+s5q3 matched 5 cues Two workers are sweeping leaves outside with brooms.
+s5q4 matched 5 cues The host is talking into a mic at his desk. He is wearing headphones.
+s5q5 matched 3 cues I run every day.
+s5q6 matched 3 cues I ran in the park for ten minutes.
+s5q7 matched 3 cues I prefer exercising alone because it saves time.
+s5q8 matched 2 cues It will be held on October 16 at Hill Park.
+s5q9 matched 2 cues No, Clay Workshop starts at 10:00 AM, not 11:00 AM.
+s5q10 matched 2 cues There are two events. Dance Show starts at 2:00 PM. Jazz Concert starts at 5:00 PM.
+s5q11 matched 4 cues I support flexible hours because they help families. For example, my friend can pick up her son.
+PASS 55 complete, 55 unrelated, 55 low confidence, 55 empty, 55 invalid schedule responses, 5 time-first answers
+PASS ordered times, minute precision, photo synonyms/negations, neutral stance, reading diffs, correction safety and optional style

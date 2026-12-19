@@ -1,0 +1,3 @@
+toeic auto {"n": 68, "status": {"partial": 10, "checked": 47, "withheld": 11}, "captures": 0, "targets": 2, "correct_edits": 0, "proposals": 0, "false_edits": 0, "clean": 66, "unsupported": [], "absent": 0, "p50": 0.711, "p95": 1.4492, "review": 21}
+toeic review {"n": 68, "status": {"checked": 68}, "captures": 2, "targets": 2, "correct_edits": 2, "proposals": 2, "false_edits": 0, "clean": 66, "unsupported": [], "absent": 0, "p50": 0.002, "p95": 0.0033}
+controls [('h13', 'withheld'), ('h14', 'withheld')]

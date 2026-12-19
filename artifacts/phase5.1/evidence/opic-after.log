@@ -1,0 +1,3 @@
+opic auto {"n": 50, "status": {"complete": 18, "partial": 21, "withheld": 11}, "captures": 3, "targets": 9, "correct_edits": 3, "proposals": 3, "false_edits": 0, "clean": 41, "unsupported": [], "absent": 0, "p50": 2.356, "p95": 3.3394, "review": 22, "matches": 47, "misses": ["p10", "p12", "p22"], "normal_errors": 2, "normal": 25, "recovered": 2, "modified": 3, "modified_recovered": 2}
+opic review {"n": 50, "status": {"complete": 33, "withheld": 9, "partial": 8}, "captures": 9, "targets": 9, "correct_edits": 9, "proposals": 9, "false_edits": 0, "clean": 41, "unsupported": [], "absent": 0, "p50": 1.242, "p95": 1.6299, "matches": 49, "misses": ["p12"], "normal_errors": 1, "normal": 25}
+controls []

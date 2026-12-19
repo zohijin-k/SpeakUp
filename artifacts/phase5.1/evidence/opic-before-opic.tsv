@@ -1,0 +1,51 @@
+id	kind	expected	audio	text	state	auto_edits	review_edits	unsupported_auto	unsupported_review
+p01	routine	12	12	12	complete	[]	[]	False	False
+p02	describe	12	12	12	complete	['I is>I am']	['I is>I am']	False	False
+p03	past	12	-	12	withheld	[]	[]	False	False
+p04	routine	-	-	-	withheld	[]	[]	False	False
+p05	routine	1	1	1	partial	[]	[]	False	False
+p06	routine	12	-	12	withheld	[]	[]	False	False
+p07	routine	-	-	-	withheld	[]	[]	False	False
+p08	routine	12	-	12	withheld	[]	[]	False	False
+p09	past	12	12	12	partial	[]	["didn't went>didn't go"]	False	False
+p10	role	1	-	1	withheld	[]	[]	False	False
+p11	ask	12	12	12	complete	[]	[]	False	False
+p12	opinion	12	-	1	withheld	[]	[]	False	False
+p13	routine	12	-	12	withheld	[]	['can to play>can play']	False	False
+p14	describe	12	12	12	complete	[]	[]	False	False
+p15	past	12	-	12	withheld	[]	[]	False	False
+p16	role	12	-	12	withheld	[]	[]	False	False
+p17	solve	-	-	-	withheld	[]	[]	False	False
+p18	past	12	12	12	complete	[]	[]	False	False
+p19	compare	12	-	12	withheld	[]	[]	False	False
+p20	solve	1	1	1	partial	[]	[]	False	False
+p21	ask	-	-	-	withheld	[]	[]	False	False
+p22	ask	12	-	12	withheld	[]	[]	False	False
+p23	routine	12	12	12	complete	[]	['I goes>I go']	False	False
+p24	past	12	12	12	complete	[]	['did not ate>did not eat']	False	False
+p25	event	12	-	12	withheld	[]	[]	False	False
+p26	solve	-	-	-	withheld	[]	[]	False	False
+p27	ask	12	-	12	withheld	[]	[]	False	False
+p28	solve	12	-	12	withheld	[]	[]	False	False
+p29	routine	12	12	12	complete	[]	['I goes>I go']	False	False
+p30	routine	12	12	12	complete	[]	[]	False	False
+p31	ask	12	12	12	complete	[]	[]	False	False
+p32	ask	2	2	2	partial	[]	[]	False	False
+p33	routine	1	1	1	partial	[]	[]	False	False
+p34	solve	-	-	-	withheld	[]	[]	False	False
+p35	role	12	12	12	complete	[]	[]	False	False
+p36	ask	12	2	12	partial	[]	[]	False	False
+p37	ask	1	1	1	partial	[]	[]	False	False
+p38	describe	12	-	12	withheld	[]	[]	False	False
+p39	routine	-	-	-	withheld	[]	[]	False	False
+p40	describe	12	-	12	withheld	[]	[]	False	False
+p41	past	12	1	12	partial	['did not saw>did not see']	['did not saw>did not see']	False	False
+p42	past	12	12	12	complete	['They was>They were']	['They was>They were']	False	False
+p43	role	12	12	12	complete	[]	[]	False	False
+p44	solve	1	1	1	partial	[]	[]	False	False
+p45	compare	-	-	-	withheld	[]	[]	False	False
+p46	routine	12	-	12	withheld	[]	['I goes>I go']	False	False
+p47	solve	12	12	12	complete	[]	[]	False	False
+p48	past	12	12	12	partial	[]	[]	False	False
+p49	opinion	12	-	12	withheld	[]	[]	False	False
+p50	ask	-	-	-	withheld	[]	[]	False	False

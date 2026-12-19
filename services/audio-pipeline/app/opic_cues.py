@@ -4,12 +4,12 @@
 # Requiring both the request act and a local content cue prevents an unrelated
 # question from serving as the evidence for both facets.
 TIME = r"when|time|hour|morning|evening|night|afternoon|noon|dawn|sunrise|sunset|weekends?|every|daily|weekly|usually|before|after|while|during|on my way|[a-z]+days?|\d+"
-COST = r"how much|costs?|prices?|rates?|charge|pay|fee|fare|expensive|free|per hour"
+COST = r"how much|costs?|prices?|rates?|charge|pay|fees?|fares?|per day|expensive|free|per hour"
 ASK = {
     "home": (TIME + "|date|move", "furniture|furnished|bed|desk|sofa|chair"),
     "school": (
         TIME + "|start|begin",
-        "who|join|level|requirements?|enroll|sign up|eligible|experience|need",
+        "who|join|level|requirements?|enroll|sign up|beginners?|eligible|experience|need",
     ),
     "work": (TIME + "|shift|start|finish", "wear|dress|uniform|clothes|attire"),
     "film": ("subtitles?|captions?|subtitled", "seats?|available|left|tickets?"),
@@ -20,13 +20,13 @@ ASK = {
     ),
     "cafe": (TIME + "|open|close", "outside|outdoors?|terrace|patio|garden"),
     "park": ("where|start|entrance|begin|find", TIME + "|long|duration|minutes"),
-    "bike": (COST, "helmets?|head protection|protective gear"),
+    "bike": (COST, "helmets?|head protection|protective gear|headgear|protect my head"),
     "local": ("where|meet|from|departure|pickup", TIME + "|return|back|end"),
     "abroad": ("gate|where|directions?", TIME + "|board|boarding"),
     "stay": ("available|copy|stock|borrow|have", TIME + "|keep|long|return|due"),
     "transit": (
         COST + "|ticket fee",
-        "transfer|switch|connections?|direct|straight through|change (?:trains?|buses|lines?)|another (?:train|bus)",
+        "transfer|switch|nonstop|stay on|connections?|direct|straight through|change (?:trains?|buses|lines?)|another (?:train|bus)",
     ),
     "phone": (COST, TIME + "|long|soon|ready|take"),
     "health": (TIME + "|meet|start", "bring|need|prepare|wear|equipment|mat"),
@@ -50,13 +50,15 @@ FACETS = {
     "준비 운동": r"warm\w*|stretch\w*|walk\w*|jog\w*|movements?|lift\w*|squats?|jump\w*|lunges?|roll\w*|laps?|skip\w*|push.?ups?|bend\w*|rotate|loosen|start with|begin with",
     "편한 공간": "room|home|place|spot|comfortable|cozy|cosy|favorite|relax|sofa|couch|bedroom|kitchen|balcony",
     "좌석 선호 전달": "sit|seat|near|by|next to|beside|at the|window|booth|corner|outside|terrace|prefer|quiet",
+    "선물 포장 요청": r"wrap(?:ped|ping)?|gift bag|gift box|gift[ -]wrap(?:ped|ping)?|package (?:it|this)",
+    "가격표 처리": r"tags?|price|label|sticker",
     "음악 듣는 때": TIME,
     "공원 방문 시간": TIME,
     "운동 빈도": TIME
     + "|twice|once|often|rarely|sometimes|never|a week|a month|times per",
     "중복 결제 신고": "charged|charges|twice|duplicate|bill|payment|double",
     "연습실 사용 충돌": "same|booked|reservation|overlap|both|conflict|room",
-    "기기 사용": "phone|headphones|earbuds|speakers?|radio|laptop|stream|streaming|computer|tablet|stereo|bluetooth|player|app|spotify|youtube",
+    "기기 사용": "phone|headphones|earbuds|earphones|headset|speakers?|radio|laptop|stream|streaming|computer|tablet|stereo|bluetooth|player|app|spotify|youtube",
 }
 
 
@@ -66,7 +68,10 @@ def cues(q, request):
     if kind == "ask":
         # english.semantic applies a word boundary on each end.
         return [
-            (k, rf"^(?=[\s\S]*?\b(?:{request})\b)(?=[\s\S]*?\b(?:{content})\b)[a-z]+")
+            (
+                k,
+                rf"^(?=[\s\S]*?(?:\b(?:{request})\b|[?]$))(?=[\s\S]*?\b(?:{content})\b)[a-z]+",
+            )
             for k, content in zip(names, ASK[q["cluster_id"]], strict=True)
         ]
     result = [(k, FACETS.get(k, "[a-z]+")) for k in names]

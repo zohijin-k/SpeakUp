@@ -1,3 +1,4 @@
+import { guidance, recurring } from '../review-guidance';
 import { visit } from '../preferences';
 import { getActiveUser } from '../app-api';
 import { monitor, updateDial } from '../practice/dial';
@@ -308,7 +309,7 @@ function menu(mode = 0, filter = 0) {
           );
         else
           run.takes.forEach((t, i) => {
-            const task = t.result?.task;
+            const task = t.confirmed?.task ?? t.result?.task;
             if (!task?.coverage || task.grammar.length)
               entry(
                 title(question(t.question)) +
@@ -321,7 +322,7 @@ function menu(mode = 0, filter = 0) {
                       : '미분석'
                     : task.grammar.length
                       ? '문법'
-                      : task.coverage === null
+                      : task.coverage === null && !t.confirmed
                         ? '전사 확인'
                         : '내용 확인'),
                 i,
@@ -459,6 +460,7 @@ function confirmTranscript(run: Run, index: number) {
   reset('confirm');
   head.append(el('strong', title(q) + ' · 전사 확인'));
   data.append(el('p', '녹음을 듣고 실제로 말한 내용만 입력하세요. 자동 전사는 그대로 보관합니다.'));
+  if (!take.confirmed && guidance(take.result!)) data.append(el('p', guidance(take.result!)));
   const input = el('textarea');
   input.setAttribute('aria-label', '확인한 전사');
   input.lang = 'en';
@@ -552,8 +554,15 @@ function show(run: Run, index: number, tab = 0) {
       }
       data.append(el('h2', i ? '최근 시도' : '첫 시도'));
       void player(t, data);
-      data.append(el('p', summary(t)), el('p', t.result?.text || '전사 없음'));
+      data.append(
+        el('p', summary(t) + (t.confirmed ? ' · 자동 분석 기준' : '')),
+        el('p', t.confirmed ? '확인한 전사 · ' + t.confirmed.text : t.result?.text || '전사 없음'),
+      );
     }
+    const first = takes.at(-1)?.confirmed,
+      last = takes[0]?.confirmed;
+    if (takes.length > 1 && first && last && first.task.grammar.length)
+      data.append(el('p', recurring(first.task.grammar, last.task.grammar)));
     const others = runs.filter((r) => practiceCondition(r) !== practiceCondition(run));
     for (const condition of new Set(others.map(practiceCondition))) {
       const other = others
@@ -604,7 +613,12 @@ function show(run: Run, index: number, tab = 0) {
     }
     rendered = true;
     if (tab === 0) {
-      if (take.result.task.status !== 'checked' && !take.confirmed)
+      if (
+        !take.confirmed &&
+        (take.result.review
+          ? guidance(take.result) && !['quiet', 'silent'].includes(take.result.review.state)
+          : take.result.task.status !== 'checked')
+      )
         data.append(button('녹음과 전사 확인', () => confirmTranscript(run, index)));
       feedback(data, take.result, q, take.confirmed);
     } else {

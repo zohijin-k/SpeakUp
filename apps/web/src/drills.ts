@@ -2,7 +2,25 @@ import { scoped } from './app-api';
 import { z } from 'zod';
 const ranges = z.array(z.tuple([z.number(), z.number()]));
 const list = z.array(z.string());
+export const clarity = z.object({ source: z.string(), reason: z.string() }).nullish();
 export const analysis = z.object({
+  review: z
+    .object({
+      state: z.enum([
+        'clear',
+        'agreed',
+        'repeated',
+        'silent',
+        'quiet',
+        'poor',
+        'undecoded',
+        'unaligned',
+        'localized',
+        'uncertain',
+      ]),
+      regions: z.array(z.object({ word: z.string(), start: z.number(), end: z.number() })),
+    })
+    .optional(),
   text: z.string(),
   words: z.array(
     z.object({ word: z.string(), start: z.number(), end: z.number(), prob: z.number().nullable() }),

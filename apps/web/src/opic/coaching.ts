@@ -1,3 +1,4 @@
+import { recurring } from '../review-guidance';
 import type { Answer } from './store';
 import type { Picked } from './plan';
 
@@ -29,7 +30,7 @@ export function comparison(a: Answer, b: Answer) {
   const first = a.confirmed?.task,
     second = b.confirmed?.task;
   if (!first || !second) return '두 전사를 확인하면 문법 후보와 인용된 과제 수를 함께 비교할 수 있어요.';
-  const shared = first.grammar.filter((x) => second.grammar.some((y) => y.reason === x.reason));
+  const detail = recurring(first.grammar, second.grammar);
   return (
     '확인 전사 기준 · 문법 수정 후보 ' +
     first.grammar.length +
@@ -40,6 +41,6 @@ export function comparison(a: Answer, b: Answer) {
     ' → ' +
     Object.keys(second.evidence).length +
     '개' +
-    (shared.length ? ' · 두 답변에서 다시 확인할 부분 — ' + shared[0].reason : '')
+    (detail ? ' · ' + detail : '')
   );
 }

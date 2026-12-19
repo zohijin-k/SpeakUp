@@ -1,0 +1,30 @@
+probes-base {"mode": "probes", "model": "base", "n": 20, "wer": 9.55, "words": 178, "errors": 17, "key": 16, "key_n": 20, "number": 8, "number_n": 8, "time": 5, "time_n": 6, "place": 12, "place_n": 14, "filler": 6, "filler_n": 8, "error": 2, "error_n": 6, "load": 0.86, "p50": 0.52715, "p95": 0.6575, "rss": 519}
+key misses ['a02', 'a11', 'a18', 'a19']
+number misses []
+time misses ['a06']
+place misses ['a01', 'a02']
+error misses ['a04', 'a12', 'a15', 'a17']
+filler misses ['a02', 'a18']
+probes-small {"mode": "probes", "model": "small", "n": 20, "wer": 7.3, "words": 178, "errors": 13, "key": 19, "key_n": 20, "number": 8, "number_n": 8, "time": 5, "time_n": 6, "place": 13, "place_n": 14, "filler": 4, "filler_n": 8, "error": 2, "error_n": 6, "load": 1.22, "p50": 1.6314, "p95": 2.6659, "rss": 851}
+key misses ['a02']
+number misses []
+time misses ['a06']
+place misses ['a02']
+error misses ['a04', 'a09', 'a12', 'a17']
+filler misses ['a01', 'a02', 'a13', 'a18']
+probes-medium {"mode": "probes", "model": "medium", "n": 20, "wer": 3.93, "words": 178, "errors": 7, "key": 19, "key_n": 20, "number": 8, "number_n": 8, "time": 5, "time_n": 6, "place": 13, "place_n": 14, "filler": 7, "filler_n": 8, "error": 3, "error_n": 6, "load": 3.49, "p50": 4.45355, "p95": 5.0038, "rss": 1859}
+key misses ['a02']
+number misses []
+time misses ['a06']
+place misses ['a02']
+error misses ['a04', 'a09', 'a15']
+filler misses ['a18']
+public-base {"mode": "public", "model": "base", "n": 16, "wer": 23.57, "words": 140, "errors": 33, "load": 0.59, "p50": 0.53965, "p95": 0.594, "rss": 524}
+HJK 12 / 70
+HKK 21 / 70
+public-small {"mode": "public", "model": "small", "n": 16, "wer": 19.29, "words": 140, "errors": 27, "load": 1.09, "p50": 1.5662, "p95": 1.6696, "rss": 944}
+HJK 9 / 70
+HKK 18 / 70
+public-medium {"mode": "public", "model": "medium", "n": 16, "wer": 13.57, "words": 140, "errors": 19, "load": 3.56, "p50": 4.94005, "p95": 6.5487, "rss": 1925}
+HJK 9 / 70
+HKK 10 / 70

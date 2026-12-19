@@ -483,7 +483,8 @@ def english_answer(request: Request, question: str = Form(...), owner: str = For
             metrics = english.acoustic(str(wav))
             result = (stt.transcribe(str(wav), language="en") if metrics["volume"] is not None
                       else {"full_text": "", "segments": []})
-            return english.evaluate(question, result, metrics, owner, task=opic.assess)
+            return english.evaluate(question, result, metrics, owner, task=opic.assess,
+                                    recheck=lambda: stt.recheck_english(str(wav)))
         if question not in toeic.BANK:
             metrics = english.acoustic(str(wav))
             result = stt.transcribe(str(wav), language="en")
@@ -495,9 +496,10 @@ def english_answer(request: Request, question: str = Form(...), owner: str = For
             result = stt.transcribe(str(wav), language="en")
             metrics = acoustic.result()
         grade = english.evaluate(question, result, metrics, owner, task=toeic.assess)
-        # Bound the cost of a second pass to a short clip with one weak
-        # word. Don't retry missing timing, silence, or broad uncertainty.
-        if (len(grade["uncertain"]) == 1 and grade["words"] and metrics["volume"] is not None
+        # Retry a second weak word only when there is ample independent context.
+        weak = len(grade["uncertain"])
+        isolated = weak == 1 or (weak == 2 and len(grade["words"]) >= 10)
+        if (isolated and grade["review"]["state"] in ("localized", "uncertain")
                 and 1 <= metrics["seconds"] <= 15 and grade["task"]["status"] != "checked"):
             try:
                 alternate = stt.recheck_english(str(wav))

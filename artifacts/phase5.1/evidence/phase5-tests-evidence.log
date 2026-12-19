@@ -1,0 +1,11 @@
+PASS unrelated field, fabricated quote, preserved grammar on model failure, retry 1/1
+PASS STT low or absent confidence withheld
+PASS signal absent vs undecoded
+PASS schema rejection and out-of-range indexes
+PASS contrastive grammar and optional phrasing
+PASS no unanchored semantic inference across omitted context
+PASS unrelated situation withheld
+PASS independent question facets on a real but misattributed quote
+PASS supplied Jeju example, preserve experience, optional style only
+PASS unrelated routine and frequency without activity
+PASS ambiguous verbs and incomplete problem evidence

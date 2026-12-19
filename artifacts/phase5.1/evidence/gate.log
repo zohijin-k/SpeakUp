@@ -1,0 +1,10 @@
+PASS toeic toeic auto false edits 0 0 unsupported [] []
+PASS toeic toeic review false edits 0 0 unsupported [] []
+PASS opic opic auto false edits 0 0 unsupported [] []
+target opic met 47 / 50
+PASS opic opic review false edits 0 0 unsupported [] []
+PASS final toeic auto false edits 0 0 unsupported ['t04'] []
+PASS final toeic review false edits 0 0 unsupported ['t04'] []
+PASS final opic auto false edits 0 0 unsupported ['o15'] ['o15']
+target final met 22 / 25
+PASS final opic review false edits 0 0 unsupported ['o15'] ['o15']

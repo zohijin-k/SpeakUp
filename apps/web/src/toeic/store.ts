@@ -1,5 +1,5 @@
 import { scoped } from '../app-api';
-import { analysis } from '../drills';
+import { analysis, clarity } from '../drills';
 import { z } from 'zod';
 
 export const labels = {
@@ -40,6 +40,7 @@ export const graded = analysis.extend({
     status: z.enum(['checked', 'partial', 'withheld']),
     checks: z.array(z.object({ label: z.string(), quote: z.string().nullable() })),
     grammar: z.array(edit),
+    clarity,
     style: z.array(edit),
     corrected: z.string(),
     spoken: z.string(),

@@ -5,6 +5,7 @@ import re
 from collections import Counter
 from difflib import SequenceMatcher
 
+import reliability
 from english import RULES, evaluate, spoken_version
 from toeic_bank import BANK, INTERVIEWS, OPINIONS
 
@@ -13,8 +14,8 @@ PHOTOS = [
     (
         "a woman arranging flowers in a shop",
         "woman|lady|florist",
-        "arrang(?:e|es|ing|ed)|mak(?:e|es|ing)|hold(?:s|ing)?|put(?:s|ting)?|work(?:s|ing)? with",
-        "flower|bouquet|sunflower",
+        "sort(?:s|ing)?|arrang(?:e|es|ing|ed)|mak(?:e|es|ing)|hold(?:s|ing)?|put(?:s|ting)?|work(?:s|ing)? with",
+        "flower|bouquet|sunflower|rose|tulip",
         "apron|vase|scissors",
         "on the (counter|table)|behind the counter|in a (flower shop|store)",
     ),
@@ -30,7 +31,7 @@ PHOTOS = [
         "a man working on a red bicycle",
         "man|mechanic|guy",
         "repair(?:s|ing)?|fix(?:es|ing)?|working on|adjust(?:s|ing)?",
-        "bicycle|bike|wheel|tire",
+        "bicycle|bike|wheel|tire|tyre",
         "tool|wrench|glasses",
         "on the wall|next to|in (a|the) (shop|workshop|garage)|beside",
     ),
@@ -104,10 +105,10 @@ CUES = {
     "장르": "fiction|novels?|romance|mystery|fantasy|history|comics?|biographies|science|nonfiction|adventure|thrillers?",
     "장소": "home|outside|outdoors|park|gym|library|bed|room|cafe|train|bus|office|school|beach|pool|studio|at [a-z]+",
     "시간대": "morning|evening|night|afternoon|bedtime|before|after|noon|o'clock",
-    "운동": "run|running|walk|walking|jog|jogging|swim|swimming|yoga|weights|soccer|tennis|cycling|basketball|pilates|gym|hiking|workout",
-    "선택": "prefer|rather|choose|pick|like|better|want|would|I'd|my choice",
-    "주장": "I (?:think|feel|believe|prefer|agree|disagree|support|oppose|do not|don't|would)|should|shouldn't|in my opinion|better|more important|less important",
-    "이유": "because|since|reason|so that|helps?|saves?|allows?|makes?|due to|as a result|in order to",
+    "운동": "run|running|walk|walking|jog|jogging|swim|swimming|yoga|weights|soccer|tennis|cycling|basketball|pilates|gym|hiking|workout|lift(?:ing)? weights|work out|ride my bike",
+    "선택": "prefer|rather|choose|pick|like|better|want|would|opt for|go with|I'd|my choice",
+    "주장": "I (?:think|feel|believe|prefer|agree|disagree|support|oppose|do not|don't|would)|should|shouldn't|in my opinion|in my view|to me|I am in favou?r of|better|more important|less important",
+    "이유": "because|since|reason|that way|this way|so that|helps?|saves?|allows?|makes?|due to|as a result|in order to",
     "사례": "for example|for instance|such as|when I|last (?:year|month|week)|my (?:friend|family|experience|company|school)|once I|I used to|years? ago",
 }
 
@@ -268,7 +269,7 @@ def schedule(q, text):
         dates = re.findall(
             r"\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b(?=\s+(?:\d|the|\w+th|twenty))",
             text,
-            re.I,
+            re.IGNORECASE,
         )
         checks.append((sheet["date"], None if len(dates) > 1 else affirmed(date, text)))
         checks.append((sheet["venue"], affirmed(re.escape(sheet["venue"]), text)))
@@ -324,7 +325,10 @@ def schedule(q, text):
                     ):
                         evidence = text[start:end].strip()
             checks.append((name + " · " + expected, evidence))
-    if ambiguous or (q["number"] != 8 and find("past|quarter|half", text)):
+    if ambiguous or (
+        q["number"] != 8
+        and find("past|quarter|half|around|approximately|roughly", text)
+    ):
         return [(label, None) for label, _ in checks]
     return checks
 
@@ -340,7 +344,9 @@ def supported_cue(key, text):
             return match
     # A bare connective is not evidence of a reason or example.
     tail = text[text.lower().index(match.lower()) + len(match) :]
-    clause = re.split(r"[.!?;]|\bfor (?:example|instance)\b", tail, 1, flags=re.I)[0]
+    clause = re.split(
+        r"[.!?;]|\bfor (?:example|instance)\b", tail, 1, flags=re.IGNORECASE
+    )[0]
     if not words(clause) or (
         key in ("이유", "사례")
         and len(words(clause)) < 2
@@ -381,12 +387,17 @@ def requirements(q, text):
                     if not re.fullmatch(
                         r"\s*(?:(?:wearing|in|with) (?:an? )?(?:[a-z-]+ )?(?:apron|glasses|life jackets?|uniform|hat|gloves?|vest)\s*)?(?:(?:is|are)\s*)?(?:\w+ly\s*)?",
                         between,
-                        re.I,
+                        re.IGNORECASE,
                     ):
                         continue
                     if not find(
                         f"(?:{patterns[2]})(?:es|s)?",
-                        re.split(r"[,;]|\band\b", after, 1)[0],
+                        re.split(
+                            r"[,;]|\b(?:and|while|but|although|whereas|because|about|beside|near|behind|next to)\b",
+                            after,
+                            1,
+                            flags=re.IGNORECASE,
+                        )[0],
                     ):
                         continue
                 value = hit
@@ -402,8 +413,15 @@ def requirements(q, text):
             criteria = ["선택", "이유"]
     matches = [(k, supported_cue(k, text)) for k in criteria]
     subject = find(topic, text)
-    if not subject and n == 5 and criteria[0] in ("운동", "장르"):
-        subject = matches[0][1]
+    if not subject and n == 5:
+        # "By bus, about ten minutes" needs no extra verb or topic repetition.
+        concrete = {"운동", "장르", "교통수단", "장치", "만드는 음식"}
+        subject = next((v for k, v in matches if k in concrete and v), None)
+    if n == 11 and s == 3 and subject and subject.lower() == "last":
+        # Temporal "last year" alone says nothing about product durability.
+        subject = find(topic.replace("|last|", "|"), text) or find(
+            "lasts? longer", text
+        )
     return [("주제", subject), *matches]
 
 
@@ -411,6 +429,31 @@ def requirements(q, text):
 # coordinated subjects, inverted questions and embedded subjunctives.
 EXTRA_RULES = [
     (r"^(they|we|you) was", r"\1 were", "이 주어에는 과거형 were를 씁니다."),
+    (
+        r"^(he|she|it) (work|live|want|need|play|walk|take|use|start|run|make|drive|speak|help|visit|cook)",
+        r"\1 \2s",
+        "3인칭 단수 현재형은 동사에 s를 붙입니다.",
+    ),
+    (
+        r"^(he|she) study",
+        r"\1 studies",
+        "자음 뒤 y로 끝나면 y를 i로 바꾸고 es를 붙입니다.",
+    ),
+    (
+        r"^(he|she|it) (watch|teach|finish|pass)",
+        r"\1 \2es",
+        "이 동사의 3인칭 단수 현재형은 es로 끝납니다.",
+    ),
+    (
+        r"^(the (?:store|museum|library|gym|bank|office|shop)) (open|close)(?= at )",
+        r"\1 \2s",
+        "한 곳의 운영 시간을 설명하는 현재형에는 s를 붙입니다.",
+    ),
+    (
+        r"(can|could|must|should) to (play|ride|walk|ask|call|come|speak|meet|travel|find|tell|buy|say|read|bring|eat|study|learn)",
+        r"\1 \2",
+        "조동사 뒤에는 to 없이 동사원형을 씁니다.",
+    ),
     (r"^I were", "I was", "일어난 일을 진술할 때 I의 과거형은 was입니다."),
     (r"^(he|she|it) go", r"\1 goes", "3인칭 단수 현재형은 goes입니다."),
     (r"^(he|she|it) like", r"\1 likes", "3인칭 단수 현재형은 likes입니다."),
@@ -428,6 +471,13 @@ for past, base in [
     ("went", "go"),
     ("did", "do"),
     ("ran", "run"),
+    ("left", "leave"),
+    ("paid", "pay"),
+    ("met", "meet"),
+    ("spent", "spend"),
+    ("drove", "drive"),
+    ("found", "find"),
+    ("got", "get"),
 ]:
     EXTRA_RULES.append(
         (rf"(didn['’]t|did not) {past}", rf"\1 {base}", "did 뒤에는 동사원형이 옵니다.")
@@ -439,17 +489,19 @@ def corrections(text):
     fixed = []
     for sentence in re.split(r"(?<=[.!?])\s+", text):
         changes = []
-        if re.search(r'["“”‘]', sentence):
+        if re.search(r"""["“”‘]|(?:^|\s)'[^']+'""", sentence):
             fixed.append(sentence)
             continue
         for regex, replacement, reason in RULES + EXTRA_RULES:
             for m in re.finditer(rf"\b(?:{regex})\b", sentence, re.IGNORECASE):
                 if sentence[m.end() :].startswith(("-", "–")):
                     continue
+                if m.start() == 0 and sentence.endswith("?") and regex.startswith("^"):
+                    continue
                 if regex.startswith("(discuss") and re.match(
                     r"\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|\w+teen|\w+ty|a|an|half|several)\b",
                     sentence[m.end() :],
-                    re.I,
+                    re.IGNORECASE,
                 ):
                     continue
                 if re.match(r"(?i)(he|she|it) have", m.group()) and m.start():
@@ -498,7 +550,7 @@ def corrections(text):
     return mandatory, optional, corrected, spoken
 
 
-def assess(key, text, safe, metrics, words_timed):
+def assess(key, text, safe, metrics, words_timed, *, support=None):
     q = BANK[key]
     n = q["number"]
     out = {
@@ -514,6 +566,20 @@ def assess(key, text, safe, metrics, words_timed):
         "coverage": None,
         "active": None,
     }
+    if n > 2 and support and safe != text:
+        # A partial transcript can support a local observation. Never use
+        # different sentences to repair a missing event/time or entity/action.
+        observations = {}
+        for view, source in support.views.items():
+            if "…" in view and n in (8, 9, 10):
+                # In schedules, any gap can change an event or a clock value.
+                continue
+            for label, quote in requirements(q, view):
+                if quote and quote in source and "…" not in quote:
+                    observations.setdefault(label, quote)
+        if observations:
+            out["checks"] = [{"label": k, "quote": v} for k, v in observations.items()]
+            out["status"] = "partial"
     if n > 2 and words(safe) in (
         ["because"],
         ["and"],
@@ -527,6 +593,11 @@ def assess(key, text, safe, metrics, words_timed):
         )
         return out
     if not safe:
+        if out["checks"]:
+            out["notes"].append(
+                "확실하게 들린 부분의 단서만 표시합니다. 전체 충족 여부는 보류합니다."
+            )
+            return out
         out["notes"].append(
             "발화나 전사 근거가 부족합니다. 녹음과 자동 전사를 먼저 확인하세요."
         )
@@ -545,7 +616,7 @@ def assess(key, text, safe, metrics, words_timed):
     )
     if partial:
         out["notes"].append(
-            "불확실한 문장은 제외했습니다. 전체 요구 충족 판단은 보류합니다."
+            "문법은 신뢰할 수 있는 문장만 검토했습니다. 전체 요구 충족 판단은 보류합니다."
         )
     if words_timed:
         out["active"] = round(
@@ -565,8 +636,9 @@ def assess(key, text, safe, metrics, words_timed):
                 )
         return out
     checks = requirements(q, safe) if not partial else []
-    out["checks"] = [{"label": k, "quote": v} for k, v in checks]
     if not partial:
+        out["clarity"] = reliability.clarity(text)
+        out["checks"] = [{"label": k, "quote": v} for k, v in checks]
         out["coverage"] = all(bool(v) for _, v in checks)
     grammar, style, corrected, spoken = corrections(safe)
     out.update(grammar=grammar, style=style, corrected=corrected, spoken=spoken)
@@ -657,6 +729,7 @@ def reconcile(question, first, alternate):
     second = evaluate(question, alternate, first["metrics"], task=assess)
     if second["task"]["status"] != "checked" or second["uncertain"]:
         return first
+    second["review"]["state"] = "agreed"
     second["task"]["notes"].append(
         "동일 녹음을 다시 인식해 전사 일치와 단어 신뢰도를 확인했습니다."
     )

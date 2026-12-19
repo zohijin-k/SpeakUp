@@ -1,0 +1,51 @@
+id	text	q	expect	edit	type
+t01	You have reached the reservation line for the Garden Restaurant. We are closed on Mondays, but you can leave a message at any time. Please include your name, your telephone number, and the number of guests in your party. A member of our team will return your call on the next business day.	s4q1	yes	-	read
+t02	You have reached the reservation line for the Garden Restaurant. We are open on Mondays.	s4q1	no	-	omission
+t03	A lady in an apron is holding a bouquet behind the counter.	s1q3	yes	-	photo
+t04	A woman is holding a phone behind the counter while a man sells flowers in an apron.	s1q3	no	-	wrong-object
+t05	A mechanic is repairing a bicycle in the garage with a wrench.	s2q3	yes	-	photo
+t06	A man is not fixing a bicycle in the shop. There is a tool on the wall.	s2q3	no	-	negated
+t07	By subway. About fifteen minutes.	s1q5	yes	-	short
+t08	I attend meetings twice a day on my laptop.	s3q5	yes	-	interview
+t09	I work out at the gym every other day. He work there too.	s5q5	yes	He work>He works	grammar
+t10	I cook at home on weekends.	s2q5	no	-	partial
+t11	Travel Photography Day is at Lake Studio on June eighteenth.	s2q8	yes	-	date
+t12	It takes place on June nineteenth at Lake Studio.	s2q8	no	-	wrong-date
+t13	Actually, Solar Power begins at ten in the morning.	s1q9	yes	-	correction
+t14	No, Solar Power is at ten fifteen in the morning.	s1q9	no	-	wrong-minute
+t15	At one PM you can attend Clean Transport. Energy Storage starts at three PM.	s1q10	yes	-	pair
+t16	Energy Storage is at one PM and Clean Transport is at three PM.	s1q10	no	-	swapped
+t17	I think we need more public parks because children need space to play. For instance, my niece plays soccer in a park.	s1q11	yes	-	opinion
+t18	In my view, taking a class is better because the lessons follow a plan. For example, our course began with basic safety.	s2q11	yes	-	opinion
+t19	I think a good recipe matters because fresh food tastes wonderful. For example, yesterday I bought tomatoes at the market and cooked a big pot of soup for dinner.	s3q11	no	-	unrelated
+t20	I jog every evening. I didn't ran yesterday.	s5q5	yes	didn't ran>didn't run	grammar
+t21	The bus takes twelve minutes.	s1q5	yes	-	poor
+t22		s3q5	-	-	silent
+t23	I use a tablet once a week for online meetings. She study with me.	s3q5	yes	She study>She studies	grammar
+t24	We was at the gym on Friday. I lift weights twice a week.	s5q5	yes	We was>We were	grammar
+o01	I am studying nursing these days. I look forward to seeing my cousins on Friday nights.	op-start-02	12	-	intro
+o02	The room has yellow walls and tall windows. The chairs are wide and soft.	op-cafe-01	12	-	describe
+o03	I pack a cloth bag to avoid plastic waste whenever I go shopping.	op-green-02	12	-	routine
+o04	We played soccer outside all afternoon. At sunset we walked home together.	op-park-03	12	-	past
+o05	A water pipe burst on our street. Our neighbors came outside with buckets.	op-home-04	12	-	event
+o06	Online I type questions in the chat. In class I raise my hand and speak.	op-school-05	12	-	compare
+o07	Which day do you pick up old chairs? Where should I leave mine?	op-green-06	12	-	ask
+o08	I'm sorry about calling off dinner tonight. Could we go for a walk on Sunday?	op-friends-07	12	-	role
+o09	You billed me twice for the app. Please return the extra payment and keep my account open.	op-phone-08	12	-	solve
+o10	I support flexible hours, but teams should agree on a shared hour each day to meet.	op-work-09	12	-	opinion
+o11	Does the room come with a bed?	op-home-06	2	-	partial
+o12	How long does the walk take?	op-park-06	2	-	short
+o13	Do you provide protective gear for my head?	op-bike-06	2	-	alternative
+o14	I grew up near a river and we spent every summer fishing with my cousins. Last year we bought a boat and painted it dark blue before the holiday.	op-film-01	-	-	unrelated
+o15	My cousin could wear a jacket to the party.	op-work-06	-	-	unrelated
+o16	She work in a cafe with blue walls. There are round stools by the window.	op-cafe-01	12	She work>She works	grammar
+o17	We was outside playing tennis. We finished the day with a picnic.	op-park-03	12	We was>We were	grammar
+o18	I make a list each morning. I goes through urgent emails first.	op-work-02	12	I goes>I go	grammar
+o19	Can I get a price for a new screen?	op-phone-06	1	-	partial
+o20	How much is a ticket to Gyeongju? Is this a direct train?	op-transit-06	12	-	proper-name
+o21	I like yogurt with blueberries and almonds.	op-health-01	12	-	poor
+o22		op-green-06	-	-	silent
+o23	We didn't saw the sunset. We hiked all afternoon and then took a taxi home.	op-park-03	12	didn't saw>didn't see	grammar
+o24	My screen is broken.	op-phone-06	-	-	missing-question
+o25	Are there any seats in the back row?	op-film-06	2	-	quiet
+o26	When do we board the plane and where is the connecting gate?	op-abroad-06	12	-	ask

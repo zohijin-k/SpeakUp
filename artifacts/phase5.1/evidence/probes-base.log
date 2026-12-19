@@ -1,0 +1,1 @@
+{"mode": "probes", "model": "base", "n": 20, "wer": 9.55, "words": 178, "errors": 17, "key": 16, "key_n": 20, "number": 8, "number_n": 8, "time": 5, "time_n": 6, "place": 12, "place_n": 14, "filler": 6, "filler_n": 8, "error": 2, "error_n": 6, "load": 0.86, "p50": 0.52715, "p95": 0.6575, "rss": 519}

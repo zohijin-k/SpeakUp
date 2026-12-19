@@ -1,5 +1,5 @@
 import { scoped } from '../app-api';
-import { analysis } from '../drills';
+import { analysis, clarity } from '../drills';
 import { z } from 'zod';
 import type { Picked, Setup } from './plan';
 const edit = z.object({
@@ -13,6 +13,7 @@ export const task = z.object({
   signals: z.record(z.string(), z.string()),
   evidence: z.record(z.string(), z.string()),
   grammar: z.array(edit),
+  clarity,
   style: z.array(edit),
   silent: z.boolean(),
 });
@@ -25,6 +26,7 @@ export interface Answer {
   skipped: boolean;
   interrupted?: boolean;
   result?: z.infer<typeof grade>;
+  original?: z.infer<typeof grade>;
   confirmed?: { text: string; task: z.infer<typeof task> };
   failed?: boolean;
   reviewed?: boolean;

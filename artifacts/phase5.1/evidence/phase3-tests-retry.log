@@ -1,0 +1,2 @@
+PASS signed in only, owner mismatch, unknown question and paid STT blocked
+PASS model failure retains observations, signed retry, tamper and account rejection, STT calls = 1

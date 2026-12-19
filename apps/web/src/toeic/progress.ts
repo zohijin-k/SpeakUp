@@ -1,3 +1,4 @@
+import { guidance } from '../review-guidance';
 import { labels, type Take, type Run, type Question, type Grade } from './store';
 
 function line(panel: HTMLElement, title: string, value: string) {
@@ -37,15 +38,19 @@ export function feedback(panel: HTMLElement, r: Grade, q: Question, confirmed?: 
   };
   const missing = t.checks.filter((c) => !c.quote).map((c) => c.label);
   const edit = t.grammar[0];
-  const focus = edit
-    ? edit.source + ' → ' + edit.replacement + ' · ' + edit.reason
-    : t.status !== 'checked'
-      ? '전사 확인 필요 · 전체 판단 보류'
-      : t.reading?.changes[0]
-        ? '원문과 대조 · ' + t.reading.changes[0]
-        : missing.length
-          ? '단서 확인 · ' + missing.join(' / ')
-          : '확인된 오류 없음 · 녹음과 대조해 보세요.';
+  const focus =
+    (!confirmed && guidance(r)) ||
+    (edit
+      ? edit.source + ' → ' + edit.replacement + ' · ' + edit.reason
+      : t.clarity
+        ? '의미 확인 · “' + t.clarity.source + '” · ' + t.clarity.reason
+        : t.status !== 'checked'
+          ? '전체 판단 보류 · 질문에 직접 답한 부분부터 다시 말해 보세요.'
+          : t.reading?.changes[0]
+            ? '원문과 대조 · ' + t.reading.changes[0]
+            : missing.length
+              ? '단서 확인 · ' + missing[0]
+              : '같은 내용을 다른 표현으로 한 번 더 말해 보세요.');
   block(
     confirmed ? '내가 확인한 전사 · 텍스트 분석' : '내 답변 · 자동 전사',
     confirmed?.text || r.text || '인식된 발화 없음',
@@ -80,6 +85,8 @@ export function feedback(panel: HTMLElement, r: Grade, q: Question, confirmed?: 
       '전사 기반 초안',
       '녹음과 다른 부분이 있으면 전사 탭에서 먼저 수정하세요. 문법 규칙만으로 모든 오류를 찾을 수는 없습니다.',
     );
+  if (t.clarity)
+    line(panel, '의미 확인 · 표현이 모호할 수 있어요', '“' + t.clarity.source + '” · ' + t.clarity.reason);
   if (t.reading) {
     const d = t.reading;
     line(
@@ -107,7 +114,7 @@ export function feedback(panel: HTMLElement, r: Grade, q: Question, confirmed?: 
   }
   if (t.corrected || t.grammar.length || t.style.length) {
     for (const [name, edits] of [
-      ['필수 문법 교정', t.grammar],
+      [confirmed ? '문법 교정' : '전사 기반 문법 후보', t.grammar],
       ['선택 표현', t.style],
     ] as const) {
       line(

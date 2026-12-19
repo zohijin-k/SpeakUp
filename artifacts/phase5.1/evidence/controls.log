@@ -1,0 +1,5 @@
+PASS weak article, key noun, identical re-decode, disagreement and unsupported role
+PASS polarity veto, silence vs undecoded, poor level, invalid timing and alignment
+PASS independent task and grammar evidence, no full recommendation, weak time and venue blocked
+PASS picture relationships, ambiguous schedules, topic, valid paraphrases, grammatical controls, clarity and style
+PASS two identical decodes without evidence retain original weak word and time

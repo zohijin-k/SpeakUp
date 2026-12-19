@@ -1,0 +1,21 @@
+id	text	key	number	time	place	error	filler
+a01	Um, two buses leave Seoul at ten in the morning.	buses leave	two	ten in the morning	Seoul		um
+a02	Uh, I paid fifteen dollars for a trip to Busan.	dollars	fifteen		Busan		uh
+a03	We didn't took the train to London.	train			London	didn't took
+a04	She work in a bakery in New York.	bakery			New York	She work
+a05	My sister bought four books at the library.	books	four		library
+a06	I mean, the last class ends at seven thirty.	last class		seven thirty			I mean
+a07	Do I need to switch trains at Central Station?	switch trains			Central Station
+a08	The meeting starts at nine a.m. in Harbor Hall.	meeting		nine am	Harbor Hall
+a09	They was late for the second interview.	interview				They was
+a10	You know, my parents moved to Jeju last winter.	last winter			Jeju		you know
+a11	I ordered rice, not ice, for six guests.	not ice	six
+a12	He go to school by bus at noon.	by bus		noon	school	He go
+a13	Um, could you tell me the fare to Tokyo?	fare			Tokyo		um
+a14	The flight leaves at five p.m. with twelve passengers.	flight leaves	twelve	five pm
+a15	I can to play the violin in the concert hall.	violin			concert hall	can to play
+a16	I have three, I mean, four tickets for Friday.	tickets	four				I mean
+a17	I goes to the market every Sunday.	every Sunday			market	I goes
+a18	Uh, is the next bus at six in the evening?	next bus		six in the evening			uh
+a19	We booked a table for eight at a restaurant in Paris.	booked a table	eight		Paris
+a20	You know, it took twenty minutes to get to the beach.	minutes	twenty		beach		you know

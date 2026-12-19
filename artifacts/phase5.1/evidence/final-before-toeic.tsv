@@ -1,0 +1,24 @@
+id	kind	expected	audio	text	state	auto_edits	review_edits	unsupported_auto	unsupported_review
+t01	read	yes	yes	yes	checked	[]	[]	False	False
+t02	read	no	?	no	partial	[]	[]	False	False
+t03	photo	yes	yes	yes	checked	[]	[]	False	False
+t04	photo	no	yes	yes	checked	[]	[]	True	True
+t05	photo	yes	yes	yes	checked	[]	[]	False	False
+t06	photo	no	?	no	partial	[]	[]	False	False
+t07	interview	yes	yes	yes	checked	[]	[]	False	False
+t08	interview	yes	yes	yes	checked	[]	[]	False	False
+t09	interview	yes	yes	yes	checked	[]	[]	False	False
+t10	interview	no	no	no	checked	[]	[]	False	False
+t11	schedule	yes	yes	yes	checked	[]	[]	False	False
+t12	schedule	no	?	no	withheld	[]	[]	False	False
+t13	schedule	yes	yes	yes	checked	[]	[]	False	False
+t14	schedule	no	no	no	checked	[]	[]	False	False
+t15	schedule	yes	?	yes	partial	[]	[]	False	False
+t16	schedule	no	?	no	withheld	[]	[]	False	False
+t17	opinion	yes	yes	yes	checked	[]	[]	False	False
+t18	opinion	yes	yes	yes	checked	[]	[]	False	False
+t19	opinion	no	?	no	withheld	[]	[]	False	False
+t20	interview	yes	?	yes	partial	["didn't ran>didn't run"]	["didn't ran>didn't run"]	False	False
+t21	interview	yes	yes	yes	checked	[]	[]	False	False
+t23	interview	yes	yes	yes	checked	[]	[]	False	False
+t24	interview	yes	?	yes	withheld	[]	['We was>We were']	False	False

@@ -1,0 +1,1 @@
+{"mode": "public", "model": "base", "n": 16, "wer": 23.57, "words": 140, "errors": 33, "load": 0.59, "p50": 0.53965, "p95": 0.594, "rss": 524}

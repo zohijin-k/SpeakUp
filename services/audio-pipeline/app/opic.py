@@ -3,6 +3,7 @@
 import re
 
 import english
+import reliability
 import toeic
 from opic_bank import BANK
 from opic_cues import cues
@@ -72,42 +73,6 @@ def language(sentence):
     errors, edits, _, _ = toeic.corrections(sentence)
     if re.search(r'["“”‘]', sentence):
         return [], []
-    modal = re.match(
-        r"(?i)^(?:I|we|you|they|he|she|it) ((?:can|could|should|must) to "
-        r"(?:[a-z]+))\b",
-        sentence,
-    )
-    if modal and not errors:
-        phrase = modal[1]
-        # Limit the candidate to common base verbs.
-        if phrase.lower().split()[-1] in {
-            "play",
-            "ride",
-            "walk",
-            "ask",
-            "call",
-            "come",
-            "speak",
-            "meet",
-            "travel",
-            "find",
-            "tell",
-            "buy",
-            "say",
-            "read",
-            "bring",
-            "eat",
-            "study",
-            "learn",
-        }:
-            errors.append(
-                {
-                    "source": phrase,
-                    "replacement": phrase.split()[0] + " " + phrase.split()[-1],
-                    "reason": "조동사 뒤에는 to 없이 동사원형을 씁니다.",
-                    "sentence": sentence,
-                }
-            )
     if not errors:
         for regex, replacement, reason in PHRASING:
             if m := re.match(regex, sentence):
@@ -205,12 +170,12 @@ def candidates(q, safe, text):
     return True
 
 
-def assess(key, text, safe, metrics, words):
+def assess(key, text, safe, metrics, words, *, support=None):
     q = BANK[key]
     kind = q["question_type"]
     tasks = q["expected_communicative_tasks"]
     sentences = [s for s in re.split(r"(?<=[.!?])\s+", safe) if s and s in text]
-    # Even a plausible correction must wait for transcript confirmation.
+    # Grammar and style use whole trusted sentences only.
     grammar, style = [], []
     signals = {}
     for sentence in sentences:
@@ -221,17 +186,23 @@ def assess(key, text, safe, metrics, words):
             match = re.search(rf"\b(?:{SIGNALS[name]})\b", sentence, re.IGNORECASE)
             if match:
                 signals.setdefault(name, match.group())
+    views = support.views if support else {s: s for s in sentences}
+    sentences = list(views)
+    context = " ".join(sentences)
+    # A masked sentence supplies context without revealing its rejected words.
+    # A missing sentence still needs independent topical support.
+    complete_context = " ".join(views.values()) == text
     status = "withheld"
     evidence = {}
     if (
         sentences
-        and len(safe) <= 5000
+        and len(text) <= 5000
         and len(sentences) <= 64
-        and candidates(q, safe, text)
+        and candidates(q, context, context if complete_context else text)
     ):
         request = (
             SIGNALS["질문과 요청"]
-            + "|tell me|wondering|is it|are there|do I|does|are you|will"
+            + "|tell me|wondering|is it|are there|do I|does|are you|will|is a|any chance|is this|do we|is there"
         )
         options = cues(q, request)
         allowed = {
@@ -251,9 +222,12 @@ def assess(key, text, safe, metrics, words):
             status = "failed"
         else:
             evidence = {
-                k: v
+                k: views[v]
                 for k, v in picks.items()
-                if k in allowed and isinstance(v, str) and v in allowed[k] and v in text
+                if k in allowed
+                and isinstance(v, str)
+                and v in allowed[k]
+                and views[v] in text
             }
             status = (
                 "complete"
@@ -268,5 +242,6 @@ def assess(key, text, safe, metrics, words):
         "grammar": grammar,
         "style": style,
         "signals": signals,
-        "silent": metrics.get("volume", 0) is None,
+        "clarity": reliability.clarity(safe) if safe == text else None,
+        "silent": metrics.get("volume", 0) is None and not metrics.get("weak_signal"),
     }

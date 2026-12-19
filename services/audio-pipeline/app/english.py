@@ -1,15 +1,16 @@
 """English drills. Keep Whisper observations, language rules and model choices separate."""
 
-import json
 import hmac
-import secrets
+import json
 import math
 import re
+import secrets
 from collections import Counter
 
 import httpx
 import librosa
 import numpy as np
+import reliability
 
 # The paired prompts are original drills. Only the TOEIC Q11 timing is prescribed.
 QUESTIONS = {
@@ -143,6 +144,7 @@ def acoustic(path):
             pitch = round(12 * math.log2(high / low), 1)
     return dict(
         seconds=round(duration, 2),
+        weak_signal=bool(not active.size and db.size and db.max() > -80),
         quiet=gaps,
         pitch=pitch,
         volume=round(float(np.median(active)), 1) if active.size else None,
@@ -167,7 +169,7 @@ def semantic(prompt, sentences, cues):
         name: [
             i
             for i, s in enumerate(sentences)
-            if re.search(rf"\b(?:{pattern})\b", s, re.I)
+            if re.search(rf"\b(?:{pattern})\b", s, re.IGNORECASE)
         ]
         for name, pattern in cues
     }
@@ -252,7 +254,7 @@ def language(question, text, reliable):
     for sentence in sentences:
         changes = []
         for regex, replace, reason in RULES:
-            for m in re.finditer(rf"\b(?:{regex})\b", sentence, re.I):
+            for m in re.finditer(rf"\b(?:{regex})\b", sentence, re.IGNORECASE):
                 if any(a < m.end() and b > m.start() for a, b, _ in changes):
                     continue
                 replacement = m.expand(replace)
@@ -278,13 +280,13 @@ def language(question, text, reliable):
     )
     hits = sorted(set(tokens).intersection(topic.split()))
     markers = {
-        k: m.group() if (m := re.search(rf"\b(?:{v})\b", text, re.I)) else None
+        k: m.group() if (m := re.search(rf"\b(?:{v})\b", text, re.IGNORECASE)) else None
         for k, v in cues
     }
     links = re.findall(
         r"\b(?:because|but|then|first|finally|so|also|for example|however|after that)\b",
         text,
-        re.I,
+        re.IGNORECASE,
     )
     eligible = bool(hits and any(markers.values()) and len(text) <= 4000)
     ai = semantic(prompt, sentences, cues) if eligible else None
@@ -319,7 +321,7 @@ def language(question, text, reliable):
     )
 
 
-def evaluate(question, result, metrics, owner=None, *, task=None):
+def evaluate(question, result, metrics, owner=None, *, task=None, recheck=None):
     text = result["full_text"].strip()
     words = [
         dict(
@@ -347,20 +349,16 @@ def evaluate(question, result, metrics, owner=None, *, task=None):
         "".join(w["word"].split()) for w in words
     )
 
-    def trusted(w):
-        probability = w.get("prob")
-        return isinstance(probability, (int, float)) and 0.55 <= probability <= 1
-
-    uncertain = [w["word"].strip() for w in words if not trusted(w)]
+    uncertain = [w["word"].strip() for w in words if not reliability.trusted(w)]
     # A weak word excludes its entire sentence. Never join the remaining
     # fragments to manufacture a correction across the rejected region.
     safe = []
-    if aligned and timed and metrics["volume"] is not None:
+    if not task and aligned and timed and metrics["volume"] is not None:
         offset = 0
         spans = []
         for w in words:
             end = offset + len("".join(w["word"].split()))
-            if not trusted(w):
+            if not reliability.trusted(w):
                 spans.append((offset, end))
             offset = end
         offset = 0
@@ -385,17 +383,56 @@ def evaluate(question, result, metrics, owner=None, *, task=None):
     )
     safe_text = " ".join(safe)
     reliable = bool(tokens and safe and (confidence is None or confidence >= 0.6))
-    assessment = (
-        task(
+    assessment = None
+    support = None
+    if task:
+        support = reliability.inspect(
+            text, words, metrics, aligned and timed, confidence
+        )
+        if (
+            recheck
+            and support.state in ("localized", "uncertain")
+            and 1 <= seconds <= 15
+            and len(uncertain) <= 4
+            and confidence is not None
+            and confidence >= 0.8
+        ):
+            # Second decoder pass is never prompted with the expected answer.
+            # Require complete agreement, including polarity and word order.
+            try:
+                other = recheck()
+            except (RuntimeError, OSError, ValueError):
+                other = None
+            if (
+                other
+                and text.casefold().split()
+                == other.get("full_text", "").casefold().split()
+                and all(
+                    reliability.trusted(w)
+                    for seg in other.get("segments", [])
+                    for w in seg.get("words") or []
+                )
+            ):
+                alternate = evaluate(question, other, metrics, owner, task=task)
+                if alternate["review"]["state"] == "clear":
+                    # Two passes can repeat a homophone. Keep the initial
+                    # location if neither task has supporting evidence.
+                    if alternate["task"]["status"] == "withheld":
+                        alternate["review"] = {
+                            "state": "repeated",
+                            "regions": support.regions,
+                        }
+                    else:
+                        alternate["review"]["state"] = "agreed"
+                    return alternate
+        assessment = task(
             question,
             text,
-            safe_text if reliable else "",
+            " ".join(support.clean),
             metrics,
             words if timed else [],
+            support=support,
         )
-        if task
-        else None
-    )
     feedback = None if task else language(question, safe_text, reliable)
     if owner and feedback and feedback["status"] == "failed":
         feedback["retry"] = dict(
@@ -408,10 +445,10 @@ def evaluate(question, result, metrics, owner=None, *, task=None):
         uncertain=uncertain,
         confidence=round(confidence, 3) if confidence is not None else None,
         wpm=round(60 * len(tokens) / seconds) if tokens and seconds >= 2 else None,
-        fillers=re.findall(r"\b(?:um+|uh+|erm+|you know|I mean)\b", text, re.I)
+        fillers=re.findall(r"\b(?:um+|uh+|erm+|you know|I mean)\b", text, re.IGNORECASE)
         if tokens
         else None,
         metrics=metrics,
         feedback=feedback,
-        **({"task": assessment} if task else {}),
+        **({"task": assessment, "review": support.info()} if task else {}),
     )
