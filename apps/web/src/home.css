@@ -35,9 +35,11 @@ dialog::backdrop { background: #19243a47; backdrop-filter: blur(5px); }
 .week { border-top: 1px solid var(--border); padding-top: var(--gap); margin-top: 8px; }
 #day-count { font-size: var(--caption); color: var(--ink-muted); }
 #days { display: flex; justify-content: space-between; margin: var(--gap) 0; text-align: center; font-size: 14px; color: var(--ink-muted); }
-#days b { display: grid; place-items: center; width: clamp(24px,2.45vw,38px); aspect-ratio: 1; border-radius: 10px; margin-top: 6px; background: var(--bg); }
-#days [aria-current] b { outline: 2px solid var(--accent); outline-offset: 1px; }
-#days b:not(:empty) { background: var(--accent); color: white; }
+#days b { display: block; width: clamp(24px,2.45vw,38px); aspect-ratio: 1; border-radius: 28%; margin: 6px auto 0; font-size: 0; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--border); }
+/* Today is marked inside the box, so all seven stay the same size and on one line. */
+#days [aria-current] { color: var(--accent); font-weight: 700; }
+#days [aria-current] b { background: var(--card); box-shadow: inset 0 0 0 2px var(--accent); }
+#days b:not(:empty) { background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.8 3.8 7.4-8.3'/%3E%3C/svg%3E") center/64% no-repeat; box-shadow: none; }
 .review-links { display: flex; flex-direction: column; gap: 8px; padding-block: var(--gap); }
 #recent-practice { color: var(--ink-muted); }
 #recent-practice a { display: grid; grid-template-columns: 1fr auto; gap: 2px; padding-block: 10px; color: var(--ink); }
