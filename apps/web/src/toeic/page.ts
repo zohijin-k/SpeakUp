@@ -175,7 +175,7 @@ function menu(mode = 0, filter = 0) {
   head.append(tabs(['집중 연습', '모의고사', '기록·복습'], mode, (i) => menu(i)));
   const bar = el('div', '', 'options');
   if (mode === 2) {
-    outline.hidden = false;
+    outline.hidden = !runs.length;
     outline.append(el('h2', '기록 분류'), bar);
   } else {
     surface.prepend(bar);

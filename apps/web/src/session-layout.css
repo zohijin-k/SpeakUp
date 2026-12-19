@@ -587,14 +587,16 @@
 }
 @media screen {
   .session-setup-shell .session-wizard-card { padding: 0; }
-  .session-choice { grid-column: 1/-1; justify-self: center; }
+  .setup-title,.session-choice { grid-area: 1/1/2/-1; align-self: center; margin: 0 4px; }
+  .setup-title { justify-self: start; font-size: var(--heading); letter-spacing: -.04em; }
+  .setup-title:has(+ .session-choice:is([hidden],[inert])) { display: none; }
+  .session-choice { justify-self: end; }
   .session-setup-shell .setup-steps { grid-area: 2/1; width: 100%; }
   .session-setup-shell .session-choice:not([hidden]) ~ .session-wizard-card { grid-area: 2/2; }
   .session-choice:not([hidden]) ~ .session-wizard-card .wizard-body { align-content: safe center; justify-items: center; }
   .wizard-body > * { width: 100%; }
   .setup-steps { overflow: auto; }
   .session-wizard-card .wizard-footer { padding: 14px var(--inset); }
-  .session-setup-shell:has(.session-choice:not([hidden])) { max-width: 1140px; }
   .setup-steps { align-content: center; }
   #scenarios { display: flex; gap: 8px; }
   #scenarios button { flex: 1; font-size: var(--caption); padding-inline: 6px; }
@@ -637,9 +639,17 @@
   @media(max-width:900px) {
     .setup-steps { display: none; }
     .session-setup-shell .session-choice:not([hidden]) ~ .session-wizard-card { grid-column: 1; }
-    .session-choice { justify-self: center; }
+  }
+  @media(max-width:700px) {
+    .setup-title { display: none; }
+    .session-choice { width: calc(100% - 8px); }
+    .session-choice .btn { flex: 1; }
   }
   @media(max-width:850px) {
     .report-layout .next-goals { padding: 8px; }
   }
+}
+@media screen and (min-width:851px) {
+  /* The report tabs share one capped height, so the chart and the actions stay put on tall windows. */
+  .report-layout { max-height: 720px; }
 }

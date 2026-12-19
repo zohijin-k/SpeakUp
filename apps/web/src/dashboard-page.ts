@@ -14,6 +14,10 @@ function add(tag: string, text: string) {
   el('preview').append(node);
 }
 const { rows, partial } = await records();
+if (!rows.length && !partial) {
+  el('reports').classList.add('no-records');
+  el('growth').classList.add('no-records');
+}
 function activitySummary(entries: Entry[]) {
   const days = new Set(entries.map((row) => new Date(row.created).toDateString()));
   const cursor = new Date(entries[0].created);

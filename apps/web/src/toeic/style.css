@@ -79,7 +79,33 @@
 .recent-answer[aria-pressed=true] { background: var(--tint); color: var(--accent); }
 .options,.strip,.question-tools label { display: flex; align-items: center; gap: 8px; }
 .options strong { margin-right: auto; }
-.options select { font-size: var(--caption); }
+.options select { font-size: max(15px,var(--caption)); }
+@media(min-width:701px) {
+  [data-lesson=drill] #studio:not(:has(.photo,table)),
+  [data-lesson=history] #studio {
+    grid-template-rows: auto minmax(0,max-content);
+    align-content: start;
+  }
+  [data-lesson=drill] #data.material:not(.photo,:has(table)) {
+    flex: auto;
+    padding-block: clamp(10px,2.2dvh,22px);
+  }
+  [data-lesson=history] #data { flex: auto; }
+  /* A record list keeps one steady height and an empty one only takes its message. Feedback tabs share a capped height so the actions stay put. */
+  [data-lesson=history] .practice-layout:not(:has(#navigator[hidden])) { min-height: var(--work); }
+  .reviewing:not([data-lesson]) .practice-layout { max-height: 720px; }
+  [data-lesson=mock] .practice-layout { max-height: 540px; }
+  [data-lesson=drill] .practice-layout:has(.photo,table) { max-height: 600px; }
+  :is([data-lesson=practice],[data-lesson=exam]) .practice-layout:not(:has(.photo)) { max-height: 580px; }
+  #studio .material-panel,body:not(.reviewing) #studio .console {
+    padding: min(var(--inset),24px);
+    gap: min(var(--gap),16px);
+  }
+  #studio .question-tools { padding-top: 14px; }
+  body:not(.reviewing) #studio .console { padding-inline: min(var(--inset),22px); }
+  #studio .console .dial::after { margin-top: 8px; }
+  #message:empty { display: none; }
+}
 .strip .btn { min-height: 42px; padding: 5px; font-size: 15px; flex: 1; position: relative; background: transparent; border-color: transparent; border-radius: var(--radius-sm); }
 .strip { border-block: 1px solid var(--border); padding-block: 6px; }
 .strip .btn[aria-pressed=true] { background: var(--accent); color: white; }
@@ -117,10 +143,10 @@
   .strip { gap: 4px; }
   .options strong { display: none; }
   .strip { gap: 0; }
-  .options select { flex: 1 auto; padding-inline: 5px; }
+  .options select { flex: 1 auto; padding-inline: 8px 26px; background-position: right 6px center; }
   .reviewing .practice-layout { grid-template-columns: 1fr; }
   #navigator:not(:has(.options)) { display: none; }
-  .reviewing .practice-layout:has(#navigator .options) { grid-template-rows: auto minmax(0,1fr) auto; }
+  .reviewing .practice-layout:has(#navigator:not([hidden]) .options) { grid-template-rows: auto minmax(0,1fr) auto; }
   #navigator:has(.options) { grid-row: 1; padding: 0; background: none; box-shadow: none; }
   #navigator h2 { display: none; }
   #navigator .switches { flex-direction: row; margin: 0; }
@@ -151,7 +177,7 @@
 [data-lesson=mock] .console :is(.dial,h2,.row),[data-lesson=mock] #studio header p,[data-lesson=history] #studio header p,[data-lesson=exam] #studio header p,[data-lesson=practice] #studio header p,.reviewing #studio header p { display: none; }
 [data-lesson=mock] .console { justify-content: end; }
 [data-lesson=mock] .practice-layout { position: relative; }
-[data-lesson=mock] .brief { position: absolute; top: var(--inset); right: 0; width: clamp(270px,26%,370px); padding-inline: var(--inset); }
+[data-lesson=mock] .brief { position: absolute; top: min(var(--inset),24px); right: 0; width: clamp(270px,26%,370px); padding-inline: min(var(--inset),22px); }
 [data-lesson=mock] #data .brief h2 { font-size: 21px; margin-bottom: 18px; }
 [data-lesson=mock] #data > h1 { margin-block: var(--gap); }
 [data-lesson=mock] #data > p { color: var(--ink-muted); }
@@ -159,7 +185,7 @@
 .reviewing .console { border-radius: 0 0 var(--radius-lg) 0; border: 0; border-top: 1px solid var(--border); }
 #navigator { border-radius: var(--radius-lg) 0 0 var(--radius-lg); border-right: 1px solid var(--border); }
 #navigator .switches { border-radius: var(--radius-md); }
-@media(max-width:1000px) {
+@media(max-width:960px) {
   [data-lesson=mock] .brief { width: 232px; }
   #navigator { border: 0; }
 }
@@ -195,4 +221,9 @@
 @media(min-width:701px) and (max-height:800px) {
   #studio td,#studio th { padding: 6px 9px; }
   #studio table { margin-block: 5px; }
+}
+@media(min-width:701px) and (max-height:760px) {
+  #studio .material-panel { padding-block: 14px; gap: 10px; }
+  #studio .question-tools { padding-top: 8px; }
+  #studio #data.material { gap: 8px; }
 }

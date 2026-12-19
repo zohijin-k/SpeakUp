@@ -1,6 +1,6 @@
 .welcome,.home-grid { min-height: 0; display: grid; background: white; border-radius: var(--radius-lg); }
 .welcome { grid-template-columns: 1.1fr 1fr; align-items: center; }
-.intro,#inline-guide { padding: clamp(24px,5vw,84px); }
+.intro,#inline-guide { padding: clamp(24px,4vw,52px); }
 .intro h2 { font-size: clamp(38px,4.25vw,66px); letter-spacing: -.055em; line-height: 1.2; }
 .intro em { color: var(--accent); font-style: normal; }
 .intro p { margin: 22px 0 32px; font-size: clamp(16px,1.4vw,21px); }
@@ -23,15 +23,16 @@ dialog::backdrop { background: #19243a47; backdrop-filter: blur(5px); }
 #sample ins { color: var(--accent); font-weight: bold; text-decoration: none; }
 #sample del { color: var(--warning); }
 #back:disabled { visibility: hidden; }
-.home-grid { grid-template-columns: 1.75fr 1fr; grid-template-rows: 1.18fr 1fr; }
-.focus,.plan,.review-links { padding: var(--inset) clamp(28px,3.5vw,56px); min-height: 0; }
+.home-grid { grid-template-columns: 1.7fr 1fr; grid-template-rows: auto minmax(0,auto); }
+.focus,.plan,.review-links { padding: var(--inset) clamp(24px,2.8vw,36px); min-height: 0; }
 .focus { align-content: center; display: grid; gap: 12px; background: var(--bg-soft); border-top-left-radius: inherit; }
-.focus h2 { font-size: clamp(32px,3.25vw,50px); letter-spacing: -.045em; line-height: 1.23; }
-.focus p { font-size: var(--copy); margin-bottom: var(--gap); }
-.plan { grid-area: 1/2/3; border-left: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.focus h2 { font-size: clamp(32px,3.25vw,42px); letter-spacing: -.045em; line-height: 1.23; }
+.focus p { font-size: var(--copy); margin-bottom: 6px; }
+.plan { grid-area: 1/2/3; border-left: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+#target:empty { display: none; }
 .plan strong { font-size: clamp(20px,1.65vw,28px); line-height: 1.25; }
 #home-date { flex: none; color: var(--accent); }
-.week { border-top: 1px solid var(--border); padding-top: var(--inset); margin-top: var(--gap); }
+.week { border-top: 1px solid var(--border); padding-top: var(--gap); margin-top: 8px; }
 #day-count { font-size: var(--caption); color: var(--ink-muted); }
 #days { display: flex; justify-content: space-between; margin: var(--gap) 0; text-align: center; font-size: 14px; color: var(--ink-muted); }
 #days b { display: grid; place-items: center; width: clamp(24px,2.45vw,38px); aspect-ratio: 1; border-radius: 10px; margin-top: 6px; background: var(--bg); }
@@ -59,7 +60,7 @@ dialog::backdrop { background: #19243a47; backdrop-filter: blur(5px); }
   #step p { margin: 4px 0 10px; font-size: 15px; }
   #step button { min-height: 48px; padding-inline: 8px; }
   .home .btn-primary { padding: 10px 14px; }
-  .home-grid { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0,1fr); }
+  .home-grid { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0,auto); }
   .focus { border-radius: var(--radius-lg) var(--radius-lg) 0 0; gap: 7px; }
   .focus h2 { font-size: 26px; }
   .focus p { margin-bottom: 4px; font-size: 15px; }

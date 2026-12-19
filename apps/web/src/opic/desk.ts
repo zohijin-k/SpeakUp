@@ -33,7 +33,7 @@ const tile = (title: string, caption: string, handler: () => unknown) =>
 const back = () => btn('연습 목록', () => home(), 'link');
 function tabs(mode: number) {
   return (
-    '<div class="switches">' +
+    '<nav class="switches" aria-label="오픽 연습 분류">' +
     ['주제별', '유형별', '모의고사', '기록 및 복습']
       .map((label, i) =>
         btn(label, () => home(i), '').replace(
@@ -42,7 +42,7 @@ function tabs(mode: number) {
         ),
       )
       .join('') +
-    '</div>'
+    '</nav>'
   );
 }
 function home(mode = 0) {
@@ -56,20 +56,19 @@ function home(mode = 0) {
   const active = runs.find((r) => !r.end && r.mock);
   page(
     '오픽',
-    tabs(mode) +
-      (active
-        ? '<a class="kicker" href="' +
-          reviewUrl(active, 0) +
-          '">중단한 모의고사 열기 · ' +
-          active.answers.length +
-          '문항 저장 →</a>'
-        : '') +
+    (active
+      ? '<a class="kicker" href="' +
+        reviewUrl(active, 0) +
+        '">중단한 모의고사 열기 · ' +
+        active.answers.length +
+        '문항 저장 →</a>'
+      : '') +
       '<div><div class="row"><h2>' +
       (mode ? '어떤 말하기를 연습할까요?' : '어떤 이야기를 해 볼까요?') +
       '</h2>' +
       btn('관심 주제 설정', () => surveyPage(false), 'link') +
       '</div><p>SpeakUp 자체 연습 분류 · 주제나 유형을 고른 뒤 질문의 난이도를 선택하세요.</p></div>' +
-      '<section class="tiles">' +
+      '<section class="tiles choices">' +
       topics
         .map((t) => {
           const questions = bank.filter((q) => q[key] === t);
@@ -81,6 +80,7 @@ function home(mode = 0) {
       '</section><div class="bar"><a class="link" href="' +
       route +
       '&legacy">기존 장소 묘사 · 과거 경험</a><a class="link" href="profile.html">시험일과 목표 등급 설정</a></div>',
+    tabs(mode),
   );
 }
 function choose(title: string, questions: Question[], mode: number) {
@@ -93,7 +93,7 @@ function choose(title: string, questions: Question[], mode: number) {
     );
   page(
     esc(title),
-    '<p>질문을 선택하면 청취와 녹음 화면으로 이동합니다. 녹음은 이 브라우저에 저장되며 분석할 때만 서버에 전송됩니다.</p><section class="tiles">' +
+    '<p>질문을 선택하면 청취와 녹음 화면으로 이동합니다. 녹음은 이 브라우저에 저장되며 분석할 때만 서버에 전송됩니다.</p><section class="tiles choices">' +
       ordered
         .map((q) =>
           tile(
@@ -117,8 +117,8 @@ function practice(q: Question) {
 function surveyPage(mock: boolean) {
   page(
     mock ? '실전 모의고사' : '관심 주제',
-    (mock ? tabs(2) : '') +
-      '<div><h2>이야기하고 싶은 주제를 골라 주세요</h2><p>실제 신상 정보는 입력하지 마세요. 비워 두면 여러 주제에서 고릅니다. 관심 밖의 일상 상황도 출제됩니다.</p></div>' +
+    '<div><h2>이야기하고 싶은 주제를 골라 주세요</h2><p>실제 신상 정보는 입력하지 마세요. 비워 두면 여러 주제에서 고릅니다. 관심 밖의 일상 상황도 출제됩니다.</p></div>' +
+      '<section class="survey">' +
       groups()
         .map(
           (group) =>
@@ -141,7 +141,7 @@ function surveyPage(mock: boolean) {
             '</div></section>',
         )
         .join('') +
-      '<div class="line"><div class="bar"><label><input type="checkbox" id="save-survey" ' +
+      '</section><div class="line"><div class="bar"><label><input type="checkbox" id="save-survey" ' +
       (remember ? 'checked' : '') +
       '>이 계정의 브라우저에 설문 저장 및 재사용</label></div><p>해제하면 저장한 관심 설정을 지웁니다. 이미 동의해 보관한 시험별 설문은 해당 기록과 함께 삭제할 수 있습니다. 미동의 시 설문 원본은 보관하지 않습니다.</p></div>' +
       primary(mock ? '난이도 선택' : '설정 적용', () => {
@@ -177,7 +177,7 @@ function surveyPage(mock: boolean) {
           btn('설문 수정', () => surveyPage(true), 'link'),
         );
       }),
-    back(),
+    mock ? back() + tabs(2) : back(),
   );
 }
 function records() {
@@ -214,12 +214,11 @@ function records() {
   const next = priority[0];
   page(
     '기록 및 복습',
-    tabs(3) +
-      (recurring.length
-        ? '<div><h2>반복해서 확인할 주제와 유형</h2><p>' +
-          esc(recurring.map(([k, n]) => k + ' ' + n + '건').join(' · ')) +
-          '</p><p>근거 보류나 긴 침묵 등 복습 표시가 두 번 이상 붙은 항목입니다. 실제 실력과 다를 수 있어요.</p></div>'
-        : '') +
+    (recurring.length
+      ? '<div><h2>반복해서 확인할 주제와 유형</h2><p>' +
+        esc(recurring.map(([k, n]) => k + ' ' + n + '건').join(' · ')) +
+        '</p><p>근거 보류나 긴 침묵 등 복습 표시가 두 번 이상 붙은 항목입니다. 실제 실력과 다를 수 있어요.</p></div>'
+      : '') +
       (next
         ? '<div><span class="kicker">먼저 확인해 보세요</span><h2>' +
           esc(next.q.topic) +
@@ -271,7 +270,7 @@ function records() {
             )
             .join('')
         : '<p>아직 저장한 연습이 없습니다.</p>'),
-    back(),
+    back() + tabs(3),
   );
 }
 async function boot() {

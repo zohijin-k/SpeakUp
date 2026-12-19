@@ -1,3 +1,10 @@
+#practice-root.agent-session-shell { width: min(100% - var(--pad) * 2,1320px); }
+/* Camera and avatar recording need the wide, full-height stage. Choosing a mode and a voice-only recording do not. */
+#practice-root:has(#mode-picker:not([hidden])),[data-mode=voice] #practice-root { width: var(--width); }
+#practice-root:has(#mode-picker:not([hidden])) { grid-template-rows: auto minmax(0,max-content); align-content: start; }
+@media(min-width:701px) { [data-mode=voice] #agent-grid { max-height: 560px; } }
+#practice-root #live-panel:has(#mode-picker:not([hidden])) { display: grid; grid-template-rows: minmax(0,1fr); height: auto; }
+#practice-root #mode-picker:not([hidden]) { position: static; }
 #agent-grid { position: relative; display: block; min-height: 0; overflow: visible; }
 #agent-grid .practice-layout { height: 100%; }
 #agent-grid .agent-sidebar {

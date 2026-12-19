@@ -38,7 +38,8 @@
     .report-layout .next-goals .actions { grid-template-columns: 1.25fr 1fr .8fr; }
     .report-layout .next-goals { padding: 0; }
     .report-layout .next-goals .actions > .btn { padding-inline: 3px; }
-    .report-tabs.workspace-bar { padding: 0; }
+    .report-tabs.workspace-bar { padding: 0 4px; }
+    .report-tabs .switches { order: -1; }
     .reading-bar { padding: 6px 10px; }
     .report-main .report-scores .score-box { padding: 0; }
     .report-main .report-header { gap: 10px; }

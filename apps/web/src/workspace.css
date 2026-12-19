@@ -23,6 +23,34 @@
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
     min-height: 44px; padding: 8px 12px; max-width: 100%; font-size: 16px;
   }
+  select {
+    appearance: none;
+    padding-inline: 13px 36px;
+    text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%2356657B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+  }
+  select:enabled:hover { border-color: var(--border-strong); background-color: #f9fbff; }
+  select:focus-visible, select:open { border-color: var(--accent); box-shadow: 0 0 0 3px var(--tint); }
+  select:disabled { color: var(--ink-muted); background-color: var(--bg); cursor: default; }
+  @supports (appearance: base-select) {
+    @media (pointer: fine) and (forced-colors: none) {
+      select,select::picker(select) { appearance: base-select; }
+      select::picker-icon { display: none; }
+      select::picker(select) {
+        font: inherit; color: var(--ink); padding: 5px; margin-block: 5px;
+        border: 1px solid var(--border); border-radius: 14px;
+        max-height: min(45dvh,360px); box-shadow: 0 8px 24px #16233a1a;
+      }
+      select option { min-height: 40px; padding: 8px 10px; border-radius: 9px; cursor: pointer; white-space: normal; }
+      select option:enabled:hover { background: var(--bg); }
+      select option:checked { color: var(--accent); background: var(--bg-soft); }
+    }
+  }
+  @media(forced-colors:active) {
+    select { appearance: auto; background-image: none; }
+  }
   .site-nav nav,.switches,.session-choice {
     background: var(--glass); border: 1px solid #fff; border-bottom-color: #cad7ea;
     box-shadow: var(--reflection); backdrop-filter: blur(15px) saturate(135%);
@@ -70,8 +98,21 @@
     display: grid; grid-template-rows: auto minmax(0,1fr); gap: var(--gap); align-items: stretch;
     height: var(--viewport); width: var(--width); max-width: none; min-height: 0; margin: auto; padding: 0 0 var(--gap);
   }
-  .page > header { padding-inline: 4px; }
+  .page > header,#practice-root .agent-topbar,.report-tabs.workspace-bar { padding-inline: 4px; }
+  /* The viewport bounds the workspace. Short sections use only their content height. */
+  .home,.profile,#interview,.history:has(> .no-records:not([hidden])),
+  main.session-setup-shell:has(.session-choice:not([hidden])) {
+    grid-template-rows: auto minmax(0,max-content);
+    align-content: start;
+  }
   .page > header p { margin-top: 4px; }
+  @media(min-width:701px) {
+    /* Every local header is one 52px row, so titles, tabs and the panel below start at the same height on each screen. */
+    .page > header,.agent-topbar { min-height: 52px; }
+    .page > header > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
+    .page > header p { margin-top: 0; }
+    .page > header .switches { flex-shrink: 0; }
+  }
   .paper,.glass,.session-setup-shell .session-wizard-card,.setup-steps,.report-layout .report-main,.report-layout .side-panel,.agent-center .practice-main-panel,#agent-grid .agent-sidebar {
     border-radius: var(--radius-lg); padding: var(--inset); min-height: 0;
   }
@@ -93,9 +134,11 @@
   }
   @media(max-width:700px) {
     .page > header p { display: none; }
+    .page > header .switches { width: 100%; }
+    .page > header .switches button { flex: auto; }
     .switches button,.session-choice .btn { font-size: 14px; padding-inline: 9px; min-height: 44px; }
     .btn { padding-inline: 14px; font-size: 15px; }
-    select { padding-inline: 7px; }
+    select { padding-inline: 9px 28px; background-position: right 7px center; }
   }
   .menu-toggle { display: none; }
   .btn { border-radius: 12px; }

@@ -69,6 +69,7 @@ body:not([data-state=results]) #english-desk #actions .btn { flex: auto; }
   .console:has(audio),body:is([data-state=evaluating],[data-state=pending],[data-state=results]) #english-desk .console { grid-template-columns: 1fr; }
   #prompt { font-size: 22px; }
   #english-desk #data p { margin-bottom: 8px; font-size: 15px; }
+  #english-desk header:has(.switches:not([hidden])) > div:first-child { display: none; }
   #tabs,#items { width: 100%; }
   #tabs button,#items button { flex: 1; }
   .topic-picker > span,body:not([data-state=ready]) .topic-picker { display: none; }
@@ -85,6 +86,11 @@ body:not([data-state=results]) #english-desk #actions .btn { flex: auto; }
   #controls .btn,#actions .btn { min-height: 44px; padding: 6px; }
 }
 @media(min-width:701px) {
+  /* The question stage keeps one steady height instead of filling the window. Results share the capped reading height. */
+  body:not([data-state=results]) #english-desk { grid-template-rows: auto minmax(0,max-content); align-content: start; }
+  body:not([data-state=results]) #english-desk .practice-layout { min-height: var(--work); }
+  body:not([data-state=results]) #english-desk #data { max-height: none; }
+  [data-state=results] #english-desk .practice-layout { max-height: 720px; }
   [data-state=pending] #english-desk #player { flex: 1 1 320px; max-width: 500px; }
   [data-state=pending] #english-desk #actions { flex: none; }
 body:not([data-state=results]) #english-desk #actions .btn { flex: auto; }
