@@ -5,11 +5,13 @@ import { getDisplayAxisScores, scoreGroup } from './report-utils';
 import { extractSessionMetrics } from './growth-metrics';
 import { practiceCondition } from './toeic/progress';
 import { modes } from './practice/mode';
+import { kindOf, kinds } from './coaching-kinds';
 
 export interface Entry {
   created: number;
   seconds?: number;
   category: string;
+  coaching?: boolean;
   title: string;
   group: string;
   // Names the group where the context alone does not tell groups apart.
@@ -55,7 +57,8 @@ async function general(): Promise<Entry[]> {
     const m = extractSessionMetrics(s);
     return {
       created: Date.parse(s.createdAt),
-      category: '자유 연습',
+      category: kinds[kindOf(s.type)].label,
+      coaching: true,
       title: s.project,
       subject: s.sessionId || s.project,
       checks: [...(m.silenceCount ? ['긴 침묵'] : []), ...(m.fillersPerMin ? ['필러 후보'] : [])],

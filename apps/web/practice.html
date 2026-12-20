@@ -20,7 +20,7 @@
         <div class="session-heading">
           <div class="brand-copy">
             <strong id="page-title">오늘의 말하기 연습</strong>
-            <span id="session-context">자유 연습</span>
+            <span id="session-context">말하기 코칭</span>
           </div>
         </div>
         <div class="agent-topbar-actions">
@@ -71,7 +71,7 @@
         <aside class="agent-sidebar left" id="session-sidebar">
           <div class="agent-sidebar-head">
             <strong>세션 목록</strong>
-            <a class="btn btn-ghost" href="create-project.html">새 세션</a>
+            <a class="btn btn-ghost" id="new-session" href="create-project.html">새 세션</a>
           </div>
           <div class="agent-session-list" id="agent-session-list">
             <p>저장된 세션을 불러오는 중입니다.</p>
@@ -210,11 +210,12 @@
         daily: '일상 대화',
         phone: '전화',
         online: '전화·온라인',
-        free: '자유 연습',
+        free: '자유 주제',
       };
       document.getElementById('page-title').textContent = project;
+      document.getElementById('new-session').href += '?type=' + encodeURIComponent(type);
       document.getElementById('session-context').textContent =
-        `${typeLabel[type] || '자유 연습'} · AI 코치 세션`;
+        `${typeLabel[type] || '자유 주제'} · AI 코치 세션`;
       const grid = document.getElementById('agent-grid');
       const leftToggle = document.getElementById('left-sidebar-toggle');
       const rightToggle = document.getElementById('right-sidebar-toggle');

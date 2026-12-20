@@ -5,6 +5,8 @@ export const routes = {
   toeic: 'toeic.html',
   opic: 'english.html?exam=opic',
 };
+// Saved by the profile form before this area was split. Kept so that saved goals still match.
+export const coachingGoal = '자유 연습';
 export type Practice = keyof typeof routes;
 export function lastPractice() {
   const last = localStorage.getItem(scoped('speakup-last'));

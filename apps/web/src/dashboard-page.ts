@@ -78,7 +78,7 @@ async function show(row?: Entry) {
   add('small', row.category + ' · ' + new Date(row.created).toLocaleString('ko-KR'));
   add('h2', row.title);
   link('retry', row.retry, '다시 연습하기');
-  link('open', row.href, row.category === '자유 연습' ? '리포트 보기' : '답변 복습');
+  link('open', row.href, row.coaching ? '리포트 보기' : '답변 복습');
   if (localStorage.getItem(scoped('speakup-hide-preview')) === 'true') {
     add('p', '미리보기가 꺼져 있어요. 마이페이지의 개인정보·미디어에서 변경할 수 있습니다.');
     return;
@@ -121,7 +121,7 @@ async function show(row?: Entry) {
     add('p', row.text);
   }
   if (row.suggestion && row.suggestion !== row.text) {
-    add('h3', row.group.startsWith('opic/') ? '연습 방향' : row.category === '자유 연습' ? '코칭' : '교정 답변');
+    add('h3', row.group.startsWith('opic/') ? '연습 방향' : row.coaching ? '코칭' : '교정 답변');
     add('blockquote', row.suggestion);
   }
 
@@ -179,11 +179,11 @@ const metrics = {
   speed: ['말하기 속도', 'WPM', '분당 단어 수'],
   filler: ['필러율', '회/분', '녹음 1분당 필러 후보 횟수'],
   silence: ['무음 비율', '%', '녹음에서 −45 dBFS 미만으로 0.7초 이상 이어진 구간의 비율'],
-  score: ['종합 점수', '점', '같은 모드와 평가 항목의 자유 연습 점수'],
-  verbal: ['언어 표현', '점', '논리 항목을 측정한 자유 연습 점수'],
-  prosody: ['전달력', '점', '전달력을 측정한 자유 연습 점수'],
+  score: ['종합 점수', '점', '같은 모드와 평가 항목의 말하기 코칭 점수'],
+  verbal: ['언어 표현', '점', '논리 항목을 측정한 말하기 코칭 점수'],
+  prosody: ['전달력', '점', '전달력을 측정한 말하기 코칭 점수'],
   nonverbal: ['비언어 표현', '점', '시선·자세·표정·동작 중 측정한 항목의 평균'],
-  gaze: ['시선 안정', '점', '시선을 측정한 자유 연습의 시선 점수'],
+  gaze: ['시선 안정', '점', '시선을 측정한 말하기 코칭의 시선 점수'],
 };
 function format(n: number | null | undefined, unit: string) {
   return n == null || !Number.isFinite(n) ? '—' : Number(n.toFixed(1)) + ' ' + unit;

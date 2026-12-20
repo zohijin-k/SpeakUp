@@ -2,10 +2,12 @@
   <a class="wordmark" href="home.html" aria-label="SpeakUp 홈"><span aria-hidden="true"></span>SpeakUp</a>
   <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="sections">메뉴</button>
   <nav id="sections" aria-label="주 메뉴">
-    <a href="create-project.html">자유 연습</a>
     <a href="toeic.html">토익스피킹</a>
     <a href="english.html?exam=opic">오픽</a>
-    <a href="dashboard.html">학습 기록</a>
+    <a class="apart" href="create-project.html?type=interview" aria-label="AI 면접 코칭">AI 면접<span> 코칭</span></a>
+    <a href="create-project.html?type=presentation">발표</a>
+    <a href="create-project.html?type=free" aria-label="자유 말하기">자유<span> 말하기</span></a>
+    <a class="apart" href="dashboard.html" aria-label="학습 기록"><span>학습 </span>기록</a>
   </nav>
   <div class="tools">
     <a class="help" href="index.html#guide" aria-label="시작 가이드" title="시작 가이드">
@@ -36,12 +38,16 @@
     for (const event of ['click', 'focusin']) document.addEventListener(event, e => {
       if (!nav.contains(e.target) || (event === 'click' && e.target.closest('a'))) closeMenu();
     });
+    // Same grouping as coaching-kinds.ts. This script runs before any module.
+    const type = params.get('type');
+    const kind = type === 'interview' ? type :
+      ['presentation','negotiation','persuasion','online','phone'].includes(type) ? 'presentation' : 'free';
     const active = ['','index.html','home.html'].includes(current) ? '.wordmark' :
       current === 'profile.html' ? '.account' :
-      current === 'toeic.html' || (current === 'english.html' && params.get('exam') !== 'opic') ? 'nav a:nth-child(2)' :
-      current === 'english.html' ? 'nav a:nth-child(3)' :
-      current === 'dashboard.html' || current === 'report.html' ? 'nav a:nth-child(4)' :
-      current && current !== 'index.html' ? 'nav a:first-child' : '';
+      current === 'toeic.html' || (current === 'english.html' && params.get('exam') !== 'opic') ? 'nav a[href^=toeic]' :
+      current === 'english.html' ? 'nav a[href^=english]' :
+      current === 'dashboard.html' || current === 'report.html' ? 'nav a[href^=dashboard]' :
+      ['create-project.html','practice.html'].includes(current) ? 'nav a[href$=' + kind + ']' : '';
     if (!active) return;
     const target = nav.querySelector(active);
     const links = [...nav.querySelectorAll('nav a')];

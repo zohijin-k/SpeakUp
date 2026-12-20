@@ -29,7 +29,12 @@ rules = {
     ("phase4.3", "returning.mjs"): [(".review-grid", ".review-flow")],
     # Not a Phase 5.2 change: Frontend V1 (cfdb88f, after the Phase 5.1 run) already hides the metric
     # picker while there is nothing to chart. before/empty-growth-*.jpg shows the same on b6305f3.
-    ("phase4.3", "flow.mjs"): [("await matrix(touch, 'empty-growth', '#repeat,#metric');", "await matrix(touch, 'empty-growth', '#repeat');")],
+    ("phase4.3", "flow.mjs"): [
+        ("await matrix(touch, 'empty-growth', '#repeat,#metric');", "await matrix(touch, 'empty-growth', '#repeat');"),
+        # Phase 6.1: the guide starts on TOEIC, so the input modes need a Korean speaking entry.
+        ("  await touch.tap('#next');\n  await touch.tap('[data-input=avatar]');",
+         "  await touch.tap('[data-kind=interview]');\n  await touch.tap('#next');\n  await touch.tap('[data-input=avatar]');"),
+    ],
     # Guests already see the guide on the home page; the header link is hidden for them and the help icon remains.
     ("phase4.3", "screens.mjs"): [
         (".review-grid", ".review-flow"),
@@ -48,6 +53,9 @@ rules = {
     ("phase4.3", "workspace.mjs"): [
         (".review-grid", ".review-flow"),
         ("await click('.home header .link');", "await click('.help');"),
+        # Phase 6.1: the menu is split into English exams, Korean speaking and records.
+        ("locator('.site-nav nav a').count(), 4)", "locator('.site-nav nav a').count(), 6)"),
+        ("await click('.site-nav nav a:first-child');", "await click('.site-nav nav a[href$=presentation]');"),
         # The question strip marks the current question; the separate "QUESTION n / 11" label was removed.
         ("assert.match(await p.innerText('.options strong'), /3 \\/ 11/);", "assert.equal(await p.innerText('.strip [aria-pressed=true]'), '3');"),
         # Final review: the earlier OPIc drill does not record, so it has no recording to guard. The leave

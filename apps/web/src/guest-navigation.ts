@@ -3,6 +3,9 @@ import { getActiveUser } from './app-api';
 // A guest can pick a destination without first rendering a protected workspace.
 const targets = new Map([
   ['create-project.html', ''],
+  ['create-project.html?type=interview', '?type=interview'],
+  ['create-project.html?type=presentation', '?type=presentation'],
+  ['create-project.html?type=free', '?type=free'],
   ['toeic.html', '?return=toeic'],
   ['english.html?exam=opic', '?return=english&exam=opic'],
   ['dashboard.html', '?return=dashboard'],

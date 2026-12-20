@@ -99,7 +99,12 @@
   }
   .site-nav nav { position: relative; isolation: isolate; display: flex; padding: 5px; gap: 3px; }
   .site-nav nav a { font-size: clamp(15px,1.12vw,18px); font-weight: 650; color: var(--ink-muted); min-height: 44px; padding: 0 clamp(16px,1.6vw,28px); justify-content: center; border-radius: inherit; white-space: nowrap; }
-  .site-nav nav a[aria-current] { position: relative; }
+  .site-nav nav a[aria-current],.site-nav nav .apart { position: relative; }
+  .site-nav nav a { gap: 0; }
+  .site-nav nav span { white-space: pre; }
+  /* English exams, Korean speaking and records are separate areas. */
+  .site-nav nav .apart { margin-left: 9px; }
+  .site-nav nav .apart::after { content: ''; position: absolute; left: -7px; top: 50%; width: 1px; height: 16px; margin-top: -8px; background: #cfd9e8; }
   .site-nav nav a[aria-current]::before {
     content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
     animation: slide .28s cubic-bezier(.2,.75,.3,1);
@@ -171,10 +176,15 @@
     .site-nav nav a { padding-inline: 12px; }
     .switches button { padding-inline: 10px; }
   }
+  @media(max-width:800px) and (min-height:581px),(min-width:701px) and (max-width:800px) {
+    .site-nav nav span { display: none; }
+  }
   @media(max-width:700px) and (min-height:581px) {
     .site-nav { grid-template-columns: 1fr auto; grid-template-rows: 44px auto; padding-block: 6px 10px; gap: 4px; }
     .site-nav nav { grid-area: 2/1/3/-1; padding: 3px; gap: 0; }
     .site-nav nav a { padding-inline: 3px; flex: 1 auto; font-size: 14px; }
+    .site-nav nav .apart { margin-left: 5px; }
+    .site-nav nav .apart::after { left: -3px; }
   }
   @media(max-width:700px) {
     .page > header p { display: none; }
@@ -202,6 +212,8 @@
     .site-nav nav { position: absolute; top: 100%; inset-inline: 0; padding: 6px; display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--radius-lg); background-color: #fffffff5; }
     .menu-toggle[aria-expanded=false] + nav { display: none; }
     .site-nav nav a { padding-inline: 6px; font-size: 15px; }
+    .site-nav nav .apart { margin-left: 0; }
+    .site-nav nav .apart::after { display: none; }
     .tools .help { display: none; }
   }
   body:is([data-state=recording],[data-state=paused],[data-state=answer],[data-state=direction],[data-state=listen],[data-state=intro],[data-state=preview],[data-state=prepare]:has(#toeic)) {

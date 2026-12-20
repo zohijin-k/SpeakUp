@@ -1,6 +1,6 @@
 import { getActiveUser, scoped } from './app-api';
 import { bindGuestNavigation } from './guest-navigation';
-import { lastPractice, routes, type Practice } from './preferences';
+import { coachingGoal, lastPractice, routes, type Practice } from './preferences';
 
 const el = (id: string) => document.getElementById(id)!;
 const user = getActiveUser();
@@ -14,7 +14,8 @@ const descriptions = {
   opic: '질문을 듣고 내 경험을 이야기해요. 마이크만 사용하고 답변이 끝나면 직접 종료해요.',
 };
 let mode = 'voice';
-let choice: Practice = 'general';
+let choice: Practice = 'toeic';
+let kind: string | undefined;
 let step = 0;
 function draw() {
   el('tour-title').textContent = [
@@ -37,7 +38,7 @@ function draw() {
   (el('back') as HTMLButtonElement).disabled = step === 0;
   el('progress').textContent = '시작 가이드　' + (step + 1) + ' / 3';
   el('next').textContent = step === 2 ? '학습 시작' : step === 1 ? '복습 예시 보기' : '연습 방법 보기';
-  for (const b of purposes) b.setAttribute('aria-pressed', String(b.dataset.purpose === choice));
+  for (const b of purposes) b.setAttribute('aria-pressed', String(b.dataset.purpose === choice && b.dataset.kind === kind));
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
     el('step').animate(
       [
@@ -55,6 +56,7 @@ for (const b of inputs)
 for (const b of purposes)
   b.onclick = () => {
     choice = b.dataset.purpose as Practice;
+    kind = b.dataset.kind;
     draw();
   };
 el('next').onclick = () => {
@@ -63,7 +65,7 @@ el('next').onclick = () => {
       '.site-nav nav a[href="' + routes[choice] + '"]',
     )!;
     if (choice === 'general') {
-      location.assign(routes.general + '?input=' + mode);
+      location.assign(routes.general + '?type=' + kind + '&input=' + mode);
     } else target.click();
   } else {
     step++;
@@ -85,7 +87,7 @@ function inline() {
 }
 el('skip').onclick = () => {
   if (guide.open) guide.close();
-  else location.assign(routes.general);
+  else location.assign('create-project.html?return=home');
 };
 guide.onclose = () => {
   history.replaceState(null, '', location.pathname);
@@ -120,10 +122,10 @@ if (!user) {
     new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
   el('home-goal').textContent = grade
     ? '목표 ' + grade
-    : exam || (goal ? '나의 학습 목표' : '목표를 설정해 보세요.');
+    : (exam === coachingGoal ? '면접·발표' : exam) || (goal ? '나의 학습 목표' : '목표를 설정해 보세요.');
   const goalLink = document.querySelector<HTMLAnchorElement>('.plan a')!;
   if (goal || exam || grade || date) goalLink.textContent = '목표 편집';
-  el('target').textContent = [grade && exam, date, goal.length > 24 ? '목표 자세히 보기' : goal]
+  el('target').textContent = [grade && (exam === coachingGoal ? '면접·발표' : exam), date, goal.length > 24 ? '목표 자세히 보기' : goal]
     .filter(Boolean)
     .join(' · ');
   if (goal.length > 24) {
@@ -140,7 +142,7 @@ if (!user) {
   }
   const action = el('home-action') as HTMLAnchorElement;
   action.href =
-    lastPractice() || (exam === '토익스피킹' ? routes.toeic : exam === '오픽' ? routes.opic : routes.general);
+    lastPractice() || (exam === coachingGoal ? routes.general + '?type=interview' : exam === '오픽' ? routes.opic : routes.toeic);
   if (action.href.endsWith(routes.toeic) || action.href.endsWith(routes.opic)) {
     const toeic = action.href.endsWith(routes.toeic);
     el('topic').textContent = toeic ? '토익스피킹 · 지문 읽기' : '오픽 · 주제별 연습';

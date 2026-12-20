@@ -15,7 +15,7 @@ SpeakUp은 녹음 자체보다 **다음 답변을 어떻게 개선할지**에 �
 | 토익스피킹 · 사진 묘사 | 오픽 · 주제별 연습 |
 | :---: | :---: |
 | ![사진 자료와 준비 타이머](docs/frontendver1/13-toeic-photo.png) | ![오픽 주제 선택](docs/frontendver1/20-opic-topics.png) |
-| **자유 연습 · 입력 모드 선택** | **답변 복습 · 피드백** |
+| **말하기 코칭 · 입력 모드 선택** | **답변 복습 · 피드백** |
 | ![카메라, 아바타, 음성 모드](docs/frontendver1/08-free-mode-select.png) | ![원문, 교정, 재연습](docs/frontendver1/37-toeic-review-feedback.png) |
 
 ![학습 기록과 성장 지표](docs/frontendver1/43-growth.png)
@@ -36,22 +36,22 @@ SpeakUp은 녹음 자체보다 **다음 답변을 어떻게 개선할지**에 �
 
 [Frontend V1 전체 화면 96장 (데스크톱 48 · 모바일 48)](docs/frontendver1/)
 
-위 캡처는 Frontend V1 기준입니다. 이후 Phase 5.2에서 모바일 오픽 설문, 답변 복습, 전사 확인, 자유 연습 리포트 화면을 손봤습니다. 바뀐 화면은 [Phase 5.2 전후 비교](artifacts/phase5.2/README.md)에 있습니다.
+위 캡처는 Frontend V1 기준이며, 당시의 "자유 연습"은 현재 "AI 면접 코칭", "발표", "자유 말하기"로 나뉘었습니다. 이후 Phase 5.2에서 모바일 오픽 설문, 답변 복습, 전사 확인, 자유 연습 리포트 화면을 손봤습니다. 바뀐 화면은 [Phase 5.2 전후 비교](artifacts/phase5.2/README.md)에 있습니다.
 
 ## 주요 기능
 
 | 학습 영역 | 제공 기능 |
 | --- | --- |
-| 자유 연습 | 발표·면접·대화 리허설, 카메라·아바타·음성 모드, 실시간 코칭과 Agent 질문, 녹화 복기 |
 | 토익스피킹 | 지문 읽기, 사진 묘사, 질문 답변, 자료 활용, 의견 제시. 자체 제작 55문항, 11문항 모의고사 5세트와 유형별 집중 연습 |
 | 오픽 | 관심 주제·유형별 연습, 자체 제작 159문항과 음원, 12·15문항 모의고사, 7문항 이후 난이도 재조정 |
+| AI 면접 코칭 · 발표 · 자유 말하기 | 한국어 답변과 발표 리허설, 카메라·아바타·음성 모드, 실시간 코칭과 Agent 질문, 녹화 복기. 면접 질문을 내거나 답변 내용을 채점하지는 않습니다. |
 | 답변 복습 | 녹음 재생, 단어 단위 전사 시각, 불확실 구간 확인, 문법 후보·수정 이유·표현 제안, 같은 문항 재연습과 이전 답변 비교 |
 | 오늘의 학습·학습 기록 | 이전 연습 이어가기, 목표 관리, 주간 학습 활동, 답변과 리포트 기록, 성장 지표 |
 | 마이페이지 | 프로필, 계정, 개인정보 및 저장 미디어 관리, 로그아웃 |
 
 실전 모의고사에서는 안내·질문·준비·답변 단계를 자동 진행하며 시험 중 AI 코칭을 제공하지 않습니다. 문제와 음원은 학습용으로 작성했으며 실제 시험기관의 기출문제나 공식 채점 시스템이 아닙니다.
 
-### 자유 연습의 세 가지 입력 모드
+### 말하기 코칭의 세 가지 입력 모드
 
 | 모드 | 장치 | 화면·복기 미디어 | 분석 서버로 전달하는 미디어 |
 | --- | --- | --- | --- |
@@ -112,7 +112,7 @@ flowchart TD
 - **Model** · Ollama 로컬 오픈웨이트 LLM, faster-whisper 로컬 STT
 - **검증** · Python, Playwright / Chrome 가상 장치, 합성 음성, 별도 평가 표본
 
-주요 구성은 `apps/web/`(학습 UI), `services/audio-pipeline/`(API·전사·시험 분석), `services/aggregator/`(실시간 신호), `services/coach/`(Agent·리포트), `packages/schema/`(공유 스키마)입니다. 새로운 자유 연습 코칭 시나리오는 `services/coach/rubrics/`의 YAML로 확장할 수 있습니다.
+주요 구성은 `apps/web/`(학습 UI), `services/audio-pipeline/`(API·전사·시험 분석), `services/aggregator/`(실시간 신호), `services/coach/`(Agent·리포트), `packages/schema/`(공유 스키마)입니다. 새로운 코칭 시나리오는 `services/coach/rubrics/`의 YAML로 확장할 수 있습니다.
 
 ## 검증 결과
 
@@ -175,7 +175,7 @@ bash artifacts/phase6/run/speakup.sh stop       # 종료. 계정과 기록은 �
 ```bash
 cp .env.example .env
 ollama pull qwen3:4b      # 오픽 의미 검토
-ollama pull gemma3:4b     # 자유 연습 코칭의 Compose 기본값. 또는 .env에서 OLLAMA_MODEL=qwen3:4b
+ollama pull gemma3:4b     # 말하기 코칭의 Compose 기본값. 또는 .env에서 OLLAMA_MODEL=qwen3:4b
 (cd apps/web && npm ci && npm run build)
 docker compose up -d --build postgres audio aggregator coach
 ```
@@ -213,14 +213,14 @@ Vite 개발 서버는 실행 중인 audio 서비스(기본 8000)로 API 및 WebS
 
 ## 데이터와 현재 한계
 
-- PostgreSQL은 계정과 자유 연습 세션, 리포트 스냅샷 및 Agent 대화 기록을 관리합니다. 시험 녹음과 학습 기록은 현재 브라우저 프로필·서비스 주소·계정에 귀속됩니다. 브라우저 사이트 데이터 삭제 시 로컬 기록이 사라질 수 있으며 기기 간 동기화를 제공하지 않습니다.
+- PostgreSQL은 계정과 말하기 코칭 세션, 리포트 스냅샷 및 Agent 대화 기록을 관리합니다. 시험 녹음과 학습 기록은 현재 브라우저 프로필·서비스 주소·계정에 귀속됩니다. 브라우저 사이트 데이터 삭제 시 로컬 기록이 사라질 수 있으며 기기 간 동기화를 제공하지 않습니다.
 - 실제 비원어민 학습자의 즉흥 발화, 물리 카메라·마이크, 독립 사람 평가 및 장기 사용 효과는 검증하지 않았습니다.
 - 공식 TOEIC Speaking / OPIc 등급 예측, 정밀 발음 채점 및 무인 자동 채점은 제공하지 않습니다.
 - 현재 공개 운영 서비스가 아니라 로컬 개발 및 개인 학습을 위한 검증 버전입니다.
 
 ## 상세 문서
 
-- [자유 연습 모드 구조와 검증](artifacts/phase2/README.md) · [미디어 보호](artifacts/phase2/PRIVACY.md)
+- [말하기 코칭 모드 구조와 검증](artifacts/phase2/README.md) · [미디어 보호](artifacts/phase2/PRIVACY.md)
 - [토익스피킹 엔진·문항·음원](artifacts/phase4/README.md) · [오픽 엔진·문항·음원](artifacts/phase5/README.md)
 - [학습 신뢰성 개선](artifacts/phase5.1/README.md) · [실패 사례](artifacts/phase5.1/FAILURE_CASES.md) · [사용자 검증 계획](artifacts/phase5.1/USER_TEST_PLAN.md)
 - [화면 완성도와 학습 동선 개선](artifacts/phase5.2/README.md) · [남은 문제](artifacts/phase5.2/ISSUES_AND_RISKS.md)

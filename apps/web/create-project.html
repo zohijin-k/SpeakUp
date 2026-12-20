@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>자유 연습 - SpeakUp</title>
+    <title>말하기 코칭 - SpeakUp</title>
     <link rel="stylesheet" href="/src/session.css" />
   </head>
   <body class="session-setup-page">
     <main class="session-setup-shell workspace-frame">
-      <h1 class="setup-title">자유 연습</h1>
+      <h1 class="setup-title">말하기 코칭</h1>
       <section class="session-choice workspace-bar" inert aria-label="세션 시작 방식">
         <button type="button" class="btn btn-primary" data-mode-choice="new">새 세션</button>
         <button type="button" class="btn btn-ghost" data-mode-choice="existing">기존 세션</button>
@@ -58,14 +58,14 @@
           <section class="wizard-panel" data-step="1">
             <label class="field">
               <span>세션 이름</span>
-              <input id="project-name" type="text" placeholder="예) 최종 면접 1차 리허설" />
+              <input id="project-name" type="text" placeholder="" />
             </label>
             <div id="scenarios" aria-label="세션 이름 예시">
-              <button class="btn" type="button">자기소개 면접</button>
-              <button class="btn" type="button">프로젝트 발표</button>
-              <button class="btn" type="button">자유 주제</button>
+              <button class="btn" type="button"></button>
+              <button class="btn" type="button"></button>
+              <button class="btn" type="button"></button>
             </div>
-            <a class="link" href="practice.html?project=자유%20연습&amp;type=free&amp;goal=말%20속도,필러%20표현,침묵%20구간">설정 없이 바로 연습 →</a>
+            <a class="link" id="quick" href="practice.html">설정 없이 바로 연습 →</a>
             <p class="session-name-helper">
               세션명에 적은 목적을 AI agent가 연습 맥락으로 사용합니다. 예: 경진대회 발표, 최종 면접, 협상 리허설
             </p>
@@ -117,8 +117,21 @@
 
       import { visit } from '/src/preferences.ts';
       import { bindGuestNavigation } from '/src/guest-navigation.ts';
-      const input = new URLSearchParams(location.search).get('input');
-      if (input) document.querySelector('[data-step="1"] a').href += '&input=' + encodeURIComponent(input);
+      import { kindOf, kinds } from '/src/coaching-kinds.ts';
+      const chosenType = () => new URLSearchParams(location.search).get('type');
+      function renderKind() {
+        const id = kindOf(chosenType());
+        const kind = kinds[id];
+        document.title = kind.label + ' - SpeakUp';
+        document.querySelector('.setup-title').textContent = kind.label;
+        projectName.placeholder = kind.example;
+        document.querySelectorAll('#scenarios button').forEach((b, i) => { b.textContent = kind.names[i]; });
+        const quick = new URLSearchParams({ project: kind.quick, type: id, goal: '말 속도,필러 표현,침묵 구간' });
+        const input = new URLSearchParams(location.search).get('input');
+        if (input) quick.set('input', input);
+        document.getElementById('quick').href = 'practice.html?' + quick;
+        return kind;
+      }
       const destinations = { home: '홈', toeic: '토익스피킹', english: '영어 말하기', dashboard: '학습 기록', profile: '마이페이지' };
       const panels = [...document.querySelectorAll('[data-step]')];
       const pills = [...document.querySelectorAll('[data-step-pill]')];
@@ -195,6 +208,13 @@
         return 'presentation';
       }
 
+      // The menu decides the kind. The title only refines it.
+      function scenarioFor(title) {
+        const inferred = inferScenarioFromTitle(title);
+        const type = chosenType();
+        return !type || kindOf(inferred) === kindOf(type) ? inferred : kindOf(type);
+      }
+
       function syncModeButtons() {
         document.querySelectorAll('[data-mode-choice]').forEach((button) => {
           const active = button.dataset.modeChoice === mode;
@@ -211,6 +231,7 @@
 
       function render() {
         const key = currentPanelKey();
+        const kind = renderKind();
         if (activeUser) visit('general');
         const choice = document.querySelector('.session-choice');
         choice.hidden = !activeUser;
@@ -230,7 +251,7 @@
           : Object.hasOwn(destinations, destination) ? destinations[destination] : '';
         const titles = {
           0: params.has('down') ? ['계정 서버에 연결하지 못했습니다', '로그아웃된 것이 아닙니다. 녹음과 기록은 그대로 있습니다. 서버 상태를 확인한 뒤 이 화면을 새로 고치세요.'] : ['로그인', destinationName ? `${destinationName} 화면으로 이동하려면 로그인하세요.` : '로그인하면 연습 기록을 저장하고 다시 볼 수 있어요.'],
-          1: ['무엇을 연습할까요?', '이름에 상황을 적으면 그에 맞는 코칭을 받을 수 있어요.'],
+          1: [kind.title, kind.copy],
           2: ['집중할 항목 선택', '코칭을 받고 싶은 항목을 하나 이상 선택하세요.'],
           existing: ['세션 이어서 연습하기', '이전 목표와 포커스를 가져와 같은 흐름으로 연습합니다.'],
         };
@@ -294,7 +315,9 @@
       async function loadExistingSessions() {
         if (!activeUser) return;
         try {
-          existingSessions = await listRemoteSessions(activeUser.id);
+          existingSessions = (await listRemoteSessions(activeUser.id)).filter(
+            (session) => !chosenType() || kindOf(session.scenario) === kindOf(chosenType()),
+          );
           existingSelect.textContent = '';
           if (existingSessions.length === 0) {
             const option = document.createElement('option');
@@ -358,7 +381,7 @@
           } else {
             if (!validateStep()) return;
             const sessionTitle = projectName.value.trim();
-            const inferredScenario = inferScenarioFromTitle(sessionTitle);
+            const inferredScenario = scenarioFor(sessionTitle);
             session = await saveRemoteSession({
               user_id: activeUser.id,
               title: sessionTitle,
