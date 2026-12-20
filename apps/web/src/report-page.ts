@@ -12,7 +12,7 @@ import {
 } from './report-utils';
 import type { AnnotatedMoment } from './review/types';
 import type { CompletedSession, LiveCoachingEvent } from './session-store';
-import { getCompletedSession, getCompletedSessions, sessionMedia } from './session-store';
+import { onInterviewErased, getCompletedSession, getCompletedSessions, sessionMedia } from './session-store';
 
 declare const Chart: any;
 
@@ -689,6 +689,7 @@ async function render() {
     ? getCompletedSession(params.get('session')!)
     : sessions[0] ?? null;
 
+  onInterviewErased(id => { if (session?.sessionId === id) location.reload(); });
   if (!session) {
     clearReportMedia();
     const layout = document.querySelector<HTMLElement>('.report-layout')!;
@@ -811,7 +812,7 @@ async function render() {
     retryUrl.searchParams.set('type', session.type);
     if (!session.question && session.situation) retryUrl.searchParams.set('situation', session.situation);
     if (question) retryUrl.searchParams.set('q', String(question.index));
-    if (question?.follow) retryUrl.searchParams.set('follow', question.follow.from);
+    if (question?.follow) retryUrl.searchParams.set('follow', session.attempt ?? question.follow.from);
     retryLink.href = retryUrl.toString();
     nextQuestion.hidden = !!session.mock || !question || question.index + 1 >= question.total;
     // The next question is the main step. Without one, practising again is.

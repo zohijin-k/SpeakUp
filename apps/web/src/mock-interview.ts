@@ -8,8 +8,8 @@ export interface MockAttempt {
   end: boolean;
 }
 
-function historyFor(sessionId: string, id: string) {
-  return getCompletedSessions()
+function historyFor(sessionId: string, id: string, sessions = getCompletedSessions()) {
+  return sessions
     .filter(row => row.sessionId === sessionId && row.mock?.id === id && row.question)
     .reverse();
 }
@@ -29,9 +29,14 @@ function nextTurn(rows: CompletedSession[]) {
   return q.index + 1 < q.total ? { index: q.index + 1, follow: '' } : null;
 }
 
-export function continueMock(row: CompletedSession) {
+export function resumeMockFor(sessionId: string, sessions = getCompletedSessions()) {
+  const last = sessions.find(row => row.sessionId === sessionId && row.mock);
+  return last ? continueMock(last, sessions) : '';
+}
+
+export function continueMock(row: CompletedSession, sessions?: CompletedSession[]) {
   if (!row.mock) return '';
-  const rows = historyFor(row.sessionId, row.mock.id);
+  const rows = historyFor(row.sessionId, row.mock.id, sessions);
   if (!nextTurn(rows)) return '';
   return 'practice.html?' + new URLSearchParams({
     type: 'interview', project: 'AI 면접', sessionId: row.sessionId, mock: row.mock.id,
@@ -129,7 +134,7 @@ export function mockSummary(session: CompletedSession) {
       retry.className = 'link';
       retry.href = 'practice.html?' + new URLSearchParams({
         sessionId: row.sessionId, type: 'interview', project: 'AI 면접', q: String(q.index),
-        ...(q.follow && { follow: q.follow.from }),
+        ...(q.follow && { follow: row.attempt ?? q.follow.from }),
       });
       retry.textContent = '다시 답하기';
       item.append(retry);

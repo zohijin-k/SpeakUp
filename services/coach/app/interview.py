@@ -96,7 +96,7 @@ class InterviewResponse(BaseModel):
     focus: list[str] = []  # Names of the projects asked about, most important first. Not stored.
 
 
-def clean(row: str) -> list[str]:
+def clean(row: str, *, min_letters: int = 6) -> list[str]:
     """The facts of one row, in the learner's own words and without contact details."""
     row = re.sub(r"\s+", " ", row).strip()
     out = []
@@ -105,7 +105,7 @@ def clean(row: str) -> list[str]:
         if PRIVATE.search(raw):
             continue
         line = CONTACT.sub("", raw).strip(" \t-–—•·▪■□●○*#>|,/↗")
-        if len(re.findall(r"[가-힣A-Za-z]", line)) >= 6:
+        if len(re.findall(r"[가-힣A-Za-z]", line)) >= min_letters:
             out.append(line if len(line) <= 220 else line[:220].rsplit(" ", 1)[0])
     return out
 
@@ -270,16 +270,33 @@ def plan(order: list[Project], turn: int) -> list[Ask]:
     return out
 
 
+# Postings often have one short skill per bullet. Keep the résumé's stricter
+# threshold for headings, and share the contact / personal information filter.
+JOB_WORD = re.compile(
+    r"경험|역량|능력|우대|필수|이해|가능|활용|개발|운영|분석|기획|관리|설계|협업|소통|자격|지식|숙련|담당|구현|"
+    r"대응|처리|조사|제작|개선|수립|검증|최적화|테스트|디자인|마케팅|영업|상담|편집|회계|정산|채용 실무"
+)
+SKILL = re.compile(r"(?<![a-z0-9])(?:sql|mysql|postgresql|java|kotlin|swift|python|javascript|typescript|"
+                   r"spring(?: boot)?|react|vue|redis|docker|aws|azure|excel|figma|c\+\+|c#)(?![a-z0-9])", re.I)
+JOB_HEADER = re.compile(r"(?:자격|필수|우대|지원|채용|기본|공통|직무|담당|주요|필요)?\s*(?:요건|사항|조건|업무|자격|역량|기술|스택|우대|필수)\s*[:：]?")
+BENEFITS = re.compile(
+    r"복지|급여|연봉|근무지|근무\s*(?:시간|형태|조건)|접수|마감|전형|제출|휴가|보험|지원금|수습|학력|"
+    r"채용\s*(?:절차|공고|일정)|지원\s*방법|식대|면접\s*일정|수당|동호회|셔틀|사내\s*카페|근무\s*가능\s*지역"
+)
+
+
 def requirements(posting: str) -> list[str]:
-    """What the posting asks of an applicant, not its pay, place or schedule."""
-    found = [
-        line
-        for line in lines(posting)
-        if len(line) <= 70
-        and re.search(r"경험|역량|능력|우대|이해|가능|활용|개발|운영|분석|기획|관리|설계|협업|소통|자격|지식|숙련|담당|구현|대응|처리|조사|제작|개선|수립|검증|최적화", line)
-        and not re.search(r"복지|급여|연봉|근무지|근무\s*(?:시간|형태)|접수|마감|전형|제출|휴가|보험|지원금|수습|자격\s*요건$|우대\s*사항$", line)
-    ]
-    return found[:JOB]
+    """Keep short job requirements, excluding section names and benefits."""
+    found = []
+    for row in posting.splitlines():
+        for line in clean(row, min_letters=2):
+            if len(line) > 70 or JOB_HEADER.fullmatch(line) or BENEFITS.search(line) or ASKS_PRIVATE.search(line):
+                continue
+            if (JOB_WORD.search(line) or SKILL.search(line)) and line not in found:
+                found.append(line)
+                if len(found) == JOB:
+                    return found
+    return found
 
 
 def about(question: str, source: str) -> bool:
@@ -288,10 +305,63 @@ def about(question: str, source: str) -> bool:
     return len(pairs(question) & pairs(source)) >= 3
 
 
-def grounded(question: str, ask: Ask) -> bool:
+# A question may add interview vocabulary, not a new place, customer,
+# product, action or business outcome. Check all other Korean words against
+# this fact; strip particles and common verb endings before matching.
+QUESTION_WORDS = set("""
+어떤 어떠한 어떻게 왜 무엇 무슨 어디 언제 누구 얼마나 어느 어디까지 찾았나요 어땠나요 구체적 구체적인 구체적으로
+본인 자신 직접 맡은 맡았던 역할 범위 담당 부분 업무 일 작업 프로젝트 경험 당시 과정 단계 순서 기능 계획 진행
+상황 방법 방식 문제 원인 해결 이유 근거 판단 결정 선택 기준 고려 고려한 중요 가장 중점 중점적
+결과 변화 확인 설명 말씀 이야기 배운 느낀 점 배움 활용 지원 직무 관련 통해 대한 대해 위해
+관해 해당 실제 특히 먼저 주요 핵심 어려운 어려웠던 어려움 부분적 차이 생각 들려 알려 주세요
+주시겠어요 해주세요 있나요 있을까요 있습니까 것 때 수 중 점 더 이 그 이때
+""".split())
+# New evaluation criteria are permitted only as a prospective exercise.
+HYPOTHETICAL_WORDS = set("""
+응답 속도 성능 검증 지표 측정 테스트 실험 비교 영향 볼 보시 데이터 일관성 요청 겹칠 동시
+안정성 기기 저장 공간 관리 위치 신호 끊긴 경로 갱신 오류 우선순위 충돌 표본 편향 누락
+효과 외부 요인 구분 바뀌었 처리 오탐 미탐 줄일 중요하게 보시겠어요 점검
+""".split())
+ENDING_IN_QUESTION = re.compile(
+    r"(?:이었나요|였나요|인가요|일까요|이었습니까|입니까|이었는지|하셨나요|하시겠어요|하시겠습니까|된|"
+    r"했나요|했습니까|했는지|한다면|했을|했던|하는|하다면|하기로|하기|하고|하는지|해|한|할|했|"
+    r"에서는|에서|으로는|으로|까지|에게|보다|로|와|과|의|도|은|는|이|가|에|을|를)$"
+)
+
+
+def supported_words(body: str, fact: str) -> bool:
+    compact = re.sub(r"\s+", "", fact)
+    prospective = re.search(r"다면|라면|시겠|할 경우", body)
+    for word in re.findall(r"[가-힣]+", body):
+        stem = ENDING_IN_QUESTION.sub("", word)
+        if len(stem) < 2 or stem in compact or stem in QUESTION_WORDS or word in QUESTION_WORDS:
+            continue
+        if prospective and (stem in HYPOTHETICAL_WORDS or word in HYPOTHETICAL_WORDS):
+            continue
+        # Irregular inflections of an action already in the source line.
+        if any(word.startswith(prefix) and root in fact for prefix, root in (
+            ("줄어", "줄"), ("줄인", "줄"), ("줄였", "줄"), ("늘어", "늘"), ("늘린", "늘"),
+            ("막았", "막"), ("막은", "막"), ("바꾼", "바꿨"), ("개선된", "개선"),
+        )):
+            continue
+        return False
+    return True
+
+
+def grounded(question: str, ask: Ask, role: str = "") -> bool:
     # A repeated project name is not evidence for a claim about this specific line.
     body = question.replace(ask.project.name, "") if ask.project.name else question
     if not about(body, ask.fact) and not any(len(t) >= 3 and t in body.casefold() for t in terms(ask.fact)):
+        return False
+    # A project title may be shortened ("PING · 주소 점검 도구" → "주소 점검 도구").
+    evidence = ask.project.name + " " + ask.fact
+    if role and re.search(r"지원|활용", body):
+        body = body.replace(role, "")
+    if re.search(r"활용|적용|도입|사용|[가-힣]{2,}으로", ask.fact):
+        evidence += " 적용 사용"
+    if re.search(r"줄였|줄임|늘렸|향상|단축|개선|빨라졌", ask.fact):
+        evidence += " 개선"
+    if not supported_words(body, evidence) or not names(body) <= names(evidence) or not numbers(body) <= numbers(evidence):
         return False
     # Reject concrete claims imported from another project or from the examples.
     claims = re.findall(r"폐쇄|폐점|매각|수상|인수|해외|해고|실패|출시|매출|수익|적자|장애|중단|입상|채용|수출|투자|이탈|결제|유출", body)
@@ -385,7 +455,7 @@ async def word(client, role: str, ask: Ask, seed: int, probe: bool = True) -> st
     prompt = item(role, ask.project.name, ask.project.about, ask.fact, ask.angle)
     tip = depth(role, ask.fact)
     if tip and probe:
-        prompt += f"\n직무 관점: {tip}. 실제로 했다고 가정하지 말고, 문장에 나온 대상을 포함해서 가정형으로 질문하세요. 끝은 하시겠어요? 로 씁니다."
+        prompt += f"\n직무 관점: {tip}. 원문에 없는 상황을 과거의 사실로 단정하지 않습니다. 가정형 질문 한 문장만 씁니다."
     messages.append({"role": "user", "content": prompt})
     response = await client.post(
         llm.OLLAMA_BASE_URL.rstrip("/").removesuffix("/v1") + "/api/chat",
@@ -425,7 +495,7 @@ async def generate(req: InterviewRequest) -> InterviewResponse:
     found = projects(req.resume)
     if not found:
         return InterviewResponse(questions=job)
-    posting = "\n".join(requirements(req.posting)) or req.posting
+    posting = "\n".join(q.source for q in job) or req.posting
     asked = terms(posting)
     asks = plan(ranked(found, req.role, posting), req.round)
     kept: list[InterviewQuestion] = []
@@ -438,7 +508,7 @@ async def generate(req: InterviewRequest) -> InterviewResponse:
             for attempt in range(2):
                 tried += 1
                 question = await word(client, req.role, ask, 7 + 10 * req.round + attempt, probe=attempt == 0)
-                if grounded(question, ask) and acceptable(question, grounds, [q.question for q in kept]):
+                if grounded(question, ask, req.role) and acceptable(question, grounds, [q.question for q in kept]):
                     matches = shared(ask.fact, asked) or related(ask.fact, asked) or shared(f"{p.name} {p.about}", asked)
                     kept.append(InterviewQuestion(question=question, source=ask.fact, basis="resume", match=" · ".join(matches[:3])[:100]))
                     if p.name and p.name not in focus:

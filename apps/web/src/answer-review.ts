@@ -4,7 +4,7 @@ import { access, reviewAnswer, type AnswerReview } from './interview';
 import { mockSummary } from './mock-interview';
 import { findPreviousSession } from './report-utils';
 import { extractSessionMetrics } from './growth-metrics';
-import { getCompletedSessions, saveCompletedSession, type CompletedSession } from './session-store';
+import { clearInterviewRecords, interviewErased, getCompletedSessions, saveCompletedSession, type CompletedSession } from './session-store';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', name = '') => {
   const node = document.createElement(tag);
@@ -30,9 +30,17 @@ export function followUpLink(session: CompletedSession) {
 }
 
 export async function checkAnswer(session: CompletedSession, answer: string): Promise<AnswerReview> {
-  const question = session.question!;
-  const { interview } = await access(session.sessionId).catch(() => ({ interview: null }));
+  const question = session.question;
+  // Never fall back to sending a stale question if this session was erased or
+  // the owner check failed. A deletion can also arrive while access is pending.
+  if (!question || interviewErased(session.sessionId)) throw new Error('삭제된 면접입니다.');
+  const { interview } = await access(session.sessionId);
+  if (interview === null) {
+    clearInterviewRecords(session.sessionId, session.project);
+    throw new Error('삭제된 면접입니다.');
+  }
   const asked = interview?.questions[question.index];
+  if (!asked || interviewErased(session.sessionId)) throw new Error('질문을 확인할 수 없습니다.');
   const { follow } = question;
   return answer
     ? await reviewAnswer({
@@ -130,6 +138,10 @@ export function answerCard(session: CompletedSession) {
       saveCompletedSession(session);
       show(review);
     } catch {
+      if (interviewErased(session.sessionId)) {
+        location.reload();
+        return;
+      }
       body.replaceChildren(el('p', '답변 내용을 확인하지 못했어요. 녹음과 전달력 리포트는 그대로 있어요.'));
       const summary = mockSummary(session);
       if (summary) body.prepend(summary);

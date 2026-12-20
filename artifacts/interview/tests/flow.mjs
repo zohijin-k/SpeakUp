@@ -253,7 +253,7 @@ const checks = {
     assert.equal(calls.review[0].focus, 'result');
     assert.ok(calls.review[0].question.startsWith(made()[0].question) && calls.review[0].question.endsWith(checked.follow_up));
     assert.equal(await p.getByRole('link', { name: '꼬리 질문에 답하기' }).count(), 0);
-    assert.equal(new URL(await p.locator('#retry-link').evaluate((a) => a.href)).searchParams.get('follow'), 'a1');
+    assert.equal(new URL(await p.locator('#retry-link').evaluate((a) => a.href)).searchParams.get('follow'), 'c1');
     // An address that names an unknown answer shows the ordinary question.
     await p.goto(base + 'practice.html?sessionId=s1&type=interview&project=x&q=1&follow=nothing');
     await p.getByText('질문 2/3').waitFor();
@@ -333,8 +333,13 @@ const checks = {
     rows[0].mock.seconds=381;
     rows[1].answer.review=checked;
     await seed(p,rows.slice(0,2));
+    await p.reload();
+    await p.locator('#home-action',{hasText:'모의면접 이어서 하기'}).waitFor();
+    assert.equal(new URL(await p.locator('#home-action').evaluate(el=>el.href)).searchParams.get('mock'),'full');
     await p.goto(base+'create-project.html?type=interview&mode=existing');
-    await p.getByText('진행 중인 모의면접 이어서 하기').click();
+    await p.getByRole('button',{name:'진행 중인 모의면접 이어서 하기'}).waitFor();
+    assert.equal(await p.innerText('#start-session'),'진행 중인 모의면접 이어서 하기');
+    await next(p);
     await p.waitForSelector('#btn-start:enabled');
     assert.equal(await p.innerText('#question-text'),kept.interview.questions[2].question);
     assert.equal(await p.innerText('#mock-left'),'전체 남은 시간 00:29');
@@ -359,6 +364,104 @@ const checks = {
     await p.goto(base+'report.html?session=a2');
     await p.waitForSelector('#answer-card .answer-body li');
     assert.equal(await p.locator('.answer-comparison').count(),0);
+  },
+  async 'old follow-up replay keeps the original text and purpose after a correction'(b) {
+    const revised = { ...checked, follow_id: 'method', follow_up: '캐시를 어떻게 갱신하시겠어요?' };
+    const {p} = await open(b,{sessions:[kept],review:json=>json(revised)});
+    await p.goto(base+'home.html');
+    const parent = {...said(1,'인덱스를 추가했습니다.'), answer:{text:'인덱스를 추가했습니다.',review:checked}};
+    const child = {...said(1,'더 빨라졌습니다.'),attempt:'c1',
+      question:{index:1,total:3,text:checked.follow_up,follow:{id:'result',from:'a1',base:made()[0].question}},
+      answer:{text:'더 빨라졌습니다.',review:{...checked,follow_up:'',follow_id:''}}};
+    await seed(p,[parent,child]);
+    await p.goto(base+'report.html?session=a1');
+    await p.click('#answer-card summary');
+    await p.fill('#answer-card textarea','캐시를 적용했습니다.');
+    await p.click('#answer-again');
+    await p.getByText(revised.follow_up).waitFor();
+    await p.goto(base+'report.html?session=c1');
+    await p.click('#retry-link');
+    await p.waitForSelector('#question-text');
+    assert.equal(await p.innerText('#question-text'),checked.follow_up);
+    await p.reload();
+    await p.waitForSelector('#question-text');
+    assert.equal(await p.innerText('#question-text'),checked.follow_up);
+  },
+  async 'PDF reading prevents both click and keyboard navigation'(b) {
+    let finish;
+    const waiting=new Promise(resolve=>finish=resolve);
+    const {p,calls}=await open(b,{resume:async json=>{
+      await waiting;
+      return json({pages:1,trimmed:false,text:'도서 예약 API를 개발했습니다.'});
+    }});
+    await fill(p,'');
+    await p.setInputFiles('#resume-pdf',{name:'cv.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-')});
+    await p.getByText('PDF를 읽고 있어요.').waitFor();
+    assert.ok(await p.isDisabled('#start-session'));
+    await p.press('#role','Enter');
+    assert.equal(await p.isVisible('#question-list'),false);
+    finish();
+    await p.waitForSelector('#start-session:enabled');
+    await next(p);
+    await p.locator('#question-list li').nth(2).waitFor();
+    assert.equal(calls.write[0].resume,'도서 예약 API를 개발했습니다.');
+  },
+  async 'mode changes preserve custom questions, evidence and exclusions'(b) {
+    const {p,calls}=await open(b);
+    await fill(p);
+    await next(p);
+    await p.locator('#question-list textarea').nth(2).fill('수정한 질문입니다.');
+    await p.getByText('기존 근거 유지').click();
+    await p.locator('#question-list input').nth(3).uncheck();
+    await p.click('#question-add');
+    await p.locator('#question-list textarea').last().fill('내 질문입니다.');
+    for (const value of ['20','30','0','10']) {
+      await p.click('#prev-step');
+      await p.selectOption('#mock-duration',value);
+      await next(p);
+      await p.waitForSelector('#question-list textarea');
+      assert.ok((await texts(p)).includes('수정한 질문입니다.'));
+      assert.ok((await texts(p)).includes('내 질문입니다.'));
+      assert.equal(await p.locator('#question-list input:not(:checked)').count(),1);
+    }
+    assert.equal(calls.write.length,1);
+    await next(p);
+    await p.locator('#focus-all').check();
+    await next(p);
+    await p.waitForURL('**/practice.html**');
+    const rows=calls.saved[0].interview.questions;
+    assert.equal(rows.find(q=>q.question==='수정한 질문입니다.').source,made()[0].source);
+    assert.ok(!rows.some(q=>q.basis==='posting'));
+  },
+  async 'erasure invalidates open reports and practice without another review'(b) {
+    const {p,calls}=await open(b,{sessions:[kept],review:json=>json(checked)});
+    await p.goto(base+'home.html');
+    await seed(p,[{...said(1,'이전 전사'),answer:{text:'수정 전사',review:checked}}]);
+    const reportTab=await p.context().newPage();
+    const practice=await p.context().newPage();
+    await reportTab.goto(base+'report.html?session=a1');
+    await reportTab.waitForSelector('#answer-card .follow');
+    await practice.goto(base+'practice.html?sessionId=s1&type=interview&q=1');
+    await practice.waitForSelector('#question-text');
+    await p.goto(base+'create-project.html?type=interview&mode=existing');
+    await p.click('#forget-questions');
+    await p.locator('#forget-questions').waitFor({state:'hidden'});
+    await practice.getByText('다른 탭에서 면접 질문을 삭제했어요.',{exact:false}).waitFor({timeout:6000});
+    await reportTab.waitForFunction(()=>document.querySelector('#answer-card')?.hidden,null,{timeout:6000});
+    await reportTab.waitForSelector('#retry-link',{timeout:6000});
+    assert.ok(!(await reportTab.innerText('body')).includes('인덱스'));
+    assert.equal(calls.review.length,0);
+  },
+  async 'server-side deletion prevents stale review submission'(b) {
+    const {p,calls}=await open(b,{sessions:[{...kept,interview:null}],review:json=>json(checked)});
+    await p.goto(base+'home.html');
+    await seed(p,[{...said(1,'이전 전사'),answer:{text:'수정 전사',review:checked}}]);
+    await p.goto(base+'report.html?session=a1');
+    await p.click('#answer-card summary');
+    await p.click('#answer-again');
+    await p.waitForFunction(()=>document.querySelector('#answer-card')?.hidden);
+    await p.waitForSelector('#retry-link');
+    assert.equal(calls.review.length,0);
   },
   async 'other kinds keep their steps'(b) {
     const { p, calls } = await open(b);

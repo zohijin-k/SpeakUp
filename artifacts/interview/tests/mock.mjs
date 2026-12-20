@@ -50,9 +50,17 @@ try {
   await p.waitForSelector('#btn-start:enabled');
   assert.equal(await p.innerText('#question-text'), follow);
   assert.ok((await p.innerText('#mock-left')).includes('09:'));
+  const remaining = await p.innerText('#mock-left');
   await p.reload();
   await p.waitForSelector('#btn-start:enabled');
   assert.equal(await p.innerText('#question-text'), follow);
+  await p.goto(base + 'create-project.html?type=interview&mode=existing');
+  await p.getByRole('button', { name: '진행 중인 모의면접 이어서 하기' }).waitFor();
+  await p.click('#start-session');
+  await p.waitForURL('**/practice.html**');
+  await p.waitForSelector('#btn-start:enabled');
+  assert.equal(await p.innerText('#question-text'), follow);
+  assert.equal(await p.innerText('#mock-left'), remaining);
   await p.check('#mock-end');
   await p.click('#btn-start');
   await p.waitForSelector('body[data-state=recording]');
@@ -65,7 +73,7 @@ try {
   assert.equal(await p.locator('#answer-card .follow').count(), 0);
   assert.ok(!trace.requests.some(r => r.path.includes('agent-feedback')));
   assert.deepEqual(trace.errors, []);
-  console.log('PASS follow-up, reload, early finish, summary');
+  console.log('PASS follow-up, reload, resume with remaining time, early finish, summary');
   await p.goto(base + 'create-project.html?type=interview&mode=existing');
   p.once('dialog', dialog => dialog.accept());
   await p.click('#forget-questions');

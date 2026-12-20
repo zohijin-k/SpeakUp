@@ -88,6 +88,23 @@ for q, i, valid in [
     ("책방 예약 서비스에서 도서 예약 API 응답 속도를 검증한다면 어떤 지표를 보시겠어요?", 0, True),
 ]:
     check("hypothesis vs claim " + q, coach.grounded(q, coach.Ask("method", one, one.facts[i])), valid)
+# The reservation API is real. The places, actions and price change are not.
+for q in [
+    "책방 예약 서비스에서 도서 예약 API를 일본 지사에 적용한 이유는 무엇이었나요?",
+    "책방 예약 서비스에서 도서 예약 API를 전국에 배포한 과정은 어땠나요?",
+    "도서 예약 API의 요금을 인상하기로 한 이유는 무엇인가요?",
+    "도서 예약 API를 병원에 납품한 경험을 말씀해 주시겠어요?",
+    "도서 예약 API에 결제 모듈을 추가한 이유가 무엇인가요?",
+    "도서 예약 API를 SQL로 구현하셨나요?",
+]:
+    check("reject unsupported premise: " + q, coach.grounded(q, coach.Ask("method", one, one.facts[0])), False)
+for q, fact in [
+    ("도서 예약 API를 전국에 배포한 과정은 어땠나요?", "도서 예약 API를 전국에 배포했습니다."),
+    ("도서 예약 API를 구체적으로 어떻게 설계하고 개발했나요?", one.facts[0]),
+    ("데이터베이스 잠금을 적용해 중복 예약을 막은 과정에서 어떤 문제를 해결했나요?", one.facts[1]),
+    ("목록 조회 응답 시간이 0.3초로 개선된 것을 어떻게 확인했나요?", "목록 조회 응답시간을 0.3초로 줄임"),
+]:
+    check("allow supported premise: " + q, coach.grounded(q, coach.Ask("method", one, fact)))
 campaign = coach.projects("""### 브랜드 캠페인
 - 인스타그램 콘텐츠를 제작하고 광고 캠페인을 운영했습니다.
 ### 고객 리서치
@@ -184,6 +201,12 @@ def generate(*replies, **fields):
 
 wrap = lambda q: json.dumps({"question": q}, ensure_ascii=False)
 out, sent, _ = generate(resume="", posting="대규모 트래픽 처리 경험 우대")
+for requirement in ["SQL 필수", "백엔드 개발", "광고 운영", "Kotlin 및 Jetpack Compose", "Java, Spring Boot, MySQL, Redis"]:
+    single_job, calls, _ = generate(resume="", posting="자격 요건\n- " + requirement)
+    check("short posting " + requirement, ([q.source for q in single_job.questions], len(calls)), ([requirement], 0))
+check("exclude headers, private topics and benefits",
+      coach.requirements("필수 요건\n우대 사항\n기술 스택\n사내 카페 운영\n셔틀 운영\n결혼 필수\n이메일: test@example.com\n근무지: 서울\nSQL 필수\n광고 운영"),
+      ["SQL 필수", "광고 운영"])
 check("posting alone needs no model", (out.questions[0].basis, len(sent)), ("posting", 0))
 good = [
     "중고거래 앱 백엔드에서 본인이 맡은 범위는 어디까지였나요?",

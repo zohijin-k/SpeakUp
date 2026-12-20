@@ -1,6 +1,6 @@
 import { modes, type Mode, type MediaKind } from './practice/mode';
 import type { Capture } from './recorder/canvas-record';
-import { scoped } from './app-api';
+import { getActiveUser, scoped } from './app-api';
 import type { ComprehensiveReport } from './review/types';
 
 const STORAGE_KEY = 'speakup-completed-sessions';
@@ -109,6 +109,7 @@ function parseJson<T>(raw: string | null, fallback: T): T {
 export function getCompletedSessions(): CompletedSession[] {
   if (!canUseDomStorage()) return [];
   const sessions = parseJson<CompletedSession[]>(localStorage.getItem(scoped(STORAGE_KEY)), []);
+  sessions.forEach(respectErasure);
   return sessions.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
@@ -159,9 +160,24 @@ export function unfinishedAnalyses(): PendingAnalysis[] {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+const FORGOT = 'speakup-forgot-';
+
+export function interviewErased(id: string) {
+  return !!localStorage.getItem(scoped(FORGOT + id));
+}
+
+// Storage events are only delivered to other tabs. Scope them to the signed-in user.
+export function onInterviewErased(handler: (id: string) => void) {
+  window.addEventListener('storage', event => {
+    if (event.storageArea !== localStorage || !event.newValue || !event.key?.startsWith(FORGOT) || !getActiveUser()) return;
+    const suffix = scoped('');
+    if (event.key.endsWith(suffix)) handler(event.key.slice(FORGOT.length, -suffix.length));
+  });
+}
+
 // A different tab may still be finishing an older answer.
 function respectErasure(row: CompletedSession | PendingAnalysis) {
-  if (!row.question || !localStorage.getItem(scoped('speakup-forgot-' + row.sessionId))) return;
+  if ((!row.question && !row.mock && !('answer' in row && row.answer)) || !interviewErased(row.sessionId)) return;
   delete row.question;
   delete row.mock;
   if ('answer' in row) delete row.answer;
@@ -171,7 +187,7 @@ function respectErasure(row: CompletedSession | PendingAnalysis) {
 
 // Include partial reports with a pending AI retry, even though they are also completed.
 export function clearInterviewRecords(id: string, generated: string) {
-  localStorage.setItem(scoped('speakup-forgot-' + id), '1');
+  localStorage.setItem(scoped(FORGOT + id), '1');
   const clean = (row: CompletedSession | PendingAnalysis) => {
     if (row.sessionId !== id) return;
     delete row.question;
@@ -180,7 +196,7 @@ export function clearInterviewRecords(id: string, generated: string) {
     if (row.project === generated) row.project = 'AI 면접';
     if (row.situation === generated) row.situation = 'AI 면접';
   };
-  const sessions = getCompletedSessions();
+  const sessions = parseJson<CompletedSession[]>(localStorage.getItem(scoped(STORAGE_KEY)), []);
   sessions.forEach(clean);
   localStorage.setItem(scoped(STORAGE_KEY), JSON.stringify(sessions));
   for (const key of Object.keys(localStorage).filter(k => k.startsWith(scoped(PENDING_KEY) + ':'))) {

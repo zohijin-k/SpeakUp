@@ -89,6 +89,10 @@ async function rules() {
   }
   const posting = await (await call(p, 'POST', 'api/interview/questions', {role:'마케터', posting:'고객 인터뷰와 설문 설계 경험 우대'})).json();
   assert.equal(posting.questions[0].basis, 'posting');
+  const brief = await (await call(p, 'POST', 'api/interview/questions', {
+    role:'백엔드 개발자', posting:'자격 요건\nSQL 필수\n백엔드 개발\n급여 협의',
+  })).json();
+  assert.deepEqual(brief.questions.map(q => q.source), ['SQL 필수', '백엔드 개발']);
   // A refused request never repeats the résumé, and signed-out visitors cannot use either address.
   const refused = await call(p, 'POST', 'api/interview/questions', { role: '', resume: CV });
   assert.equal(refused.status(), 400);

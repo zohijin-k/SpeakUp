@@ -150,6 +150,8 @@ if (!user) {
       ? '45초 동안 준비한 다음 지문을 소리 내어 읽어 보세요.'
       : '관심 주제를 선택하고 질문에 담긴 상황을 내 경험과 연결해 보세요.';
   }
+  const { onInterviewErased } = await import('./session-store');
+  onInterviewErased(() => location.reload());
   const { records, rowLabel } = await import('./recent-practice');
   const { rows, partial } = await records();
   const latest = rows[0];
@@ -171,8 +173,13 @@ if (!user) {
         : '같은 주제로 다시 말하고 이전 답변과 비교해 보세요.');
     (el('previous') as HTMLAnchorElement).href = latest.href;
     el('previous').hidden = false;
-    action.href = latest.retry;
-    action.querySelector('span')!.textContent = '이어서 연습하기';
+    const resume = latest.mockSessionId && (await import('./mock-interview')).resumeMockFor(latest.mockSessionId);
+    action.href = resume || latest.retry;
+    action.querySelector('span')!.textContent = resume ? '모의면접 이어서 하기' : '이어서 연습하기';
+    if (resume) {
+      el('topic').textContent = '실전 모의면접';
+      el('description').textContent = '남은 시간과 다음 질문을 불러와요.';
+    }
   }
   const opic = await import('./opic/store');
   const active = (await opic.list().catch(() => [])).find(r => r.mock && !r.end);
@@ -185,7 +192,7 @@ if (!user) {
       active.answers.length + '문항 저장 · ' +
       (open ? '중단 중에도 시험 시간이 흐릅니다.' : '저장한 답변을 복습할 수 있습니다.');
     action.href = opic.reviewUrl(active,0);
-    if (!open) action.querySelector('span')!.textContent = '답변 확인하기';
+    action.querySelector('span')!.textContent = open ? '이어서 연습하기' : '답변 확인하기';
   }
   const days = new Set(rows.map((r) => new Date(r.created).toDateString()));
   const monday = new Date();

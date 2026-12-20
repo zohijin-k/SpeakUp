@@ -195,7 +195,7 @@ async function practice(mode: Mode) {
         setPendingAnalysis({
           ...project,
           question: answered,
-          mock: mock?.snapshot(seconds),
+          mock: answered ? mock?.snapshot(seconds) : undefined,
           sessionGoals: goals,
           ...stored,
           sessionId,

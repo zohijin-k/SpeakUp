@@ -2,10 +2,10 @@
 import { commonQuestions, readResume, sourceText, writeQuestions, type Interview, type InterviewQuestion } from './interview';
 
 const LIMIT = 12;
-type Item = InterviewQuestion & { on: boolean; touched?: boolean; keepSource?: boolean; original?: string };
+type Item = InterviewQuestion & { on: boolean; touched?: boolean; keepSource?: boolean; original?: string; preset?: number; selectionEdited?: boolean };
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-export function interviewSetup(setError: (message?: string) => void) {
+export function interviewSetup(setError: (message?: string) => void, busyChanged: () => void) {
   const company = $<HTMLInputElement>('company');
   const role = $<HTMLInputElement>('role');
   const resume = $<HTMLTextAreaElement>('resume');
@@ -19,6 +19,8 @@ export function interviewSetup(setError: (message?: string) => void) {
   const add = $<HTMLButtonElement>('question-add');
   let items: Item[] = [];
   let madeFor = '';
+  let timed = false;
+  let tailored = false;
   let round = 0;
   let running: AbortController | undefined;
 
@@ -37,7 +39,8 @@ export function interviewSetup(setError: (message?: string) => void) {
     if (!file) return;
     if (resume.value.trim() && !confirm('적어 둔 내용을 PDF 내용으로 바꿀까요?')) return;
     setError();
-    pick.disabled = true;
+    pick.disabled = resume.readOnly = true;
+    busyChanged();
     note.textContent = 'PDF를 읽고 있어요.';
     try {
       const read = await readResume(file);
@@ -49,7 +52,8 @@ export function interviewSetup(setError: (message?: string) => void) {
       note.textContent = '';
       setError((error as Error).message || 'PDF를 읽지 못했어요. 내용을 복사해 붙여넣어 주세요.');
     } finally {
-      pick.disabled = false;
+      pick.disabled = resume.readOnly = false;
+      busyChanged();
     }
   };
 
@@ -68,6 +72,7 @@ export function interviewSetup(setError: (message?: string) => void) {
         box.checked = item.on;
         box.setAttribute('aria-label', `질문 ${i + 1} 연습하기`);
         box.onchange = () => {
+          item.selectionEdited = true;
           item.on = box.checked;
           count();
         };
@@ -119,17 +124,43 @@ export function interviewSetup(setError: (message?: string) => void) {
   };
   again.onclick = () => void write(true);
 
+  function order(item: Item) {
+    if (item.preset != null) return item.preset < 2 ? 0 : 3;
+    return item.basis === 'posting' ? 1 : 2;
+  }
+
   // True when the question step is ready. Typing the same thing again keeps the edited list.
   async function write(more = false): Promise<boolean> {
     const data = input();
-    const key = JSON.stringify([data, mock()]);
-    if (!more && key === madeFor) return true;
-    round = more ? round + 1 : 0;
+    const key = JSON.stringify(data);
+    const changedMode = timed !== Boolean(mock());
     const common = commonQuestions(data.company, data.role);
     if (mock()) {
       common[2].question = data.role + ' 직무에서 가장 중요한 역량은 무엇이고 어떻게 준비했나요?';
       common[3].question = '참여한 프로젝트나 활동에서 어려운 문제를 직접 해결했던 경험을 말씀해 주세요.';
     }
+    const preset = (index: number): Item => ({ ...common[index], preset: index, on: true });
+    // Timing is independent of the résumé. Keep edits, source choices and
+    // selections, changing only untouched defaults when the mode changes.
+    if (!more && key === madeFor) {
+      if (changedMode) {
+        timed = Boolean(mock());
+        for (const row of items) {
+          if (row.preset != null && !row.touched) row.question = common[row.preset].question;
+        }
+        if (tailored && timed) {
+          for (const i of [4, 5]) {
+            if (items.length < LIMIT && !items.some(x => x.preset === i)) items.push(preset(i));
+          }
+          items.sort((a, b) => order(a) - order(b));
+        } else if (tailored) {
+          items = items.filter(x => (x.preset ?? 0) < 4 || x.touched || x.selectionEdited);
+        }
+        draw();
+      }
+      return true;
+    }
+    round = more ? round + 1 : 0;
     const kept = more ? items.filter((x) => x.basis === 'common' || x.touched) : [];
     let made: InterviewQuestion[] = [];
     let message = '자주 나오는 질문이에요. 이력서나 공고를 넣으면 맞춤 질문도 만들어 드려요.';
@@ -165,14 +196,13 @@ export function interviewSetup(setError: (message?: string) => void) {
         if (running === mine) running = undefined;
       }
     }
-    const base: Item[] = more ? kept : (made.length ? common.slice(0, 2) : common).map((x) => ({ ...x, on: true }));
-    const closing = mock() && made.length && !more ? common.slice(-2).map(x => ({ ...x, on: true })) : [];
+    timed = Boolean(mock());
+    tailored = made.length > 0;
+    const defaults = !tailored ? [0, 1, 2, 3, 4, 5] : timed ? [0, 1, 4, 5] : [0, 1];
+    const base = more ? kept : defaults.map(preset);
     const fresh = made.filter(x => !base.some(b => b.question === x.question)).map(x => ({ ...x, on: true }));
-    if (mock()) {
-      fresh.sort((a, b) => Number(b.basis === 'posting') - Number(a.basis === 'posting'));
-      const tail = more ? base.filter(b => common.slice(-2).some(c => c.question === b.question)) : closing;
-      items = [...base.filter(b => !tail.includes(b)), ...fresh.slice(0, LIMIT - base.length - closing.length), ...tail];
-    } else items = [...base, ...fresh].slice(0, LIMIT);
+    items = [...base, ...fresh].slice(0, LIMIT);
+    if (timed) items.sort((a, b) => order(a) - order(b));
     madeFor = key;
     again.hidden = !data.resume && (!data.posting || made.length > 0);
     summary.textContent = message;
@@ -181,13 +211,18 @@ export function interviewSetup(setError: (message?: string) => void) {
   }
 
   return {
+    reading: () => pick.disabled,
     ready() {
+      if (pick.disabled) {
+        setError('PDF를 다 읽은 뒤 내용을 확인해 주세요.');
+        return false;
+      }
       if (role.value.trim()) return true;
       setError('지원하는 직무를 입력하세요.');
       role.focus();
       return false;
     },
-    writes: () => Boolean(resume.value.trim() || posting.value.trim()) && JSON.stringify([input(), mock()]) !== madeFor,
+    writes: () => Boolean(resume.value.trim() || posting.value.trim()) && JSON.stringify(input()) !== madeFor,
     mock,
     write: () => write(),
     stop: () => running?.abort(),

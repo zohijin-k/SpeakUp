@@ -1,6 +1,6 @@
 import { records, rowLabel, type Entry } from './recent-practice';
 import { getActiveUser, scoped } from './app-api';
-import { unfinishedAnalyses } from './session-store';
+import { onInterviewErased, unfinishedAnalyses } from './session-store';
 
 const el = (id: string) => document.getElementById(id)!;
 const select = (id: string) => el(id) as HTMLSelectElement;
@@ -14,6 +14,7 @@ function add(tag: string, text: string) {
   node.textContent = text;
   el('preview').append(node);
 }
+onInterviewErased(() => location.reload());
 const { rows, partial } = await records();
 if (!rows.length && !partial) {
   el('reports').classList.add('no-records');

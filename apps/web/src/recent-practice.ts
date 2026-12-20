@@ -23,6 +23,7 @@ export interface Entry {
   checks: string[];
   href: string;
   retry: string;
+  mockSessionId?: string;
   text: string;
   suggestion?: string;
   media: () => Promise<Blob | undefined>;
@@ -55,7 +56,7 @@ async function general(): Promise<Entry[]> {
     if (s.sessionId && s.source === 'live') params.set('sessionId', s.sessionId);
     if (!s.question && s.situation) params.set('situation', s.situation);
     if (s.question) params.set('q', String(s.question.index));
-    if (s.question?.follow) params.set('follow', s.question.follow.from);
+    if (s.question?.follow) params.set('follow', s.attempt ?? s.question.follow.from);
     const m = extractSessionMetrics(s);
     return {
       created: Date.parse(s.createdAt),
@@ -77,6 +78,7 @@ async function general(): Promise<Entry[]> {
           s.type),
       href: 'report.html?session=' + encodeURIComponent(s.attempt ?? s.sessionId),
       retry: 'practice.html?' + params,
+      mockSessionId: s.mock ? s.sessionId : undefined,
       text: s.answer?.text ?? (s.report.subtitle_segments ?? []).map((x) => x.text).join(' '),
       suggestion: s.report.improvements[0]?.text || s.report.overall_summary,
       media: async () => (await sessionMedia(s, 'replay'))?.blob,

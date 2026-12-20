@@ -1,5 +1,5 @@
 // The interview question above the recorder. One recording answers one question.
-import { getCompletedSessions, type SessionMeta } from '../session-store';
+import { getCompletedSessions, interviewErased, onInterviewErased, type SessionMeta } from '../session-store';
 import { sourceText, type Interview } from '../interview';
 
 export function questionCard(interview: Interview | null | undefined, sessionId: string) {
@@ -16,20 +16,33 @@ export function questionCard(interview: Interview | null | undefined, sessionId:
   let index = Number.isInteger(asked) && questions[asked] ? asked : Math.max(0, next);
 
   const card = document.getElementById('question-card')!;
-  // A follow-up belongs to the answer it came from. Moving to another question leaves it.
-  const parent = getCompletedSessions().find(
-    (s) => s.attempt === params.get('follow') && s.sessionId === sessionId && s.question?.index === index,
+  // New follow-ups point to their parent. Retries point to the recording
+  // itself, which holds the exact question and focus asked at the time.
+  const source = getCompletedSessions().find(
+    s => s.attempt === params.get('follow') && s.sessionId === sessionId && s.question?.index === index,
   );
-  let follow = parent?.answer?.review.follow_up
-    ? { id: parent.answer.review.follow_id, from: parent.attempt!, base: parent.question!.text }
-    : undefined;
-  const followText = parent?.answer?.review.follow_up ?? '';
+  const snapshot = source?.question?.follow;
+  let follow = snapshot ?? (source?.answer?.review.follow_up
+    ? { id: source.answer.review.follow_id, from: source.attempt!, base: source.question!.text }
+    : undefined);
+  const followText = snapshot ? source!.question!.text : source?.answer?.review.follow_up ?? '';
   const [back, forward] = card.querySelectorAll('button');
   document.getElementById('practice-root')!.classList.add('asking');
   card.hidden = false;
   let locked = false;
+  let erased = false;
+  function forget() {
+    erased = true;
+    follow = undefined;
+    card.textContent = '다른 탭에서 면접 질문을 삭제했어요. 녹음은 질문 없이 저장돼요.';
+    for (const key of ['q', 'follow', 'mock', 'minutes']) params.delete(key);
+    history.replaceState(history.state, '', location.pathname + '?' + params);
+  }
+  onInterviewErased(id => { if (id === sessionId) forget(); });
+  if (interviewErased(sessionId)) forget();
 
   function draw() {
+    if (erased) return;
     const q = questions[index];
     document.getElementById('question-place')!.textContent =
       `질문 ${index + 1}/${questions.length}` + (follow ? ' · 꼬리 질문' : answered.has(index) ? ' · 답변함' : '');
@@ -53,7 +66,7 @@ export function questionCard(interview: Interview | null | undefined, sessionId:
   };
   draw();
   return {
-    current: (): SessionMeta['question'] => ({
+    current: (): SessionMeta['question'] => erased ? undefined : ({
       index,
       total: questions.length,
       text: follow ? followText : questions[index].question,

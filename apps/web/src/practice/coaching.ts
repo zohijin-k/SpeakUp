@@ -1,7 +1,8 @@
+import { resumeMockFor } from '../mock-interview';
 import { formatClock } from '../clock';
 import type { Mode } from './mode';
 import { scoped, getActiveUser, listAgentMessages, listRemoteSessions, saveAgentMessage } from '../app-api';
-import type { LiveCoachingEvent } from '../session-store';
+import { getCompletedSessions, onInterviewErased, type LiveCoachingEvent } from '../session-store';
 import type { LiveHudResponse } from '../ws/client';
 import type { VisionFrame } from '../signals/compute';
 import { context, SCENARIO_MAP } from './context';
@@ -810,6 +811,10 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
   };
 }
 
+onInterviewErased(() => {
+  if (!document.body.classList.contains('mock-interview')) void hydrateSessionList();
+});
+
 export async function hydrateSessionList(): Promise<void> {
   if (!agentSessionList) return;
   const user = getActiveUser();
@@ -827,6 +832,7 @@ export async function hydrateSessionList(): Promise<void> {
       agentSessionList.appendChild(empty);
       return;
     }
+    const completed = getCompletedSessions();
     sessions.forEach((session) => {
       const url = new URL('practice.html', location.href);
       url.searchParams.set('sessionId', session.id);
@@ -836,7 +842,7 @@ export async function hydrateSessionList(): Promise<void> {
       url.searchParams.set('goal', session.focus_goals.join(', '));
       const item = document.createElement('a');
       item.className = `agent-session-item${session.id === context.sessionId ? ' is-current' : ''}`;
-      item.href = url.toString();
+      item.href = (session.interview && resumeMockFor(session.id, completed)) || url.toString();
       const title = document.createElement('strong');
       title.textContent = session.interview ? [session.interview.company, session.interview.role, '면접'].filter(Boolean).join(' ') : session.title;
       const focus = document.createElement('span');

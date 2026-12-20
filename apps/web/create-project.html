@@ -172,8 +172,8 @@
       import { bindGuestNavigation } from '/src/guest-navigation.ts';
       import { kindOf, kinds } from '/src/coaching-kinds.ts';
       import { interviewSetup } from '/src/interview-setup.ts';
-      import { continueMock } from '/src/mock-interview.ts';
-      import { getCompletedSessions } from '/src/session-store.ts';
+      import { resumeMockFor } from '/src/mock-interview.ts';
+      import { onInterviewErased } from '/src/session-store.ts';
       import { forgetInterview } from '/src/interview.ts';
       const chosenType = () => new URLSearchParams(location.search).get('type');
       function renderKind() {
@@ -235,7 +235,7 @@
       let step = getActiveUser() ? 1 : 0;
       let activeUser = getActiveUser();
       let existingSessions = [];
-      const setup = kindOf(chosenType()) === 'interview' ? interviewSetup(setError) : null;
+      const setup = kindOf(chosenType()) === 'interview' ? interviewSetup(setError, render) : null;
       const flow = setup ? ['apply', 'questions', '2'] : ['1', '2'];
       const LAST_NEW_STEP = flow.length;
       let writing = false;
@@ -333,7 +333,10 @@
         prevBtn.textContent = writing ? '취소' : key === flow[0] ? '시작 가이드' : '이전';
         startBtn.hidden = key === '0';
         startBtn.textContent = mode === 'existing' ? '선택한 세션 시작' : step < LAST_NEW_STEP ? (writing ? '질문 만드는 중…' : '다음') : '세션 시작';
-        startBtn.disabled = writing;
+        const reading = key === 'apply' && setup?.reading();
+        if (reading) startBtn.textContent = 'PDF 읽는 중…';
+        startBtn.disabled = writing || reading;
+        if (key === 'existing') updateExistingAction();
         if (key === 'questions' && setup.mock()) copy.textContent = '선택한 순서대로 답하고, 답변에 따라 꼬리 질문이 이어져요. 종합 리포트는 마지막에 확인하세요.';
         if (setup?.mock() && key === '2') {
           copy.textContent = '면접을 마친 뒤 리포트에서 확인할 항목을 고르세요.';
@@ -425,7 +428,17 @@
         }
       }
 
+      function resumeUrl(session) {
+        return session?.interview ? resumeMockFor(session.id) : '';
+      }
+
+      function updateExistingAction() {
+        const selected = existingSessions.find(item => item.id === existingSelect.value);
+        startBtn.textContent = resumeUrl(selected) ? '진행 중인 모의면접 이어서 하기' : '선택한 세션 시작';
+      }
+
       function renderExistingDetail() {
+        if (mode === 'existing') updateExistingAction();
         const selected = existingSessions.find((session) => session.id === existingSelect.value);
         forget.hidden = true;
         if (!selected) {
@@ -443,14 +456,13 @@
           const asked = document.createElement('span');
           asked.textContent = [company, role].filter(Boolean).join(' ') + ` · 질문 ${questions.length}개`;
           existingDetail.append(asked);
-          const last = getCompletedSessions().find(row => row.sessionId === selected.id && row.mock);
-          const resume = last && continueMock(last);
-          if (resume) {
-            const link = document.createElement('a');
-            link.className = 'link';
-            link.href = resume;
-            link.textContent = '진행 중인 모의면접 이어서 하기';
-            existingDetail.append(link);
+          if (resumeUrl(selected)) {
+            const regular = document.createElement('button');
+            regular.type = 'button';
+            regular.className = 'link';
+            regular.textContent = '시간 제한 없이 질문별로 연습하기';
+            regular.onclick = () => startSession(true);
+            existingDetail.append(regular);
           }
           forget.hidden = false;
         }
@@ -475,7 +487,7 @@
         }
       };
 
-      async function startSession() {
+      async function startSession(regular = false) {
         if (!activeUser) {
           setError('로그인이 필요합니다.');
           return;
@@ -502,6 +514,8 @@
               setError('이어갈 세션을 선택하세요.');
               return;
             }
+            const resume = resumeUrl(session);
+            if (resume && !regular) return location.assign(resume);
           } else {
             if (!validateStep()) return;
             const sessionTitle = setup ? setup.title() : projectName.value.trim();
@@ -554,7 +568,7 @@
         setError('');
         render();
       });
-      startBtn.addEventListener('click', startSession);
+      startBtn.addEventListener('click', () => startSession());
       existingSelect.addEventListener('change', renderExistingDetail);
       focusGroup.addEventListener('change', syncFocus);
 
@@ -578,6 +592,7 @@
       document.getElementById('signup-btn').disabled = false;
       // Still signed in after the server came back: return without asking again.
       if (new URLSearchParams(location.search).has('down') && activeUser) leave();
+      onInterviewErased(() => void loadExistingSessions());
       void loadExistingSessions();
       render();
     </script>
