@@ -285,12 +285,9 @@ export class ContentTrigger {
 }
 
 // ── Korean filler dictionary ──
-// Same list the audio-pipeline prosody analyzer uses. Match whole tokens,
-// case-insensitive, against each final STT word.
-const FILLER_TERMS = new Set([
-  '음', '어', '그', '그니까', '그러니까', '이제', '뭐', '약간', '막',
-  '근데', '아니', '아', '에', '음...', '으...',
-]);
+// The same list as services/audio-pipeline/app/prosody.py: only sounds that are never anything but
+// hesitation. Match whole tokens against each final STT word.
+export const FILLER_TERMS = new Set(['음', '어', '에', '으']);
 
 export function countFillers(text: string): { count: number; matched: string[] } {
   const tokens = text.split(/\s+/).filter(Boolean);

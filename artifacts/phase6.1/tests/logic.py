@@ -55,6 +55,10 @@ def speech():
     ]:
         check("spoken: " + text, english.spoken_version(text), spoken)
 
+    # Only clear hesitation sounds count as Korean fillers.
+    said = "음, 그 사람은 이제 막 도착했고 약간 어... 피곤해 보였어요 아 근데 뭐 저 저기".split()
+    check("fillers", prosody._filler_match([{"word": w} for w in said]), (2, ["음", "어"]))
+
     # Pauses: one recognised segment with a six-second gap, then four seconds of waiting.
     def word(i, at):
         return {"word": f"w{i}", "start": at, "end": at + 0.3, "prob": 0.9}
@@ -147,6 +151,9 @@ def signals():
     tilt = [e for e in build_bundle(Session("x", 0, vision_frames=frames(30, head_roll_deg=20))).events
             if "tilt" in e.kind.value.lower()]
     check("tilt right", ["오른쪽" in e.text for e in tilt], [True])
+
+    waving = dict(hands_tracked=True, motion_reversal_rate=3)
+    check("hesitating hands stay off", any("hesitation" in k for k in kinds(frames(30, **waving))), False)
 
     away = frames(0.4, gaze_fixation_ratio=0) + frames(0.2, 20.4, gaze_fixation_ratio=0)
     check("no face is not a gaze lapse", "gaze_lapse" in kinds(away), False)

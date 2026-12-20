@@ -226,7 +226,9 @@ def derive_events(session: Session) -> List[SemanticEvent]:
     # expression diversity was high.
     events.extend(_face_touch_events(session))
     events.extend(_hand_fidget_events(session))
-    events.extend(_motion_hesitation_events(session))
+    # Off until the threshold is checked on real recordings: ordinary gestures could lose points.
+    # The browser's motion_reversal_rate is also always 0 for now (see signals/compute.ts).
+    # events.extend(_motion_hesitation_events(session))
     if session.scenario in SMILE_SIGNAL_SCENARIOS:
         events.extend(_low_smile_events(session))
     events.extend(_gaze_wander_events(session))

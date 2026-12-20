@@ -17,14 +17,10 @@ import librosa  # type: ignore
 import numpy as np  # type: ignore
 
 
-# Korean filler dictionary — extend as we encounter new patterns. Conservative on
-# purpose: words like "그" are common standalone fillers but also legitimate
-# parts of phrases ("그리고"), so we match only the bare standalone form.
-KOREAN_FILLERS = {
-    "음", "어", "아", "에", "저", "저기", "그", "그게",
-    "그니까", "그러니까", "이제", "뭐", "약간", "막", "근데",
-    "음...", "어...", "에...",
-}
+# Only sounds that are never anything but hesitation. Words such as "그", "이제" or "약간" are
+# left out: a transcript cannot tell "그 사람" from a filler, and a count lowers the score.
+# apps/web/src/agent/triggers.ts holds the same list.
+KOREAN_FILLERS = {"음", "어", "에", "으"}
 
 # Pitch search range (Hz) for Korean voice — covers male low to female high.
 F0_MIN = 80.0

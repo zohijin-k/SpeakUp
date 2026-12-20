@@ -12,15 +12,8 @@ import type {
   AxisAccuracy,
   SubtitleSegment,
 } from './types';
+import { FILLER_TERMS } from '../agent/triggers';
 import { getLandmarksAtTime, type LandmarkSnapshot, type Point2 } from '../signals/compute';
-
-// Korean filler dictionary — mirrors services/audio-pipeline/app/prosody.py so
-// the subtitle can highlight the same words that triggered FILLER_BURST events.
-const KOREAN_FILLERS = new Set([
-  '음', '어', '아', '에', '저', '저기', '그', '그게', '그니까', '그러니까', '이제',
-  '뭐', '약간', '막', '근데',
-  '음...', '어...', '에...',
-]);
 
 function normalizeWord(w: string): string {
   return w.trim().replace(/^[.,!?…"'()[\]{}]+|[.,!?…"'()[\]{}]+$/g, '').trim();
@@ -328,7 +321,7 @@ export function renderReview(
     const html = seg.words.length > 0
       ? seg.words.map((w) => {
           const norm = normalizeWord(w.word);
-          const isFiller = !!verbal && (explicitFillers.has(norm) || KOREAN_FILLERS.has(norm));
+          const isFiller = !!verbal && (explicitFillers.has(norm) || FILLER_TERMS.has(norm));
           const filler = isFiller ? ' subtitle-filler' : '';
           const current = t >= w.t_start && t <= w.t_end + 0.1 ? ' subtitle-current' : '';
           return `<span class="subtitle-word${filler}${current}">${escapeHtml(w.word)}</span>`;

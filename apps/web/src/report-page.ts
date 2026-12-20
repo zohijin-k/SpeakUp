@@ -499,7 +499,7 @@ function renderExpertMetrics(session: CompletedSession) {
   const metrics = [
     { label: '말 속도/WPM', axis: 'delivery', fallback: '평균 말 속도와 필러, 긴 침묵을 함께 계산한 전달 지표입니다.' },
     { label: '정면 응시 비율', axis: 'gaze', fallback: '카메라/정면을 바라본 비율을 기반으로 계산합니다.' },
-    { label: '필러 빈도', axis: 'delivery', fallback: '음, 어, 그러니까 등 반복 표현을 STT 구간에서 확인합니다.' },
+    { label: '필러 빈도', axis: 'delivery', fallback: '음, 어처럼 망설이는 소리만 STT 구간에서 확인합니다.' },
     { label: '긴 침묵 횟수', axis: 'delivery', fallback: '무음 또는 긴 쉼 구간을 누적해 확인합니다.' },
     { label: '자세 흔들림', axis: 'posture', fallback: '어깨, 머리 기울임, 신체 안정성을 기반으로 계산합니다.' },
     { label: '표정 변화량', axis: 'expression', fallback: '표정 다양성과 변화 흐름을 기반으로 계산합니다.' },
