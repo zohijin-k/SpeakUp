@@ -213,7 +213,8 @@ def ready(url):
         print(f"  [불가] {label} · " + ", ".join(
             f"{names[n]} {reasons.get(s.get('reason'), s.get('reason') or '오류')}" + (f" ({s['model']})" if s.get("model") else "")
             for n, s in bad))
-    print(f"  모델: Whisper {state['stt']['model']} · 오픽 {state['review']['model']} · 코치 {state['coach'].get('model', '확인 불가')}")
+    korean = state["stt"].get("korean", state["stt"]["model"])
+    print(f"  모델: Whisper {state['stt']['model']}{'' if korean == state['stt']['model'] else f' (한국어 분석 {korean})'} · 오픽 {state['review']['model']} · 코치 {state['coach'].get('model', '확인 불가')}")
     return 0 if state["ready"] else 3
 
 

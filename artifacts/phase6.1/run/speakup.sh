@@ -13,6 +13,7 @@
 # doctor           checks everything a start needs. Installs, downloads and changes nothing.
 #
 # Settings (environment): SPEAKUP_WHISPER=base|small|medium
+#                         SPEAKUP_WHISPER_KO=small|medium|base (finished Korean answers, host mode)
 #                         SPEAKUP_COACH_MODEL, SPEAKUP_REVIEW_MODEL (Ollama, default qwen3:4b)
 #                         SPEAKUP_OLLAMA=http://127.0.0.1:11434
 #
@@ -33,6 +34,8 @@ private=${SPEAKUP_PRIVATE:-$HOME/SpeakUp-private}
 if test "$profile" = learn; then data=$private/phase6; else data=$root/.venv/phase6-check; fi
 state=$data/run
 model=${SPEAKUP_WHISPER:-base}
+# Finished Korean answers: small instead of base, never below the chosen model.
+korean=${SPEAKUP_WHISPER_KO:-$(if test "$model" = base; then echo small; else echo "$model"; fi)}
 llm=${SPEAKUP_COACH_MODEL:-qwen3:4b}
 review=${SPEAKUP_REVIEW_MODEL:-qwen3:4b}
 ollama=${SPEAKUP_OLLAMA:-http://127.0.0.1:11434}
@@ -163,9 +166,10 @@ start_host() {
   start_database
   whisper=$model # base comes from the Hugging Face cache by name, as verified before
   if test "$model" != base; then whisper=$(python3 $tools/doctor.py whisper "$model"); fi
+  whisper_ko=$(python3 $tools/doctor.py whisper "$korean")
   (
     export PATH="$root/.venv/bin:$PATH" PYTHONPATH="$root" HF_HUB_OFFLINE=1 NUMBA_CACHE_DIR="$root/.venv/numba"
-    export STT_PROVIDER=local WHISPER_MODEL=$whisper LLM_PROVIDER=ollama OLLAMA_MODEL=$llm OLLAMA_REVIEW_MODEL=$review
+    export STT_PROVIDER=local WHISPER_MODEL=$whisper WHISPER_KO_MODEL=$whisper_ko LLM_PROVIDER=ollama OLLAMA_MODEL=$llm OLLAMA_REVIEW_MODEL=$review
     export OLLAMA_BASE_URL=$ollama/v1 DATABASE_URL=$database
     (umask 077 && mkdir -p "$state/tmp")
     export TMPDIR=$state/tmp

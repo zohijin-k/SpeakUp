@@ -20,9 +20,9 @@ const kept = {
   interview: { company: '한강배달', role: '백엔드', questions: [{ question: '자기소개를 해 주세요.', source: '', basis: 'common' }, ...made()] },
 };
 
-async function open(b, { write, resume, sessions = [] } = {}) {
+async function open(b, { write, resume, review, sessions = [] } = {}) {
   const c = await b.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['microphone'] });
-  const calls = { write: [], saved: [], removed: 0 };
+  const calls = { write: [], review: [], saved: [], removed: 0 };
   await c.route('**/*', async (r) => {
     const u = new URL(r.request().url());
     const post = r.request().method() === 'POST';
@@ -32,6 +32,10 @@ async function open(b, { write, resume, sessions = [] } = {}) {
     if (u.pathname === '/api/interview/questions') {
       calls.write.push(r.request().postDataJSON());
       return write ? write(json, calls.write.length) : json({ questions: made(), trimmed: false });
+    }
+    if (u.pathname === '/api/interview/review') {
+      calls.review.push(r.request().postDataJSON());
+      return review(json, calls.review.length);
     }
     if (u.pathname === '/api/interview/resume') return resume(json);
     if (u.pathname === '/api/sessions' && post) {
@@ -67,6 +71,10 @@ const report = { overall_summary: '요약', accuracy_overall: 80, accuracy_per_a
   score_timeline: [], annotated_moments: [], top_priorities: [], strengths: [], improvements: [], training_prescriptions: [], subtitle_segments: [], evidence_clips: [] };
 const answered = (index) => ({ sessionId: 's1', attempt: 'a' + index, project: kept.title, goal: ['말 속도'], type: 'interview', mode: 'voice', source: 'live',
   createdAt: new Date(Date.now() - 1000 + index).toISOString(), report, question: { index, total: 3, text: kept.interview.questions[index].question } });
+const said = (index, text) => ({ ...answered(index), report: { ...report, subtitle_segments: [{ start_ms: 0, end_ms: 9000, text }] } });
+const checked = { status: 'checked', follow_up: '무엇이 달라졌나요?', follow_id: 'result', mismatch: '', items: [
+  { id: 'action', label: '내가 한 행동', found: true, quote: '저는 인덱스를 추가했습니다.', tip: '' },
+  { id: 'result', label: '달라진 결과', found: false, quote: '', tip: '무엇이 얼마나 달라졌는지 덧붙여 보세요.' }] };
 const seed = (p, sessions) => p.evaluate((s) => localStorage.setItem('speakup-completed-sessions:t1', JSON.stringify(s)), sessions);
 
 const checks = {
@@ -184,10 +192,70 @@ const checks = {
     // The growth group holds both questions, so its name must not be one of them.
     assert.deepEqual(await p.locator('#group option').allInnerTexts(), ['AI 면접 코칭 · 음성 · 2회']);
   },
+  async 'answer content with the learner\'s own words'(b) {
+    const { p, calls } = await open(b, { sessions: [kept], review: (json, n) => (n === 3 ? json({ detail: 'busy' }, 503) : json(checked)) });
+    await p.goto(base + 'home.html');
+    await seed(p, [said(1, '저는 인덱스를 추가했습니다.')]);
+    await p.goto(base + 'report.html?session=a1');
+    const card = p.locator('#answer-card');
+    await card.locator('q', { hasText: '저는 인덱스를 추가했습니다.' }).waitFor();
+    assert.ok(await card.getByText('점수에는 들어가지 않아요').isVisible());
+    assert.equal(await card.locator('li.found').count(), 1);
+    assert.ok(await card.getByText('무엇이 얼마나 달라졌는지').isVisible());
+    const { question, source, basis, focus, answer } = calls.review[0];
+    assert.deepEqual([question, source, basis, focus, answer], [made()[0].question, made()[0].source, 'resume', '', '저는 인덱스를 추가했습니다.']);
+    // The result is kept, so opening the report again asks nothing.
+    await p.reload();
+    await card.locator('q').waitFor();
+    assert.equal(calls.review.length, 1);
+    // A corrected transcript is checked again and kept. A failure says so and keeps the last result.
+    await card.locator('summary').click();
+    await card.locator('textarea').fill('저는 색인을 추가했습니다.');
+    await card.locator('#answer-again').click();
+    await p.waitForFunction(() => localStorage.getItem('speakup-completed-sessions:t1').includes('색인'));
+    assert.equal(calls.review[1].answer, '저는 색인을 추가했습니다.');
+    await card.locator('#answer-again:enabled').click();
+    await card.getByText('확인하지 못했어요').waitFor();
+    await p.reload();
+    await card.locator('q').waitFor();
+    assert.equal(await card.locator('textarea').inputValue(), '저는 색인을 추가했습니다.');
+    assert.equal(calls.error, undefined);
+  },
+  async 'follow-up question'(b) {
+    const { p, calls } = await open(b, { sessions: [kept], review: (json) => json({ ...checked, follow_up: '', follow_id: '' }) });
+    await p.goto(base + 'home.html');
+    const parent = { ...said(1, '저는 인덱스를 추가했습니다.'), answer: { text: '저는 인덱스를 추가했습니다.', review: checked } };
+    const follow = { id: 'result', from: 'a1', base: made()[0].question };
+    const child = { ...said(1, '응답이 빨라졌습니다.'), attempt: 'c1', question: { index: 1, total: 3, text: checked.follow_up, follow } };
+    await seed(p, [parent, child]);
+    await p.goto(base + 'report.html?session=a1');
+    await p.getByRole('link', { name: '꼬리 질문에 답하기' }).click();
+    await p.getByText('질문 2/3 · 꼬리 질문').waitFor();
+    assert.equal(await p.innerText('#question-text'), checked.follow_up);
+    assert.ok((await p.innerText('#question-source')).includes(made()[0].question));
+    // Another question leaves the follow-up, also after coming back.
+    await p.getByRole('button', { name: '다음 질문' }).click();
+    await p.getByText('질문 3/3').waitFor();
+    await p.getByRole('button', { name: '이전 질문' }).click();
+    assert.equal(await p.innerText('#question-text'), made()[0].question);
+    assert.equal(new URL(p.url()).searchParams.get('follow'), null);
+    // The answer to a follow-up is checked for what it asked, and leads to no further one.
+    await p.goto(base + 'report.html?session=c1');
+    await p.locator('#answer-card q').waitFor();
+    assert.equal(calls.review[0].focus, 'result');
+    assert.ok(calls.review[0].question.startsWith(made()[0].question) && calls.review[0].question.endsWith(checked.follow_up));
+    assert.equal(await p.getByRole('link', { name: '꼬리 질문에 답하기' }).count(), 0);
+    assert.equal(new URL(await p.locator('#retry-link').evaluate((a) => a.href)).searchParams.get('follow'), 'a1');
+    // An address that names an unknown answer shows the ordinary question.
+    await p.goto(base + 'practice.html?sessionId=s1&type=interview&project=x&q=1&follow=nothing');
+    await p.getByText('질문 2/3').waitFor();
+    assert.equal(await p.innerText('#question-text'), made()[0].question);
+    assert.equal(calls.error, undefined);
+  },
   async 'questions can be erased'(b) {
     const { p, calls } = await open(b, { sessions: [structuredClone(kept)] });
     await p.goto(base + 'home.html');
-    await seed(p, [answered(1)]);
+    await seed(p, [{ ...answered(1), answer: { text: '인덱스를 추가했습니다.', review: checked } }]);
     await p.goto(base + 'create-project.html?type=interview&mode=existing');
     await p.click('#forget-questions');
     await p.locator('#forget-questions').waitFor({ state: 'hidden' });

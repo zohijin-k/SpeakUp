@@ -47,6 +47,12 @@ async function journey() {
   await p.click('#btn-stop');
   await p.waitForSelector('#replay', { timeout: 200000 });
   assert.equal(await p.innerText('#report-focus-line'), `질문 3/${list.length} · ${list[2][0]}`);
+  // The virtual microphone does not answer the question, so any status is right as long as each
+  // quote is something that was really heard.
+  await p.waitForFunction(() => JSON.stringify(localStorage).includes('follow_id'), null, { timeout: 90000 });
+  const review = await p.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith('speakup-completed')).flatMap(([, v]) => JSON.parse(v)).find((s) => s.answer).answer);
+  console.log('answer', review.review.status, review.review.items.length, 'items');
+  for (const item of review.review.items.filter((i) => i.found)) assert.ok(review.text.replace(/\s+/g, ' ').includes(item.quote), item.quote);
   await p.click('#next-question');
   await p.getByText('질문 4/' + list.length).waitFor();
   // The final save keeps the questions, and neither it nor the server holds the résumé.
@@ -60,7 +66,8 @@ async function journey() {
 async function rules() {
   const { p } = await setup(b);
   const other = (await setup(b)).p;
-  const call = (page, method, path, data) => page.request.fetch(base + path, { method, ...(data && { data }) });
+  // The other part uses the same model, so a request may wait its turn, as long as the server allows.
+  const call = (page, method, path, data) => page.request.fetch(base + path, { method, timeout: 160000, ...(data && { data }) });
   const body = { title: '면접', scenario: 'interview', focus_goals: ['말 속도'],
     interview: { company: 'A', role: 'B', resume: CV, questions: [{ question: 'Q', source: 'S', basis: 'resume' }] } };
   const { session } = await (await call(p, 'POST', 'api/sessions', body)).json();
@@ -78,7 +85,20 @@ async function rules() {
   const refused = await call(p, 'POST', 'api/interview/questions', { role: '', resume: CV });
   assert.equal(refused.status(), 400);
   assert.ok(!(await refused.text()).includes('김가온'));
+  // The answer check: real models, the learner's own sentence, no résumé in a refusal.
+  const asked = { question: '목록 조회 응답시간을 줄인 과정을 설명해 주세요.', role: '백엔드 개발자', basis: 'resume', source: '응답시간을 0.3초로 줄임' };
+  const spoken = '목록 조회가 많이 느렸습니다. 저는 실행 계획을 보고 조회 쿼리에 인덱스를 추가했습니다. 그래서 응답시간이 0.5초로 줄었습니다.';
+  const good = await (await call(p, 'POST', 'api/interview/review', { ...asked, answer: spoken })).json();
+  assert.deepEqual(good.items.map((i) => [i.id, i.found, spoken.includes(i.quote)]), [['action', true, true], ['result', true, true]]);
+  assert.ok(good.follow_up && good.mismatch.includes('0.5초'));
+  const off = await (await call(p, 'POST', 'api/interview/review', { ...asked, answer: '어제는 친구와 바다에 가서 사진을 찍고 조개구이를 먹었습니다. 날씨가 아주 맑았습니다.' })).json();
+  assert.ok(!off.items.some((i) => i.found), JSON.stringify(off));
+  const bad = await call(p, 'POST', 'api/interview/review', { question: '', answer: CV });
+  assert.equal(bad.status(), 400);
+  assert.ok(!(await bad.text()).includes('김가온'));
+  assert.equal((await call(p, 'POST', 'api/interview/other', {})).status(), 404);
   await call(other, 'POST', 'api/auth/logout');
+  assert.equal((await call(other, 'POST', 'api/interview/review', { ...asked, answer: spoken })).status(), 401);
   assert.equal((await call(other, 'POST', 'api/interview/questions', { role: 'B', resume: CV })).status(), 401);
   assert.equal((await other.request.post(base + 'api/interview/resume', { multipart: { file: { name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-') } } })).status(), 401);
   // A real PDF printed by the browser keeps its Korean words apart.

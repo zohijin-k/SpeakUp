@@ -1,4 +1,5 @@
 import { bindReading } from './report-reading';
+import { answerCard } from './answer-review';
 import { modes } from './practice/mode';
 import {
   average,
@@ -758,7 +759,7 @@ async function render() {
   const { question } = session;
   if (focusLine)
     focusLine.textContent = question
-      ? `질문 ${question.index + 1}/${question.total} · ${question.text}`
+      ? `질문 ${question.index + 1}/${question.total}${question.follow ? ' · 꼬리 질문' : ''} · ${question.text}`
       : `이번 연습의 집중 항목은 ${goalText}입니다.`;
   if (currentScoreEl) currentScoreEl.textContent = `${Math.round(session.report.accuracy_overall)}`;
   if (deltaScoreEl) {
@@ -810,11 +811,13 @@ async function render() {
     retryUrl.searchParams.set('type', session.type);
     if (session.situation) retryUrl.searchParams.set('situation', session.situation);
     if (question) retryUrl.searchParams.set('q', String(question.index));
+    if (question?.follow) retryUrl.searchParams.set('follow', question.follow.from);
     retryLink.href = retryUrl.toString();
     nextQuestion.hidden = !question || question.index + 1 >= question.total;
     // The next question is the main step. Without one, practising again is.
     retryLink.classList.toggle('btn-primary', nextQuestion.hidden);
     retryLink.classList.toggle('btn-ghost', !nextQuestion.hidden);
+    retryUrl.searchParams.delete('follow');
     if (question) retryUrl.searchParams.set('q', String(question.index + 1));
     nextQuestion.href = retryUrl.toString();
   }
@@ -840,6 +843,7 @@ async function render() {
   renderAgentHistory(session);
   renderExpertMetrics(session);
   if (!['failed', 'withheld'].includes(session.stages?.ai?.status ?? '')) renderNextGoals(session);
+  answerCard(session);
   bindReading();
   if (typeof Chart !== 'undefined') renderChart(session);
   else document.getElementById('chart-lib')?.addEventListener('load', () => renderChart(session), { once: true });

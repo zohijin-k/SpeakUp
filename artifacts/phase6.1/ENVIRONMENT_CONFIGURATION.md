@@ -21,6 +21,7 @@
 | 실행 스크립트 | 서비스 환경변수 | 스크립트 기본값 | `docker compose up` 기본값 |
 |---|---|---|---|
 | `SPEAKUP_WHISPER` | `WHISPER_MODEL` | `base` | `medium` |
+| `SPEAKUP_WHISPER_KO` (한국어 답변의 최종 분석, 호스트 실행만) | `WHISPER_KO_MODEL` | `small`. `SPEAKUP_WHISPER`를 올리면 그 값 | 없음. `WHISPER_MODEL`과 같음 |
 | `SPEAKUP_REVIEW_MODEL` | `OLLAMA_REVIEW_MODEL` | `qwen3:4b` | `qwen3:4b` |
 | `SPEAKUP_COACH_MODEL` | `OLLAMA_MODEL` | `qwen3:4b` | `gemma3:4b` |
 | `SPEAKUP_OLLAMA` | `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | `http://host.docker.internal:11434/v1` |

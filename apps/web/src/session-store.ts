@@ -24,7 +24,8 @@ export interface SessionMeta {
   goal: string[];
   type: string;
   situation?: string;
-  question?: { index: number; total: number; text: string }; // One answer of an interview session.
+  // One answer of an interview session. follow: an answer to the follow-up question of another attempt.
+  question?: { index: number; total: number; text: string; follow?: { id: string; from: string; base: string } };
   source: 'live' | 'upload';
   createdAt: string;
 }
@@ -48,6 +49,7 @@ export interface LiveCoachingEvent {
 export interface CompletedSession extends SessionMeta {
   events?: { kind: string; t_end: number; metrics?: Record<string, number> }[];
   report: ComprehensiveReport;
+  answer?: { text: string; review: import('./interview').AnswerReview }; // text: corrected by the learner.
   mediaId?: string;
   filename?: string;
   mimeType?: string;

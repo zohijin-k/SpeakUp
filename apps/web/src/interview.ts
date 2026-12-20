@@ -52,13 +52,37 @@ export async function writeQuestions(
   );
 }
 
+export interface AnswerReview {
+  status: 'checked' | 'short' | 'unrelated';
+  items: { id: string; label: string; found: boolean; quote: string; tip: string }[];
+  follow_up: string;
+  follow_id: string;
+  mismatch: string;
+}
+
+export async function reviewAnswer(input: Record<string, string>) {
+  return answer<AnswerReview>(
+    await fetch('/api/interview/review', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  );
+}
+
+export async function access(sessionId: string) {
+  return answer<{ focus_goals: string[]; interview: Interview | null }>(
+    await fetch('/api/sessions/' + encodeURIComponent(sessionId)),
+  );
+}
+
 // The server forgets the company, the role and the questions. Recordings and reports in this
 // browser stay, without the question text that came from the résumé.
 export async function forgetInterview(sessionId: string) {
   await answer(await fetch('/api/sessions/' + encodeURIComponent(sessionId) + '/interview', { method: 'DELETE' }));
   for (const session of getCompletedSessions())
     if (session.sessionId === sessionId && session.question) {
-      const { question, ...rest } = session;
+      const { question, answer, ...rest } = session;
       saveCompletedSession(rest);
     }
   for (const { question, ...rest } of unfinishedAnalyses())

@@ -1,4 +1,4 @@
-"""Interview questions, résumé reading and storage rules. Made-up people only.
+"""Interview questions, answer evidence, résumé reading and storage rules. Made-up people only.
 No device, network, database or model.
 
   .venv/bin/python artifacts/interview/tests/questions.py
@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from services.coach.app import interview as coach  # noqa: E402
+from services.coach.app import answer, interview as coach  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("gateway_interview", ROOT / "services/audio-pipeline/app/interview.py")
 gateway = importlib.util.module_from_spec(spec)
@@ -116,6 +116,63 @@ out, sent, _ = generate("broken")
 check("no question is better than an invented one", (type(out), len(sent)), (ValueError, 2))
 a, b = generate(body)[1][0]["options"]["seed"], generate(body, round=1)[1][0]["options"]["seed"]
 check("writing again asks differently", a != b)
+
+# Answers: the model only labels sentences. Code decides what is evidence, and it never praises
+# something the learner did not say.
+check("sentences without full stops", answer.sentences("네. 저는 서버를 맡았습니다 응답이 빨라졌어요 끝입니다"),
+      ["네. 저는 서버를 맡았습니다", "응답이 빨라졌어요", "끝입니다"])
+check("question kinds", [answer.kind(*x) for x in (("1분 동안 자기소개를 해 주세요.", "resume"), ("인덱스를 왜 추가했나요?", "resume"),
+      ("의견이 달랐던 경험을 말씀해 주세요.", "common"), ("본인의 강점은 무엇인가요?", "common"))], ["opinion", "experience", "experience", "opinion"])
+check("past tense", [answer.past_tense(x) for x in ("방식을 바꿨습니다", "문의가 줄었어요", "할 수 있습니다", "하겠습니다", "본 적이 있습니다")], [True, True, False, False, True])
+
+
+def found(row, label, what, role="백엔드 개발자"):
+    return bool(answer.evidence([row], [label], what, role))
+
+
+check("own action", found("저는 조회 쿼리에 인덱스를 추가했습니다.", "내 행동", "action"))
+check("team action is not the learner's", found("저희 팀이 서버를 고쳤습니다.", "결과", "action"), False)
+check("vague action", found("저는 정말 열심히 노력했습니다.", "내 행동", "action"), False)
+check("plan is not an action", found("저는 인덱스를 추가하겠습니다.", "내 행동", "action"), False)
+check("result", found("응답시간이 절반으로 줄었습니다.", "결과", "result"))
+check("the starting situation is not a result", found("신입 회원이 크게 줄었습니다.", "상황", "result"), False)
+check("off-topic sentence", found("저는 어제 영화표를 세 장 샀습니다.", "다른 이야기", "action"), False)
+check("link to the job", found("백엔드 업무에서도 느린 조회를 먼저 찾겠습니다.", "의견·다짐", "link"))
+check("reason", (found("쓰기보다 읽기가 많았기 때문입니다.", "상황", "reason"), found("저는 인덱스를 추가했습니다.", "내 행동", "reason")), (True, False))
+check("different number", "0.5초" in answer.mismatch("0.5초로 줄였습니다", "1.8초 걸리던 조회를 개선"), True)
+check("same or unclear numbers", [answer.mismatch(*x) for x in (("0.3초로 줄였습니다", "0.3초"), ("0.5초로 줄였습니다", "1.8초에서 0.3초로"), ("3명이 했습니다", "4개월"))], [""] * 3)
+
+
+def review(text, labels=(), near=1.0, **fields):
+    sent = []
+
+    async def post(self, url, json):
+        sent.append(json)
+        if url.endswith("/embed"):
+            if near is None:
+                raise coach.httpx.ConnectError("no embedding model")
+            return type("R", (Answer,), {"json": lambda s: {"embeddings": [[1, 0]] + [[near, (1 - near**2) ** 0.5]] * (len(json["input"]) - 1)}})("")
+        return Answer(dumps({str(i): x for i, x in enumerate(labels, 1)}))
+
+    log = io.StringIO()
+    with patch("httpx.AsyncClient.post", post), contextlib.redirect_stdout(log):
+        out = asyncio.run(answer.review(answer.ReviewRequest(**{"question": "인덱스를 추가한 과정을 설명해 주세요.", "role": "백엔드 개발자", "basis": "resume", "answer": text, **fields})))
+    return out, sent, log.getvalue()
+
+
+dumps = lambda x: json.dumps(x, ensure_ascii=False)
+said = "조회가 많이 느렸습니다. 저는 조회 쿼리에 인덱스를 추가했습니다."
+out, sent, log = review(said, ["상황", "내 행동"])
+check("quote and follow-up", ([(i.id, i.found, i.quote) for i in out.items], out.follow_id),
+      ([("action", True, "저는 조회 쿼리에 인덱스를 추가했습니다."), ("result", False, "")], "result"))
+check("the answer is not logged", "인덱스" in log, False)
+check("works without the embedding model", review(said, ["상황", "내 행동"], near=None)[0].status, "checked")
+out, sent, _ = review(said, ["상황", "내 행동"], near=0.2)
+check("unrelated answer gets no items", (out.status, out.items, out.follow_up, len(sent)), ("unrelated", [], "", 1))
+out, sent, _ = review("네, 했습니다.")
+check("short answer asks no model", (out.status, sent), ("short", []))
+out, _, _ = review(said, ["상황", "내 행동"], focus="result")
+check("a follow-up is checked for what it asked, once", ([i.id for i in out.items], out.follow_up), (["result"], ""))
 
 # Storage: only the known fields, within limits.
 kept = gateway.stored({"company": " 가 ", "role": "나", "resume": "원문", "questions": [

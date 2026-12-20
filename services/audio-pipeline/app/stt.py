@@ -18,7 +18,8 @@ class STT:
                  compute_type: str = "auto", provider: str = "local",
                  jeonbuk_model: str = "cohere-transcribe",
                  jeonbuk_base_url: str = "https://ai.jb.go.kr/student-api/v1",
-                 jeonbuk_api_key: str | None = None):
+                 jeonbuk_api_key: str | None = None,
+                 korean_model: str | None = None):
         self.provider = provider.lower()
         self._client = None
 
@@ -52,11 +53,20 @@ class STT:
         t0 = time.perf_counter()
         self.model = WhisperModel(model_name, device=device, compute_type=compute_type)
         print(f"[STT] loaded in {time.perf_counter() - t0:.1f}s", flush=True)
+        # A larger model for finished Korean answers. Live coaching and the English exams keep the
+        # first one: the first needs speed, the second was verified with it.
+        self.korean, self.korean_name = self.model, model_name
+        if korean_model and korean_model != model_name:
+            try:
+                self.korean = WhisperModel(korean_model, device=device, compute_type=compute_type)
+                self.korean_name = korean_model
+            except (RuntimeError, ValueError, OSError) as error:
+                print(f"[STT] Korean model unavailable, using {model_name}: {type(error).__name__}", flush=True)
 
-    def transcribe(self, path: str, language: str = "ko") -> dict:
+    def transcribe(self, path: str, language: str = "ko", *, final: bool = False) -> dict:
         if self.provider == "jeonbuk":
             return self._transcribe_jeonbuk(path, language=language)
-        return self._transcribe_local(path, language=language)
+        return self._transcribe_local(path, language=language, model=self.korean if final and language == "ko" else None)
 
     def recheck_english(self, path: str) -> dict:
         """Shift the decoder window, without supplying any answer text."""
@@ -73,8 +83,8 @@ class STT:
         result["duration_s"] = len(samples) / 16000
         return result
 
-    def _transcribe_local(self, path, language: str = "ko", *, beam_size=5) -> dict:
-        segments_iter, info = self.model.transcribe(
+    def _transcribe_local(self, path, language: str = "ko", *, beam_size=5, model=None) -> dict:
+        segments_iter, info = (model or self.model).transcribe(
             path,
             language=language,
             beam_size=beam_size,

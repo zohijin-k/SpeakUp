@@ -70,6 +70,7 @@ stt = STT(
     jeonbuk_model=os.environ.get("JEONBUK_STT_MODEL", "cohere-transcribe"),
     jeonbuk_base_url=os.environ.get("JEONBUK_BASE_URL", "https://ai.jb.go.kr/student-api/v1"),
     jeonbuk_api_key=os.environ.get("JEONBUK_API_KEY"),
+    korean_model=os.environ.get("WHISPER_KO_MODEL"),
 )
 
 
@@ -184,7 +185,7 @@ def ready():
         database=database,
         ffmpeg={"ok": bool(shutil.which("ffmpeg"))},
         stt=dict(ok=True, provider=stt.provider, model=os.path.basename(stt.model_name.rstrip("/")),
-                 **({"device": stt.device, "compute_type": stt.compute_type} if local else {})),
+                 **({"korean": os.path.basename(stt.korean_name.rstrip("/")), "device": stt.device, "compute_type": stt.compute_type} if local else {})),
         review=english.reviewer(),
         aggregator=peer(AGG + "/healthz"),
         coach=peer(COACH + "/readyz"),
@@ -278,17 +279,21 @@ def interview_resume(file: UploadFile = File(...)):
         raise HTTPException(422, str(error))
 
 
-@app.post("/api/interview/questions")
-async def interview_questions(request: Request):
+@app.post("/api/interview/{action}")
+async def interview_model(action: str, request: Request):
+    """"questions" writes them from a résumé, "review" looks for evidence in one answer."""
+    path = {"questions": "/interview-questions", "review": "/answer-review"}.get(action)
+    if not path:
+        raise HTTPException(404)
     data = await _json_payload(request)
     try:
         async with httpx.AsyncClient(timeout=160) as client:
-            r = await client.post(COACH + "/interview-questions", json=data)
+            r = await client.post(COACH + path, json=data)
     except httpx.HTTPError:
         raise HTTPException(502, "service unavailable")
     if r.status_code != 200:
         # A validation answer repeats its input. Never send a résumé back through an error.
-        raise HTTPException(400 if r.status_code == 422 else r.status_code, "questions unavailable")
+        raise HTTPException(400 if r.status_code == 422 else r.status_code, action + " unavailable")
     return r.json()
 
 
@@ -737,7 +742,7 @@ def analyze(
             else:
                 wav.write_bytes(job.pcm)
             if job.transcript is None:
-                job.transcript = stt.transcribe(str(wav), language=language)
+                job.transcript = stt.transcribe(str(wav), language=language, final=True)
             result = job.transcript
             frames = analyze_prosody(str(wav), result["segments"])
             job.output = dict(

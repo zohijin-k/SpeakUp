@@ -16,6 +16,14 @@ export function questionCard(interview: Interview | null | undefined, sessionId:
   let index = Number.isInteger(asked) && questions[asked] ? asked : Math.max(0, next);
 
   const card = document.getElementById('question-card')!;
+  // A follow-up belongs to the answer it came from. Moving to another question leaves it.
+  const parent = getCompletedSessions().find(
+    (s) => s.attempt === params.get('follow') && s.sessionId === sessionId && s.question?.index === index,
+  );
+  let follow = parent?.answer?.review.follow_up
+    ? { id: parent.answer.review.follow_id, from: parent.attempt!, base: parent.question!.text }
+    : undefined;
+  const followText = parent?.answer?.review.follow_up ?? '';
   const [back, forward] = card.querySelectorAll('button');
   document.getElementById('practice-root')!.classList.add('asking');
   card.hidden = false;
@@ -24,25 +32,33 @@ export function questionCard(interview: Interview | null | undefined, sessionId:
   function draw() {
     const q = questions[index];
     document.getElementById('question-place')!.textContent =
-      `질문 ${index + 1}/${questions.length}` + (answered.has(index) ? ' · 답변함' : '');
-    document.getElementById('question-text')!.textContent = q.question;
-    document.getElementById('question-source')!.textContent = sourceText(q);
+      `질문 ${index + 1}/${questions.length}` + (follow ? ' · 꼬리 질문' : answered.has(index) ? ' · 답변함' : '');
+    document.getElementById('question-text')!.textContent = follow ? followText : q.question;
+    document.getElementById('question-source')!.textContent = follow ? '앞 질문 · ' + follow.base : sourceText(q);
     back.disabled = locked || index === 0;
     forward.disabled = locked || index === questions.length - 1;
     params.set('q', String(index));
+    if (!follow) params.delete('follow');
     history.replaceState(history.state, '', location.pathname + '?' + params);
   }
   back.onclick = () => {
     index--;
+    follow = undefined;
     draw();
   };
   forward.onclick = () => {
     index++;
+    follow = undefined;
     draw();
   };
   draw();
   return {
-    current: (): SessionMeta['question'] => ({ index, total: questions.length, text: questions[index].question }),
+    current: (): SessionMeta['question'] => ({
+      index,
+      total: questions.length,
+      text: follow ? followText : questions[index].question,
+      ...(follow && { follow }),
+    }),
     lock(value: boolean) {
       if (value === locked) return;
       locked = value;

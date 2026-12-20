@@ -44,7 +44,7 @@ SpeakUp은 녹음 자체보다 **다음 답변을 어떻게 개선할지**에 �
 | --- | --- |
 | 토익스피킹 | 지문 읽기, 사진 묘사, 질문 답변, 자료 활용, 의견 제시. 자체 제작 55문항, 11문항 모의고사 5세트와 유형별 집중 연습 |
 | 오픽 | 관심 주제·유형별 연습, 자체 제작 159문항과 음원, 12·15문항 모의고사, 7문항 이후 난이도 재조정 |
-| AI 면접 코칭 | 지원하는 곳·직무·이력서(텍스트 또는 PDF)로 로컬 모델이 근거 문장이 붙은 맞춤 질문 생성, 질문별 녹음과 코칭. 이력서 원문은 저장하지 않으며, 답변 내용은 채점하지 않습니다. |
+| AI 면접 코칭 | 지원하는 곳·직무·이력서(텍스트 또는 PDF)로 로컬 모델이 근거 문장이 붙은 맞춤 질문 생성, 질문별 녹음과 코칭. 답변에서 본인 행동·결과·경험·직무 연결을 찾아 실제로 말한 문장과 함께 보여 주고, 빠진 내용을 묻는 꼬리 질문을 한 번 제안합니다. 이력서 원문은 저장하지 않으며, 답변 내용에는 점수를 매기지 않습니다. |
 | 발표 · 자유 말하기 | 한국어 발표 리허설과 자유 주제 연습. AI 면접 코칭과 함께 카메라·아바타·음성 모드, 실시간 코칭과 Agent 질문, 녹화 복기를 제공합니다. |
 | 답변 복습 | 녹음 재생, 단어 단위 전사 시각, 불확실 구간 확인, 문법 후보·수정 이유·표현 제안, 같은 문항 재연습과 이전 답변 비교 |
 | 오늘의 학습·학습 기록 | 이전 연습 이어가기, 목표 관리, 주간 학습 활동, 답변과 리포트 기록, 성장 지표 |
@@ -168,7 +168,7 @@ bash artifacts/phase6/run/speakup.sh stop       # 종료. 계정과 기록은 �
 
 로컬 주소: **http://127.0.0.1:8000/**
 
-점검만 하려면 `doctor`, 서비스를 컨테이너로 실행하려면 `start learn docker`를 씁니다. 두 방식은 같은 주소와 같은 데이터베이스를 씁니다. Whisper 모델은 `SPEAKUP_WHISPER=base|small|medium`으로 고릅니다. [학습 시작 안내](artifacts/phase6.1/USER_START_GUIDE.md) · [설정과 차이](artifacts/phase6.1/ENVIRONMENT_CONFIGURATION.md)
+점검만 하려면 `doctor`, 서비스를 컨테이너로 실행하려면 `start learn docker`를 씁니다. 두 방식은 같은 주소와 같은 데이터베이스를 씁니다. Whisper 모델은 `SPEAKUP_WHISPER=base|small|medium`으로 고르고, 한국어 답변의 최종 분석에는 `SPEAKUP_WHISPER_KO`(기본 `small`, 호스트 실행만)를 씁니다. [학습 시작 안내](artifacts/phase6.1/USER_START_GUIDE.md) · [설정과 차이](artifacts/phase6.1/ENVIRONMENT_CONFIGURATION.md)
 
 <details>
 <summary><strong>Docker Compose를 직접 실행</strong></summary>

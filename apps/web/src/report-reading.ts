@@ -28,8 +28,9 @@ export function bindReading() {
     const cards = [...pane.querySelectorAll('.coaching-summary-item:not([hidden])')];
     const transcript = pane.querySelector('#transcript:not([hidden])');
     const summary: Sheet[] = [{ name: '이번 연습', sections: '.report-header,#ai-summary' }];
-    if (!small.matches) summary[0].sections += ',.coaching-summary-card,#transcript';
+    if (!small.matches) summary[0].sections += ',#answer-card,.coaching-summary-card,#transcript';
     else {
+      if (pane.querySelector('#answer-card:not([hidden])')) summary.push({ name: '답변 내용', sections: '#answer-card' });
       cards.forEach((item, i) =>
         summary.push({ name: '코칭 ' + (i + 1), sections: '.coaching-summary-card', item }),
       );
