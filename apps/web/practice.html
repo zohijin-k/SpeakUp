@@ -67,6 +67,16 @@
         </div>
       </header>
 
+      <section class="question-card paper" id="question-card" aria-label="면접 질문" hidden>
+        <button type="button" class="btn icon-btn" aria-label="이전 질문">‹</button>
+        <div aria-live="polite">
+          <span id="question-place"></span>
+          <strong id="question-text"></strong>
+          <small id="question-source"></small>
+        </div>
+        <button type="button" class="btn icon-btn" aria-label="다음 질문">›</button>
+      </section>
+
       <section class="agent-grid is-left-collapsed is-right-collapsed" id="agent-grid">
         <aside class="agent-sidebar left" id="session-sidebar">
           <div class="agent-sidebar-head">

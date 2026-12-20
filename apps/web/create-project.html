@@ -17,6 +17,8 @@
       <aside class="context-list setup-steps" aria-label="세션 준비 순서" hidden>
         <ol>
           <li data-step-pill="1">세션 이름</li>
+          <li data-step-pill="apply" hidden>지원 정보</li>
+          <li data-step-pill="questions" hidden>질문 고르기</li>
           <li data-step-pill="2">집중 항목</li>
           <li data-step-pill="existing" hidden>기존 세션 선택</li>
           <li>연습 모드 선택</li>
@@ -71,6 +73,46 @@
             </p>
           </section>
 
+          <section class="wizard-panel" data-step="apply">
+            <div class="apply-grid">
+              <label class="field">
+                <span>지원하는 곳 <small>선택</small></span>
+                <input id="company" type="text" maxlength="60" placeholder="예) 회사, 병원, 기관 이름" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>직무</span>
+                <input id="role" type="text" maxlength="60" placeholder="예) 백엔드 개발자" autocomplete="off" />
+              </label>
+            </div>
+            <div class="field">
+              <div class="row">
+                <label for="resume">이력서 · 포트폴리오 <small>선택</small></label>
+                <button type="button" class="btn btn-ghost" id="resume-pick">PDF 올리기</button>
+              </div>
+              <input type="file" id="resume-pdf" accept="application/pdf,.pdf" aria-label="이력서 PDF" hidden />
+              <textarea id="resume" rows="5" maxlength="20000" placeholder="내용을 붙여넣거나 PDF를 올려 주세요. 맡은 일과 결과가 구체적일수록 질문도 구체적이에요."></textarea>
+              <small id="resume-note" role="status"></small>
+            </div>
+            <details class="field">
+              <summary>채용 공고 추가 <small>선택</small></summary>
+              <textarea id="posting" rows="4" maxlength="8000" aria-label="채용 공고" placeholder="담당 업무, 자격 요건, 우대 사항을 붙여넣어 주세요."></textarea>
+            </details>
+            <p class="apply-privacy">이력서는 SpeakUp이 실행 중인 컴퓨터의 AI만 읽고 저장하지 않아요. 고른 질문과 그 근거 문장만 연습 기록에 남아요.</p>
+            <a class="link" id="quick-interview" href="practice.html">질문 없이 바로 연습 →</a>
+          </section>
+
+          <section class="wizard-panel" data-step="questions">
+            <p id="question-note" role="status"></p>
+            <ol id="question-list"></ol>
+            <div class="row">
+              <div class="actions-row">
+                <button type="button" class="btn btn-ghost" id="question-add">직접 추가</button>
+                <button type="button" class="btn btn-ghost" id="question-again">다시 만들기</button>
+              </div>
+              <small id="question-count"></small>
+            </div>
+          </section>
+
           <section class="wizard-panel" data-step="2">
             <div class="focus-intro">
               <strong>집중 포커스</strong>
@@ -101,6 +143,7 @@
             </div>
             <select id="existing-session-select" class="existing-select" aria-label="기존 세션"></select>
             <div id="existing-session-detail" class="existing-session-detail">저장된 세션을 불러오는 중입니다.</div>
+            <button type="button" class="link" id="forget-questions" hidden>지원 정보와 질문 지우기</button>
           </section>
 
           <p class="wizard-error" role="alert" id="wizard-error"></p>
@@ -118,6 +161,8 @@
       import { visit } from '/src/preferences.ts';
       import { bindGuestNavigation } from '/src/guest-navigation.ts';
       import { kindOf, kinds } from '/src/coaching-kinds.ts';
+      import { interviewSetup } from '/src/interview-setup.ts';
+      import { forgetInterview } from '/src/interview.ts';
       const chosenType = () => new URLSearchParams(location.search).get('type');
       function renderKind() {
         const id = kindOf(chosenType());
@@ -129,7 +174,7 @@
         const quick = new URLSearchParams({ project: kind.quick, type: id, goal: '말 속도,필러 표현,침묵 구간' });
         const input = new URLSearchParams(location.search).get('input');
         if (input) quick.set('input', input);
-        document.getElementById('quick').href = 'practice.html?' + quick;
+        document.getElementById('quick').href = document.getElementById('quick-interview').href = 'practice.html?' + quick;
         return kind;
       }
       const destinations = { home: '홈', toeic: '토익스피킹', english: '영어 말하기', dashboard: '학습 기록', profile: '마이페이지' };
@@ -148,9 +193,10 @@
           setError();
         };
       });
-      projectName.onkeydown = e => {
-        if (e.key === 'Enter' && !e.isComposing) startBtn.click();
-      };
+      for (const field of [projectName, document.getElementById('company'), document.getElementById('role')])
+        field.onkeydown = e => {
+          if (e.key === 'Enter' && !e.isComposing) startBtn.click();
+        };
       const focusGroup = document.getElementById('focus-chip-group');
       const focusAll = document.getElementById('focus-all');
       const focusCount = document.getElementById('focus-count');
@@ -177,7 +223,10 @@
       let step = getActiveUser() ? 1 : 0;
       let activeUser = getActiveUser();
       let existingSessions = [];
-      const LAST_NEW_STEP = 2;
+      const setup = kindOf(chosenType()) === 'interview' ? interviewSetup(setError) : null;
+      const flow = setup ? ['apply', 'questions', '2'] : ['1', '2'];
+      const LAST_NEW_STEP = flow.length;
+      let writing = false;
 
       function setError(message = '') {
         error.textContent = message;
@@ -226,7 +275,7 @@
 
       function currentPanelKey() {
         if (!activeUser) return '0';
-        return mode === 'existing' ? 'existing' : String(step);
+        return mode === 'existing' ? 'existing' : flow[step - 1];
       }
 
       function render() {
@@ -241,7 +290,7 @@
         panels.forEach((panel) => panel.classList.toggle('is-active', panel.dataset.step === key));
         document.querySelector('.setup-steps').hidden = !activeUser;
         for (const pill of pills) {
-          pill.hidden = (pill.dataset.stepPill === 'existing') !== (mode === 'existing');
+          pill.hidden = !(mode === 'existing' ? ['existing'] : flow).includes(pill.dataset.stepPill);
           if (pill.dataset.stepPill === key) pill.setAttribute('aria-current', 'step');
           else pill.removeAttribute('aria-current');
         }
@@ -252,6 +301,8 @@
         const titles = {
           0: params.has('down') ? ['계정 서버에 연결하지 못했습니다', '로그아웃된 것이 아닙니다. 녹음과 기록은 그대로 있습니다. 서버 상태를 확인한 뒤 이 화면을 새로 고치세요.'] : ['로그인', destinationName ? `${destinationName} 화면으로 이동하려면 로그인하세요.` : '로그인하면 연습 기록을 저장하고 다시 볼 수 있어요.'],
           1: [kind.title, kind.copy],
+          apply: [kind.title, kind.copy],
+          questions: ['연습할 질문 고르기', '질문마다 따로 녹음하고 코칭을 받아요. 질문을 눌러 고칠 수 있어요.'],
           2: ['집중할 항목 선택', '코칭을 받고 싶은 항목을 하나 이상 선택하세요.'],
           existing: ['세션 이어서 연습하기', '이전 목표와 포커스를 가져와 같은 흐름으로 연습합니다.'],
         };
@@ -259,9 +310,12 @@
         title.textContent = nextTitle;
         copy.textContent = nextCopy;
         prevBtn.hidden = key === '0';
-        prevBtn.textContent = key === '1' ? '시작 가이드' : '이전';
+        prevBtn.textContent = writing ? '취소' : key === flow[0] ? '시작 가이드' : '이전';
         startBtn.hidden = key === '0';
-        startBtn.textContent = mode === 'existing' ? '선택한 세션 시작' : step < LAST_NEW_STEP ? '다음' : '세션 시작';
+        startBtn.textContent = mode === 'existing' ? '선택한 세션 시작' : step < LAST_NEW_STEP ? (writing ? '질문 만드는 중…' : '다음') : '세션 시작';
+        startBtn.disabled = writing;
+        if (writing) copy.textContent = 'AI가 이력서를 읽고 질문을 만들고 있어요. 보통 1분 안에 끝나요.';
+        document.querySelector('[data-step="apply"]').inert = writing;
       }
 
       // Back to the page that asked for an account.
@@ -300,7 +354,9 @@
           setError('먼저 로그인하거나 회원가입하세요.');
           return false;
         }
-        if (step === 1 && !projectName.value.trim()) {
+        if (flow[step - 1] === 'apply' && !setup.ready()) return false;
+        if (flow[step - 1] === 'questions' && !setup.chosen()) return false;
+        if (flow[step - 1] === '1' && !projectName.value.trim()) {
           setError('세션 명을 입력하세요.');
           return false;
         }
@@ -346,6 +402,7 @@
 
       function renderExistingDetail() {
         const selected = existingSessions.find((session) => session.id === existingSelect.value);
+        forget.hidden = true;
         if (!selected) {
           existingDetail.textContent = '선택할 수 있는 기존 세션이 없습니다.';
           return;
@@ -356,7 +413,28 @@
         const focus = document.createElement('em');
         focus.textContent = selected.focus_goals.join(', ') || '포커스 없음';
         existingDetail.append(title, focus);
+        if (selected.interview) {
+          const { company, role, questions } = selected.interview;
+          const asked = document.createElement('span');
+          asked.textContent = [company, role].filter(Boolean).join(' ') + ` · 질문 ${questions.length}개`;
+          existingDetail.append(asked);
+          forget.hidden = false;
+        }
       }
+
+      const forget = document.getElementById('forget-questions');
+      forget.onclick = async () => {
+        const selected = existingSessions.find((session) => session.id === existingSelect.value);
+        if (!selected || !confirm('이 세션의 지원 정보와 질문을 지울까요? 녹음과 리포트는 남아요. 되돌릴 수 없습니다.')) return;
+        setError();
+        try {
+          await forgetInterview(selected.id);
+          selected.interview = null;
+          renderExistingDetail();
+        } catch {
+          setError('지우지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        }
+      };
 
       async function startSession() {
         if (!activeUser) {
@@ -366,6 +444,13 @@
         setError('');
         if (mode === 'new' && step < LAST_NEW_STEP) {
           if (!validateStep()) return;
+          if (flow[step - 1] === 'apply') {
+            writing = setup.writes();
+            if (writing) render();
+            const written = await setup.write();
+            writing = false;
+            if (!written) return render();
+          }
           step += 1;
           render();
           return;
@@ -380,8 +465,8 @@
             }
           } else {
             if (!validateStep()) return;
-            const sessionTitle = projectName.value.trim();
-            const inferredScenario = scenarioFor(sessionTitle);
+            const sessionTitle = setup ? setup.title() : projectName.value.trim();
+            const inferredScenario = setup ? 'interview' : scenarioFor(sessionTitle);
             session = await saveRemoteSession({
               user_id: activeUser.id,
               title: sessionTitle,
@@ -390,6 +475,7 @@
               focus_goals: getSelectedFocus(),
               source: 'live',
               status: 'ready',
+              ...(setup && { interview: setup.chosen() }),
             });
           }
           const focus = session.focus_goals.join(', ');
@@ -414,7 +500,8 @@
       });
       document.getElementById('signup-btn').addEventListener('click', () => ensureUser('signup'));
       prevBtn.addEventListener('click', () => {
-        if (currentPanelKey() === '1') return location.assign('index.html#guide');
+        if (writing) return setup.stop();
+        if (currentPanelKey() === flow[0]) return location.assign('index.html#guide');
         if (mode === 'existing') {
           mode = 'new';
           step = activeUser ? 1 : 0;
@@ -430,6 +517,7 @@
 
       document.querySelectorAll('[data-mode-choice]').forEach((button) => {
         button.addEventListener('click', async () => {
+          setup?.stop();
           mode = button.dataset.modeChoice;
           if (mode === 'existing') {
             await loadExistingSessions();

@@ -54,20 +54,22 @@ async function general(): Promise<Entry[]> {
     const params = new URLSearchParams({ project: s.project, type: s.type, goal: s.goal.join(',') });
     if (s.sessionId && s.source === 'live') params.set('sessionId', s.sessionId);
     if (s.situation) params.set('situation', s.situation);
+    if (s.question) params.set('q', String(s.question.index));
     const m = extractSessionMetrics(s);
     return {
       created: Date.parse(s.createdAt),
       category: kinds[kindOf(s.type)].label,
       coaching: true,
-      title: s.project,
-      subject: s.sessionId || s.project,
+      title: s.question?.text ?? s.project,
+      subject: (s.sessionId || s.project) + (s.question ? '/' + s.question.index : ''),
       checks: [...(m.silenceCount ? ['긴 침묵'] : []), ...(m.fillersPerMin ? ['필러 후보'] : [])],
+      kind: s.question && mode, // One group holds the answers to different questions.
       cue: s.goal.length ? '이번에 집중할 항목 · ' + s.goal.join(' · ') : undefined,
       group: JSON.stringify(['general', s.type, s.situation, scoreGroup(s)]),
       context:
         mode +
         ' · ' +
-        (s.situation ||
+        (s.question ? s.project : s.situation ||
           ({ presentation: '발표', interview: '면접', free: '자유 주제' } as Record<string, string>)[
             s.type
           ] ||

@@ -660,3 +660,31 @@
   /* The report tabs share one capped height, so the chart and the actions stay put on tall windows. */
   .report-layout { max-height: 720px; }
 }
+/* Interview setup: who the learner applies to, the résumé, and the list of questions. */
+@media screen {
+  .apply-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .apply-grid .field,.wizard-panel div.field { display: grid; gap: 6px; }
+  .apply-grid input { width: 100%; }
+  [data-step=apply] .row { gap: 10px; }
+  [data-step=apply] .row label,[data-step=apply] summary { font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: normal; }
+  [data-step=apply] summary { cursor: pointer; min-height: 32px; align-content: center; }
+  [data-step=apply] .row .btn { min-height: 40px; padding: 6px 14px; font-size: 15px; }
+  .wizard-panel textarea { background: var(--card); line-height: 1.55; }
+  #resume-note:empty { display: none; }
+  .apply-privacy { margin: 0; font-size: 14px; color: var(--ink-muted); word-break: keep-all; text-wrap: pretty; }
+  #question-note { margin: 0; font-size: 15px; color: var(--ink-muted); word-break: keep-all; }
+  #question-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+  #question-list li { display: grid; grid-template-columns: 24px minmax(0,1fr); gap: 2px 8px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  #question-list input { width: 20px; height: 20px; margin: 10px 0 0; accent-color: var(--accent); }
+  #question-list textarea {
+    width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid transparent; border-radius: 10px;
+    font: inherit; font-size: 16px; color: var(--ink); resize: none; field-sizing: content;
+  }
+  #question-list textarea:hover { border-color: var(--border); }
+  #question-list textarea:focus { border-color: var(--accent); outline: 3px solid var(--tint); }
+  #question-list input:not(:checked) ~ * { color: var(--ink-muted); }
+  #question-list small { grid-column: 2; padding: 0 10px 4px; font-size: 14px; color: var(--ink-muted); overflow-wrap: anywhere; }
+  #question-count { font-size: 15px; color: var(--ink-muted); }
+  #forget-questions { justify-self: start; }
+  @media(max-width:520px) { .apply-grid { grid-template-columns: 1fr; } }
+}

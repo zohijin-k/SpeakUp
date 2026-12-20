@@ -24,7 +24,7 @@ document.body.dataset.state = 'prepare';
 
 async function practice(mode: Mode) {
   const attempt = crypto.randomUUID();
-  const { sessionId, scenario, goals, ...project } = context;
+  const { sessionId, scenario, goals, interview, question, ...project } = context;
   const goal = measuredGoals(mode, goals);
   const lifetime = new AbortController();
   const { signal } = lifetime;
@@ -62,6 +62,7 @@ async function practice(mode: Mode) {
 
   function transition(next: PracticeState, message: string) {
     state = next;
+    question.lock(!['prepare', 'permission', 'initializing', 'ready', 'error'].includes(next));
     document.body.dataset.state = state;
     status.textContent = message;
     const active = state === 'recording' || state === 'paused';
@@ -179,6 +180,7 @@ async function practice(mode: Mode) {
   }
 
   async function save(capture: Capture, drained: Promise<void>) {
+    const answered = question.current();
     const persist = captureStorage(capture, attempt);
     const audit = scoped('speakup-capture-' + attempt);
     const commit = async () => {
@@ -188,6 +190,7 @@ async function practice(mode: Mode) {
         const stored = await persist();
         setPendingAnalysis({
           ...project,
+          question: answered,
           sessionGoals: goals,
           ...stored,
           sessionId,

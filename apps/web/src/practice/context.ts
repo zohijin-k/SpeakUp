@@ -1,16 +1,21 @@
 import { scoped, getActiveUser, saveRemoteSession } from '../app-api';
+import { questionCard } from './question';
+import type { Interview } from '../interview';
 import { createProject, getCurrentProject, getProjectById } from '../project-store';
 const params = new URLSearchParams(location.search);
 const projectId = params.get('projectId') || localStorage.getItem(scoped('speakup-current-project-id')) || '';
 const existingId = params.get('sessionId');
 let savedGoals: string[] = [];
+let interview: Interview | null = null;
 if (existingId) {
   const response = await fetch('/api/sessions/' + encodeURIComponent(existingId));
   if (!response.ok) {
     location.replace('create-project.html');
     throw new Error('세션 접근 불가');
   }
-  savedGoals = (await response.json()).focus_goals ?? [];
+  const saved = await response.json();
+  savedGoals = saved.focus_goals ?? [];
+  interview = saved.interview ?? null;
 }
 const projectRef = params.get('project')
   ? createProject(params.get('project')!)
@@ -72,5 +77,7 @@ export const context = {
   situation: situationName,
   scenario,
   goals,
+  interview,
+  question: questionCard(interview, remoteSessionId),
 };
 export { SCENARIO_MAP };

@@ -17,6 +17,7 @@ export interface SpeakupSession {
   source: string;
   status: string;
   last_report: unknown;
+  interview?: import('./interview').Interview | null;
   created_at: string;
   updated_at: string;
 }
@@ -156,6 +157,7 @@ export async function saveRemoteSession(payload: {
   source?: string;
   status?: string;
   last_report?: unknown;
+  interview?: import('./interview').Interview;
 }): Promise<SpeakupSession> {
   const result = await apiJson<{ session: SpeakupSession }>('/api/sessions', {
     method: 'POST',

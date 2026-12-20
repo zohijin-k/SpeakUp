@@ -1,0 +1,228 @@
+// The interview screens with every server answer mocked: no server, database, model or device.
+// Serves a production build on a made-up address.
+//
+//   bash artifacts/phase4.3/tests/run.sh artifacts/interview/tests/flow.mjs <build folder> [check ...]
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { launch } from '../../phase1.1/tests/silent.mjs';
+
+const dir = path.resolve(process.argv[2]);
+const only = process.argv.slice(3);
+const base = 'http://localhost:45998/';
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const made = (n = '') => [
+  { question: `인덱스를 추가한 과정을 어떻게 확인했나요?${n}`, source: '조회 시간을 1.8초에서 0.3초로 줄임', basis: 'resume' },
+  { question: `공고의 장애 대응 항목과 관련된 경험을 말씀해 주세요.${n}`, source: '장애 대응 경험', basis: 'posting' },
+];
+const kept = {
+  id: 's1', title: '한강배달 백엔드 면접', scenario: 'interview', situation: '한강배달 백엔드 면접', focus_goals: ['말 속도'], updated_at: new Date(),
+  interview: { company: '한강배달', role: '백엔드', questions: [{ question: '자기소개를 해 주세요.', source: '', basis: 'common' }, ...made()] },
+};
+
+async function open(b, { write, resume, sessions = [] } = {}) {
+  const c = await b.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['microphone'] });
+  const calls = { write: [], saved: [], removed: 0 };
+  await c.route('**/*', async (r) => {
+    const u = new URL(r.request().url());
+    const post = r.request().method() === 'POST';
+    const json = (json, status = 200) => r.fulfill({ json, status }).catch(() => {});
+    if (u.origin + '/' !== base) return r.abort();
+    if (u.pathname === '/api/auth/me') return json({ user: { id: 't1', email: 'a@example.test', display_name: 'T' } });
+    if (u.pathname === '/api/interview/questions') {
+      calls.write.push(r.request().postDataJSON());
+      return write ? write(json, calls.write.length) : json({ questions: made(), trimmed: false });
+    }
+    if (u.pathname === '/api/interview/resume') return resume(json);
+    if (u.pathname === '/api/sessions' && post) {
+      calls.saved.push(r.request().postDataJSON());
+      return json({ session: { ...calls.saved.at(-1), id: 's1' } });
+    }
+    if (u.pathname === '/api/sessions') return json({ sessions });
+    if (u.pathname.endsWith('/interview')) return calls.removed++, json({ ok: true });
+    if (u.pathname.endsWith('/messages')) return json({ messages: [] });
+    if (u.pathname === '/api/sessions/s1')
+      return json({ user_id: 't1', focus_goals: ['말 속도'], interview: (calls.saved.at(-1) ?? sessions[0])?.interview ?? null });
+    if (u.pathname.startsWith('/api/')) return r.abort();
+    const f = path.join(dir, decodeURIComponent(u.pathname));
+    if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+    return r.fulfill({ body: fs.readFileSync(f), contentType: types[path.extname(f)] || 'application/octet-stream' });
+  });
+  const p = await c.newPage();
+  p.on('pageerror', (e) => (calls.error = e.message));
+  p.on('dialog', (d) => d.accept());
+  p.setDefaultTimeout(8000);
+  return { p, calls };
+}
+const start = (p) => p.goto(base + 'create-project.html?type=interview');
+const texts = (p) => p.locator('#question-list textarea').evaluateAll((x) => x.map((t) => t.value));
+const next = (p) => p.click('#start-session');
+async function fill(p, resume = '조회 시간을 1.8초에서 0.3초로 줄인 중고거래 앱 백엔드 담당') {
+  await start(p);
+  await p.fill('#company', '한강배달');
+  await p.fill('#role', '백엔드');
+  if (resume) await p.fill('#resume', resume);
+}
+const report = { overall_summary: '요약', accuracy_overall: 80, accuracy_per_axis: [{ axis: 'delivery', score: 80, available: true }], quality_buckets: {},
+  score_timeline: [], annotated_moments: [], top_priorities: [], strengths: [], improvements: [], training_prescriptions: [], subtitle_segments: [], evidence_clips: [] };
+const answered = (index) => ({ sessionId: 's1', attempt: 'a' + index, project: kept.title, goal: ['말 속도'], type: 'interview', mode: 'voice', source: 'live',
+  createdAt: new Date(Date.now() - 1000 + index).toISOString(), report, question: { index, total: 3, text: kept.interview.questions[index].question } });
+const seed = (p, sessions) => p.evaluate((s) => localStorage.setItem('speakup-completed-sessions:t1', JSON.stringify(s)), sessions);
+
+const checks = {
+  async 'resume to saved questions'(b) {
+    const { p, calls } = await open(b);
+    await start(p);
+    await next(p);
+    assert.match(await p.innerText('#wizard-error'), /직무/);
+    await fill(p);
+    await p.press('#role', 'Enter');
+    await p.locator('#question-list li').nth(3).waitFor();
+    // An unticked question is not saved, an edited one is saved as edited.
+    await p.locator('#question-list input').nth(1).uncheck();
+    await p.locator('#question-list textarea').nth(2).fill('고친 질문입니다.');
+    await p.click('#question-add');
+    await next(p);
+    await p.locator('#focus-all').check();
+    await next(p);
+    await p.waitForURL('**/practice.html**');
+    const [saved] = calls.saved;
+    assert.equal(saved.scenario, 'interview');
+    assert.equal(saved.title, '한강배달 백엔드 면접');
+    assert.deepEqual(saved.interview.questions.map((q) => q.question), ['1분 동안 자기소개를 해 주세요.', '고친 질문입니다.', made()[1].question]);
+    // The résumé itself is neither stored nor put in an address or the browser.
+    assert.ok(!JSON.stringify(saved).includes('중고거래'));
+    assert.ok(!decodeURIComponent(p.url()).includes('중고거래'));
+    assert.ok(!(await p.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).includes('중고거래'));
+  },
+  async 'without a resume no model is asked'(b) {
+    const { p, calls } = await open(b);
+    await fill(p, '');
+    await next(p);
+    await p.locator('#question-list li').nth(5).waitFor();
+    assert.equal((await texts(p))[1], '한강배달 백엔드 직무에 지원한 이유를 말씀해 주세요.');
+    assert.equal(calls.write.length, 0);
+    assert.equal(await p.locator('#question-again').isVisible(), false);
+    for (const box of await p.locator('#question-list input').all()) await box.uncheck();
+    await next(p);
+    assert.match(await p.innerText('#wizard-error'), /하나 이상/);
+  },
+  async 'cancel, failure and writing again'(b) {
+    const { p, calls } = await open(b, { write: async (json, n) => {
+      if (n === 1) await new Promise((r) => setTimeout(r, 1500));
+      if (n === 2) return json({ detail: 'model timeout' }, 504);
+      if (n === 4) return json({ detail: 'x' }, 502);
+      return json({ questions: made(' ' + n), trimmed: false });
+    } });
+    await fill(p);
+    await next(p);
+    await p.getByRole('button', { name: '취소' }).click();
+    await p.getByRole('button', { name: '다음', exact: true }).waitFor();
+    assert.equal(await p.inputValue('#role'), '백엔드');
+    await next(p);
+    await p.getByText('자주 나오는 질문만 준비했어요').waitFor();
+    assert.equal((await texts(p)).length, 6);
+    await p.locator('#question-list textarea').first().fill('내가 고친 자기소개');
+    await p.click('#question-again');
+    await p.waitForFunction(() => document.querySelectorAll('#question-list li').length === 8);
+    const before = await texts(p);
+    assert.equal(before[0], '내가 고친 자기소개');
+    await p.click('#question-again');
+    await p.getByText('지금 질문은 그대로 있어요').waitFor();
+    assert.deepEqual(await texts(p), before);
+    assert.deepEqual(calls.write.map((c) => c.round), [0, 0, 1, 2]);
+    // Going back without a change keeps the list.
+    await p.click('#prev-step');
+    await next(p);
+    await p.locator('#question-list li').nth(7).waitFor();
+    assert.equal(calls.write.length, 4);
+    assert.deepEqual(await texts(p), before);
+  },
+  async 'pdf text can be checked before use'(b) {
+    let n = 0;
+    const { p } = await open(b, { resume: (json) => (n++ ? json({ detail: '스캔한 이미지 PDF라면' }, 422) : json({ text: '읽은 이력서', pages: 2, trimmed: false })) });
+    await start(p);
+    const file = { name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-') };
+    await p.setInputFiles('#resume-pdf', file);
+    await p.getByText('2쪽을 가져왔어요').waitFor();
+    assert.equal(await p.inputValue('#resume'), '읽은 이력서');
+    await p.setInputFiles('#resume-pdf', file);
+    await p.getByText('스캔한 이미지').waitFor();
+    assert.equal(await p.inputValue('#resume'), '읽은 이력서');
+  },
+  async 'one question at a time'(b) {
+    const { p, calls } = await open(b, { sessions: [kept] });
+    await p.goto(base + 'home.html');
+    await seed(p, [answered(0)]);
+    await p.goto(base + 'practice.html?sessionId=s1&type=interview&project=x');
+    await p.getByText('질문 2/3').waitFor();
+    await p.getByRole('button', { name: '이전 질문' }).click();
+    await p.getByText('질문 1/3 · 답변함').waitFor();
+    assert.ok(await p.getByRole('button', { name: '이전 질문' }).isDisabled());
+    await p.getByRole('button', { name: '다음 질문' }).click();
+    await p.getByRole('button', { name: '다음 질문' }).click();
+    await p.reload();
+    await p.getByText('질문 3/3').waitFor();
+    // An ordinary session has no card, and a wrong number in the address does no harm.
+    await p.goto(base + 'practice.html?sessionId=s1&type=interview&project=x&q=99');
+    await p.getByText('질문 2/3').waitFor();
+    assert.equal(calls.error, undefined);
+  },
+  async 'report leads to the next question, records name it'(b) {
+    const { p } = await open(b, { sessions: [kept] });
+    await p.goto(base + 'home.html');
+    await seed(p, [answered(2), answered(0)]);
+    await p.goto(base + 'report.html?session=a0');
+    await p.getByText('질문 1/3 · 자기소개를 해 주세요.').waitFor();
+    assert.equal(new URL(await p.locator('#next-question').evaluate((a) => a.href)).searchParams.get('q'), '1');
+    assert.equal(new URL(await p.locator('#retry-link').evaluate((a) => a.href)).searchParams.get('q'), '0');
+    await p.goto(base + 'report.html?session=a2');
+    await p.getByText('질문 3/3').waitFor();
+    assert.equal(await p.locator('#next-question').isVisible(), false);
+    await p.goto(base + 'dashboard.html');
+    await p.getByText('자기소개를 해 주세요.').locator('visible=true').first().waitFor();
+    // The growth group holds both questions, so its name must not be one of them.
+    assert.deepEqual(await p.locator('#group option').allInnerTexts(), ['AI 면접 코칭 · 음성 · 2회']);
+  },
+  async 'questions can be erased'(b) {
+    const { p, calls } = await open(b, { sessions: [structuredClone(kept)] });
+    await p.goto(base + 'home.html');
+    await seed(p, [answered(1)]);
+    await p.goto(base + 'create-project.html?type=interview&mode=existing');
+    await p.click('#forget-questions');
+    await p.locator('#forget-questions').waitFor({ state: 'hidden' });
+    assert.equal(calls.removed, 1);
+    const left = await p.evaluate(() => localStorage.getItem('speakup-completed-sessions:t1'));
+    assert.ok(left.includes('"a1"') && !left.includes('인덱스'));
+  },
+  async 'other kinds keep their steps'(b) {
+    const { p, calls } = await open(b);
+    for (const type of ['presentation', 'free']) {
+      await p.goto(base + 'create-project.html?type=' + type);
+      await p.locator('#project-name').fill('연습');
+      assert.equal(await p.locator('#role').isVisible(), false);
+      await next(p);
+      await p.locator('#focus-all').check();
+      await next(p);
+      await p.waitForURL('**/practice.html**');
+      assert.equal(calls.saved.at(-1).interview, undefined);
+      await p.locator('#mode-picker').waitFor();
+      assert.equal(await p.locator('#question-card').isVisible(), false);
+    }
+  },
+};
+
+const b = await launch({ args: [] });
+const queue = Object.entries(checks).filter(([name]) => !only.length || only.some((x) => name.includes(x)));
+await Promise.all(Array.from({ length: 3 }, async () => {
+  for (let item; (item = queue.shift()); ) {
+    try {
+      await item[1](b);
+      console.log('PASS', item[0]);
+    } catch (error) {
+      console.log('FAIL', item[0], String(error.message).split('\n').slice(0, 6).join(' '));
+      process.exitCode = 1;
+    }
+  }
+}));
+await b.close();

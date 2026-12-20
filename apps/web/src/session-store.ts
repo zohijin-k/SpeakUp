@@ -24,6 +24,7 @@ export interface SessionMeta {
   goal: string[];
   type: string;
   situation?: string;
+  question?: { index: number; total: number; text: string }; // One answer of an interview session.
   source: 'live' | 'upload';
   createdAt: string;
 }

@@ -34,6 +34,16 @@ rules = {
         # Phase 6.1: the guide starts on TOEIC, so the input modes need a Korean speaking entry.
         ("  await touch.tap('#next');\n  await touch.tap('[data-input=avatar]');",
          "  await touch.tap('[data-kind=interview]');\n  await touch.tap('#next');\n  await touch.tap('[data-input=avatar]');"),
+        # Interview coaching now asks for the role and lets the learner pick questions instead of naming a
+        # session. The same touch and keyboard path is followed, and both new steps are measured as well.
+        ("  await touch.waitForSelector('#project-name');\n  await touch.tap('#scenarios button:first-child');\n"
+         "  await touch.press('#project-name', 'Enter');\n",
+         "  await touch.waitForSelector('#role');\n"
+         "  await matrix(touch, 'interview-apply', '#start-session,#prev-step,#role');\n"
+         "  await touch.fill('#role', 'QA');\n  await touch.press('#role', 'Enter');\n"
+         "  await touch.waitForSelector('#question-list li');\n"
+         "  await matrix(touch, 'interview-questions', '#start-session,#prev-step,#question-list textarea');\n"
+         "  await touch.tap('#start-session');\n"),
     ],
     # Guests already see the guide on the home page; the header link is hidden for them and the help icon remains.
     ("phase4.3", "screens.mjs"): [

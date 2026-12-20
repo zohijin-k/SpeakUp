@@ -107,3 +107,40 @@ body[data-state=error] #status { color: var(--warning); }
   [data-mode=voice] #practice-root .practice-layout { grid-template-rows: auto auto; height: auto; }
   [data-mode=voice] #live-panel { height: clamp(150px,30dvh,260px); }
 }
+
+/* The interview question stands between the title and the recorder. */
+#question-card:not([hidden]) { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 14px; align-items: center; padding: 14px 18px; max-height: 30dvh; overflow: auto; }
+#question-card > div { display: grid; gap: 3px; word-break: keep-all; overflow-wrap: anywhere; }
+#question-place { font-size: 14px; font-weight: 600; color: var(--accent); }
+#question-text { font-size: clamp(17px,1.5vw,21px); line-height: 1.45; }
+#question-source { font-size: 14px; color: var(--ink-muted); }
+#question-source:empty { display: none; }
+#practice-root.asking.agent-session-shell { grid-template-rows: auto auto minmax(0,1fr); }
+#practice-root.asking:has(#mode-picker:not([hidden])) { grid-template-rows: auto auto minmax(0,max-content); }
+@media(max-width:700px) {
+  [data-mode=voice] #practice-root.asking.agent-session-shell { grid-template-rows: auto auto minmax(0,max-content); }
+  #question-card:not([hidden]) { padding: 10px 12px; gap: 8px; }
+  #question-source { display: none; }
+}
+@media(max-height:700px) {
+  #question-card:not([hidden]) { padding-block: 8px; }
+  #question-source { display: none; }
+  #practice-root.asking { row-gap: 8px; }
+  #practice-root.asking #mode-picker:not([hidden]) { gap: 2px; padding: 4px; }
+  #practice-root.asking #mode-picker strong { font-size: 18px; margin-bottom: 4px; }
+  #practice-root.asking #mode-picker .btn { padding-block: 7px; }
+}
+@media(max-width:700px) {
+  /* The question takes the room of the waveform, never of the record button. */
+  [data-mode=voice] #practice-root.asking #live-panel { height: clamp(48px,calc(100dvh - 570px),220px); }
+  #practice-root.asking #page-title { font-size: 20px; }
+}
+@media(max-width:700px) and (max-height:620px) {
+  #practice-root.asking #page-title { max-height: 1.2em; }
+  #question-text { font-size: 16px; line-height: 1.35; }
+  [data-mode=voice] #practice-root.asking .practice-agent-head { display: none; }
+}
+@media(max-height:500px) and (min-width:640px) {
+  /* A phone on its side: the page scrolls instead of cutting the recorder off. */
+  #practice-root.asking.agent-session-shell { grid-template-rows: auto auto minmax(300px,max-content); overflow-y: auto; }
+}

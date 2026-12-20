@@ -143,6 +143,8 @@ def init_db() -> None:
             )
             """
         )
+        # Company, role and chosen questions of an interview session. Older sessions have none.
+        conn.execute("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS interview JSONB")
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS agent_messages (
@@ -187,6 +189,7 @@ def session_public(row: dict[str, Any]) -> dict[str, Any]:
         "source": row["source"],
         "status": row["status"],
         "last_report": row["last_report"],
+        "interview": row["interview"],
         "created_at": row["created_at"].isoformat()
         if hasattr(row["created_at"], "isoformat")
         else row["created_at"],
@@ -245,8 +248,8 @@ def upsert_session(payload: dict[str, Any]) -> dict[str, Any]:
     with get_conn() as conn:
         row = conn.execute(
             """
-            INSERT INTO sessions (id, user_id, title, scenario, situation, focus_goals, source, status, last_report)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            INSERT INTO sessions (id, user_id, title, scenario, situation, focus_goals, source, status, last_report, interview)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (id) DO UPDATE SET
               title = EXCLUDED.title,
               scenario = EXCLUDED.scenario,
@@ -255,6 +258,7 @@ def upsert_session(payload: dict[str, Any]) -> dict[str, Any]:
               source = EXCLUDED.source,
               status = EXCLUDED.status,
               last_report = COALESCE(EXCLUDED.last_report, sessions.last_report),
+              interview = COALESCE(EXCLUDED.interview, sessions.interview),
               updated_at = now()
             WHERE sessions.user_id = EXCLUDED.user_id
             RETURNING *
@@ -269,6 +273,7 @@ def upsert_session(payload: dict[str, Any]) -> dict[str, Any]:
                 payload.get("source") or "live",
                 payload.get("status") or "ready",
                 Jsonb(payload["last_report"]) if payload.get("last_report") is not None else None,
+                Jsonb(payload["interview"]) if payload.get("interview") is not None else None,
             ),
         ).fetchone()
     if not row:
@@ -276,10 +281,15 @@ def upsert_session(payload: dict[str, Any]) -> dict[str, Any]:
     return session_public(row)
 
 
-def session_goals(session_id: str) -> list[str]:
+def session_setup(session_id: str) -> dict[str, Any]:
     with get_conn() as conn:
-        row = conn.execute("SELECT focus_goals FROM sessions WHERE id = %s", (session_id,)).fetchone()
-    return (row and row["focus_goals"]) or []
+        row = conn.execute("SELECT focus_goals, interview FROM sessions WHERE id = %s", (session_id,)).fetchone()
+    return {"focus_goals": (row and row["focus_goals"]) or [], "interview": row and row["interview"]}
+
+
+def clear_interview(session_id: str) -> None:
+    with get_conn() as conn:
+        conn.execute("UPDATE sessions SET interview = NULL WHERE id = %s", (session_id,))
 
 
 def list_sessions(user_id: str) -> list[dict[str, Any]]:

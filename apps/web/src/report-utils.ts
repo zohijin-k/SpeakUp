@@ -69,6 +69,7 @@ export function findPreviousSession(
       (session) =>
         session.createdAt < current.createdAt &&
         session.project === current.project &&
+        session.question?.text === current.question?.text &&
         scoreGroup(session) === scoreGroup(current),
     )
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));

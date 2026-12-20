@@ -1,0 +1,170 @@
+// The two interview steps of the session wizard: who the learner applies to, and which questions to practise.
+import { commonQuestions, readResume, sourceText, writeQuestions, type Interview, type InterviewQuestion } from './interview';
+
+const LIMIT = 12;
+type Item = InterviewQuestion & { on: boolean; touched?: boolean };
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+export function interviewSetup(setError: (message?: string) => void) {
+  const company = $<HTMLInputElement>('company');
+  const role = $<HTMLInputElement>('role');
+  const resume = $<HTMLTextAreaElement>('resume');
+  const posting = $<HTMLTextAreaElement>('posting');
+  const pdf = $<HTMLInputElement>('resume-pdf');
+  const pick = $<HTMLButtonElement>('resume-pick');
+  const note = $('resume-note');
+  const list = $<HTMLOListElement>('question-list');
+  const summary = $('question-note');
+  const again = $<HTMLButtonElement>('question-again');
+  const add = $<HTMLButtonElement>('question-add');
+  let items: Item[] = [];
+  let madeFor = '';
+  let round = 0;
+  let running: AbortController | undefined;
+
+  const input = () => ({
+    company: company.value.trim(),
+    role: role.value.trim(),
+    posting: posting.value.trim(),
+    resume: resume.value.trim(),
+  });
+
+  pick.onclick = () => pdf.click();
+  pdf.onchange = async () => {
+    const file = pdf.files?.[0];
+    pdf.value = '';
+    if (!file) return;
+    if (resume.value.trim() && !confirm('적어 둔 내용을 PDF 내용으로 바꿀까요?')) return;
+    setError();
+    pick.disabled = true;
+    note.textContent = 'PDF를 읽고 있어요.';
+    try {
+      const read = await readResume(file);
+      resume.value = read.text;
+      note.textContent = read.trimmed
+        ? '앞부분만 가져왔어요. 중요한 내용이 있는지 확인해 주세요.'
+        : `${read.pages}쪽을 가져왔어요. 빠진 내용이 없는지 확인해 주세요.`;
+    } catch (error) {
+      note.textContent = '';
+      setError((error as Error).message || 'PDF를 읽지 못했어요. 내용을 복사해 붙여넣어 주세요.');
+    } finally {
+      pick.disabled = false;
+    }
+  };
+
+  function count() {
+    const picked = items.filter((x) => x.on && x.question.trim()).length;
+    $('question-count').textContent = `${picked}개 선택`;
+    add.disabled = items.length >= LIMIT;
+  }
+
+  function draw(focus?: number) {
+    list.replaceChildren(
+      ...items.map((item, i) => {
+        const row = document.createElement('li');
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = item.on;
+        box.setAttribute('aria-label', `질문 ${i + 1} 연습하기`);
+        box.onchange = () => {
+          item.on = box.checked;
+          count();
+        };
+        const text = document.createElement('textarea');
+        text.value = item.question;
+        text.rows = 1;
+        text.maxLength = 300;
+        text.setAttribute('aria-label', `질문 ${i + 1}`);
+        text.placeholder = '연습할 질문을 적어 주세요.';
+        text.oninput = () => {
+          item.question = text.value;
+          item.touched = true;
+          item.on = box.checked = Boolean(text.value.trim());
+          count();
+        };
+        row.append(box, text);
+        if (item.source) {
+          const source = document.createElement('small');
+          source.textContent = sourceText(item);
+          row.append(source);
+        }
+        return row;
+      }),
+    );
+    if (focus != null) list.querySelectorAll('textarea')[focus]?.focus();
+    count();
+  }
+
+  add.onclick = () => {
+    items.push({ question: '', source: '', basis: 'common', on: false, touched: true });
+    draw(items.length - 1);
+  };
+  again.onclick = () => void write(true);
+
+  // True when the question step is ready. Typing the same thing again keeps the edited list.
+  async function write(more = false): Promise<boolean> {
+    const data = input();
+    const key = JSON.stringify(data);
+    if (!more && key === madeFor) return true;
+    round = more ? round + 1 : 0;
+    const common = commonQuestions(data.company, data.role);
+    const kept = more ? items.filter((x) => x.basis === 'common' || x.touched) : [];
+    let made: InterviewQuestion[] = [];
+    let message = '자주 나오는 질문이에요. 이력서를 넣으면 맞춤 질문도 만들어 드려요.';
+    const mine = (running = new AbortController());
+    if (data.resume) {
+      again.disabled = true;
+      summary.textContent = '새 질문을 만들고 있어요.';
+      try {
+        const result = await writeQuestions({ ...data, round }, mine.signal);
+        made = result.questions;
+        message = 'AI가 만든 질문이에요. 어색한 질문은 고치거나 빼 주세요.';
+        if (result.trimmed) message += ' 이력서가 길어 경험이 담긴 문장을 골라 읽었어요.';
+      } catch (error) {
+        if (mine.signal.aborted) return false;
+        if (more) {
+          summary.textContent = '새 질문을 만들지 못했어요. 지금 질문은 그대로 있어요.';
+          return true;
+        }
+        message =
+          (error as { status?: number }).status === 504
+            ? 'AI 응답이 늦어 자주 나오는 질문만 준비했어요. 잠시 뒤 다시 만들어 보세요.'
+            : '맞춤 질문을 만들지 못해 자주 나오는 질문만 준비했어요. 다시 만들어 보세요.';
+      } finally {
+        again.disabled = false;
+        if (running === mine) running = undefined;
+      }
+    }
+    const base: Item[] = more ? kept : (made.length ? common.slice(0, 2) : common).map((x) => ({ ...x, on: true }));
+    items = [...base, ...made.map((x) => ({ ...x, on: true }))].slice(0, LIMIT);
+    madeFor = key;
+    again.hidden = !data.resume;
+    summary.textContent = message;
+    draw();
+    return true;
+  }
+
+  return {
+    ready() {
+      if (role.value.trim()) return true;
+      setError('지원하는 직무를 입력하세요.');
+      role.focus();
+      return false;
+    },
+    writes: () => Boolean(resume.value.trim()) && JSON.stringify(input()) !== madeFor,
+    write: () => write(),
+    stop: () => running?.abort(),
+    title: () => [company.value.trim(), role.value.trim()].filter(Boolean).join(' ') + ' 면접',
+    chosen(): Interview | undefined {
+      const questions = items
+        .filter((x) => x.on && x.question.trim())
+        .map(({ question, source, basis }) => ({ question: question.trim(), source, basis }));
+      if (!questions.length) {
+        setError('연습할 질문을 하나 이상 선택하세요.');
+        return;
+      }
+      const { company: place, role: job } = input();
+      return { company: place, role: job, questions };
+    },
+  };
+}

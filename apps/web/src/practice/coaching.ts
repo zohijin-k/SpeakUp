@@ -622,7 +622,10 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
   agentDispatcher = new AgentDispatcher({
     sessionId: remoteSessionId,
     scenario: scenario,
-    situation: situationName || projectName,
+    get situation() {
+      const asked = context.question.current();
+      return asked ? `면접 질문 「${asked.text}」에 대한 답변` : situationName || projectName;
+    },
     focusGoals: goals,
     getContext: buildMultimodalContext,
     onFeedback: onAgentFeedback,

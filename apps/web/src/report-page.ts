@@ -16,6 +16,7 @@ import { getCompletedSession, getCompletedSessions, sessionMedia } from './sessi
 declare const Chart: any;
 
 const retryLink = document.getElementById('retry-link') as HTMLAnchorElement | null;
+const nextQuestion = document.getElementById('next-question') as HTMLAnchorElement;
 const reportHeading = document.getElementById('report-heading') as HTMLElement | null;
 const reportSubtitle = document.getElementById('report-subtitle') as HTMLElement | null;
 const focusLine = document.getElementById('report-focus-line') as HTMLElement | null;
@@ -710,7 +711,7 @@ async function render() {
     const key = row.attempt ?? row.sessionId;
     const selected = key === (session.attempt ?? session.sessionId);
     const date = new Date(row.createdAt).toLocaleDateString('ko-KR');
-    picker.add(new Option(date + ' · ' + row.project, key, selected, selected));
+    picker.add(new Option(date + ' · ' + row.project + (row.question ? ' · 질문 ' + (row.question.index + 1) : ''), key, selected, selected));
   }
   picker.onchange = () => location.assign('report.html?session=' + encodeURIComponent(picker.value));
   const views = document.querySelectorAll<HTMLButtonElement>('[data-report]');
@@ -754,7 +755,11 @@ async function render() {
 
   if (reportHeading) reportHeading.textContent = session.project;
   if (reportSubtitle) reportSubtitle.textContent = session.mode ? modes[session.mode].label+' 모드 · 리포트' : '리포트';
-  if (focusLine) focusLine.textContent = `이번 연습의 집중 항목은 ${goalText}입니다.`;
+  const { question } = session;
+  if (focusLine)
+    focusLine.textContent = question
+      ? `질문 ${question.index + 1}/${question.total} · ${question.text}`
+      : `이번 연습의 집중 항목은 ${goalText}입니다.`;
   if (currentScoreEl) currentScoreEl.textContent = `${Math.round(session.report.accuracy_overall)}`;
   if (deltaScoreEl) {
     const delta = session.report.accuracy_overall - (previousScore ?? 0);
@@ -804,7 +809,14 @@ async function render() {
     retryUrl.searchParams.set('goal', goalText);
     retryUrl.searchParams.set('type', session.type);
     if (session.situation) retryUrl.searchParams.set('situation', session.situation);
+    if (question) retryUrl.searchParams.set('q', String(question.index));
     retryLink.href = retryUrl.toString();
+    nextQuestion.hidden = !question || question.index + 1 >= question.total;
+    // The next question is the main step. Without one, practising again is.
+    retryLink.classList.toggle('btn-primary', nextQuestion.hidden);
+    retryLink.classList.toggle('btn-ghost', !nextQuestion.hidden);
+    if (question) retryUrl.searchParams.set('q', String(question.index + 1));
+    nextQuestion.href = retryUrl.toString();
   }
 
   setAxisCard(
@@ -873,8 +885,8 @@ function arrangeGoals() {
   if (narrow.matches) exports.setAttribute('popover','auto');
   else exports.removeAttribute('popover');
   if (retryLink) {
-    if (narrow.matches) document.querySelector('.next-goals .actions')!.prepend(retryLink);
-    else document.querySelector('.report-actions')!.append(retryLink);
+    if (narrow.matches) document.querySelector('.next-goals .actions')!.prepend(nextQuestion, retryLink);
+    else document.querySelector('.report-actions')!.append(retryLink, nextQuestion);
   }
   (narrow.matches ? mobile : document.querySelector('.next-goals')!).prepend(heading, goals);
 }

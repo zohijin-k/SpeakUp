@@ -27,11 +27,12 @@ import websockets
 from db import (
     DatabaseUnavailable,
     authenticate_user,
+    clear_interview,
     create_user,
     identity,
     init_db,
     list_messages,
-    session_goals,
+    session_setup,
     list_sessions,
     owned,
     rotate_token,
@@ -51,6 +52,7 @@ from fastapi import (
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 import english
+import interview
 import toeic
 import opic
 from prosody import analyze_prosody
@@ -257,7 +259,45 @@ def logout(request: Request):
 @app.get("/api/sessions/{session_id}")
 def access(session_id: str, request: Request):
     require_owner(request, session_id)
-    return {"user_id": request.state.uid, "focus_goals": session_goals(session_id)}
+    return {"user_id": request.state.uid, **session_setup(session_id)}
+
+
+@app.delete("/api/sessions/{session_id}/interview")
+def forget_interview(session_id: str, request: Request):
+    require_owner(request, session_id)
+    clear_interview(session_id)
+    return {"ok": True}
+
+
+@app.post("/api/interview/resume")
+def interview_resume(file: UploadFile = File(...)):
+    """PDF to text for the learner to check. Neither is kept."""
+    try:
+        return interview.read_resume(file.file.read(interview.MAX_BYTES + 1))
+    except interview.UnreadableResume as error:
+        raise HTTPException(422, str(error))
+
+
+@app.post("/api/interview/questions")
+async def interview_questions(request: Request):
+    data = await _json_payload(request)
+    try:
+        async with httpx.AsyncClient(timeout=160) as client:
+            r = await client.post(COACH + "/interview-questions", json=data)
+    except httpx.HTTPError:
+        raise HTTPException(502, "service unavailable")
+    if r.status_code != 200:
+        # A validation answer repeats its input. Never send a résumé back through an error.
+        raise HTTPException(400 if r.status_code == 422 else r.status_code, "questions unavailable")
+    return r.json()
+
+
+def _with_interview(payload: dict) -> dict:
+    try:
+        payload["interview"] = interview.stored(payload.get("interview"))
+    except ValueError:
+        raise HTTPException(400, "invalid interview")
+    return payload
 
 
 @app.post("/session/{action}")
@@ -376,6 +416,7 @@ async def api_create_session(request: Request):
     payload["user_id"] = request.state.uid
     for key in ("user_id", "title", "scenario"):
         _require_text(payload, key, key)
+    _with_interview(payload)
     try:
         return {"session": upsert_session(payload)}
     except Exception as e:
@@ -392,6 +433,7 @@ async def api_update_session(session_id: str, request: Request):
     payload["user_id"] = request.state.uid
     for key in ("user_id", "title", "scenario"):
         _require_text(payload, key, key)
+    _with_interview(payload)
     try:
         return {"session": upsert_session(payload)}
     except Exception as e:

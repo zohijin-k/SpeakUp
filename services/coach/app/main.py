@@ -13,7 +13,7 @@ from packages.schema import (
     SignalWindow,
 )
 
-from . import evaluation, llm, local
+from . import evaluation, interview, llm, local
 from .agent import AgentFeedbackResponse, AgentTriggerRequest, generate_agent_feedback
 from .llm import PROVIDER, provider_info
 from .rules import evaluate as evaluate_window
@@ -79,6 +79,12 @@ async def infer(request, value, local_fn, other_fn, timeout):
 @app.post("/comprehensive", response_model=ComprehensiveReport)
 async def comprehensive(bundle: SessionBundle, request: Request):
     return await infer(request, bundle, evaluation.evaluate, None, 210)
+
+
+@app.post("/interview-questions", response_model=interview.InterviewResponse)
+async def interview_questions(req: interview.InterviewRequest, request: Request):
+    # A résumé stays on the local model whatever LLM_PROVIDER says.
+    return await infer(request, req, interview.generate, None, 150)
 
 
 @app.post("/agent-feedback", response_model=AgentFeedbackResponse)
