@@ -4,7 +4,7 @@
 
 [주요 기능](#주요-기능) · [로컬 실행](#로컬-실행) · [검증 결과](#검증-결과) · [경진대회 원본](https://github.com/zohijin-k/SpeakUp/tree/contest)
 
-![오늘의 학습 — 이전 연습 이어하기, 최근 활동과 이번 주 학습 현황](docs/frontendver1/35-home-records.png)
+![오늘의 학습 — 이전 연습 이어하기, 최근 활동과 이번 주 학습 현황](docs/screenshots/home.png)
 
 > 2026 전북대학교 SW경진대회 동상 수상작으로 시작한 팀 프로젝트입니다. 기존 발표·면접 코칭 기능을 유지하면서 토익스피킹과 오픽 학습, 음성·아바타 연습, 답변 복습까지 확장했습니다.
 
@@ -12,31 +12,40 @@ SpeakUp은 녹음 자체보다 **다음 답변을 어떻게 개선할지**에 �
 
 ## 실행 화면
 
+### AI 면접 · 직무에 따라 달라지는 질문
+
+같은 [예시 이력서](docs/screenshots/interview-setup.png)로 지원 직무만 바꿔 질문을 만들었습니다. 백엔드 개발자에게는 책방 예약 API 설계를, 안드로이드 앱 개발자에게는 GPS로 산책 경로를 기록한 방법을 첫 맞춤 질문으로 묻습니다. 각 질문 아래에서 근거가 된 이력서 문장을 확인하고, 질문을 고치거나 제외할 수 있습니다.
+
+| 백엔드 개발자 | 안드로이드 앱 개발자 |
+| :---: | :---: |
+| ![책방 예약 서비스의 API 설계와 중복 예약 방지 질문](docs/screenshots/interview-backend.png) | ![동네 산책 지도의 GPS 기록과 오프라인 지도 구현 질문](docs/screenshots/interview-android.png) |
+
+### 연습과 복습
+
 | 토익스피킹 · 사진 묘사 | 오픽 · 주제별 연습 |
 | :---: | :---: |
-| ![사진 자료와 준비 타이머](docs/frontendver1/13-toeic-photo.png) | ![오픽 주제 선택](docs/frontendver1/20-opic-topics.png) |
-| **말하기 코칭 · 입력 모드 선택** | **답변 복습 · 피드백** |
-| ![카메라, 아바타, 음성 모드](docs/frontendver1/08-free-mode-select.png) | ![원문, 교정, 재연습](docs/frontendver1/37-toeic-review-feedback.png) |
+| ![사진 자료와 준비 타이머](docs/screenshots/toeic-photo.png) | ![오픽 주제 선택](docs/screenshots/opic-topics.png) |
+| **발표 · 입력 모드 선택** | **답변 복습 · 피드백** |
+| ![카메라, 아바타, 음성 모드](docs/screenshots/practice-modes.png) | ![녹음 재생, 전사 확인과 문법 교정 후보](docs/screenshots/review.png) |
 
-![학습 기록과 성장 지표](docs/frontendver1/43-growth.png)
+![학습 기록과 반복 연습에서 측정한 말하기 속도](docs/screenshots/growth.png)
 
 <details>
 <summary><strong>모바일 화면 보기</strong></summary>
 
 <table>
-<tr><th>오늘의 학습</th><th>토익스피킹</th><th>오픽</th></tr>
+<tr><th>오늘의 학습</th><th>AI 면접</th><th>토익스피킹</th><th>오픽</th></tr>
 <tr>
-<td><img src="docs/frontendver1/mobile/35-home-records.png" width="240" alt="모바일 학습 홈"></td>
-<td><img src="docs/frontendver1/mobile/13-toeic-photo.png" width="240" alt="모바일 사진 묘사"></td>
-<td><img src="docs/frontendver1/mobile/24-opic-question.png" width="240" alt="모바일 오픽 질문"></td>
+<td><img src="docs/screenshots/mobile/home.png" width="210" alt="모바일 학습 홈"></td>
+<td><img src="docs/screenshots/mobile/interview-questions.png" width="210" alt="모바일 AI 면접 질문 선택"></td>
+<td><img src="docs/screenshots/mobile/toeic-photo.png" width="210" alt="모바일 사진 묘사"></td>
+<td><img src="docs/screenshots/mobile/opic-question.png" width="210" alt="모바일 오픽 질문"></td>
 </tr>
 </table>
 
 </details>
 
-[Frontend V1 전체 화면 96장 (데스크톱 48 · 모바일 48)](docs/frontendver1/)
-
-위 캡처는 Frontend V1 기준이며, 당시의 "자유 연습"은 현재 "AI 면접", "발표", "자유 말하기"로 나뉘었습니다. 이후 Phase 5.2에서 모바일 오픽 설문, 답변 복습, 전사 확인, 자유 연습 리포트 화면을 손봤습니다. 바뀐 화면은 [Phase 5.2 전후 비교](artifacts/phase5.2/README.md)에 있습니다.
+[현재 화면 13장](docs/screenshots/) · [이전 버전 Frontend V1 화면 96장](docs/frontendver1/) · [Phase 5.2 전후 비교](artifacts/phase5.2/README.md)
 
 ## 주요 기능
 
@@ -44,7 +53,7 @@ SpeakUp은 녹음 자체보다 **다음 답변을 어떻게 개선할지**에 �
 | --- | --- |
 | 토익스피킹 | 지문 읽기, 사진 묘사, 질문 답변, 자료 활용, 의견 제시. 자체 제작 55문항, 11문항 모의고사 5세트와 유형별 집중 연습 |
 | 오픽 | 관심 주제·유형별 연습, 자체 제작 159문항과 음원, 12·15문항 모의고사, 7문항 이후 난이도 재조정 |
-| AI 면접 | 지원하는 곳·직무·이력서(텍스트 또는 PDF)로 로컬 모델이 근거 문장이 붙은 맞춤 질문 생성, 질문별 녹음과 코칭. 답변에서 본인 행동·결과·경험·직무 연결을 찾아 실제로 말한 문장과 함께 보여 주고, 빠진 내용을 묻는 꼬리 질문을 한 번 제안합니다. 이력서 원문은 저장하지 않으며, 답변 내용에는 점수를 매기지 않습니다. |
+| AI 면접 | 이력서(텍스트 또는 PDF)를 넣으면 로컬 모델이 지원 직무와 채용 공고에 관련된 프로젝트부터 질문을 만듭니다. 질문별로 답변을 녹음하면 본인이 한 일과 결과, 경험과 직무의 연결을 보여 주는 문장을 짚어 줍니다. 빠진 내용은 꼬리 질문으로 한 번 더 묻습니다. 이력서 원문은 저장하지 않으며, 답변 내용에는 점수를 매기지 않습니다. |
 | 발표 · 자유 말하기 | 한국어 발표 리허설과 자유 주제 연습. AI 면접과 함께 카메라·아바타·음성 모드, 실시간 코칭과 Agent 질문, 녹화 복기를 제공합니다. |
 | 답변 복습 | 녹음 재생, 단어 단위 전사 시각, 불확실 구간 확인, 문법 후보·수정 이유·표현 제안, 같은 문항 재연습과 이전 답변 비교 |
 | 오늘의 학습·학습 기록 | 이전 연습 이어가기, 목표 관리, 주간 학습 활동, 답변과 리포트 기록, 성장 지표 |
