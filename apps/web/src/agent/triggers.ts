@@ -224,14 +224,15 @@ export class FillerTrigger {
 // smooths out the "pause to think" dip while still catching real speed-ups.
 
 export class SpeechRateTrigger {
-  private samples: Array<{ t: number; words: number }> = [];
+  private samples: Array<{ t: number; words: number; seconds: number }> = [];
   private lastFireT = -Infinity;
   private readonly windowS = 30.0;
 
-  addUtterance(text: string, t: number) {
+  // `t` is when the utterance ended and `seconds` how long it lasted.
+  addUtterance(text: string, t: number, seconds: number) {
     const words = text.trim().split(/\s+/).filter(Boolean).length;
-    if (words === 0) return;
-    this.samples.push({ t, words });
+    if (words === 0 || seconds <= 0) return;
+    this.samples.push({ t, words, seconds });
     // Drop samples older than windowS.
     const cutoff = t - this.windowS;
     while (this.samples.length > 0 && this.samples[0].t < cutoff) this.samples.shift();
@@ -242,8 +243,8 @@ export class SpeechRateTrigger {
     const cutoff = t - this.windowS;
     const recent = this.samples.filter((s) => s.t >= cutoff);
     if (recent.length === 0) return null;
-    const earliest = recent[0].t;
-    const span = Math.max(t - earliest, 5.0); // floor at 5s so single utterance doesn't blow up WPM
+    const spoken = recent.reduce((sum, s) => sum + s.seconds, 0);
+    const span = Math.max(spoken, 5.0); // floor at 5s so single utterance doesn't blow up WPM
     const totalWords = recent.reduce((sum, s) => sum + s.words, 0);
     const wpm = (totalWords / span) * 60;
     if (wpm > WPM_TOO_FAST || (wpm < WPM_TOO_SLOW && span >= 15)) {

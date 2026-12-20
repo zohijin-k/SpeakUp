@@ -4,6 +4,7 @@ import { list, remove, reviewUrl, concerns, route, type Run } from './store';
 import { btn, primary, byId, page, esc, note, root } from './ui';
 import { check, resume, start } from './live';
 import { review } from './review';
+import { remaining } from './clock';
 const params = new URLSearchParams(location.search);
 const surveyKey = scoped('speakup-opic-survey');
 let bank: Question[] = [],
@@ -88,7 +89,9 @@ function home(mode = 0) {
     (active
       ? '<a class="kicker" href="' +
         reviewUrl(active, 0) +
-        '">중단한 모의고사 열기 · ' +
+        '">' +
+        (remaining(active.created) ? '중단한 모의고사 열기' : '시간이 끝난 모의고사 확인') +
+        ' · ' +
         active.answers.length +
         '문항 저장 →</a>'
       : '') +

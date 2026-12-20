@@ -7,6 +7,7 @@ import {
   getPendingAnalysis,
   sessionMedia,
   clearPendingMedia,
+  getCompletedSession,
   saveCompletedSession,
   type Stage,
   setPendingAnalysis,
@@ -292,6 +293,19 @@ async function run() {
       button.textContent = '다시 시도';
       button.onclick = () => location.reload();
       noteEl.append(button);
+      // With a report the recording belongs to it. Without one, this is the only way to drop it.
+      if (!getCompletedSession(pending.attempt ?? pending.sessionId)) {
+        const discard = document.createElement('button');
+        discard.className = 'link';
+        discard.textContent = '이 녹음 지우기';
+        discard.onclick = async () => {
+          if (!confirm('이 녹음을 지울까요? 되돌릴 수 없습니다.')) return;
+          for (const id of [pending.mediaId, pending.analysisAudioId]) if (id) await clearPendingMedia(id);
+          clearPendingAnalysis();
+          location.replace('dashboard.html');
+        };
+        noteEl.append(discard);
+      }
     }
   }
 }

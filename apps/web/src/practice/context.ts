@@ -3,9 +3,14 @@ import { createProject, getCurrentProject, getProjectById } from '../project-sto
 const params = new URLSearchParams(location.search);
 const projectId = params.get('projectId') || localStorage.getItem(scoped('speakup-current-project-id')) || '';
 const existingId = params.get('sessionId');
-if (existingId && !(await fetch('/api/sessions/' + encodeURIComponent(existingId))).ok) {
-  location.replace('create-project.html');
-  throw new Error('세션 접근 불가');
+let savedGoals: string[] = [];
+if (existingId) {
+  const response = await fetch('/api/sessions/' + encodeURIComponent(existingId));
+  if (!response.ok) {
+    location.replace('create-project.html');
+    throw new Error('세션 접근 불가');
+  }
+  savedGoals = (await response.json()).focus_goals ?? [];
 }
 const projectRef = params.get('project')
   ? createProject(params.get('project')!)
@@ -15,10 +20,13 @@ const typeName = params.get('type') || 'free';
 
 const situationName =
   params.get('situation') || localStorage.getItem(scoped('speakup-practice-situation')) || '';
-const goals = (params.get('goal') || '말 속도')
-  .split(',')
-  .map((item) => item.trim())
-  .filter(Boolean);
+// A link from a report lists only the goals its mode could measure. The session keeps them all.
+const goals = savedGoals.length
+  ? savedGoals
+  : (params.get('goal') || '말 속도')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
 
 const remoteSessionId =
   existingId ||
@@ -31,6 +39,12 @@ const remoteSessionId =
       focus_goals: goals,
     })
   ).id;
+
+if (!existingId) {
+  // Reloading, or coming back from the analysis, continues this session instead of adding one.
+  params.set('sessionId', remoteSessionId);
+  history.replaceState(history.state, '', location.pathname + '?' + params);
+}
 
 if (projectRef) {
   localStorage.setItem(scoped('speakup-current-project-id'), projectRef.id);

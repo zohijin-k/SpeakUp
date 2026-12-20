@@ -41,11 +41,12 @@ export async function prepareVision(
   return {
     source:
       mode === 'camera' ? ({ mode, video: camera } as const) : ({ mode, canvas: avatar!.canvas } as const),
-    update(now: number, sampleAt?: number) {
+    update(now: number, sampleAt?: number, paused = false) {
       const result = video.readyState >= 2 ? detect(models, video, now) : null;
       const tracking = result?.face.faceLandmarks.length && result.face.facialTransformationMatrixes?.length;
       if (avatar) {
-        if (!tracking) {
+        // Stepping away during a pause must not end the recording.
+        if (!tracking && !paused) {
           lostSince ||= now;
           if (now - lostSince > 3000)
             throw new Error('얼굴을 추적하지 못했습니다. 조명과 위치를 확인해 주세요.');

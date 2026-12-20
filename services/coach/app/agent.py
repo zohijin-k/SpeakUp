@@ -301,6 +301,22 @@ def _generate_with_gemini(req: AgentTriggerRequest) -> AgentFeedbackResponse:
     return parsed
 
 
+def _claude_chat(messages, temperature):
+    """The chat call below, for the hosted Claude provider."""
+    from .llm import CLAUDE_MODEL, _get_claude
+
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise RuntimeError("ANTHROPIC_API_KEY not set")
+    response = _get_claude().messages.create(
+        model=CLAUDE_MODEL,
+        system=messages[0]["content"],
+        messages=messages[1:],
+        temperature=temperature,
+        max_tokens=180,
+    )
+    return response.content[0].text
+
+
 def _generate_with_openai_compat(req: AgentTriggerRequest, chat) -> AgentFeedbackResponse:
     """OpenAI-compatible path (Jeonbuk student API, local Ollama). Uses the same
     chat helpers as the comprehensive evaluator so we share the singleton + the
@@ -320,7 +336,7 @@ def _generate_with_openai_compat(req: AgentTriggerRequest, chat) -> AgentFeedbac
         ],
         temperature=0.7,
     )
-    raw = response.choices[0].message.content or ""
+    raw = response if isinstance(response, str) else response.choices[0].message.content or ""
     return AgentFeedbackResponse.model_validate_json(raw)
 
 
@@ -337,6 +353,8 @@ def generate_agent_feedback(req: AgentTriggerRequest) -> AgentFeedbackResponse:
         from .llm import _ollama_chat
 
         result = _generate_with_openai_compat(req, _ollama_chat)
+    elif provider == "claude":
+        result = _generate_with_openai_compat(req, _claude_chat)
     else:
         result = _generate_with_gemini(req)
     # Trim — models occasionally return "  하세요. " with trailing whitespace.

@@ -276,6 +276,12 @@ def upsert_session(payload: dict[str, Any]) -> dict[str, Any]:
     return session_public(row)
 
 
+def session_goals(session_id: str) -> list[str]:
+    with get_conn() as conn:
+        row = conn.execute("SELECT focus_goals FROM sessions WHERE id = %s", (session_id,)).fetchone()
+    return (row and row["focus_goals"]) or []
+
+
 def list_sessions(user_id: str) -> list[dict[str, Any]]:
     with get_conn() as conn:
         rows = conn.execute(
@@ -304,7 +310,11 @@ def save_message(
 def list_messages(session_id: str) -> list[dict[str, Any]]:
     with get_conn() as conn:
         rows = conn.execute(
-            "SELECT * FROM agent_messages WHERE session_id = %s ORDER BY created_at ASC LIMIT 200",
+            """
+            SELECT * FROM (
+              SELECT * FROM agent_messages WHERE session_id = %s ORDER BY created_at DESC LIMIT 200
+            ) latest ORDER BY created_at ASC
+            """,
             (session_id,),
         ).fetchall()
     return [message_public(row) for row in rows]

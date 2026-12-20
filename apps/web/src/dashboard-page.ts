@@ -1,5 +1,6 @@
 import { records, rowLabel, type Entry } from './recent-practice';
 import { getActiveUser, scoped } from './app-api';
+import { unfinishedAnalyses } from './session-store';
 
 const el = (id: string) => document.getElementById(id)!;
 const select = (id: string) => el(id) as HTMLSelectElement;
@@ -38,6 +39,20 @@ el('count').textContent = partial
   : rows.length
     ? activitySummary(rows)
     : '첫 연습을 시작해 보세요.';
+const [waiting, ...more] = unfinishedAnalyses();
+if (waiting) {
+  const resume = document.createElement('a');
+  resume.className = 'link';
+  resume.href =
+    'loading.html?' +
+    new URLSearchParams({
+      session: waiting.sessionId,
+      attempt: waiting.attempt ?? waiting.sessionId,
+      source: waiting.source,
+    });
+  resume.textContent = '분석을 마치지 못한 녹음 ' + (more.length + 1) + '개 →';
+  el('count').append(' · ', resume);
+}
 let url = '';
 let current: Entry | undefined;
 function release() {
@@ -181,7 +196,7 @@ for (const row of rows) {
 const group = select('group');
 const metric = select('metric');
 for (const [key, items] of groups)
-  group.add(new Option(items[0].category + ' · ' + items[0].context + ' · ' + items.length + '회', key));
+  group.add(new Option(items[0].category + ' · ' + (items[0].kind ?? items[0].context) + ' · ' + items.length + '회', key));
 for (const [key, [name]] of Object.entries(metrics)) metric.add(new Option(name, key));
 if (!group.length) group.add(new Option('저장된 기록 없음', ''));
 group.disabled = !groups.size;

@@ -6,7 +6,7 @@ from collections import Counter
 from difflib import SequenceMatcher
 
 import reliability
-from english import RULES, evaluate, spoken_version
+from english import RULES, evaluate, spoken_version, subject_unclear
 from toeic_bank import BANK, INTERVIEWS, OPINIONS
 
 # Facts checked against the final local photographs, in photo-N order.
@@ -232,6 +232,35 @@ def clock_matches(text):
         )
 
 
+def counts_only(text, t):
+    """A bare number that nothing marks as a clock time: "two business sessions", "the first one"."""
+    # A match may take in the space after it.
+    before, after = text[: t[0]], text[t[1] :].lstrip()
+    if not re.fullmatch(r"\d{1,2}|[a-z]+", t[5], re.IGNORECASE):
+        return False
+    if re.match(r"(?:hours?|minutes?)\b", after, re.IGNORECASE):
+        return True
+    if re.search(
+        r"\b(?:at|from|to|until|till|by|starts?|begins?)\s+$", before, re.IGNORECASE
+    ):
+        return False
+    return bool(
+        re.search(
+            r"\b(?:first|second|third|last|next|other|this|that|which|only)\s+$",
+            before,
+            re.IGNORECASE,
+        )
+        # "One is Street Photography at 2 PM": a list, not one o'clock.
+        or (t[5].lower() == "one" and re.match(r"(?:is|will)\b", after, re.IGNORECASE))
+        or re.match(
+            r"(?!(?:not|instead|rather|and|or|for|in|on|at|is|are|was|will|it|the|we|you|there|so|"
+            r"because|sharp|today|tomorrow|then|with|to)\b)[a-z]",
+            after,
+            re.IGNORECASE,
+        )
+    )
+
+
 def agrees(t, expected):
     return (
         t[2] == int(expected.split(":")[0])
@@ -275,7 +304,7 @@ def schedule(q, text):
         checks.append((sheet["venue"], affirmed(re.escape(sheet["venue"]), text)))
     elif q["number"] == 9:
         expected = rows[1][0]
-        times = list(clock_matches(text))
+        times = [t for t in clock_matches(text) if not counts_only(text, t)]
         asserted = [t for t in times if not negated(text, t[0])]
         corrected = (
             asserted[0]
@@ -305,6 +334,8 @@ def schedule(q, text):
                 events.append((m.start(), m.end(), name))
         events.sort()
         times = list(clock_matches(text))
+        if len(times) != len(events):
+            times = [t for t in times if not counts_only(text, t)]
         for expected, name in rows[2:]:
             evidence = None
             if len(events) == len(times):
@@ -505,6 +536,8 @@ def corrections(text):
                 ):
                     continue
                 if re.match(r"(?i)(he|she|it) have", m.group()) and m.start():
+                    continue
+                if subject_unclear(sentence, m):
                     continue
                 if any(a < m.end() and b > m.start() for a, b, _ in changes):
                     continue

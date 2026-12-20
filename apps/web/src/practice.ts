@@ -123,6 +123,13 @@ async function practice(mode: Mode) {
   window.addEventListener('workspaceleave', release, { signal });
   window.addEventListener('pagehide', release, { signal });
   window.addEventListener(
+    'sessionexpired',
+    (e) => {
+      if (['recording', 'paused', 'saving'].includes(state)) e.preventDefault();
+    },
+    { signal },
+  );
+  window.addEventListener(
     'beforeunload',
     (e) => {
       if (state === 'recording' || state === 'paused') {
@@ -138,7 +145,7 @@ async function practice(mode: Mode) {
     try {
       const elapsed = Math.max(0, (now - started) / 1000);
       const sampling = state === 'recording' && elapsed - lastVision >= 0.2;
-      const result = vision?.update(now, sampling ? elapsed : undefined);
+      const result = vision?.update(now, sampling ? elapsed : undefined, state === 'paused');
       if (state === 'initializing' && (!result || result.ready)) {
         clearTimeout(timeout);
         transition('ready', '시작하면 실시간 코칭을 받을 수 있어요.');

@@ -601,13 +601,12 @@ function renderChart(session: ReturnType<typeof getCompletedSession>) {
   const momentsByIndex = new Map<number, AnnotatedMoment>();
   const momentData = labels.map(() => null as number | null);
   topMoments.forEach((moment) => {
-    const nearestIndex = session.report.score_timeline.reduce((bestIndex, sample, index, samples) => {
-      const bestDelta = Math.abs(samples[bestIndex].t - moment.t);
-      const nextDelta = Math.abs(sample.t - moment.t);
-      return nextDelta < bestDelta ? index : bestIndex;
-    }, 0);
-    momentsByIndex.set(nearestIndex, moment);
-    momentData[nearestIndex] = data[nearestIndex] ?? Math.max(40, 100 + Math.min(0, moment.impact));
+    // A sample carries the end of its window. Moments come most serious first, so keep the first.
+    const found = session.report.score_timeline.findIndex((sample) => sample.t > moment.t);
+    const index = found < 0 ? data.length - 1 : found;
+    if (momentsByIndex.has(index)) return;
+    momentsByIndex.set(index, moment);
+    momentData[index] = data[index];
   });
   Chart.defaults.font.family = getComputedStyle(canvas).fontFamily;
   const accent = getComputedStyle(canvas).getPropertyValue('--accent');

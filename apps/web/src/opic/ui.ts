@@ -37,6 +37,14 @@ root.addEventListener('click', async (e) => {
     el.disabled = false;
   }
 });
+// A double click must not press the control that has just taken the same place.
+export function settle(ms = 600) {
+  const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-action]'));
+  for (const b of buttons) b.disabled = true;
+  setTimeout(() => {
+    for (const b of buttons) b.disabled = false;
+  }, ms);
+}
 let objectUrls: string[] = [];
 // `foot` keeps the next action in view while only the body above it scrolls.
 export function page(title: string, content: string, side = '', stage = false, foot = '') {

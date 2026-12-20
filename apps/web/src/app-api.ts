@@ -81,8 +81,10 @@ async function verifyWorkspace() {
   if (!current) return;
   try {
     const response = await fetch('/api/auth/me', { cache: 'no-store' });
-    if (response.status === 401 || (response.ok && (await response.json()).user.id !== current?.id))
-      leaveWorkspace();
+    if (response.status === 401) {
+      // A recording in progress is saved first. The next check leaves the page.
+      if (window.dispatchEvent(new Event('sessionexpired', { cancelable: true }))) leaveWorkspace();
+    } else if (response.ok && (await response.json()).user.id !== current?.id) leaveWorkspace();
   } catch {
     /* Transient network loss must not terminate a recording. */
   }

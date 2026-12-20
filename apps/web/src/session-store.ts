@@ -142,6 +142,17 @@ export function setPendingAnalysis(payload: PendingAnalysis): void {
   localStorage.setItem(pendingKey(payload.attempt ?? payload.sessionId), JSON.stringify(payload));
 }
 
+// Submitted recordings without a report, newest first. A failed AI review already has its report.
+export function unfinishedAnalyses(): PendingAnalysis[] {
+  if (!canUseDomStorage()) return [];
+  const prefix = scoped(PENDING_KEY) + ':';
+  return Object.keys(localStorage)
+    .filter((key) => key.startsWith(prefix))
+    .map((key) => parseJson<PendingAnalysis | null>(localStorage.getItem(key), null))
+    .filter((p): p is PendingAnalysis => !!p?.sessionId && !getCompletedSession(p.attempt ?? p.sessionId))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
 export function clearPendingAnalysis(): void {
   if (!canUseDomStorage()) return;
   localStorage.removeItem(pendingKey());

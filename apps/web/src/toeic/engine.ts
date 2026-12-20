@@ -154,6 +154,7 @@ export class Session {
     );
     for (const event of ['pagehide', 'workspaceleave', 'freeze'])
       window.addEventListener(event, leave, { signal });
+    window.addEventListener('sessionexpired', (e) => this.active && e.preventDefault(), { signal });
     window.addEventListener(
       'beforeunload',
       (e) => {

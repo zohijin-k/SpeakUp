@@ -1,9 +1,28 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List
+from typing import Callable, Iterator, List
 
 from packages.schema import VisionFrame, SttSegment, ProsodyFrame
+
+# Frames arrive about five times a second. Without a face for longer than this, nothing is known.
+TRACKING_GAP_S = 1.0
+
+
+def spans(
+    frames: List[VisionFrame], matches: Callable[[VisionFrame], bool], min_s: float
+) -> Iterator[List[VisionFrame]]:
+    """Unbroken runs of matching frames that last at least min_s, up to the end of the recording."""
+    run: List[VisionFrame] = []
+    for frame in frames:
+        if run and (not matches(frame) or frame.t - run[-1].t > TRACKING_GAP_S):
+            if run[-1].t - run[0].t >= min_s:
+                yield run
+            run = []
+        if matches(frame):
+            run.append(frame)
+    if run and run[-1].t - run[0].t >= min_s:
+        yield run
 
 
 @dataclass

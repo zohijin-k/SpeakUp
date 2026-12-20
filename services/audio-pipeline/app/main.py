@@ -31,6 +31,7 @@ from db import (
     identity,
     init_db,
     list_messages,
+    session_goals,
     list_sessions,
     owned,
     rotate_token,
@@ -256,7 +257,7 @@ def logout(request: Request):
 @app.get("/api/sessions/{session_id}")
 def access(session_id: str, request: Request):
     require_owner(request, session_id)
-    return {"user_id": request.state.uid}
+    return {"user_id": request.state.uid, "focus_goals": session_goals(session_id)}
 
 
 @app.post("/session/{action}")

@@ -101,6 +101,22 @@ RULES = [
     (r"very very", "very", "강조를 한 번으로 줄여 말해 보세요."),
 ]
 
+# Agreement rules above read "pronoun + verb". In "the trees in it are tall" or "you and I are"
+# the pronoun is not the subject, so they apply only where a clause can start.
+AGREEMENT = re.compile(
+    r"(?i)(?:I|he|she|it|we|they|you) (?:is|are|am|have|don't|goes)"
+)
+CLAUSE_START = re.compile(
+    r"(?i)(?:^|[,;:]\s+(?:(?:but|so)\s+)?|\b(?:because|think|think that)\s+)$"
+)
+
+
+def subject_unclear(sentence, match):
+    return bool(
+        AGREEMENT.fullmatch(match.group())
+        and not CLAUSE_START.search(sentence[: match.start()])
+    )
+
 
 def catalog():
     return {
@@ -269,11 +285,15 @@ def semantic(prompt, sentences, cues):
         return None
 
 
+CLAUSE_END = r"\s*(?:$|[.,!?;:]|(?:and|or|but|if|when|because|than|as|so)\b)"
+
+
 def spoken_version(text):
     # Meaning-preserving edits only. Do not invent an experience or a stance.
     for source, replacement in [
-        (r"\bI am\b", "I'm"),
-        (r"\bI would\b", "I'd"),
+        # Not where the verb stands alone: "who I am and what I want", "I would if I could".
+        (rf"\bI am\b(?!{CLAUSE_END})", "I'm"),
+        (rf"\bI would\b(?!{CLAUSE_END})", "I'd"),
         (r"\bI do not\b", "I don't"),
         (r"\bI did not\b", "I didn't"),
         (r"\bin order to\b", "to"),
@@ -295,7 +315,9 @@ def language(question, text, reliable):
         changes = []
         for regex, replace, reason in RULES:
             for m in re.finditer(rf"\b(?:{regex})\b", sentence, re.IGNORECASE):
-                if any(a < m.end() and b > m.start() for a, b, _ in changes):
+                if subject_unclear(sentence, m) or any(
+                    a < m.end() and b > m.start() for a, b, _ in changes
+                ):
                     continue
                 replacement = m.expand(replace)
                 if m.start() == 0:

@@ -12,6 +12,8 @@ export interface Entry {
   category: string;
   title: string;
   group: string;
+  // Names the group where the context alone does not tell groups apart.
+  kind?: string;
   context: string;
   cue?: string;
   picture?: string;
@@ -166,6 +168,7 @@ async function interviews(): Promise<Entry[]> {
       created: a.created, category: '오픽', title: q.topic + ' · ' + q.label,
       context: (run.mock ? '모의고사' : '개별 연습') + ' · 음성', subject: q.question_id,
       checks, group: 'opic/' + q.question_id + '/' + q.version, cue: q.subtopic,
+      kind: [...new Set([q.topic, q.subtopic, q.label])].filter(Boolean).join(' · '),
       href: opic.reviewUrl(run,i), retry: opic.repeatUrl(q),
       text: a.confirmed?.text ?? a.result?.text ?? '', suggestion: q.evaluation_guidelines,
       media: () => opic.audio(a.id), review: !!checks.length,

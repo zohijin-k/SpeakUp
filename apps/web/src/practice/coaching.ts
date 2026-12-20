@@ -95,6 +95,16 @@ const FOCUS_LABELS = {
   expression: ['표정', '자신감'],
   gesture: ['제스처', '자신감'],
 } as const;
+// The learner was promised coaching only on the items they chose.
+const TRIGGER_FOCUS: Record<TriggerKind, keyof typeof FOCUS_LABELS> = {
+  silence: 'silence',
+  gaze: 'gaze',
+  smile_absence: 'expression',
+  motion_absence: 'gesture',
+  filler: 'filler',
+  speech_rate: 'wpm',
+  content: 'verbal',
+};
 const AGENT_STT_CHUNK_MS = 4500;
 
 type RealtimeFocusKey = keyof typeof FOCUS_LABELS;
@@ -168,6 +178,23 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
   function focusEnabled(key: RealtimeFocusKey): boolean {
     if (focusSet.size === 0) return true;
     return FOCUS_LABELS[key].some((label) => focusSet.has(label));
+  }
+
+  function coach(event: TriggerEvent | null) {
+    if (event && focusEnabled(TRIGGER_FOCUS[event.kind])) agentDispatcher?.submit(event);
+  }
+
+  // The server has no transcript during a recording, so these cards follow the local one.
+  function showPace() {
+    if (!focusEnabled('wpm')) return;
+    const wpm = estimateRecentWpm();
+    if (wpm === null) setHudCard('wpm', '—', 0, 'idle');
+    else setHudCard('wpm', Math.round(wpm) + ' WPM', Math.min(100, wpm / 2.4), wpm > 170 ? 'warn' : 'idle');
+  }
+  function showFillers() {
+    if (!focusEnabled('filler')) return;
+    const heard = transcriptBuffer.recent() || fillerTotal;
+    setHudCard('filler', heard ? fillerTotal + '회' : '—', Math.min(100, fillerTotal * 20), 'idle');
   }
 
   function applyFocusVisibility(): void {
@@ -375,7 +402,7 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
       confidence,
     });
     transcriptBuffer.add(transcript, sessionT, seconds);
-    speechRateTrigger.addUtterance(transcript, sessionT);
+    speechRateTrigger.addUtterance(transcript, sessionT, seconds);
 
     // Filler counting — feed each match into the trigger so it can fire on
     // the next 5/10/15... threshold.
@@ -383,22 +410,16 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
     if (count > 0) {
       fillerTotal += count;
       matched.forEach((term) => fillerTrigger.noteFiller(term));
-      const fillerEvent = fillerTrigger.evaluate(fillerTotal, sessionT);
-      if (fillerEvent) agentDispatcher?.submit(fillerEvent);
+      coach(fillerTrigger.evaluate(fillerTotal, sessionT));
     }
 
     // Speech rate — evaluate after the utterance is in the buffer.
-    const wpm = estimateRecentWpm();
-    if (focusEnabled('wpm') && wpm !== null)
-      setHudCard('wpm', Math.round(wpm) + ' WPM', Math.min(100, wpm / 2.4), wpm > 170 ? 'warn' : 'idle');
-    if (focusEnabled('filler'))
-      setHudCard('filler', fillerTotal + '회', Math.min(100, fillerTotal * 20), 'idle');
-    const rateEvent = speechRateTrigger.evaluate(sessionT);
-    if (rateEvent) agentDispatcher?.submit(rateEvent);
+    showPace();
+    showFillers();
+    coach(speechRateTrigger.evaluate(sessionT));
 
     // Content — LLM decides whether this utterance is worth a remark.
-    const contentEvent = contentTrigger.evaluate(transcript, sessionT);
-    if (contentEvent) agentDispatcher?.submit(contentEvent);
+    coach(contentTrigger.evaluate(transcript, sessionT));
   }
 
   function chooseAgentAudioMimeType(): string {
@@ -723,10 +744,7 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
         setHudCard('wpm', `${Math.round(wpm)} WPM`, Math.min(100, (wpm / 240) * 100), tone);
       }
       verbalScore -= wpmSignal.level === 'critical' ? 34 : 18;
-    } else {
-      if (focusEnabled('wpm'))
-        setHudCard('wpm', estimateRecentWpm() ? Math.round(estimateRecentWpm()!) + ' WPM' : '—', 0, 'idle');
-    }
+    } else showPace();
 
     const fillerSignal = byKind.get('filler_burst');
     if (fillerSignal) {
@@ -736,10 +754,7 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
         setHudCard('filler', `${Math.round(count)}회`, Math.min(100, count * 20), tone);
       }
       verbalScore -= fillerSignal.level === 'critical' ? 28 : 14;
-    } else {
-      if (focusEnabled('filler'))
-        setHudCard('filler', transcriptBuffer.recent() ? fillerTotal + '회' : '—', 0, 'idle');
-    }
+    } else showFillers();
     if (focusEnabled('verbal') && (wpmSignal || fillerSignal)) setFocusAxis('verbal', verbalScore);
   }
 
@@ -772,8 +787,7 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
           motionAbsenceTrigger.start(frame.t);
           continue;
         }
-        const evt = trigger.evaluate(frame, frame.t);
-        if (evt) agentDispatcher?.submit(evt);
+        coach(trigger.evaluate(frame, frame.t));
       }
     },
     silence(silenceSeconds: number) {
@@ -788,8 +802,7 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
         );
       if (focusEnabled('prosody'))
         setFocusAxis('prosody', silenceSeconds >= 4 ? 48 : silenceSeconds >= 2 ? 72 : 86);
-      const event = silenceTrigger.evaluate(silenceSeconds, currentSessionSeconds);
-      if (event) agentDispatcher?.submit(event);
+      coach(silenceTrigger.evaluate(silenceSeconds, currentSessionSeconds));
     },
   };
 }

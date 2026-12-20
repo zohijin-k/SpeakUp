@@ -213,6 +213,7 @@ async def respond(req):
             tone=answer.tone,
             evidence=info,
         )
-    return await structured(
-        Answer, "실시간 말하기 코칭을 한 문장으로 짧게 작성하세요.", _user_prompt(req)
-    )
+    task = "실시간 말하기 코칭을 한 문장으로 짧게 작성하세요."
+    if req.focus_goals:
+        task += f" 사용자가 고른 집중 항목은 {', '.join(req.focus_goals)}입니다. 이 항목과 관련된 내용만 말하세요."
+    return await structured(Answer, task, _user_prompt(req))

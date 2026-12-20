@@ -176,9 +176,14 @@ if (!user) {
   const active = (await opic.list().catch(() => [])).find(r => r.mock && !r.end);
   if (active && (!latest || active.created > latest.created)) {
     el('category').textContent = '오픽';
-    el('topic').textContent = '모의고사 이어서 열기';
-    el('description').textContent = active.answers.length + '문항 저장 · 중단 중에도 시험 시간이 흐릅니다.';
+    const { remaining } = await import('./opic/clock');
+    const open = remaining(active.created) > 0;
+    el('topic').textContent = open ? '모의고사 이어서 열기' : '시간이 끝난 모의고사 확인';
+    el('description').textContent =
+      active.answers.length + '문항 저장 · ' +
+      (open ? '중단 중에도 시험 시간이 흐릅니다.' : '저장한 답변을 복습할 수 있습니다.');
     action.href = opic.reviewUrl(active,0);
+    if (!open) action.querySelector('span')!.textContent = '답변 확인하기';
   }
   const days = new Set(rows.map((r) => new Date(r.created).toDateString()));
   const monday = new Date();

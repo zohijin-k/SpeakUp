@@ -97,8 +97,9 @@ function reset(view: string) {
 }
 function listen(src: string) {
   preview.src = asset(src);
-  preview.play().catch(() => {
-    msg.textContent = '음원을 재생할 수 없습니다.';
+  preview.play().catch((error) => {
+    // A second click replaces the first request. That is not a failure.
+    if (error?.name !== 'AbortError') msg.textContent = '음원을 재생할 수 없습니다.';
   });
 }
 function material(item: Question, stage?: Stage, mock = false) {
@@ -378,7 +379,8 @@ async function start(items: Question[], mock: boolean) {
   head.append(name, status);
   status.setAttribute('role', 'status');
   let last = '',
-    duration = 0;
+    duration = 0,
+    wasEarly = false;
   const session = new Session(items, mock, timed, (item, stage, seconds, play) => {
     if (last !== item.id + stage + play) {
       questionMap(item, true);
@@ -399,9 +401,11 @@ async function start(items: Question[], mock: boolean) {
     const early = !mock && (stage === 'preview' || stage === 'prepare');
     skip.hidden = !early;
     if (early) skip.textContent = stage === 'preview' ? '자료 확인 완료' : '준비 완료';
-    if (skipped) {
-      // The next control takes the same place, so a double click must not press it too.
-      skipped = false;
+    const moved = wasEarly;
+    wasEarly = early;
+    if (moved) {
+      // The next control takes the same place. A double click, or a click just as the time runs
+      // out, must not press it too.
       skip.disabled = stop.disabled = true;
       setTimeout(() => {
         skip.disabled = stop.disabled = false;
@@ -410,15 +414,7 @@ async function start(items: Question[], mock: boolean) {
     }
     if (stage !== 'saving') material(item, stage, mock);
   });
-  let skipped = false;
-  const skip = button(
-    '준비 완료',
-    () => {
-      skipped = true;
-      session.next();
-    },
-    true,
-  );
+  const skip = button('준비 완료', () => session.next(), true);
   skip.hidden = true;
   const stop = button(mock ? '응시 중단' : '중단', () => {
     stop.disabled = true;
@@ -433,6 +429,7 @@ async function start(items: Question[], mock: boolean) {
 // Serialize local inference while letting the learner move to another take.
 // Only the currently mounted result panel may react to a completion.
 const jobs = new Map<string, AbortController>();
+const failures = new Map<string, number>();
 window.addEventListener('workspaceleave', () => {
   refresh = undefined;
   jobs.forEach((job) => job.abort());
@@ -443,6 +440,7 @@ function evaluate(run: Run) {
   if (jobs.has(run.id)) return;
   const job = new AbortController();
   jobs.set(run.id, job);
+  failures.delete(run.id);
   refresh?.(run.id);
   queue = queue.then(async () => {
     try {
@@ -452,22 +450,30 @@ function evaluate(run: Run) {
       for (const take of run.takes) {
         if (take.result) continue;
         job.signal.throwIfAborted();
-        const form = new FormData();
-        form.set('question', take.question);
-        form.set('owner', getActiveUser()!.id);
-        form.set('audio', await audio(take.id), 'answer.webm');
-        const res = await fetch('/api/english', {
-          method: 'POST',
-          body: form,
-          signal: AbortSignal.any([job.signal, AbortSignal.timeout(120000)]),
-        });
-        if (!res.ok) throw Error();
-        const result = graded.parse(await res.json());
-        await annotate(run, take, { result });
+        try {
+          const form = new FormData();
+          form.set('question', take.question);
+          form.set('owner', getActiveUser()!.id);
+          form.set('audio', await audio(take.id), 'answer.webm');
+          const res = await fetch('/api/english', {
+            method: 'POST',
+            body: form,
+            // An untimed answer can last ten minutes and a local model may be slower than speech.
+            signal: AbortSignal.any([job.signal, AbortSignal.timeout(120000 + take.elapsed * 3)]),
+          });
+          if (!res.ok) throw Error();
+          const result = graded.parse(await res.json());
+          await annotate(run, take, { result });
+        } catch {
+          // One answer that cannot be analysed must not hold back the others.
+          // The saved clip remains available for an explicit retry.
+          job.signal.throwIfAborted();
+          failures.set(run.id, (failures.get(run.id) || 0) + 1);
+        }
         refresh?.(run.id);
       }
     } catch {
-      // The saved clip remains available for an explicit retry.
+      // Put off by the learner.
     } finally {
       running = undefined;
       if (jobs.get(run.id) === job) {
@@ -678,8 +684,11 @@ function show(run: Run, index: number, tab = 0) {
     refresh?.(run.id);
   });
   let rendered = false;
+  const waiting = !take.result;
   refresh = (id) => {
     if (id !== run.id) return;
+    // The comparison was drawn before this answer had its measurements.
+    if (tab === 3 && waiting && take.result) return show(run, index, 3);
     const pending = run.takes.filter((t) => !t.result).length;
     const active = jobs.has(id);
     retry.remove();
@@ -689,6 +698,8 @@ function show(run: Run, index: number, tab = 0) {
     else if (pending && active)
       msg.textContent =
         '저장 완료 · 전사 및 분석 중 ' + (run.takes.length - pending + 1) + '/' + run.takes.length;
+    else if (pending && failures.has(id))
+      msg.textContent = '답변 ' + failures.get(id) + '개를 분석하지 못했습니다. 녹음은 저장되어 있습니다.';
     else msg.textContent = labels[q.kind] + ' · 녹음 ' + (take.elapsed / 1000).toFixed(1) + '초';
     if (tab > 2 || rendered) return;
     if (run.complete) data.replaceChildren();

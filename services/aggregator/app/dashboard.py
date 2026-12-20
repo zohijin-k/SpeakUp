@@ -18,7 +18,7 @@ from packages.schema import (
     QualityLevel,
 )
 from packages.schema.grounding import LONG_PAUSE_S, PACE_RANGE
-from .session import Session
+from .session import Session, spans
 
 
 # ───────── Axis accuracies ─────────
@@ -205,7 +205,6 @@ def _upgrade_quality(ev: SemanticEvent, base: QualityLevel) -> QualityLevel:
 
 def annotate_moments(
     session: Session,
-    max_moments: int = 20,
     events: List[SemanticEvent] | None = None,
 ) -> List[AnnotatedMoment]:
     """Convert L2 events → AnnotatedMoments. Also synthesize positive moments where
@@ -238,9 +237,19 @@ def annotate_moments(
     # Positive moments: scan 5s windows, find ones where 3+ axes are simultaneously good.
     out.extend(_positive_moments(session))
 
-    # Sort by time, cap.
     out.sort(key=lambda m: m.t)
-    return out[:max_moments]
+    return out
+
+
+def most_telling(
+    moments: List[AnnotatedMoment], limit: int = 20, praise: int = 6
+) -> List[AnnotatedMoment]:
+    """The list shown with a report. A long talk keeps its worst moments wherever they are, and
+    some of its best, instead of only its first minutes. Scores use every moment."""
+    good = sorted((m for m in moments if m.impact > 0), key=lambda m: (-m.impact, m.t))
+    bad = sorted((m for m in moments if m.impact <= 0), key=lambda m: (m.impact, m.t))
+    good = good[: max(praise, limit - len(bad))]
+    return sorted(good + bad[: limit - len(good)], key=lambda m: m.t)
 
 
 def _flatten_events(session: Session) -> List[SemanticEvent]:
@@ -285,33 +294,14 @@ def _per_axis_excellent_spans(session: Session) -> List[AnnotatedMoment]:
         pred = cfg["predicate"]  # type: ignore[assignment]
         min_s = cfg["min_s"]
         title = cfg["title"]
-        span_start, last_t = None, None
-        for f in session.vision_frames:
-            if pred(f):
-                if span_start is None:
-                    span_start = f.t
-                last_t = f.t
-            else:
-                if span_start is not None and last_t is not None and (last_t - span_start) >= min_s:
-                    out.append(
-                        AnnotatedMoment(
-                            t=span_start, axis=axis,
-                            quality=QualityLevel.EXCELLENT,
-                            title=title,
-                            impact=10,
-                            duration_s=last_t - span_start,
-                        )
-                    )
-                span_start, last_t = None, None
-        # Tail
-        if span_start is not None and last_t is not None and (last_t - span_start) >= min_s:
+        for run in spans(session.vision_frames, pred, min_s):
             out.append(
                 AnnotatedMoment(
-                    t=span_start, axis=axis,
+                    t=run[0].t, axis=axis,
                     quality=QualityLevel.EXCELLENT,
                     title=title,
                     impact=10,
-                    duration_s=last_t - span_start,
+                    duration_s=run[-1].t - run[0].t,
                 )
             )
     return out

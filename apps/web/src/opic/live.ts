@@ -5,7 +5,7 @@ import { visit } from '../preferences';
 import { phase, remaining } from './clock';
 import { plan, preflight, type Question, type Setup } from './plan';
 import { exclusive, checkpoint, draft, save, route, reviewUrl, type Run, type Answer } from './store';
-import { btn, byId, esc, note, page, player, primary } from './ui';
+import { btn, byId, esc, note, page, player, primary, settle } from './ui';
 
 const state = (s: string) => (document.body.dataset.state = s);
 const clock = (ms: number) => formatClock(Math.ceil(ms / 1000));
@@ -285,6 +285,7 @@ async function conduct(run: Run, bank: Question[], survey: string[]) {
       location.replace(run.answers.length ? reviewUrl(run, 0) : route + '&records');
     } else {
       advance();
+      if (!closed) settle();
       if (clip?.interrupted) note('장치 연결이 끊겨 직전 답변을 가능한 구간까지 보존했습니다.');
     }
   }

@@ -2,8 +2,9 @@ import type { AxisAccuracy, ComprehensiveReport } from './review/types';
 import type { CompletedSession } from './session-store';
 
 export function formatTimeShort(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.round(seconds % 60);
+  const total = Math.round(seconds);
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
   return mins > 0 ? `${mins}:${String(secs).padStart(2, '0')}` : `${secs}s`;
 }
 
@@ -79,5 +80,8 @@ export function findAxis(report: ComprehensiveReport, axis: string): AxisAccurac
 }
 
 export function getTopMoments(report: ComprehensiveReport, limit = 3) {
-  return [...report.annotated_moments].sort((a, b) => a.impact - b.impact).slice(0, limit);
+  return report.annotated_moments
+    .filter((m) => m.impact < 0)
+    .sort((a, b) => a.impact - b.impact)
+    .slice(0, limit);
 }

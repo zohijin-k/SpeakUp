@@ -57,8 +57,29 @@ def _filler_match(words: List[Dict]) -> tuple[int, List[str]]:
     return len(matched), matched
 
 
+def split_at_pauses(segments: List[Dict]) -> List[Dict]:
+    """Cut a segment where its words are far apart.
+
+    The recogniser removes silence before decoding, so one segment can hold speech from both sides
+    of a long pause. Left whole, the pause is lost and the speech around it looks slow.
+    """
+    out: List[Dict] = []
+    for seg in segments:
+        words = seg.get("words") or []
+        start, first = float(seg.get("start", 0.0)), 0
+        for i in range(1, len(words)):
+            gap_from = float(words[i - 1].get("end", 0.0))
+            gap_to = float(words[i].get("start", 0.0))
+            if gap_to - gap_from >= LONG_SILENCE_S:
+                out.append({**seg, "start": start, "end": gap_from, "words": words[first:i]})
+                start, first = gap_to, i
+        out.append({**seg, "start": start, "words": words[first:]} if first else seg)
+    return out
+
+
 def analyze_prosody(wav_path: str, segments: List[Dict]) -> List[Dict]:
-    """Returns a list of ProsodyFrame-shaped dicts, one per STT segment."""
+    """Returns a list of ProsodyFrame-shaped dicts, one per stretch of speech between pauses."""
+    segments = split_at_pauses(segments)
     # Load once for the whole session — librosa.pyin is the slow part (~5-15s for
     # 1-2 min audio on CPU).
     y, sr = librosa.load(wav_path, sr=TARGET_SR, mono=True)
@@ -143,16 +164,16 @@ def analyze_prosody(wav_path: str, segments: List[Dict]) -> List[Dict]:
         probs = [w.get("prob") for w in words if isinstance(w.get("prob"), (int, float))]
         articulation_proxy = float(np.mean(probs)) if probs else None
 
-        # Pause-to-next: gap until next segment's start (if any). Beyond last segment
-        # we leave it 0 — silence detector handles trailing silence separately.
+        # Gap until the next speech. Waiting before pressing stop is not a pause in the talk,
+        # so after the last segment it is kept only as silence.
         if i + 1 < n_segs:
             pause_seconds = max(0.0, float(segments[i + 1].get("start", t_end)) - t_end)
+            silence_seconds = pause_seconds
         else:
-            pause_seconds = max(0.0, duration - t_end)
-
-        # Silence_seconds: report only meaningful gaps. The final segment can also
-        # carry trailing silence because this server has the full WAV duration.
-        silence_seconds = pause_seconds if pause_seconds >= LONG_SILENCE_S else 0.0
+            pause_seconds = 0.0
+            silence_seconds = max(0.0, duration - t_end)
+        # Report only meaningful gaps.
+        silence_seconds = silence_seconds if silence_seconds >= LONG_SILENCE_S else 0.0
 
         frames.append({
             "t_start": t_start,

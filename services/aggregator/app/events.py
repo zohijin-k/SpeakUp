@@ -20,7 +20,7 @@ from packages.schema import (
 )
 from packages.schema.event import SessionAggregates, WordSpan
 from packages.schema.grounding import LONG_PAUSE_S
-from .session import Session
+from .session import Session, spans
 
 WPM_SPIKE_MULTIPLIER = 1.4
 WPM_EVENT_MIN_SEGMENT_S = 2.0
@@ -283,144 +283,61 @@ def _transcript_around(session: Session, t: float, span_s: float = 4.0) -> str:
 
 def _gaze_lapses(session: Session) -> List[SemanticEvent]:
     """Find continuous spans where gaze_fixation_ratio stays below threshold."""
-    out: List[SemanticEvent] = []
-    if not session.vision_frames:
-        return out
-    span_start = None
-    last_t = None
-    for f in session.vision_frames:
-        if f.gaze_fixation_ratio < GAZE_LAPSE_RATIO:
-            if span_start is None:
-                span_start = f.t
-            last_t = f.t
-        else:
-            if span_start is not None and last_t is not None and (last_t - span_start) >= GAZE_LAPSE_MIN_S:
-                out.append(
-                    SemanticEvent(
-                        kind=EventKind.GAZE_LAPSE,
-                        t_start=span_start,
-                        t_end=last_t,
-                        text=f"시선 이탈 {last_t - span_start:.1f}초",
-                        metrics={"duration_s": last_t - span_start},
-                    )
-                )
-            span_start = None
-            last_t = None
-    # Trailing span at session end
-    if span_start is not None and last_t is not None and (last_t - span_start) >= GAZE_LAPSE_MIN_S:
-        out.append(
-            SemanticEvent(
-                kind=EventKind.GAZE_LAPSE,
-                t_start=span_start,
-                t_end=last_t,
-                text=f"시선 이탈 {last_t - span_start:.1f}초",
-                metrics={"duration_s": last_t - span_start},
-            )
-        )
-    return out
+    return _emit_span_events(
+        session,
+        lambda f: f.gaze_fixation_ratio < GAZE_LAPSE_RATIO,
+        EventKind.GAZE_LAPSE,
+        GAZE_LAPSE_MIN_S,
+        lambda dur: f"시선 이탈 {dur:.1f}초",
+    )
 
 
 def _posture_sway_events(session: Session) -> List[SemanticEvent]:
-    out: List[SemanticEvent] = []
-    span_start, last_t = None, None
-    for f in session.vision_frames:
-        if f.posture_sway > POSTURE_SWAY_THRESHOLD:
-            if span_start is None:
-                span_start = f.t
-            last_t = f.t
-        else:
-            if span_start is not None and last_t is not None and (last_t - span_start) >= 5.0:
-                out.append(
-                    SemanticEvent(
-                        kind=EventKind.POSTURE_SWAY,
-                        t_start=span_start,
-                        t_end=last_t,
-                        text=f"어깨 흔들림 지속 {last_t - span_start:.1f}초",
-                        metrics={"duration_s": last_t - span_start},
-                    )
-                )
-            span_start, last_t = None, None
-    return out
+    return _emit_span_events(
+        session,
+        lambda f: f.posture_sway > POSTURE_SWAY_THRESHOLD,
+        EventKind.POSTURE_SWAY,
+        5.0,
+        lambda dur: f"어깨 흔들림 지속 {dur:.1f}초",
+    )
 
 
 def _expression_flat_events(session: Session) -> List[SemanticEvent]:
-    out: List[SemanticEvent] = []
-    span_start, last_t = None, None
-    for f in session.vision_frames:
-        if f.expression_diversity < EXPRESSION_FLAT_THRESHOLD:
-            if span_start is None:
-                span_start = f.t
-            last_t = f.t
-        else:
-            if span_start is not None and last_t is not None and (last_t - span_start) >= 15.0:
-                out.append(
-                    SemanticEvent(
-                        kind=EventKind.EXPRESSION_FLAT,
-                        t_start=span_start,
-                        t_end=last_t,
-                        text=f"표정 단조 {last_t - span_start:.0f}초",
-                    )
-                )
-            span_start, last_t = None, None
-    return out
+    return _emit_span_events(
+        session,
+        lambda f: f.expression_diversity < EXPRESSION_FLAT_THRESHOLD,
+        EventKind.EXPRESSION_FLAT,
+        15.0,
+        lambda dur: f"표정 단조 {dur:.0f}초",
+    )
 
 
 def _hand_freeze_events(session: Session) -> List[SemanticEvent]:
-    out: List[SemanticEvent] = []
-    span_start, last_t = None, None
-    for f in session.vision_frames:
-        if f.hands_tracked and f.hand_gesture_freq < HAND_FREEZE_THRESHOLD:
-            if span_start is None:
-                span_start = f.t
-            last_t = f.t
-        else:
-            if span_start is not None and last_t is not None and (last_t - span_start) >= HAND_FREEZE_MIN_S:
-                out.append(
-                    SemanticEvent(
-                        kind=EventKind.HAND_FREEZE,
-                        t_start=span_start,
-                        t_end=last_t,
-                        text=f"제스처 정지 {last_t - span_start:.0f}초",
-                    )
-                )
-            span_start, last_t = None, None
-    return out
+    return _emit_span_events(
+        session,
+        lambda f: f.hands_tracked and f.hand_gesture_freq < HAND_FREEZE_THRESHOLD,
+        EventKind.HAND_FREEZE,
+        HAND_FREEZE_MIN_S,
+        lambda dur: f"제스처 정지 {dur:.0f}초",
+    )
 
 
 def _gesture_excessive_events(session: Session) -> List[SemanticEvent]:
     """Detect spans where the peak wrist speed sustained above an "excessive" threshold —
     sudden frantic gestures the user wanted flagged as mistakes."""
     out: List[SemanticEvent] = []
-    span_start, last_t, peak_speed = None, None, 0.0
-    for f in session.vision_frames:
-        v = getattr(f, "hand_velocity_max", 0.0)
-        if f.hands_tracked and v > GESTURE_EXCESSIVE_SPEED:
-            if span_start is None:
-                span_start = f.t
-            last_t = f.t
-            if v > peak_speed:
-                peak_speed = v
-        else:
-            if span_start is not None and last_t is not None and (last_t - span_start) >= GESTURE_EXCESSIVE_MIN_S:
-                dur = last_t - span_start
-                out.append(
-                    SemanticEvent(
-                        kind=EventKind.GESTURE_EXCESSIVE,
-                        t_start=span_start,
-                        t_end=last_t,
-                        text=f"과도한 손동작 {dur:.1f}초 (최대 {peak_speed:.2f})",
-                        metrics={"duration_s": dur, "peak_speed": peak_speed},
-                    )
-                )
-            span_start, last_t, peak_speed = None, None, 0.0
-    # Tail span — same emit rule for an excessive burst that runs to session end.
-    if span_start is not None and last_t is not None and (last_t - span_start) >= GESTURE_EXCESSIVE_MIN_S:
-        dur = last_t - span_start
+    for run in spans(
+        session.vision_frames,
+        lambda f: f.hands_tracked and f.hand_velocity_max > GESTURE_EXCESSIVE_SPEED,
+        GESTURE_EXCESSIVE_MIN_S,
+    ):
+        dur = run[-1].t - run[0].t
+        peak_speed = max(f.hand_velocity_max for f in run)
         out.append(
             SemanticEvent(
                 kind=EventKind.GESTURE_EXCESSIVE,
-                t_start=span_start,
-                t_end=last_t,
+                t_start=run[0].t,
+                t_end=run[-1].t,
                 text=f"과도한 손동작 {dur:.1f}초 (최대 {peak_speed:.2f})",
                 metrics={"duration_s": dur, "peak_speed": peak_speed},
             )
@@ -439,29 +356,16 @@ def _emit_span_events(
     min_s: float,
     text_fn,                              # (duration_s) -> str
 ) -> List[SemanticEvent]:
-    out: List[SemanticEvent] = []
-    span_start, last_t = None, None
-    for f in session.vision_frames:
-        if predicate(f):
-            if span_start is None:
-                span_start = f.t
-            last_t = f.t
-        else:
-            if span_start is not None and last_t is not None and (last_t - span_start) >= min_s:
-                dur = last_t - span_start
-                out.append(SemanticEvent(
-                    kind=kind, t_start=span_start, t_end=last_t,
-                    text=text_fn(dur), metrics={"duration_s": dur},
-                ))
-            span_start, last_t = None, None
-    # Tail
-    if span_start is not None and last_t is not None and (last_t - span_start) >= min_s:
-        dur = last_t - span_start
-        out.append(SemanticEvent(
-            kind=kind, t_start=span_start, t_end=last_t,
-            text=text_fn(dur), metrics={"duration_s": dur},
-        ))
-    return out
+    return [
+        SemanticEvent(
+            kind=kind,
+            t_start=run[0].t,
+            t_end=run[-1].t,
+            text=text_fn(run[-1].t - run[0].t),
+            metrics={"duration_s": run[-1].t - run[0].t},
+        )
+        for run in spans(session.vision_frames, predicate, min_s)
+    ]
 
 
 def _face_touch_events(session: Session) -> List[SemanticEvent]:
@@ -523,87 +427,45 @@ def _gaze_wander_events(session: Session) -> List[SemanticEvent]:
 def _head_tilt_events(session: Session) -> List[SemanticEvent]:
     """Detect spans where the head is tilted sideways (|roll| > threshold) for ≥ N seconds."""
     out: List[SemanticEvent] = []
-    span_start, last_t, peak_deg = None, None, 0.0
-    for f in session.vision_frames:
-        deg = abs(f.head_roll_deg)
-        if deg > HEAD_TILT_DEG:
-            if span_start is None:
-                span_start = f.t
-            last_t = f.t
-            peak_deg = max(peak_deg, deg)
-        else:
-            if span_start is not None and last_t is not None and (last_t - span_start) >= HEAD_TILT_MIN_S:
-                direction = "오른쪽" if peak_deg > 0 else "왼쪽"
-                out.append(
-                    SemanticEvent(
-                        kind=EventKind.HEAD_TILT_SUSTAINED,
-                        t_start=span_start,
-                        t_end=last_t,
-                        text=f"머리 {direction}으로 기울임 {last_t - span_start:.1f}초 (최대 {peak_deg:.0f}°)",
-                        metrics={"duration_s": last_t - span_start, "peak_deg": peak_deg},
-                    )
-                )
-            span_start, last_t, peak_deg = None, None, 0.0
+    for run in spans(
+        session.vision_frames, lambda f: abs(f.head_roll_deg) > HEAD_TILT_DEG, HEAD_TILT_MIN_S
+    ):
+        dur = run[-1].t - run[0].t
+        # Positive roll leans to the speaker's right.
+        peak = max((f.head_roll_deg for f in run), key=abs)
+        out.append(
+            SemanticEvent(
+                kind=EventKind.HEAD_TILT_SUSTAINED,
+                t_start=run[0].t,
+                t_end=run[-1].t,
+                text=f"머리 {'오른쪽' if peak > 0 else '왼쪽'}으로 기울임 {dur:.1f}초 (최대 {abs(peak):.0f}°)",
+                metrics={"duration_s": dur, "peak_deg": abs(peak)},
+            )
+        )
     return out
 
 
 def _gaze_downward_events(session: Session) -> List[SemanticEvent]:
     """Detect spans where head pitch is sustained downward — proxy for reading from
     notes / desk."""
-    out: List[SemanticEvent] = []
-    span_start, last_t = None, None
-    for f in session.vision_frames:
-        if f.head_pitch_deg > HEAD_PITCH_DOWN_DEG:
-            if span_start is None:
-                span_start = f.t
-            last_t = f.t
-        else:
-            if span_start is not None and last_t is not None and (last_t - span_start) >= GAZE_DOWN_MIN_S:
-                out.append(
-                    SemanticEvent(
-                        kind=EventKind.GAZE_DOWNWARD,
-                        t_start=span_start,
-                        t_end=last_t,
-                        text=f"시선이 아래로 향함 {last_t - span_start:.1f}초 (원고/책상 응시 가능성)",
-                        metrics={"duration_s": last_t - span_start},
-                    )
-                )
-            span_start, last_t = None, None
-    return out
+    return _emit_span_events(
+        session,
+        lambda f: f.head_pitch_deg > HEAD_PITCH_DOWN_DEG,
+        EventKind.GAZE_DOWNWARD,
+        GAZE_DOWN_MIN_S,
+        lambda dur: f"시선이 아래로 향함 {dur:.1f}초 (원고/책상 응시 가능성)",
+    )
 
 
 def _chin_on_hand_events(session: Session) -> List[SemanticEvent]:
     """Detect spans where a hand is propping the face."""
-    out: List[SemanticEvent] = []
-    span_start, last_t = None, None
-    for f in session.vision_frames:
-        if f.chin_on_hand:
-            if span_start is None:
-                span_start = f.t
-            last_t = f.t
-        else:
-            if span_start is not None and last_t is not None and (last_t - span_start) >= CHIN_ON_HAND_MIN_S:
-                out.append(
-                    SemanticEvent(
-                        kind=EventKind.CHIN_ON_HAND,
-                        t_start=span_start,
-                        t_end=last_t,
-                        text=f"턱 괴기 자세 유지 {last_t - span_start:.1f}초",
-                        metrics={"duration_s": last_t - span_start},
-                    )
-                )
-            span_start, last_t = None, None
-    if span_start is not None and last_t is not None and (last_t - span_start) >= CHIN_ON_HAND_MIN_S:
-        out.append(
-            SemanticEvent(
-                kind=EventKind.CHIN_ON_HAND,
-                t_start=span_start,
-                t_end=last_t,
-                text=f"턱 괴기 자세 유지 {last_t - span_start:.1f}초",
-                metrics={"duration_s": last_t - span_start},
-            )
-        )
-    return out
+    return _emit_span_events(
+        session,
+        lambda f: f.chin_on_hand,
+        EventKind.CHIN_ON_HAND,
+        CHIN_ON_HAND_MIN_S,
+        lambda dur: f"턱 괴기 자세 유지 {dur:.1f}초",
+    )
 
 
 def _head_nodding_events(session: Session) -> List[SemanticEvent]:
@@ -831,6 +693,7 @@ def build_bundle(session: Session) -> SessionBundle:
         compute_axis_accuracies,
         compute_overall_accuracy,
         annotate_moments,
+        most_telling,
         compute_quality_buckets,
         compute_score_timeline,
     )
@@ -879,7 +742,7 @@ def build_bundle(session: Session) -> SessionBundle:
         accuracy_overall=compute_overall_accuracy(axes),
         accuracy_per_axis=axes,
         quality_buckets=buckets,
-        annotated_moments=moments,
+        annotated_moments=most_telling(moments),
         score_timeline=timeline,
         stt_segments=list(session.stt_segments),
     )
