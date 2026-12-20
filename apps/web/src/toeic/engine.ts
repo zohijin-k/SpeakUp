@@ -45,7 +45,7 @@ export class Session {
   private control = new AbortController();
   private ctx?: AudioContext;
   private active = false;
-  private closing?: () => void;
+  private closing?: { stage: Stage; done: () => void };
   private reason = '';
   private run: Run;
   private items: Question[];
@@ -64,8 +64,12 @@ export class Session {
       reason: '새로고침 또는 창 종료',
     };
   }
+  // A drill may move on before the time is up. The mock exam keeps the timing of the test.
+  next() {
+    this.closing?.done();
+  }
   stop() {
-    if (this.run.mode === 'drill' && this.closing) this.closing();
+    if (this.closing?.stage === 'answer') this.next();
     else this.abort('사용자가 중단했습니다.');
   }
   abort(reason: string) {
@@ -87,7 +91,8 @@ export class Session {
         if (signal.aborted) reject(signal.reason);
         else resolve();
       };
-      if (stage === 'answer' && this.run.mode === 'drill') this.closing = done;
+      if (this.run.mode === 'drill' && ['preview', 'prepare', 'answer'].includes(stage))
+        this.closing = { stage, done };
       signal.addEventListener('abort', done, { once: true });
       const update = () => {
         const left = end - performance.now();

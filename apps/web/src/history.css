@@ -5,6 +5,7 @@
 #record-picker { display: none; }
 .library { padding: 20px; border-right: 1px solid var(--border); border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
 .summary { border-left: 1px solid var(--border); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
+.history .library > .link { align-self: start; justify-self: start; margin-left: 16px; }
 #pattern:empty { display: none; }
 #pattern { color: var(--ink); font-weight: 650; }
 #preview summary { color: var(--accent); padding-block: 10px; min-height: 44px; }
@@ -34,7 +35,9 @@
   #reports,#growth { grid-template-columns: 1fr; }
   #reports { grid-template-rows: auto minmax(0,1fr); }
   .history .paper { padding: 14px; gap: 10px; }
-  .history .library { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto minmax(0,1fr); }
+  .history .library > .link { margin-left: 0; }
+  .history .library > #filter { grid-column: 1/-1; }
+  .history .library { display: grid; grid-template-columns: 1fr auto; }
   #record-picker { display: block; grid-column: 1/-1; }
   #recent-sessions { display: none; }
   .stats small { font-size: 13px; padding-block: 7px; }
@@ -81,6 +84,7 @@
 #reports.no-records .library > :not(a),.no-records .chart :is(select,#definition),
 .no-records .summary > :not(#repeat) { display: none; }
 .no-records #preview h2 { margin: 0 0 6px; }
+.history .no-records .library > .link { margin-left: 0; }
 .no-records .actions-row { border: 0; padding: 0; }
 .no-records #graph { display: block; }
 .history .no-records .summary { display: block; }

@@ -133,15 +133,16 @@ body:not([data-state=results]) #english-desk #actions .btn { flex: auto; }
 .measures dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-weight: 650; }
 .measures dt small { font-size: 14px; font-weight: 400; color: var(--ink-muted); }
 .measures dd { text-align: right; font-variant-numeric: tabular-nums; }
-.measures + .hint { margin-top: 10px; }
+:is(#data,#interview) .measures + .hint { margin-top: 14px; }
+#data .review-flow + details { margin-top: var(--gap); }
 #studio .words,.words { width: 100%; margin: 0 0 8px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
 #studio .words :is(th,td),.words :is(th,td) { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border); background: none; color: var(--ink); font-weight: 400; }
 #studio .words th,.words th { color: var(--ink-muted); font-size: 14px; }
 #studio .words .check td,.words .check td { background: var(--bg-soft); }
 /* First and latest answers to the same question, side by side. */
-.pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: calc(var(--inset) * 2); }
 .pair > section,details > section { display: grid; gap: 6px; align-content: start; }
-.pair > section + section { border-left: 1px solid var(--border); padding-left: var(--inset); margin-left: var(--inset); }
+.pair > section + section { border-left: 1px solid var(--border); padding-left: var(--inset); margin-left: calc(var(--inset) * -1); }
 .pair h3 { font-size: 16px; }
 :is(#data,#interview) .vacant p { color: var(--ink-muted); font-size: var(--caption); }
 :is(#data,#interview) .change { margin: 0; border-left: 3px solid var(--accent); padding-left: 12px; font-size: 16px; color: var(--ink); }

@@ -37,22 +37,54 @@
   @supports (appearance: base-select) {
     @media (pointer: fine) and (forced-colors: none) {
       select,select::picker(select) { appearance: base-select; }
+      /* The Korean glyphs sit above the middle of their line box, so the text is lowered by a pixel. */
+      select { align-items: center; padding-block: 9px 7px; }
+      select:open { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 16 16'%3E%3Cpath d='m4 10 4-4 4 4' stroke='%23215BD6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
       select::picker-icon { display: none; }
       select::picker(select) {
-        font: inherit; color: var(--ink); padding: 5px; margin-block: 5px;
+        font: inherit; color: var(--ink); padding: 5px; margin-block: 6px;
         border: 1px solid var(--border); border-radius: 14px;
-        max-height: min(45dvh,360px); box-shadow: 0 8px 24px #16233a1a;
+        max-height: min(45dvh,360px); box-shadow: 0 2px 6px #16233a0d,0 12px 28px #16233a1f;
+        scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent;
       }
-      select option { min-height: 40px; padding: 8px 10px; border-radius: 9px; cursor: pointer; white-space: normal; }
+      /* Labels start where the closed control's text starts. The check mark stands at the end of the row. */
+      select option { min-height: 40px; padding: 9px 8px 7px; gap: 14px; border-radius: 9px; cursor: pointer; white-space: normal; }
+      select option + option { margin-top: 2px; }
       select option:enabled:hover { background: var(--bg); }
-      select option:checked { color: var(--accent); background: var(--bg-soft); }
+      select option:checked,select option:checked:hover { color: var(--accent); background: var(--bg-soft); font-weight: 650; }
+      select option:focus-visible { outline: 2px solid #638be2; outline-offset: -2px; }
+      select option:disabled { color: var(--ink-ghost); cursor: default; }
+      select option::checkmark {
+        content: ""; order: 1; flex: none; margin-left: auto; width: 17px; height: 17px; translate: 0 -1px; background: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4.3 4.3 8.7-9.6'/%3E%3C/svg%3E") center/contain no-repeat;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        select::picker(select) { transition: opacity .12s, translate .12s; }
+        @starting-style { select:open::picker(select) { opacity: 0; translate: 0 -4px; } }
+      }
     }
+  }
+  /* One checkbox on every screen, with the same mark as the weekly practice boxes on home. */
+  input[type=checkbox] { flex: none; width: 20px; height: 20px; margin: -2px 0 0; cursor: pointer; }
+  @media(forced-colors:none) {
+    input[type=checkbox] { appearance: none; border: 1.5px solid #7a8ca8; border-radius: 6px; background: var(--card); transition: background-color .12s,border-color .12s; }
+    label:hover input[type=checkbox] { border-color: var(--accent); }
+    input[type=checkbox]:checked {
+      border-color: var(--accent);
+      background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4.3 4.3 8.7-9.6'/%3E%3C/svg%3E") center/15px no-repeat;
+    }
+    /* Some of the group, not all of it. */
+    input[type=checkbox]:indeterminate {
+      border-color: var(--accent);
+      background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E") center/15px no-repeat;
+    }
+    input[type=checkbox]:focus-visible { outline-width: 2px; }
   }
   @media(forced-colors:active) {
     select { appearance: auto; background-image: none; }
   }
   .site-nav nav,.switches,.session-choice {
-    background: var(--glass); border: 1px solid #fff; border-bottom-color: #cad7ea;
+    background: var(--glass); border: 1px solid #e3eaf5;
     box-shadow: var(--reflection); backdrop-filter: blur(15px) saturate(135%);
   }
   .site-nav {
@@ -93,6 +125,18 @@
   .switches,.session-choice { width: fit-content; padding: 4px; gap: 2px; }
   .switches button,.session-choice .btn { padding: 8px 16px; min-height: 42px; font-size: var(--caption); color: var(--ink-muted); background: transparent; border-color: transparent; white-space: nowrap; }
   .switches button[aria-pressed=true],body .session-choice .btn.btn-primary { color: var(--accent); background: var(--card); box-shadow: var(--lens); }
+  /* Glass has nothing to show on a white card, so a switch inside one is a flat track with a raised choice. */
+  :is(.paper,.home-grid,#study,.practice-layout) .switches {
+    padding: 3px; background: var(--bg); border: 1px solid var(--border); box-shadow: none; backdrop-filter: none;
+  }
+  :is(.paper,.home-grid,#study,.practice-layout) .switches button[aria-pressed=true] { box-shadow: 0 1px 3px #16233a24; }
+  :is(.paper,.home-grid,#study,.practice-layout) .switches button[aria-pressed=false]:hover { color: var(--ink); }
+  @media(min-width:701px) { :is(.paper,.home-grid,#study,.practice-layout) .switches button { min-height: 38px; } }
+  .count {
+    display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 5px; padding: 1px 6px 0; border-radius: 11px;
+    background: var(--border); color: var(--ink-muted); font-size: 13px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  [aria-pressed=true] > .count { background: var(--tint); color: var(--accent); }
   .row { justify-content: space-between; }
   .page,.container.app-shell:not(.page-center),main.session-setup-shell,#practice-root.agent-session-shell {
     display: grid; grid-template-rows: auto minmax(0,1fr); gap: var(--gap); align-items: stretch;

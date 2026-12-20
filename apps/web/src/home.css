@@ -33,6 +33,8 @@ dialog::backdrop { background: #19243a47; backdrop-filter: blur(5px); }
 .plan strong { font-size: clamp(20px,1.65vw,28px); line-height: 1.25; }
 #home-date { flex: none; color: var(--accent); }
 .week { border-top: 1px solid var(--border); padding-top: var(--gap); margin-top: 8px; }
+/* The two words of this link read as one. */
+.week .link { gap: 4px; }
 #day-count { font-size: var(--caption); color: var(--ink-muted); }
 #days { display: flex; justify-content: space-between; margin: var(--gap) 0; text-align: center; font-size: 14px; color: var(--ink-muted); }
 #days b { display: block; width: clamp(24px,2.45vw,38px); aspect-ratio: 1; border-radius: 28%; margin: 6px auto 0; font-size: 0; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--border); }
@@ -40,11 +42,14 @@ dialog::backdrop { background: #19243a47; backdrop-filter: blur(5px); }
 #days [aria-current] { color: var(--accent); font-weight: 700; }
 #days [aria-current] b { background: var(--card); box-shadow: inset 0 0 0 2px var(--accent); }
 #days b:not(:empty) { background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.8 3.8 7.4-8.3'/%3E%3C/svg%3E") center/64% no-repeat; box-shadow: none; }
-.review-links { display: flex; flex-direction: column; gap: 8px; padding-block: var(--gap); }
+.review-links { display: flex; flex-direction: column; gap: 10px; padding-block: var(--gap); }
+/* The count keeps its own gap. */
+.review-links .switches button { gap: 0; }
 #recent-practice { color: var(--ink-muted); }
 #recent-practice a { display: grid; grid-template-columns: 1fr auto; gap: 2px; padding-block: 10px; color: var(--ink); }
 #recent-practice a + a { border-top: 1px solid var(--border); }
-#recent-practice a span { grid-area: 1/2/3; align-self: center; color: var(--accent); font-size: var(--caption); }
+#recent-practice a span { grid-area: 1/2/3; align-self: center; color: var(--accent); font-size: var(--caption); font-weight: 600; }
+#recent-practice a span::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 2px 1px 7px; border: solid currentColor; border-width: 1.7px 1.7px 0 0; rotate: 45deg; }
 #recent-practice a:hover { color: var(--accent); }
 @media(max-width:960px) {
   .welcome { grid-template-columns: 1fr 1fr; }

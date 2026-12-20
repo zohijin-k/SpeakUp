@@ -12,7 +12,7 @@
     background: var(--card-strong);
     color: var(--ink);
     border: 1px solid var(--border-strong);
-    border-radius: 8px;
+    border-radius: 12px;
   }
   .agent-topbar,
   .topbar.app-nav {
@@ -472,7 +472,7 @@
   #agent-voice-toggle[aria-pressed=false] .on { display: none; }
   .session-wizard-card .wizard-header h1 { font-size: clamp(21px, 2vw, 28px); font-weight: 700; }
 
-  .session-wizard-card .field input { background: var(--bg); }
+  .session-wizard-card .field input { background: var(--card); }
   .wizard-panel .chip { border-radius: 8px; padding: 12px; }
   .wizard-panel .chip:not(.is-selected) { background: var(--card); color: var(--ink); }
   .wizard-panel .chip.is-selected { background: var(--tint); color: var(--accent); }
@@ -597,17 +597,24 @@
   .wizard-body > * { width: 100%; }
   .setup-steps { overflow: auto; }
   .session-wizard-card .wizard-footer { padding: 14px var(--inset); }
-  .setup-steps { align-content: center; }
+  .setup-steps { align-content: start; }
+  .wizard-panel > .link { justify-self: start; }
   #scenarios { display: flex; gap: 8px; }
   #scenarios button { flex: 1; font-size: var(--caption); padding-inline: 6px; }
   #scenarios button:hover { color: var(--accent); border-color: var(--accent); }
   .session-setup-shell .wizard-panel .chip { padding: 10px; min-height: 44px; }
   .session-setup-shell .wizard-panel .chip:focus-within { outline: 2px solid var(--accent); }
-  .session-setup-shell .wizard-panel .chip input { width: 16px; height: 16px; }
+  .session-setup-shell .wizard-panel .chip { display: flex; align-items: center; gap: 8px; cursor: pointer; border: 1px solid var(--border); border-radius: 12px; }
+  /* The box of this row stands above the boxes of the first column. */
+  .pick-all { padding-left: 11px; }
+  .pick-all label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; font-weight: 650; cursor: pointer; }
+  .session-setup-shell .wizard-panel .chip.is-selected { border-color: var(--accent); }
+  .session-setup-shell .wizard-panel .chip input { position: static; opacity: 1; }
+  @media(min-width:701px) { .session-setup-shell .focus-grid { grid-template-columns: repeat(5,minmax(0,1fr)); } }
   @media(max-width:700px) {
     .session-setup-shell .focus-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .session-setup-shell .wizard-panel .chip { padding: 5px; }
-    .session-wizard-card .wizard-footer { padding: 9px; }
+    .session-setup-shell .wizard-panel .chip { padding: 5px 10px; }
+    .session-wizard-card .wizard-footer { padding: 9px 16px; }
     .session-setup-shell #scenarios { gap: 4px; }
     #scenarios button { padding-inline: 3px; }
   }
@@ -616,7 +623,7 @@
     .session-setup-shell .wizard-panel.is-active,.session-setup-shell .auth-grid { gap: 6px; }
     .session-setup-shell .wizard-header p { display: none; }
     .session-setup-shell .wizard-actions { display: flex; }
-    .session-setup-shell .wizard-actions button { font-size: 14px; padding: 6px; }
+    .session-setup-shell .wizard-actions button { flex: 1; font-size: 14px; padding: 6px; }
     .session-setup-shell .wizard-footer { padding: 5px 8px; }
     .session-setup-shell .wizard-body:has([data-step="2"].is-active) .wizard-header h1 { font-size: 19px; }
   }

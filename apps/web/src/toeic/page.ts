@@ -396,13 +396,35 @@ async function start(items: Question[], mock: boolean) {
     if (!mock) stop.textContent = stage === 'answer' ? '녹음 종료' : '중단';
     stop.disabled = stage === 'saving';
     stop.classList.toggle('btn-primary', !mock && stage === 'answer');
+    const early = !mock && (stage === 'preview' || stage === 'prepare');
+    skip.hidden = !early;
+    if (early) skip.textContent = stage === 'preview' ? '자료 확인 완료' : '준비 완료';
+    if (skipped) {
+      // The next control takes the same place, so a double click must not press it too.
+      skipped = false;
+      skip.disabled = stop.disabled = true;
+      setTimeout(() => {
+        skip.disabled = stop.disabled = false;
+        if (document.activeElement === document.body) (skip.hidden ? stop : skip).focus();
+      }, 600);
+    }
     if (stage !== 'saving') material(item, stage, mock);
   });
+  let skipped = false;
+  const skip = button(
+    '준비 완료',
+    () => {
+      skipped = true;
+      session.next();
+    },
+    true,
+  );
+  skip.hidden = true;
   const stop = button(mock ? '응시 중단' : '중단', () => {
     stop.disabled = true;
     session.stop();
   });
-  controls.append(stop);
+  controls.append(stop, skip);
   const run = await session.execute(monitor);
   runs.unshift(run);
   if (run.complete) evaluate(run);

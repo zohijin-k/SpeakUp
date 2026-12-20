@@ -199,7 +199,10 @@ if (!user) {
   el('day-count').textContent = count ? count + '일 학습' : '연습 기록 없음';
   const recent = el('recent-practice');
   const queue = rows.filter((r) => r.review);
-  el('queue').textContent = '복습 필요 ' + queue.length;
+  const badge = document.createElement('span');
+  badge.className = 'count';
+  badge.textContent = String(queue.length);
+  el('queue').replaceChildren(document.createTextNode('복습 필요 '), badge);
   function activity(review: boolean) {
     el('queue').setAttribute('aria-pressed', String(review));
     el('recent').setAttribute('aria-pressed', String(!review));

@@ -23,34 +23,24 @@
   border-radius: var(--radius-md);
   gap: 3px;
   border: none;
-  border-bottom: 1px solid var(--border);
   background: transparent;
-  padding: 14px 10px;
+  padding: 12px;
   font-size: 15px;
 }
-.recent-answer:first-of-type { margin-top: 14px; }
+.recent-answer:first-of-type { margin-top: 8px; }
+#navigator h2 { padding: 6px 12px 0; }
 .recent-answer small { color: var(--ink-muted); font-size: 14px; }
 .recent-answer:hover { background: var(--bg-soft); }
 .recent-answer[aria-pressed=true] { background: var(--tint); color: var(--accent); }
 .options,.strip,.question-tools label { display: flex; align-items: center; gap: 8px; }
 .options select { font-size: max(15px,var(--caption)); }
 @media(min-width:701px) {
-  [data-lesson=drill] #studio:not(:has(.photo,table)),
-  [data-lesson=history] #studio {
-    grid-template-rows: auto minmax(0,max-content);
-    align-content: start;
-  }
-  [data-lesson=drill] #data.material:not(.photo,:has(table)) {
-    flex: auto;
-    padding-block: clamp(10px,2.2dvh,22px);
-  }
-  [data-lesson=history] #data { flex: auto; }
-  /* A record list keeps one steady height and an empty one only takes its message. Feedback tabs share a capped height so the actions stay put. */
-  [data-lesson=history] .practice-layout:not(:has(#navigator[hidden])) { min-height: var(--work); }
+  /* Every question card has one size, whatever the question holds, before and during the answer alike. */
+  [data-lesson] #studio { grid-template-rows: auto minmax(0,600px); align-content: start; }
+  [data-lesson]:not([data-lesson=mock]) #data.material:not(.photo) { padding-top: clamp(4px,1dvh,8px); }
+  /* An empty record list only takes its message. Feedback tabs share a capped height so the actions stay put. */
+  [data-lesson=history] #studio:has(#navigator[hidden]) { grid-template-rows: auto minmax(0,max-content); }
   .reviewing:not([data-lesson]) .practice-layout { max-height: 720px; }
-  [data-lesson=mock] .practice-layout { max-height: 540px; }
-  [data-lesson=drill] .practice-layout:has(.photo,table) { max-height: 600px; }
-  :is([data-lesson=practice],[data-lesson=exam]) .practice-layout:not(:has(.photo)) { max-height: 580px; }
   #studio .material-panel,body:not(.reviewing) #studio .console {
     padding: min(var(--inset),24px);
     gap: min(var(--gap),16px);
@@ -67,29 +57,42 @@
 .strip .has-recording::after { content: ''; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: currentColor; bottom: 4px; }
 .question-tools { border-top: 1px solid var(--border); padding-top: var(--gap); }
 .question-tools label { min-height: 44px; cursor: pointer; color: var(--ink-muted); }
-.question-tools input { width: 20px; height: 20px; }
-#data.material { display: flex; flex-direction: column; justify-content: safe center; gap: 12px; }
+/* The task starts on the same line of every card. */
+#data.material { display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; }
 #data.material p { margin: 0; font-size: var(--copy); }
 #data.material .prompt { font-size: clamp(20px,1.7vw,27px); line-height: 1.57; letter-spacing: -.01em; }
 #data.material table ~ .prompt { font-size: 18px; }
 #studio .material h1 { font-size: clamp(21px,2vw,30px); }
 .task-heading span { margin-right: 12px; color: var(--accent); }
-#data.photo img { min-height: 0; width: 100%; flex: 1; object-fit: contain; }
+/* The prompt and the photo share one width, so both start on the same line. All photos are 3:2.
+   The width is the widest one whose height still fits under a single line of text. */
+#data.photo { container-type: size; }
+#data.photo > :is(p,img) { flex: none; width: min(100cqw,(100cqh - var(--copy) * 1.55 - 14px) * 1.5); margin-inline: auto; }
+#data.photo img { height: auto; aspect-ratio: 3/2; object-fit: contain; border-radius: var(--radius-sm); }
 #studio table { width: 100%; border-collapse: collapse; font-size: 17px; margin: 12px auto; line-height: 1.4; }
 #studio th,#studio td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
 #studio th { color: var(--accent); background: var(--bg-soft); white-space: nowrap; }
 #studio thead th { color: var(--ink-muted); background: none; font-size: 14px; font-weight: 600; padding-block: 6px; }
 #studio .timing td { font-variant-numeric: tabular-nums; }
-#studio .entry { display: flex; flex-wrap: wrap; gap: 8px; text-align: left; width: 100%; padding: 15px 8px; justify-content: space-between; background: transparent; border-bottom: 1px solid var(--border); border-radius: 0; }
-#studio .entry:hover { background: var(--bg); }
+#studio .entry { display: flex; flex-wrap: wrap; gap: 8px; text-align: left; width: 100%; padding: 15px 0; justify-content: space-between; background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; }
+#studio .entry:hover { color: var(--accent); }
 [data-state=setup]:not(.reviewing) #controls .btn-primary::before { content:''; width: 20px; height: 20px; mask: url('../mic.svg') center/contain no-repeat; background: currentColor; }
 .reviewing .practice-layout { grid-template-columns: var(--rail) 1fr; grid-template-rows: minmax(0,1fr) auto; }
 .reviewing .practice-layout:has(#navigator[hidden]) { grid-template-columns: 1fr; }
 #navigator { grid-row: 1/-1; padding: 18px; }
-#navigator .switches { flex-direction: column; align-items: stretch; width: 100%; margin-top: 16px; }
-.reviewing .console { display: flex; flex-direction: row; align-items: center; padding: 12px 16px; }
+#navigator .switches { width: 100%; }
+@media(min-width:1001px) {
+  /* Beside the list this is a menu, set like the recent answers next to a review. */
+  #navigator .switches { flex-direction: column; align-items: stretch; gap: 2px; margin-top: 8px; padding: 0; border: 0; background: none; }
+  #navigator .switches button { justify-content: flex-start; min-height: 44px; padding-inline: 12px; border-radius: var(--radius-md); }
+  #navigator .switches button[aria-pressed=false]:hover { background: var(--bg); }
+  #navigator .switches button[aria-pressed=true] { background: var(--tint); box-shadow: none; }
+}
+.reviewing .console { display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 12px min(var(--inset),24px); }
 .reviewing .console > :is(h2,.row,.wave,.dial) { display: none; }
-.reviewing #message { background: none; padding: 0; }
+.reviewing #message { background: none; padding: 0; text-align: left; }
+.reviewing #data.material:not(.photo) { flex: 0 1 auto; }
+#surface > .btn { align-self: start; }
 .reviewing #controls { flex-direction: row; flex: none; }
 .reviewing #controls .btn { padding-inline: 13px; }
 @media(max-width:1000px) {
@@ -99,9 +102,9 @@
   .reviewing .practice-layout { grid-template-columns: 1fr; }
   #navigator:not(:has(.options)) { display: none; }
   .reviewing .practice-layout:has(#navigator:not([hidden]) .options) { grid-template-rows: auto minmax(0,1fr) auto; }
-  #navigator:has(.options) { grid-row: 1; padding: 0; background: none; box-shadow: none; }
+  #navigator:has(.options) { grid-row: 1; padding: 12px min(var(--inset),24px) 0; background: none; box-shadow: none; }
   #navigator h2 { display: none; }
-  #navigator .switches { flex-direction: row; margin: 0; }
+  #navigator .switches { margin: 0; }
   #navigator button { flex: 1; }
 }
 @media(max-width:700px) {
@@ -109,6 +112,8 @@
   #toeic header:has(.switches) > div:first-child,.reviewing #toeic header > div:first-child { display: none; }
   #head:has(.switches),#studio .switches { width: 100%; }
   #studio .switches button { flex: 1; padding-inline: 3px; }
+  #navigator:has(.options) { padding: 10px 13px 0; }
+  #studio .entry { display: grid; gap: 4px; padding-block: 12px; }
   #surface { padding: 13px; gap: 9px; }
   #surface .strip { display: none; }
   #surface .options select:first-of-type:not(:only-child) { display: none; }
@@ -135,10 +140,10 @@
 [data-lesson=mock] #data .brief h2 { font-size: 21px; margin-bottom: 18px; }
 [data-lesson=mock] #data > h1 { margin-block: var(--gap); }
 [data-lesson=mock] #data > p { color: var(--ink-muted); }
+[data-lesson=mock] #data > table + p { margin-top: 14px; }
 .reviewing .practice-layout { background: white; }
 .reviewing .console { border-radius: 0 0 var(--radius-lg) 0; border: 0; border-top: 1px solid var(--border); }
 #navigator { border-radius: var(--radius-lg) 0 0 var(--radius-lg); border-right: 1px solid var(--border); }
-#navigator .switches { border-radius: var(--radius-md); }
 @media(max-width:960px) {
   [data-lesson=mock] .brief { width: 232px; }
   #navigator { border: 0; }
@@ -180,4 +185,8 @@
   #studio .material-panel { padding-block: 14px; gap: 10px; }
   #studio .question-tools { padding-top: 8px; }
   #studio #data.material { gap: 8px; }
+}
+
+@media(max-width:700px) and (min-height:701px) {
+  [data-lesson]:not([data-lesson=mock]) #data.material { padding-top: 8px; }
 }

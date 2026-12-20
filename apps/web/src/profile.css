@@ -6,7 +6,6 @@
 #study label { font-weight: 600; }
 #study label :is(input,small,select) { font-weight: 400; }
 .profile label.row { min-height: 44px; cursor: pointer; }
-.profile input[type=checkbox] { width: 22px; height: 22px; }
 #study .row { border-top: 1px solid var(--border); padding-top: var(--gap); }
 #study .workspace-actions { grid-column: 1/-1; padding: var(--gap) var(--inset); }
 #study .defaults { border-left: 1px solid var(--border); border-radius: 0; }
@@ -21,7 +20,7 @@
 .profile dl { display: grid; grid-template-columns: 80px 1fr; gap: 20px; }
 .profile dt { color: var(--ink-muted); }
 .profile dd { margin: 0; }
-#account { width: min(100%,680px); height: fit-content; max-height: 100%; place-self: center; }
+#account { max-height: 100%; }
 #logout-btn { align-self: start; background: var(--warning-bg); color: var(--warning); }
 #media h3 { margin: 0; }
 #media { gap: 14px; }
@@ -38,7 +37,7 @@
   #study label small { grid-column: 1/-1; font-size: 13px; }
   #study .row { padding-top: 6px; }
   #study .defaults { border-left: 0; border-top: 1px solid var(--border); }
-  #study .workspace-actions { padding: 8px 12px; }
+  #study .workspace-actions { padding: 8px var(--inset); }
   #media { gap: 6px; }
   #media label.row { font-size: 15px; }
   #media p { font-size: 14px; }

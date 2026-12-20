@@ -56,14 +56,9 @@
 }
 #interview .bar label {
   display: flex;
-  gap: 6px;
+  gap: 9px;
   align-items: center;
   min-height: 44px;
-}
-#interview input[type='checkbox'] {
-  width: 19px;
-  height: 19px;
-  margin: 0;
 }
 #interview .prompt {
   font-size: clamp(21px, 2.25vw, 34px);
@@ -171,13 +166,13 @@
   justify-content: space-between;
   gap: 8px;
   min-height: clamp(44px,6.2dvh,58px);
-  padding: 8px;
+  padding: 8px 0;
   border: 0;
   border-bottom: 1px solid var(--border);
   border-radius: 0;
 }
 #interview .choices strong { font-size: 17px; }
-#interview .choices .option:is(:hover,:focus-visible) { color: var(--accent); }
+#interview .choices .option:is(:hover,:focus-visible) { color: var(--accent); background: none; }
 #interview .choices span { font-variant-numeric: tabular-nums; }
 #interview .survey section {
   display: grid;
@@ -188,13 +183,20 @@
 #interview .survey h2 { font-size: 17px; }
 #interview .survey .bar { gap: 0 20px; }
 #interview .survey label { cursor: pointer; }
+#interview .survey label:has(:checked) { color: var(--accent); }
+@media(min-width:961px) {
+  /* Boxes of every group stand in the same four columns. */
+  #interview .survey .bar { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+  #interview .survey label { justify-self: start; }
+}
 @media(min-width:701px) and (max-height:800px) {
-  #interview .paper { padding-block: 14px; }
-  #interview .body,#interview .body > div:not(.bar) { gap: 6px; }
+  #interview .paper { padding-block: clamp(14px,2.5dvh,20px); }
+  #interview .body { gap: clamp(6px,calc(4dvh - 18px),14px); }
+  #interview .body > div:not(.bar) { gap: 6px; }
   #interview .line { padding-top: 6px; }
 }
 @media(max-width:960px) {
-  #interview .choices .option { padding-inline: 2px; }
+  #interview .tiles.choices { grid-template-columns: repeat(2,minmax(0,1fr)); }
   #interview .choices span { text-align: right; }
   #interview .survey section { grid-template-columns: 128px 1fr; }
 }
@@ -207,6 +209,7 @@
   #interview .tiles.choices { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 12px; }
   #interview .choices .option { flex-wrap: wrap; gap: 0 4px; min-height: 44px; padding: 4px 0; }
   #interview .choices strong { font-size: 16px; }
+  #interview .choices span { text-align: left; }
   #interview .survey section { grid-template-columns: 1fr; padding-top: 10px; }
 }
 @media(max-width:359px) {
@@ -259,7 +262,7 @@
   #interview .foot { padding: 9px 14px; gap: 8px 10px; }
   #interview .foot .btn { min-height: 46px; }
   #interview .keep i { display: none; }
-  #interview .survey section { grid-template-columns: 86px 1fr; align-items: start; padding-top: 0; }
+  #interview .survey section { grid-template-columns: 86px 1fr; column-gap: 8px; align-items: start; padding-top: 0; }
   #interview .survey h2 { font-size: 15px; line-height: 1.35; padding-block: 12px 4px; min-width: 0; white-space: normal; word-break: keep-all; }
   #interview .survey .bar { gap: 0 14px; }
 }
@@ -285,3 +288,7 @@
   #interview .foot .btn { padding-inline: 10px; }
 }
 #earlier-drill[hidden] { display: none; }
+#interview .section > .link,#interview .body > div > .link { justify-self: start; }
+@media(min-width:701px) {
+  #interview .tiles:not(.choices) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}

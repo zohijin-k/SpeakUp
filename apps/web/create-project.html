@@ -76,6 +76,10 @@
               <strong>집중 포커스</strong>
               <p>선택한 항목만 실시간 HUD와 AI agent 코칭에 노출됩니다. 하나 이상 선택해야 세션을 시작할 수 있습니다.</p>
             </div>
+            <div class="row pick-all">
+              <label><input type="checkbox" id="focus-all" aria-controls="focus-chip-group" />전체 선택</label>
+              <small id="focus-count" role="status"></small>
+            </div>
             <div class="chip-group focus-grid" id="focus-chip-group">
               <label class="chip"><input type="checkbox" value="말 속도" />말 속도</label>
               <label class="chip"><input type="checkbox" value="시선 처리" />시선 처리</label>
@@ -135,6 +139,13 @@
         if (e.key === 'Enter' && !e.isComposing) startBtn.click();
       };
       const focusGroup = document.getElementById('focus-chip-group');
+      const focusAll = document.getElementById('focus-all');
+      const focusCount = document.getElementById('focus-count');
+      focusAll.onchange = () => {
+        focusGroup.querySelectorAll('input').forEach((input) => { input.checked = focusAll.checked; });
+        if (focusAll.checked) setError();
+        syncFocus();
+      };
       const existingSelect = document.getElementById('existing-session-select');
       const existingDetail = document.getElementById('existing-session-detail');
       const emailInput = document.getElementById('email');
@@ -167,6 +178,11 @@
         focusGroup.querySelectorAll('.chip').forEach((chip) => {
           chip.classList.toggle('is-selected', chip.querySelector('input').checked);
         });
+        const total = focusGroup.querySelectorAll('input').length;
+        const picked = getSelectedFocus().length;
+        focusAll.checked = picked === total;
+        focusAll.indeterminate = picked > 0 && picked < total;
+        focusCount.textContent = picked ? `${picked}/${total}개 선택` : '선택 없음';
       }
 
       function inferScenarioFromTitle(title) {
