@@ -1,8 +1,10 @@
-import { getCompletedSessions, saveCompletedSession, setPendingAnalysis, unfinishedAnalyses } from './session-store';
+import { clearInterviewRecords } from './session-store';
+import { clearInterviewProject } from './project-store';
 
 export interface InterviewQuestion {
   question: string;
   source: string;
+  match?: string;
   basis: 'resume' | 'posting' | 'common';
 }
 export interface Interview {
@@ -78,16 +80,12 @@ export async function access(sessionId: string) {
 
 // The server forgets the company, the role and the questions. Recordings and reports in this
 // browser stay, without the question text that came from the résumé.
-export async function forgetInterview(sessionId: string) {
+export async function forgetInterview(sessionId: string, generated = '') {
   await answer(await fetch('/api/sessions/' + encodeURIComponent(sessionId) + '/interview', { method: 'DELETE' }));
-  for (const session of getCompletedSessions())
-    if (session.sessionId === sessionId && session.question) {
-      const { question, answer, ...rest } = session;
-      saveCompletedSession(rest);
-    }
-  for (const { question, ...rest } of unfinishedAnalyses())
-    if (rest.sessionId === sessionId && question) setPendingAnalysis(rest);
+  clearInterviewRecords(sessionId, generated);
+  if (generated) clearInterviewProject(generated);
 }
 
 export const sourceText = (q: InterviewQuestion) =>
-  q.source ? (q.basis === 'posting' ? '채용 공고 · ' : '이력서 · ') + q.source : '';
+  q.source ? (q.basis === 'posting' ? '채용 공고 · ' : '이력서 · ') + q.source +
+    (q.match ? '  |  관련 공고 키워드 · ' + q.match : '') : '';

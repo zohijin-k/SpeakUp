@@ -74,6 +74,16 @@
           </section>
 
           <section class="wizard-panel" data-step="apply">
+            <label class="field mock-choice">
+              <span>면접 방식</span>
+              <select id="mock-duration" aria-describedby="mock-hint">
+                <option value="0">질문별 연습</option>
+                <option value="10">실전 모의면접 · 10분</option>
+                <option value="20">실전 모의면접 · 20분</option>
+                <option value="30">실전 모의면접 · 30분</option>
+              </select>
+              <small id="mock-hint">답변마다 리포트를 보고 다시 연습할 수 있어요.</small>
+            </label>
             <div class="apply-grid">
               <label class="field">
                 <span>지원하는 곳 <small>선택</small></span>
@@ -97,7 +107,7 @@
               <summary>채용 공고 추가 <small>선택</small></summary>
               <textarea id="posting" rows="4" maxlength="8000" aria-label="채용 공고" placeholder="담당 업무, 자격 요건, 우대 사항을 붙여넣어 주세요."></textarea>
             </details>
-            <p class="apply-privacy">이력서는 SpeakUp이 실행 중인 컴퓨터의 AI만 읽고 저장하지 않아요. 고른 질문과 그 근거 문장만 연습 기록에 남아요.</p>
+            <p class="apply-privacy">이력서 원문은 저장하지 않아요. 지원하는 곳과 직무, 선택한 질문과 근거 문장은 세션에 저장돼요.</p>
             <a class="link" id="quick-interview" href="practice.html">질문 없이 바로 연습 →</a>
           </section>
 
@@ -162,6 +172,8 @@
       import { bindGuestNavigation } from '/src/guest-navigation.ts';
       import { kindOf, kinds } from '/src/coaching-kinds.ts';
       import { interviewSetup } from '/src/interview-setup.ts';
+      import { continueMock } from '/src/mock-interview.ts';
+      import { getCompletedSessions } from '/src/session-store.ts';
       import { forgetInterview } from '/src/interview.ts';
       const chosenType = () => new URLSearchParams(location.search).get('type');
       function renderKind() {
@@ -227,6 +239,14 @@
       const flow = setup ? ['apply', 'questions', '2'] : ['1', '2'];
       const LAST_NEW_STEP = flow.length;
       let writing = false;
+
+      document.getElementById('mock-duration').onchange = () => {
+        const timed = setup.mock();
+        document.getElementById('mock-hint').textContent = timed
+          ? '총 답변 시간은 최대 ' + timed + '분이에요. 문항 사이 분석 시간은 제외하고 코칭은 면접이 끝난 뒤에 보여 드려요.'
+          : '답변마다 리포트를 보고 다시 연습할 수 있어요.';
+        document.getElementById('quick-interview').hidden = !!timed;
+      };
 
       function setError(message = '') {
         error.textContent = message;
@@ -314,7 +334,12 @@
         startBtn.hidden = key === '0';
         startBtn.textContent = mode === 'existing' ? '선택한 세션 시작' : step < LAST_NEW_STEP ? (writing ? '질문 만드는 중…' : '다음') : '세션 시작';
         startBtn.disabled = writing;
-        if (writing) copy.textContent = 'AI가 이력서를 읽고 질문을 만들고 있어요. 보통 1분 안에 끝나요.';
+        if (key === 'questions' && setup.mock()) copy.textContent = '선택한 순서대로 답하고, 답변에 따라 꼬리 질문이 이어져요. 종합 리포트는 마지막에 확인하세요.';
+        if (setup?.mock() && key === '2') {
+          copy.textContent = '면접을 마친 뒤 리포트에서 확인할 항목을 고르세요.';
+          document.querySelector('.focus-intro p').textContent = '면접을 마친 뒤 리포트에서 확인할 항목을 고르세요.';
+        } else if (key === '2') document.querySelector('.focus-intro p').textContent = '실시간으로 코칭받을 항목을 하나 이상 고르세요.';
+        if (writing) copy.textContent = '지원 정보를 바탕으로 질문을 준비하고 있어요.';
         document.querySelector('[data-step="apply"]').inert = writing;
       }
 
@@ -384,7 +409,7 @@
             existingSessions.forEach((session) => {
               const option = document.createElement('option');
               option.value = session.id;
-              option.textContent = session.title;
+              option.textContent = session.interview ? [session.interview.company,session.interview.role,'면접'].filter(Boolean).join(' ') : session.title;
               existingSelect.appendChild(option);
             });
           }
@@ -418,6 +443,15 @@
           const asked = document.createElement('span');
           asked.textContent = [company, role].filter(Boolean).join(' ') + ` · 질문 ${questions.length}개`;
           existingDetail.append(asked);
+          const last = getCompletedSessions().find(row => row.sessionId === selected.id && row.mock);
+          const resume = last && continueMock(last);
+          if (resume) {
+            const link = document.createElement('a');
+            link.className = 'link';
+            link.href = resume;
+            link.textContent = '진행 중인 모의면접 이어서 하기';
+            existingDetail.append(link);
+          }
           forget.hidden = false;
         }
       }
@@ -425,11 +459,16 @@
       const forget = document.getElementById('forget-questions');
       forget.onclick = async () => {
         const selected = existingSessions.find((session) => session.id === existingSelect.value);
-        if (!selected || !confirm('이 세션의 지원 정보와 질문을 지울까요? 녹음과 리포트는 남아요. 되돌릴 수 없습니다.')) return;
+        if (!selected?.interview || !confirm('지원 정보와 질문을 지울까요? 녹음과 전달력 리포트에 직접 말한 내용은 남아요. 다른 브라우저에 저장된 기록은 별도로 지워 주세요.')) return;
         setError();
         try {
-          await forgetInterview(selected.id);
+          const generated = [selected.interview.company, selected.interview.role, '면접'].filter(Boolean).join(' ');
+          await forgetInterview(selected.id, generated);
           selected.interview = null;
+          if (selected.title === generated) selected.title = 'AI 면접';
+          if (selected.situation === generated) selected.situation = 'AI 면접';
+          const option = [...existingSelect.options].find(item => item.value === selected.id);
+          if (option) option.textContent = selected.title;
           renderExistingDetail();
         } catch {
           setError('지우지 못했어요. 잠시 뒤 다시 시도해 주세요.');
@@ -482,7 +521,11 @@
           const scenario = scenarioMap[session.scenario] || 'presentation';
           const url = new URL('practice.html', location.href);
           url.searchParams.set('sessionId', session.id);
-          url.searchParams.set('project', session.title);
+          url.searchParams.set('project', session.interview ? 'AI 면접' : session.title);
+          if (mode === 'new' && setup?.mock()) {
+            url.searchParams.set('minutes', String(setup.mock()));
+            url.searchParams.set('mock', crypto.randomUUID());
+          }
           url.searchParams.set('type', session.scenario);
           url.searchParams.set('scenario', scenario);
           url.searchParams.set('goal', focus);

@@ -2,7 +2,7 @@ import { visit } from './preferences';
 import { formatClock } from './clock';
 import { scoped } from './app-api';
 import { createCoaching, hydrateSessionList } from './practice/coaching';
-import { context } from './practice/context';
+import { context, mock } from './practice/context';
 import { requestDevices, deviceError } from './practice/devices';
 import { chooseMode, measuredGoals, modes, type Mode, type PracticeState } from './practice/mode';
 import { waveform } from './practice/waveform';
@@ -30,7 +30,9 @@ async function practice(mode: Mode) {
   const { signal } = lifetime;
   const aggregator = createAggregatorClient();
   const hud = createHudClient();
-  const coaching = createCoaching(mode, goal, signal);
+  const coaching = mock ? null : createCoaching(mode, goal, signal);
+  let deadline: number | undefined;
+  let seconds = 0;
   const action = mode === 'voice' ? '녹음' : '녹화';
   let state: PracticeState = 'prepare';
   let frameId = 0;
@@ -48,7 +50,7 @@ async function practice(mode: Mode) {
   recovery.hidden = true;
   document.getElementById('retry')!.onclick = null;
   useVoice.onclick = null;
-  timer.textContent = '00:00';
+  timer.textContent = mock?.update(0) ?? '00:00';
   document.body.dataset.mode = mode;
   document.getElementById('mode-label')!.textContent = modes[mode].label + ' 모드';
   document.getElementById('focus-inline')!.replaceChildren(
@@ -68,9 +70,10 @@ async function practice(mode: Mode) {
     const active = state === 'recording' || state === 'paused';
     start.disabled = state !== 'ready';
     start.textContent = active ? action + ' 중' : action + ' 시작';
-    pause.disabled = stop.disabled = !active;
+    pause.disabled = !!mock || !active;
+    stop.disabled = !active;
     pause.textContent = state === 'paused' ? '재개' : '일시정지';
-    stop.textContent = '종료 및 제출';
+    stop.textContent = mock ? '답변 제출' : '종료 및 제출';
     // Green means ready to record only: never while preparing, paused or failed.
     badge.dataset.state =
       state === 'recording'
@@ -105,6 +108,7 @@ async function practice(mode: Mode) {
     hud.close();
     aggregator.close();
     clearTimeout(timeout);
+    clearTimeout(deadline);
   }
 
   function fail(error: unknown) {
@@ -149,14 +153,14 @@ async function practice(mode: Mode) {
       const result = vision?.update(now, sampling ? elapsed : undefined, state === 'paused');
       if (state === 'initializing' && (!result || result.ready)) {
         clearTimeout(timeout);
-        transition('ready', '시작하면 실시간 코칭을 받을 수 있어요.');
+        transition('ready', mock ? '제한 시간이 끝나면 답변이 자동 제출돼요.' : '시작하면 실시간 코칭을 받을 수 있어요.');
       }
       if (state === 'recording') {
-        timer.textContent = formatClock(elapsed);
-        coaching.time(elapsed);
+        timer.textContent = mock?.update(elapsed) ?? formatClock(elapsed);
+        coaching?.time(elapsed);
         if (result?.frame) {
           aggregator.sendVision(result.frame);
-          coaching.vision(result.frame);
+          coaching?.vision(result.frame);
           lastVision = elapsed;
         }
         draw?.(detector!.waveform());
@@ -168,7 +172,7 @@ async function practice(mode: Mode) {
             silence_seconds: silenceSeconds,
             rms_mean: rmsMean,
           });
-          coaching.silence(silenceSeconds);
+          coaching?.silence(silenceSeconds);
           detector!.resetWindow();
           lastAudio = elapsed;
         }
@@ -191,6 +195,7 @@ async function practice(mode: Mode) {
         setPendingAnalysis({
           ...project,
           question: answered,
+          mock: mock?.snapshot(seconds),
           sessionGoals: goals,
           ...stored,
           sessionId,
@@ -199,7 +204,7 @@ async function practice(mode: Mode) {
           goal,
           source: 'live',
           stages: { recording: { status: 'complete' }, media: { status: 'complete' } },
-          liveEvents: coaching.events,
+          liveEvents: coaching?.events,
           createdAt: new Date().toISOString(),
         });
         localStorage.removeItem(audit);
@@ -256,7 +261,7 @@ async function practice(mode: Mode) {
       try {
         await aggregator.start(sessionId, scenario, goal, attempt, mode);
         if (signal.aborted) return aggregator.close();
-        await hud.connect(sessionId, attempt, coaching.hud);
+        if (coaching) await hud.connect(sessionId, attempt, coaching.hud);
         signal.throwIfAborted();
         const source = mode === 'voice' ? ({ mode } as const) : vision?.source;
         if (!source || source.mode !== mode) throw new Error('연습 모드와 기록 장치가 일치하지 않습니다.');
@@ -264,7 +269,8 @@ async function practice(mode: Mode) {
         detector = new SilenceDetector(mic);
         detector.start();
         started = performance.now();
-        coaching.listen(mic);
+        if (mock) deadline = window.setTimeout(() => stop.click(), mock.limit * 1000);
+        coaching?.listen(mic);
         transition('recording', action + ' 중');
       } catch (e) {
         fail(e);
@@ -276,13 +282,13 @@ async function practice(mode: Mode) {
         if (state === 'recording') {
           recorder.pause();
           pausedAt = performance.now();
-          coaching.pause();
+          coaching?.pause();
           transition('paused', '재개를 누르면 이어서 ' + action + '합니다.');
         } else if (state === 'paused') {
           recorder.resume();
           started += performance.now() - pausedAt;
           detector!.restartWindow();
-          coaching.listen(mic);
+          coaching?.listen(mic);
           transition('recording', action + ' 중');
         }
       } catch (e) {
@@ -291,10 +297,11 @@ async function practice(mode: Mode) {
     };
     stop.onclick = async () => {
       if (signal.aborted || (state !== 'recording' && state !== 'paused')) return;
+      seconds = (performance.now() - started) / 1000;
       transition('stopping', action + ' 종료 중…');
       try {
         const result = recorder.finish();
-        const drained = coaching.finish();
+        const drained = coaching?.finish() ?? Promise.resolve();
         release();
         await save(await result, drained);
       } catch (e) {
@@ -308,7 +315,10 @@ async function practice(mode: Mode) {
 }
 
 visit('general');
-void hydrateSessionList();
-void chooseMode(
+if (!mock) void hydrateSessionList();
+if (mock?.mode) {
+  document.getElementById('mode-picker')!.hidden = true;
+  void practice(mock.mode);
+} else void chooseMode(
   new URLSearchParams(location.search).get('input') || localStorage.getItem(scoped('speakup-mode')),
 ).then(practice);

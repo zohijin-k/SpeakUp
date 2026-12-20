@@ -1,4 +1,4 @@
-"""The held-out answers once more, spoken by macOS voices (written to files, never played), with light
+"""The regression answers once more, spoken by macOS voices (written to files, never played), with light
 noise, transcribed by an installed Whisper model and then checked.
 
   OLLAMA_MODEL=qwen3:4b OLLAMA_BASE_URL=http://127.0.0.1:11434/v1 .venv/bin/python artifacts/interview/eval/spoken.py base|small <folder for sound files>

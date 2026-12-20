@@ -289,7 +289,21 @@ def session_setup(session_id: str) -> dict[str, Any]:
 
 def clear_interview(session_id: str) -> None:
     with get_conn() as conn:
-        conn.execute("UPDATE sessions SET interview = NULL WHERE id = %s", (session_id,))
+        # Older clients copied the application into both labels. Preserve unrelated
+        # custom names and the recording/report the deletion dialog promises to keep.
+        conn.execute(
+            """
+            UPDATE sessions SET
+                title = CASE WHEN title = labels.generated THEN 'AI 면접' ELSE title END,
+                situation = CASE WHEN situation = labels.generated THEN 'AI 면접' ELSE situation END,
+                interview = NULL, updated_at = now()
+            FROM (SELECT id AS sid, concat_ws(' ', nullif(interview->>'company', ''),
+                    nullif(interview->>'role', ''), '면접') AS generated
+                  FROM sessions WHERE id = %s AND interview IS NOT NULL) labels
+            WHERE sessions.id = labels.sid
+            """,
+            (session_id,),
+        )
 
 
 def list_sessions(user_id: str) -> list[dict[str, Any]]:

@@ -189,7 +189,8 @@ async def socket(ws: WebSocket, channel: str):
             else:
                 continue
             closed = state.windows.maybe_close(now)
-            if closed:
+            # Mock interviews record signals for the final report without a live HUD.
+            if closed and state.listeners:
                 window = close_window(closed, s.session_id)
                 try:
                     async with httpx.AsyncClient(timeout=5) as client:

@@ -806,14 +806,14 @@ async function render() {
     const retryUrl = new URL('practice.html', location.href);
     retryUrl.searchParams.set('sessionId', session.sessionId);
     if (session.projectId) retryUrl.searchParams.set('projectId', session.projectId);
-    retryUrl.searchParams.set('project', session.project);
+    retryUrl.searchParams.set('project', session.question ? 'AI 면접' : session.project);
     retryUrl.searchParams.set('goal', goalText);
     retryUrl.searchParams.set('type', session.type);
-    if (session.situation) retryUrl.searchParams.set('situation', session.situation);
+    if (!session.question && session.situation) retryUrl.searchParams.set('situation', session.situation);
     if (question) retryUrl.searchParams.set('q', String(question.index));
     if (question?.follow) retryUrl.searchParams.set('follow', question.follow.from);
     retryLink.href = retryUrl.toString();
-    nextQuestion.hidden = !question || question.index + 1 >= question.total;
+    nextQuestion.hidden = !!session.mock || !question || question.index + 1 >= question.total;
     // The next question is the main step. Without one, practising again is.
     retryLink.classList.toggle('btn-primary', nextQuestion.hidden);
     retryLink.classList.toggle('btn-ghost', !nextQuestion.hidden);
@@ -844,7 +844,7 @@ async function render() {
   renderExpertMetrics(session);
   if (!['failed', 'withheld'].includes(session.stages?.ai?.status ?? '')) renderNextGoals(session);
   answerCard(session);
-  bindReading();
+  bindReading(!!session.mock && !!question);
   if (typeof Chart !== 'undefined') renderChart(session);
   else document.getElementById('chart-lib')?.addEventListener('load', () => renderChart(session), { once: true });
   // A mode-bound replay never offers a switch to another file.

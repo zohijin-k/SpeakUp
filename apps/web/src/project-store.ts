@@ -163,3 +163,13 @@ export function getSessionsForProject(projectId: string, projectName?: string): 
     return false;
   });
 }
+
+// Legacy interview pages also put the generated title into the project picker.
+export function clearInterviewProject(generated: string) {
+  const name = normalizeName(generated);
+  const projects = getProjects();
+  if (projects.some((p) => p.name === name))
+    persistProjects(projects.map((p) => p.name === name ? { ...p, name: 'AI 면접' } : p));
+  const key = scoped('speakup-project-name');
+  if (localStorage.getItem(key) === name) localStorage.removeItem(key);
+}

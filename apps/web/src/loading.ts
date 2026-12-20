@@ -1,3 +1,5 @@
+import { continueMock } from './mock-interview';
+import { checkAnswer, spokenText } from './answer-review';
 import { uploadForAnalysis } from './audio-upload';
 import { modes } from './practice/mode';
 import { touchProject } from './project-store';
@@ -255,7 +257,23 @@ async function run() {
       last_report: { ...report, mode: pending.mode, ai_status: stages.ai?.status, attempt: pending.attempt },
     });
     const { audio, analysisAudioId, sessionGoals, ...session } = pending;
-    saveCompletedSession({ ...session, report, stages: { ...stages, save: { status: 'complete' } } });
+    const previous = getCompletedSession(pending.attempt ?? pending.sessionId);
+    const completed: import('./session-store').CompletedSession = {
+      ...session, report, answer: previous?.answer, stages: { ...stages, save: { status: 'complete' } },
+    };
+    if (session.mock && session.question && !previous?.answer) {
+      setStatus('답변을 확인하고 다음 질문을 준비하고 있어요.');
+      try {
+        const text = spokenText(completed);
+        completed.answer = { text, review: await checkAnswer(completed, text) };
+      } catch { /* The recording stays usable when the content review is unavailable. */ }
+    }
+    // Reviewing a corrected transcript later must not reopen a finished interview.
+    if (completed.mock && completed.question && completed.question.index + 1 === completed.question.total &&
+        (completed.question.follow || !completed.answer?.review.follow_up)) {
+      completed.mock.end = true;
+    }
+    saveCompletedSession(completed);
     touchProject(pending.projectId);
     if (partial) mark('save', 'complete');
     else {
@@ -269,7 +287,9 @@ async function run() {
         }
       }
     }
-    redirectToReport(pending.attempt ?? pending.sessionId);
+    const next = !previous && continueMock(completed);
+    if (next) location.replace(next);
+    else redirectToReport(pending.attempt ?? pending.sessionId);
   } catch (error) {
     const detail = error instanceof Error ? error.message : '분석 실패';
     if ((error as { stage?: string }).stage === 'signals') {

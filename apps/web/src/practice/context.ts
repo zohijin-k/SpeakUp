@@ -1,3 +1,4 @@
+import { prepareMock } from '../mock-interview';
 import { scoped, getActiveUser, saveRemoteSession } from '../app-api';
 import { questionCard } from './question';
 import type { Interview } from '../interview';
@@ -17,6 +18,13 @@ if (existingId) {
   savedGoals = saved.focus_goals ?? [];
   interview = saved.interview ?? null;
 }
+export const mock = existingId && interview ? prepareMock(params, existingId, interview.questions.length) : undefined;
+if (interview) {
+  params.set('project', 'AI 면접');
+  params.delete('situation');
+  history.replaceState(history.state, '', location.pathname + '?' + params);
+  if (!mock) document.getElementById('page-title')!.textContent = 'AI 면접';
+}
 const projectRef = params.get('project')
   ? createProject(params.get('project')!)
   : getProjectById(projectId) || getCurrentProject();
@@ -24,7 +32,7 @@ const projectName = params.get('project') || projectRef?.name || '오늘의 말�
 const typeName = params.get('type') || 'free';
 
 const situationName =
-  params.get('situation') || localStorage.getItem(scoped('speakup-practice-situation')) || '';
+  interview ? '' : params.get('situation') || localStorage.getItem(scoped('speakup-practice-situation')) || '';
 // A link from a report lists only the goals its mode could measure. The session keeps them all.
 const goals = savedGoals.length
   ? savedGoals

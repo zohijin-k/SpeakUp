@@ -1,5 +1,5 @@
 // Preserve the continuous print report. Screen pages only change presentation.
-export function bindReading() {
+export function bindReading(mock = false) {
   const pane = document.querySelector<HTMLElement>('.report-main')!;
   const layout = document.querySelector<HTMLElement>('.report-layout')!;
   const picker = document.querySelector<HTMLSelectElement>('#sheet')!;
@@ -30,7 +30,8 @@ export function bindReading() {
     const summary: Sheet[] = [{ name: '이번 연습', sections: '.report-header,#ai-summary' }];
     if (!small.matches) summary[0].sections += ',#answer-card,.coaching-summary-card,#transcript';
     else {
-      if (pane.querySelector('#answer-card:not([hidden])')) summary.push({ name: '답변 내용', sections: '#answer-card' });
+      if (mock) summary.unshift({ name: '모의면접 종합', sections: '#answer-card' });
+      else if (pane.querySelector('#answer-card:not([hidden])')) summary.push({ name: '답변 내용', sections: '#answer-card' });
       cards.forEach((item, i) =>
         summary.push({ name: '코칭 ' + (i + 1), sections: '.coaching-summary-card', item }),
       );

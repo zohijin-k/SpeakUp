@@ -830,7 +830,7 @@ export async function hydrateSessionList(): Promise<void> {
     sessions.forEach((session) => {
       const url = new URL('practice.html', location.href);
       url.searchParams.set('sessionId', session.id);
-      url.searchParams.set('project', session.title);
+      url.searchParams.set('project', session.interview ? 'AI 면접' : session.title);
       url.searchParams.set('type', session.scenario);
       url.searchParams.set('scenario', SCENARIO_MAP[session.scenario] || 'presentation');
       url.searchParams.set('goal', session.focus_goals.join(', '));
@@ -838,7 +838,7 @@ export async function hydrateSessionList(): Promise<void> {
       item.className = `agent-session-item${session.id === context.sessionId ? ' is-current' : ''}`;
       item.href = url.toString();
       const title = document.createElement('strong');
-      title.textContent = session.title;
+      title.textContent = session.interview ? [session.interview.company, session.interview.role, '면접'].filter(Boolean).join(' ') : session.title;
       const focus = document.createElement('span');
       focus.textContent = session.focus_goals.join(', ') || '포커스 없음';
       item.append(title, focus);

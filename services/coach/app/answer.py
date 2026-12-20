@@ -8,6 +8,7 @@ evidence is reported as "not found", not as a fault.
 import json
 import math
 import re
+from decimal import Decimal
 from typing import Literal
 
 import httpx
@@ -27,7 +28,7 @@ class ReviewRequest(BaseModel):
     source: str = Field(default="", max_length=300)
     basis: Literal["resume", "posting", "common"] = "common"
     answer: str = Field(min_length=1, max_length=6000)
-    focus: Literal["", "action", "result", "example", "link", "reason", "first"] = ""  # What a follow-up asked for.
+    focus: Literal["", "action", "result", "example", "link", "reason", "method", "first"] = ""  # What a follow-up asked for.
 
 
 class Item(BaseModel):
@@ -82,7 +83,7 @@ VAGUE = re.compile(r"열심히|노력|최선|고생|힘들|많이 배|좋은 경
 ME = re.compile(r"(?:^|\s)(?:저는|제가|저도|저의|제|직접|혼자|저희는 제가)(?=\s|$)")
 OTHERS = re.compile(r"(?:^|\s)(?:저희|우리|팀|팀원|팀장|다들|다 같이|매니저|선배|선생님|사수|교수|부장|담당자)[가-힣]*(?:이|가|은|는|께서|에서|들이|들과|들은|님이|님께서)(?=\s)")
 CHANGE = re.compile(
-    r"줄(?:었|어들|였)|늘(?:었|어)|올(?:랐|라)|높아|낮아|빨라|짧아|좋아졌|나아졌|개선됐|개선되|달라졌|바뀌었|절반|두 배|합의|해결됐|"
+    r"줄(?:었|어들|였)|늘(?:었|어)|올(?:랐|라)|높아|낮아|빨라|짧아|좋아졌|나아졌|개선됐|개선되|달라졌|바뀌었|절반|두 배|합의|해결(?:됐|되었)|해소(?:됐|되었)|"
     r"성공|수상|통과|합격|완료|출시|채택|선정|모였|모았|달성|증가|감소|칭찬|고맙|감사|재방문|다시 (?:예약|방문|찾|주문)|결과|덕분|사라졌|없어졌|됐습니다|되었습니다"
 )
 
@@ -101,17 +102,22 @@ def evidence(rows: list[str], labels: list[str], what: str, role: str) -> str:
         if what == "action" and label in ("내 행동", "결과", "경험 사례") and past and mine and not vague:
             if label == "내 행동" or ME.search(row):
                 return row
-        if what == "result" and past and not vague and CHANGE.search(row) and label not in ("의견·다짐", "상황"):
+        if what == "result" and past and not vague and CHANGE.search(row) and (label not in ("의견·다짐", "상황") or (label == "상황" and re.search(r"해결(?:됐|되었)|해소(?:됐|되었)|사라졌", row))):
             return row
         if what == "example" and past and not vague and label in ("경험 사례", "내 행동", "결과", "상황") and (number or len(row) >= 28):
             return row
-        if what == "link" and (label == "직무 연결" or any(w in row for w in words)) and not vague and len(row) >= 15:
+        if what == "link" and ((label == "직무 연결" and not past) or any(w in row for w in words)) and not vague and len(row) >= 15:
             return row
+    if what == "link":
+        # An introduction may state the intended work before giving an example.
+        return next((row for row, label in zip(rows, labels) if label != "다른 이야기" and
+                     re.search(r"(?:만드는|돕는|설계하는|개발하는|해결하는) 지원자", row)), "")
     return ""
 
 
 # Reasons and plans have no past event to look for, only the words that carry them.
 PLAIN = {
+    "method": re.compile(r"먼저|이후|다음|때마다|갱신|삭제|무효화|만료|측정|비교|분리|구분|대조|확인|수집|분석|정렬|우선순위|기준|기록|검증"),
     "reason": re.compile(r"때문|이유|위해|위해서|보다|비교|판단|기준|장점|단점|더 (?:빠|쉽|싸|안전|정확|적|많)"),
     "first": re.compile(r"겠습니다|겠어요|싶습니다|싶어요|계획|먼저|부터"),
 }
@@ -126,6 +132,7 @@ ITEMS = {
     ),
 }
 ALL = {key: (key, name, tip) for group in ITEMS.values() for key, name, tip in group} | {
+    "method": ("method", "구체적인 방법", "어떤 기준으로 무엇을 확인하거나 바꿀지 한 가지 방법을 설명해 보세요."),
     "reason": ("reason", "그렇게 고른 이유", "다른 방법과 비교해 왜 그것을 골랐는지 한 문장으로 말해 보세요."),
     "first": ("first", "구체적인 계획", "먼저 할 일 하나를 정해 “먼저 …을 해 보겠습니다”로 말해 보세요."),
 }
@@ -163,7 +170,9 @@ def mismatch(answer: str, source: str) -> str:
     said, written = {}, {}
     for text, into in ((answer, said), (source, written)):
         for number, name in re.findall(unit, text):
-            into.setdefault(name.replace("퍼센트", "%"), set()).add(number.replace(",", ""))
+            if not re.fullmatch(r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?", number):
+                continue
+            into.setdefault(name.replace("퍼센트", "%").replace(" ", ""), set()).add(Decimal(number.replace(",", "")))
     for name, numbers in said.items():
         # One number against one number. With several, which belongs to which is a guess.
         if len(numbers) == 1 and len(written.get(name, ())) == 1 and numbers != written[name]:
@@ -209,6 +218,35 @@ async def label(client, req: ReviewRequest, rows: list[str]) -> list[str]:
     return [found[k] for k in keys]
 
 
+def probe(rows: list[str]) -> tuple[str, str]:
+    """The follow-up and the evidence requested by it must agree."""
+    topic = " ".join(rows)
+    for pattern, focus, question in [
+        (r"redis|캐시", "method", "원본 데이터가 바뀌면 캐시의 값을 어떻게 최신 상태로 유지하시겠어요?"),
+        (r"인덱스|색인", "method", "인덱스를 추가한다면 쓰기 성능에 미칠 영향을 어떻게 확인하시겠어요?"),
+        (r"잠금|트랜잭션", "reason", "동시 요청을 처리할 때 이 방법을 선택할 이유는 무엇인가요?"),
+        (r"렌더링|로딩", "method", "화면 성능에 영향을 준 원인을 어떻게 구분하시겠어요?"),
+        (r"오탐|미탐|분류 모델", "reason", "판정 오류 중 무엇을 먼저 줄일지 정하는 기준은 무엇인가요?"),
+        (r"설문|인터뷰", "method", "수집한 의견 중 어떤 것을 우선 반영할지 어떻게 결정하시겠어요?"),
+        (r"광고|캠페인", "method", "캠페인 외에 성과에 영향을 준 요인은 어떻게 구분하시겠어요?"),
+    ]:
+        if re.search(pattern, topic, re.I):
+            return focus, question
+    return "reason", ""
+
+
+def follow_question(key: str, items: list[Item]) -> str:
+    if not key:
+        return ""
+    quote = next((i.quote for i in items if i.found and i.quote), "")
+    if quote:
+        fragment = quote.rstrip(".!?")
+        if len(fragment) > 52:
+            fragment = fragment[:51].rstrip() + "…"
+        return f"‘{fragment}’라고 하셨는데요. {NEXT[key]}"
+    return NEXT[key]
+
+
 async def review(req: ReviewRequest) -> Review:
     rows = sentences(req.answer)
     if len(re.findall(r"[가-힣A-Za-z0-9]", req.answer)) < 25:
@@ -225,6 +263,11 @@ async def review(req: ReviewRequest) -> Review:
         items.append(Item(id=key, label=name, found=bool(quote), quote=quote, tip="" if quote else tip))
     missing = next((i.id for i in items if not i.found), None)
     # One follow-up per question, like a real interviewer who moves on.
-    ask = "" if req.focus else missing or ("reason" if about == "experience" else "first")
+    ask, question = "", ""
+    if not req.focus:
+        if missing or about != "experience":
+            ask = missing or "first"
+        else:
+            ask, question = probe(rows)
     print("answer check", about, len(rows), "sentences", sum(i.found for i in items), "found", flush=True)
-    return Review(status="checked", items=items, follow_up=NEXT.get(ask, ""), follow_id=ask, mismatch=mismatch(req.answer, req.source))
+    return Review(status="checked", items=items, follow_up=question or follow_question(ask, items), follow_id=ask, mismatch=mismatch(req.answer, req.source))

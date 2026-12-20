@@ -2,7 +2,7 @@
 import { commonQuestions, readResume, sourceText, writeQuestions, type Interview, type InterviewQuestion } from './interview';
 
 const LIMIT = 12;
-type Item = InterviewQuestion & { on: boolean; touched?: boolean };
+type Item = InterviewQuestion & { on: boolean; touched?: boolean; keepSource?: boolean; original?: string };
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 export function interviewSetup(setError: (message?: string) => void) {
@@ -22,6 +22,7 @@ export function interviewSetup(setError: (message?: string) => void) {
   let round = 0;
   let running: AbortController | undefined;
 
+  const mock = () => Number($<HTMLSelectElement>('mock-duration').value);
   const input = () => ({
     company: company.value.trim(),
     role: role.value.trim(),
@@ -76,17 +77,34 @@ export function interviewSetup(setError: (message?: string) => void) {
         text.maxLength = 300;
         text.setAttribute('aria-label', `질문 ${i + 1}`);
         text.placeholder = '연습할 질문을 적어 주세요.';
+        const source = document.createElement('small');
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'link source-toggle';
+        const showBasis = () => {
+          const changed = item.question !== item.original;
+          const linked = !changed || item.keepSource;
+          source.textContent = linked ? sourceText(item) : '직접 수정한 질문 · 기존 근거를 해제했어요.';
+          toggle.hidden = !changed;
+          toggle.textContent = linked ? '근거 해제' : '기존 근거 유지';
+        };
+        toggle.onclick = () => {
+          item.keepSource = !item.keepSource;
+          showBasis();
+        };
         text.oninput = () => {
           item.question = text.value;
           item.touched = true;
+          item.keepSource = false;
+          showBasis();
           item.on = box.checked = Boolean(text.value.trim());
           count();
         };
         row.append(box, text);
         if (item.source) {
-          const source = document.createElement('small');
-          source.textContent = sourceText(item);
-          row.append(source);
+          item.original ??= item.question;
+          showBasis();
+          row.append(source, toggle);
         }
         return row;
       }),
@@ -104,16 +122,22 @@ export function interviewSetup(setError: (message?: string) => void) {
   // True when the question step is ready. Typing the same thing again keeps the edited list.
   async function write(more = false): Promise<boolean> {
     const data = input();
-    const key = JSON.stringify(data);
+    const key = JSON.stringify([data, mock()]);
     if (!more && key === madeFor) return true;
     round = more ? round + 1 : 0;
     const common = commonQuestions(data.company, data.role);
+    if (mock()) {
+      common[2].question = data.role + ' 직무에서 가장 중요한 역량은 무엇이고 어떻게 준비했나요?';
+      common[3].question = '참여한 프로젝트나 활동에서 어려운 문제를 직접 해결했던 경험을 말씀해 주세요.';
+    }
     const kept = more ? items.filter((x) => x.basis === 'common' || x.touched) : [];
     let made: InterviewQuestion[] = [];
-    let message = '자주 나오는 질문이에요. 이력서를 넣으면 맞춤 질문도 만들어 드려요.';
-    const mine = (running = new AbortController());
-    if (data.resume) {
+    let message = '자주 나오는 질문이에요. 이력서나 공고를 넣으면 맞춤 질문도 만들어 드려요.';
+    const mine = new AbortController();
+    if (data.resume || data.posting) {
+      running = mine;
       again.disabled = true;
+      if (more) list.inert = add.disabled = true;
       summary.textContent = '새 질문을 만들고 있어요.';
       try {
         const result = await writeQuestions({ ...data, round }, mine.signal);
@@ -121,6 +145,8 @@ export function interviewSetup(setError: (message?: string) => void) {
         const about = (result.focus ?? []).map((name) => name.split(' · ')[0]).join(', ');
         message = about
           ? `지원 직무와 가까운 순서로 ${about}에 대해 물어요. 어색한 질문은 고치거나 빼 주세요.`
+          : !made.length ? '활용할 문장을 찾지 못해 공통 질문을 준비했어요. 업무나 경험을 구체적으로 적어 보세요.'
+          : made.every(q => q.basis === 'posting') ? '공고에 나온 요건을 바탕으로 질문을 준비했어요.'
           : 'AI가 만든 질문이에요. 어색한 질문은 고치거나 빼 주세요.';
       } catch (error) {
         if (mine.signal.aborted) return false;
@@ -134,13 +160,21 @@ export function interviewSetup(setError: (message?: string) => void) {
             : '맞춤 질문을 만들지 못해 자주 나오는 질문만 준비했어요. 다시 만들어 보세요.';
       } finally {
         again.disabled = false;
+        list.inert = false;
+        count();
         if (running === mine) running = undefined;
       }
     }
     const base: Item[] = more ? kept : (made.length ? common.slice(0, 2) : common).map((x) => ({ ...x, on: true }));
-    items = [...base, ...made.map((x) => ({ ...x, on: true }))].slice(0, LIMIT);
+    const closing = mock() && made.length && !more ? common.slice(-2).map(x => ({ ...x, on: true })) : [];
+    const fresh = made.filter(x => !base.some(b => b.question === x.question)).map(x => ({ ...x, on: true }));
+    if (mock()) {
+      fresh.sort((a, b) => Number(b.basis === 'posting') - Number(a.basis === 'posting'));
+      const tail = more ? base.filter(b => common.slice(-2).some(c => c.question === b.question)) : closing;
+      items = [...base.filter(b => !tail.includes(b)), ...fresh.slice(0, LIMIT - base.length - closing.length), ...tail];
+    } else items = [...base, ...fresh].slice(0, LIMIT);
     madeFor = key;
-    again.hidden = !data.resume;
+    again.hidden = !data.resume && (!data.posting || made.length > 0);
     summary.textContent = message;
     draw();
     return true;
@@ -153,14 +187,22 @@ export function interviewSetup(setError: (message?: string) => void) {
       role.focus();
       return false;
     },
-    writes: () => Boolean(resume.value.trim()) && JSON.stringify(input()) !== madeFor,
+    writes: () => Boolean(resume.value.trim() || posting.value.trim()) && JSON.stringify([input(), mock()]) !== madeFor,
+    mock,
     write: () => write(),
     stop: () => running?.abort(),
-    title: () => [company.value.trim(), role.value.trim()].filter(Boolean).join(' ') + ' 면접',
+    title: () => 'AI 면접',
     chosen(): Interview | undefined {
       const questions = items
         .filter((x) => x.on && x.question.trim())
-        .map(({ question, source, basis }) => ({ question: question.trim(), source, basis }));
+        .map(({ question, source, basis, original, keepSource, match }) =>
+          source && question !== original && !keepSource
+            ? { question: question.trim(), source: '', basis: 'common' as const }
+            : { question: question.trim(), source, basis, ...(match && { match }) });
+      if (running) {
+        setError('질문을 만드는 중이에요. 잠시 기다려 주세요.');
+        return;
+      }
       if (!questions.length) {
         setError('연습할 질문을 하나 이상 선택하세요.');
         return;

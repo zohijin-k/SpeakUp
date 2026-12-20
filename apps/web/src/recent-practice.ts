@@ -1,7 +1,7 @@
 import { historyList, type Result } from './drills';
 import { getCompletedSessions, sessionMedia } from './session-store';
 import { audio, labels, list, type Question } from './toeic/store';
-import { getDisplayAxisScores, scoreGroup } from './report-utils';
+import { getDisplayAxisScores, scoreGroup, questionKey } from './report-utils';
 import { extractSessionMetrics } from './growth-metrics';
 import { practiceCondition } from './toeic/progress';
 import { modes } from './practice/mode';
@@ -51,9 +51,9 @@ function measures(result?: Result) {
 async function general(): Promise<Entry[]> {
   return getCompletedSessions().map((s) => {
     const mode = s.mode ? modes[s.mode].label : s.source === 'upload' ? '업로드' : '이전 기록';
-    const params = new URLSearchParams({ project: s.project, type: s.type, goal: s.goal.join(',') });
+    const params = new URLSearchParams({ project: s.question ? 'AI 면접' : s.project, type: s.type, goal: s.goal.join(',') });
     if (s.sessionId && s.source === 'live') params.set('sessionId', s.sessionId);
-    if (s.situation) params.set('situation', s.situation);
+    if (!s.question && s.situation) params.set('situation', s.situation);
     if (s.question) params.set('q', String(s.question.index));
     if (s.question?.follow) params.set('follow', s.question.follow.from);
     const m = extractSessionMetrics(s);
@@ -62,7 +62,7 @@ async function general(): Promise<Entry[]> {
       category: kinds[kindOf(s.type)].label,
       coaching: true,
       title: s.question?.text ?? s.project,
-      subject: (s.sessionId || s.project) + (s.question ? '/' + s.question.text : ''),
+      subject: questionKey(s) || s.sessionId || s.project,
       checks: [...(m.silenceCount ? ['긴 침묵'] : []), ...(m.fillersPerMin ? ['필러 후보'] : [])],
       kind: s.question && mode, // One group holds the answers to different questions.
       cue: s.goal.length ? '이번에 집중할 항목 · ' + s.goal.join(' · ') : undefined,
@@ -77,7 +77,7 @@ async function general(): Promise<Entry[]> {
           s.type),
       href: 'report.html?session=' + encodeURIComponent(s.attempt ?? s.sessionId),
       retry: 'practice.html?' + params,
-      text: (s.report.subtitle_segments ?? []).map((x) => x.text).join(' '),
+      text: s.answer?.text ?? (s.report.subtitle_segments ?? []).map((x) => x.text).join(' '),
       suggestion: s.report.improvements[0]?.text || s.report.overall_summary,
       media: async () => (await sessionMedia(s, 'replay'))?.blob,
       seconds: m.durationMin * 60,

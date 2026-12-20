@@ -73,7 +73,8 @@ def stored(value) -> dict | None:
     questions = [
         {
             "question": text(q, "question", 300),
-            "source": text(q, "source", 300),
+            "source": text(q, "source", 300) if q.get("basis") in ("resume", "posting") else "",
+            **({"match": text(q, "match", 100)} if q.get("match") and q.get("basis") == "resume" else {}),
             "basis": q.get("basis") if q.get("basis") in ("resume", "posting") else "common",
         }
         for q in value["questions"][:12]

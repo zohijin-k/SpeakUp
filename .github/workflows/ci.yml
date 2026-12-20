@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
 
 jobs:
@@ -23,6 +23,11 @@ jobs:
         working-directory: apps/web
         run: npm run build
 
+      - name: Interview browser regression (virtual devices)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/interview" --no-audit --no-fund playwright@1.56.1
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/interview/node_modules/playwright/index.mjs" node artifacts/interview/tests/flow.mjs services/audio-pipeline/app/static
+
   python-lint:
     name: Python lint (ruff)
     runs-on: ubuntu-latest
@@ -37,3 +42,8 @@ jobs:
         run: ruff check --select E9,F63,F7,F82 services packages
       - name: Compile check
         run: python -m compileall -q services packages
+      - name: Interview quality and storage rules (offline fixtures)
+        run: |
+          pip install "pydantic>=2,<3" httpx fastapi PyYAML "pypdfium2>=5,<6"
+          python artifacts/interview/tests/questions.py
+          python artifacts/interview/tests/signals.py

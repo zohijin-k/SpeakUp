@@ -97,7 +97,10 @@ const checks = {
     await p.waitForURL('**/practice.html**');
     const [saved] = calls.saved;
     assert.equal(saved.scenario, 'interview');
-    assert.equal(saved.title, '한강배달 백엔드 면접');
+    assert.equal(saved.title, 'AI 면접');
+    assert.equal(saved.interview.questions[1].basis, 'common');
+    assert.equal(saved.interview.questions[1].source, '');
+    assert.ok(!decodeURIComponent(p.url()).includes('한강배달'));
     assert.deepEqual(saved.interview.questions.map((q) => q.question), ['1분 동안 자기소개를 해 주세요.', '고친 질문입니다.', made()[1].question]);
     // The résumé itself is neither stored nor put in an address or the browser.
     assert.ok(!JSON.stringify(saved).includes('중고거래'));
@@ -215,6 +218,10 @@ const checks = {
     await card.locator('#answer-again').click();
     await p.waitForFunction(() => localStorage.getItem('speakup-completed-sessions:t1').includes('색인'));
     assert.equal(calls.review[1].answer, '저는 색인을 추가했습니다.');
+    const dashboard = await p.context().newPage();
+    await dashboard.goto(base + 'dashboard.html');
+    await dashboard.locator('#preview').getByText('저는 색인을 추가했습니다.').waitFor({ timeout: 8000 });
+    await dashboard.close();
     await card.locator('#answer-again:enabled').click();
     await card.getByText('확인하지 못했어요').waitFor();
     await p.reload();
@@ -262,7 +269,96 @@ const checks = {
     await p.locator('#forget-questions').waitFor({ state: 'hidden' });
     assert.equal(calls.removed, 1);
     const left = await p.evaluate(() => localStorage.getItem('speakup-completed-sessions:t1'));
-    assert.ok(left.includes('"a1"') && !left.includes('인덱스'));
+    assert.ok(left.includes('"a1"') && !left.includes('인덱스') && !left.includes('한강배달'));
+  },
+  async 'posting alone, explicit evidence retention'(b) {
+    const { p, calls } = await open(b, { write: json => json({ questions: [made()[1]] }) });
+    await fill(p, '');
+    await p.locator('summary', { hasText: '채용 공고' }).click();
+    await p.fill('#posting', '장애 대응 경험');
+    await next(p);
+    await p.locator('#question-list li').nth(2).waitFor();
+    assert.equal(calls.write[0].resume, '');
+    await p.locator('#question-list textarea').last().fill('장애 대응 경험은 있나요?');
+    await p.getByText('기존 근거 유지').click();
+    await next(p);
+    await p.locator('#focus-all').check();
+    await next(p);
+    await p.waitForURL('**/practice.html**');
+    assert.equal(calls.saved[0].interview.questions[2].source, '장애 대응 경험');
+  },
+  async 'practice comparison and timed summary'(b) {
+    const {p} = await open(b, {sessions: [kept]});
+    const first = {...said(1, '처음 답변입니다.'), attempt: 'before', createdAt: new Date(Date.now()-10000).toISOString(),
+      answer: {text:'처음 답변입니다.',review:checked}};
+    const second = {...said(1,'새 답변입니다.'), mock:{id:'practice',minutes:10,seconds:15,end:true},
+      answer:{text:'새 답변입니다.',review:{...checked,items:[checked.items[0],{...checked.items[1],found:true,quote:'시간이 줄었습니다.'}]}}};
+    await p.goto(base+'home.html');
+    await seed(p,[first,second]);
+    await p.goto(base+'report.html?session=a1');
+    await p.getByText('실전 모의면접 종합 리포트').waitFor();
+    await p.getByText('달라진 결과 · 미확인 → 확인').waitFor();
+    assert.ok((await p.innerText('.answer-comparison')).includes('처음 답변입니다.'));
+    assert.equal(await p.getByText('모의면접 이어서 하기').count(),0);
+  },
+  async 'mock setup, duration, devices and hidden hints'(b) {
+    const {p,calls}=await open(b);
+    for(const minutes of [10,20,30]) {
+      await fill(p);
+      await p.selectOption('#mock-duration',String(minutes));
+      await next(p);
+      await p.locator('#question-list li').nth(5).waitFor();
+      await next(p);
+      await p.locator('#focus-all').check();
+      await next(p);
+      await p.waitForURL('**/practice.html**');
+      await p.locator('body.mock-interview').waitFor();
+      assert.equal(new URL(p.url()).searchParams.get('minutes'),String(minutes));
+      assert.equal(await p.innerText('#mock-left'),'전체 남은 시간 '+minutes+':00');
+      assert.equal(await p.locator('#question-card button:visible,#live-hud:visible').count(),0);
+      assert.equal(calls.saved.at(-1).interview.questions[2].basis,'posting');
+      await p.click('button[data-mode=voice]:enabled');
+      await p.waitForSelector('#btn-start:enabled');
+      assert.equal(await p.locator('#live-hud').isVisible(),false);
+      assert.ok(await p.locator('#mock-end').isVisible());
+    }
+  },
+  async 'mock resume, time reserve and natural finish'(b) {
+    const {p} = await open(b,{sessions:[kept]});
+    await p.goto(base+'home.html');
+    const rows = [0,1,2].map(i => ({...answered(i),
+      mock:{id:'full',minutes:10,seconds:190,end:false},
+      answer:{text:'답변',review:{...checked,follow_id:'',follow_up:''}}}));
+    // A follow-up would leave too little time to move to the next question.
+    rows[0].mock.seconds=381;
+    rows[1].answer.review=checked;
+    await seed(p,rows.slice(0,2));
+    await p.goto(base+'create-project.html?type=interview&mode=existing');
+    await p.getByText('진행 중인 모의면접 이어서 하기').click();
+    await p.waitForSelector('#btn-start:enabled');
+    assert.equal(await p.innerText('#question-text'),kept.interview.questions[2].question);
+    assert.equal(await p.innerText('#mock-left'),'전체 남은 시간 00:29');
+    rows[2].mock.seconds=20;
+    await seed(p,rows);
+    await p.setViewportSize({width:390,height:844});
+    await p.goto(base+'report.html?session=a2');
+    await p.getByText('실전 모의면접 종합 리포트').waitFor();
+    assert.match(await p.innerText('.mock-summary'),/답변 3\/3개.*09:51/);
+    assert.equal(await p.locator('#next-question:visible').count(),0);
+    assert.equal(await p.locator('.mock-summary .link').count(),3);
+    await p.locator('.mock-summary .link').last().click();
+    await p.waitForURL('**/practice.html**');
+    assert.equal(new URL(p.url()).searchParams.has('mock'),false);
+    assert.equal(new URL(p.url()).searchParams.get('q'),'2');
+  },
+  async 'same follow-up for separate questions stays separate'(b) {
+    const {p} = await open(b,{sessions:[kept]});
+    await p.goto(base+'home.html');
+    await seed(p,[1,2].map(i => ({...answered(i),answer:{text:'보충 답변',review:{...checked,follow_up:''}},
+      question:{index:i,total:3,text:checked.follow_up,follow:{from:'x'+i,base:kept.interview.questions[i].question,id:'result'}}})));
+    await p.goto(base+'report.html?session=a2');
+    await p.waitForSelector('#answer-card .answer-body li');
+    assert.equal(await p.locator('.answer-comparison').count(),0);
   },
   async 'other kinds keep their steps'(b) {
     const { p, calls } = await open(b);

@@ -214,7 +214,16 @@ async def guard(request: Request, call_next):
     if path.startswith(("/api/", "/session/", "/analyze", "/transcribe", "/convert/")):
         if path not in ("/api/auth/signup", "/api/auth/login", "/api/auth/logout", "/api/health/db",
                         "/api/health/ready"):
-            user = await run_in_threadpool(identity, request.cookies.get(COOKIE))
+            # Only repeat the read-only login lookup. Never replay the user's request.
+            token = request.cookies.get(COOKIE)
+            try:
+                try:
+                    user = await run_in_threadpool(identity, token)
+                except psycopg.errors.ConnectionTimeout:
+                    user = await run_in_threadpool(identity, token)
+            except (DatabaseUnavailable, psycopg.OperationalError):
+                return JSONResponse({"error": "로그인 정보를 확인할 수 없습니다. 잠시 뒤 다시 시도하세요."},
+                                    503, headers={"Cache-Control": "no-store", "Retry-After": "5"})
             if not user:
                 return JSONResponse({"error": "login required"}, 401)
             request.state.uid = user["id"]

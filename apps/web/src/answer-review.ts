@@ -1,7 +1,10 @@
 // What the learner said, next to what an interviewer listens for. No score: each item shows the
 // sentence it was found in, or a suggestion when none was found.
 import { access, reviewAnswer, type AnswerReview } from './interview';
-import { saveCompletedSession, type CompletedSession } from './session-store';
+import { mockSummary } from './mock-interview';
+import { findPreviousSession } from './report-utils';
+import { extractSessionMetrics } from './growth-metrics';
+import { getCompletedSessions, saveCompletedSession, type CompletedSession } from './session-store';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', name = '') => {
   const node = document.createElement(tag);
@@ -17,13 +20,58 @@ export function followUpLink(session: CompletedSession) {
     'practice.html?' +
     new URLSearchParams({
       sessionId: session.sessionId,
-      project: session.project,
+      project: 'AI 면접',
       type: session.type,
       goal: session.goal.join(','),
       q: String(session.question!.index),
       follow: session.attempt ?? session.sessionId,
     })
   );
+}
+
+export async function checkAnswer(session: CompletedSession, answer: string): Promise<AnswerReview> {
+  const question = session.question!;
+  const { interview } = await access(session.sessionId).catch(() => ({ interview: null }));
+  const asked = interview?.questions[question.index];
+  const { follow } = question;
+  return answer
+    ? await reviewAnswer({
+        question: follow ? follow.base.slice(0, 140) + ' ' + question.text.slice(0, 159) : question.text,
+        role: interview?.role ?? '',
+        company: interview?.company ?? '',
+        source: asked?.basis === 'resume' ? asked.source : '',
+        basis: asked?.basis ?? 'common',
+        focus: follow?.id ?? '',
+        answer: answer.slice(0, 6000),
+      })
+    : ({ status: 'short', items: [], follow_up: '', follow_id: '', mismatch: '' } satisfies AnswerReview);
+}
+
+function comparison(session: CompletedSession, review: AnswerReview) {
+  const previous = findPreviousSession(getCompletedSessions(), session);
+  if (!previous) return;
+  const box = el('section', '', 'answer-comparison');
+  box.append(el('strong', '같은 질문에 다시 답했어요'));
+  const takes = el('div', '', 'takes');
+  for (const [label, row] of [['이전 답변', previous], ['이번 답변', session]] as const) {
+    const part = el('div');
+    const rate = extractSessionMetrics(row).fillersPerMin;
+    part.append(el('small', label + (rate == null ? '' : ' · 필러 ' + rate.toFixed(1) + '회/분')),
+      el('p', spokenText(row) || '전사 없음'));
+    takes.append(part);
+  }
+  box.append(takes);
+  for (const item of review.items) {
+    const before = previous.answer?.review.items.find(old => old.id === item.id);
+    if (!before) continue;
+    const state = (found: boolean) => found ? '확인' : '미확인';
+    box.append(el('p', item.label + ' · ' + state(before.found) + ' → ' + state(item.found)));
+    if (!before.found && item.found) box.append(el('q', item.quote));
+  }
+  const link = el('a', '이전 녹음과 리포트 열기');
+  link.href = 'report.html?session=' + encodeURIComponent(previous.attempt ?? previous.sessionId);
+  box.append(link);
+  return box;
 }
 
 export function answerCard(session: CompletedSession) {
@@ -36,7 +84,12 @@ export function answerCard(session: CompletedSession) {
   const again = card.querySelector<HTMLButtonElement>('#answer-again')!;
   text.value = spokenText(session);
 
+  const original = el('p', '', 'original-text');
+  again.before(original);
   function show(review: AnswerReview) {
+    const auto = (session.report.subtitle_segments ?? []).map(s => s.text.trim()).join(' ').trim();
+    original.textContent = auto && auto !== text.value.trim() ? '자동 전사 · ' + auto : '';
+    original.hidden = !original.textContent;
     const parts: HTMLElement[] = [];
     if (review.status === 'short') parts.push(el('p', '답변이 짧아 내용을 확인하지 못했어요. 두세 문장으로 다시 말해 보세요.'));
     if (review.status === 'unrelated')
@@ -59,6 +112,10 @@ export function answerCard(session: CompletedSession) {
       next.append(el('small', '이어질 수 있는 질문'), el('strong', review.follow_up), link);
       parts.push(next);
     }
+    const compare = comparison(session, review);
+    if (compare) parts.push(compare);
+    const summary = mockSummary(session);
+    if (summary) parts.unshift(summary);
     body.replaceChildren(...parts);
   }
 
@@ -67,26 +124,15 @@ export function answerCard(session: CompletedSession) {
     again.disabled = true;
     const answer = text.value.trim();
     try {
-      // Erased interview details are simply left out.
-      const { interview } = await access(session.sessionId).catch(() => ({ interview: null }));
-      const asked = interview?.questions[question!.index];
-      const { follow } = question!;
-      const review = answer
-        ? await reviewAnswer({
-            question: follow ? `${follow.base} ${question!.text}`.slice(0, 300) : question!.text,
-            role: interview?.role ?? '',
-            company: interview?.company ?? '',
-            source: asked?.basis === 'resume' ? asked.source : '',
-            basis: asked?.basis ?? 'common',
-            focus: follow?.id ?? '',
-            answer: answer.slice(0, 6000),
-          })
-        : ({ status: 'short', items: [], follow_up: '', follow_id: '', mismatch: '' } satisfies AnswerReview);
+      const review = await checkAnswer(session, answer);
+      if (!getCompletedSessions().some(r => (r.attempt ?? r.sessionId) === (session.attempt ?? session.sessionId) && r.question)) return;
       session.answer = { text: answer, review };
       saveCompletedSession(session);
       show(review);
     } catch {
       body.replaceChildren(el('p', '답변 내용을 확인하지 못했어요. 녹음과 전달력 리포트는 그대로 있어요.'));
+      const summary = mockSummary(session);
+      if (summary) body.prepend(summary);
     } finally {
       again.disabled = false;
     }

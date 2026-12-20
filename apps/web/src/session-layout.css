@@ -714,3 +714,19 @@
   .answer-body .follow .btn { grid-area: auto; margin-top: 8px; }
 }
 @media print { .answer-card details,.answer-body .follow .btn { display: none; } }
+
+.mock-choice select { min-height: 44px; padding: 8px 12px; border-radius: 12px; font: inherit; color: var(--ink); border: 1px solid var(--border-strong); background: var(--card); }
+#question-list .source-toggle { grid-column: 2; justify-self: start; padding: 6px 10px; color: var(--accent); }
+.mock-summary, .answer-comparison { display: grid; gap: 8px; padding: 14px; background: var(--bg-soft); border-radius: 12px; overflow-wrap: anywhere; }
+.mock-summary ol { margin: 0; padding: 0; max-height: 32dvh; overflow: auto; display: grid; gap: 8px; }
+.mock-summary li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; border-bottom: 1px solid var(--border); background: transparent; padding: 8px 0; }
+.mock-summary a:first-child { flex: 1 1 220px; }
+.mock-summary .link, .answer-comparison a { color: var(--accent); }
+.answer-comparison .takes { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(220px,100%),1fr)); gap: 12px; }
+.answer-comparison .takes p { font-size: 15px; }
+.answer-comparison small { color: var(--ink-muted); }
+.answer-card .original-text { padding-block: 8px; overflow-wrap: anywhere; }
+@media print {
+  .mock-summary ol { max-height: none; overflow: visible; }
+  .mock-summary :is(.btn, .link) { display: none; }
+}

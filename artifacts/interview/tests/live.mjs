@@ -30,7 +30,7 @@ async function journey() {
   const tailored = list.filter(([, s]) => s.startsWith('이력서'));
   assert.ok(tailored.length >= 3 && list.some(([, s]) => s.startsWith('채용 공고')));
   for (const [q, s] of tailored) {
-    assert.ok(CV.includes(s.replace('이력서 · ', '')), s);
+    assert.ok(CV.includes(s.replace('이력서 · ', '').split('  |  ')[0]), s);
     for (const n of q.match(/\d+(?:[.,:]\d+)*/g) ?? []) assert.ok(CV.includes(n), q);
   }
   await p.click('#start-session');
@@ -81,6 +81,14 @@ async function rules() {
   assert.equal((await call(p, 'DELETE', 'api/sessions/' + session.id + '/interview')).status(), 200);
   const left = await (await call(p, 'GET', 'api/sessions/' + session.id)).json();
   assert.deepEqual([left.interview, left.focus_goals], [null, ['말 속도']]);
+  for (const [title, expected] of [['A B 면접', 'AI 면접'], ['내가 정한 이름', '내가 정한 이름']]) {
+    const { session: legacy } = await (await call(p, 'POST', 'api/sessions', { ...body, title, situation: title })).json();
+    assert.equal((await call(p, 'DELETE', 'api/sessions/' + legacy.id + '/interview')).status(), 200);
+    const record = (await (await call(p, 'GET', 'api/sessions')).json()).sessions.find(s => s.id === legacy.id);
+    assert.deepEqual([record.title,record.situation,record.interview],[expected,expected,null]);
+  }
+  const posting = await (await call(p, 'POST', 'api/interview/questions', {role:'마케터', posting:'고객 인터뷰와 설문 설계 경험 우대'})).json();
+  assert.equal(posting.questions[0].basis, 'posting');
   // A refused request never repeats the résumé, and signed-out visitors cannot use either address.
   const refused = await call(p, 'POST', 'api/interview/questions', { role: '', resume: CV });
   assert.equal(refused.status(), 400);

@@ -80,7 +80,7 @@ class InterviewRequest(BaseModel):
     company: str = Field(default="", max_length=60)
     role: str = Field(min_length=1, max_length=60)
     posting: str = Field(default="", max_length=8000)
-    resume: str = Field(min_length=1, max_length=30000)
+    resume: str = Field(default="", max_length=30000)
     round: int = Field(default=0, ge=0, le=1000)  # "Write again" must not repeat the same answer.
 
 
@@ -88,6 +88,7 @@ class InterviewQuestion(BaseModel):
     question: str
     source: str
     basis: str  # resume | posting
+    match: str = ""  # Shared terms, never the entire posting.
 
 
 class InterviewResponse(BaseModel):
@@ -156,6 +157,13 @@ def projects(text: str) -> list[Project]:
     described = [p for p in found if p.about]
     if len(described) >= 2:
         return described + [p for p in found[1:] if not p.about and p.facts]
+    # A single structured entry deserves the same facts as one in a longer résumé.
+    if len(found) == 1 and found[0].name and (
+        found[0].about or re.search(r"(?m)^\s*(?:#{1,6}\s+|[-•▪*]\s+)", text)
+        or (len(found[0].name) <= 40 and not re.search(r"[.!?@]|지원자|이름", found[0].name)
+            and not re.fullmatch(r"[가-힣]{2,4}", found[0].name))
+    ):
+        return found
     if len(found) >= 2:
         return found
     flat = lines(text)
@@ -181,19 +189,65 @@ class Ask(NamedTuple):
     fact: str
 
 
+# Job-specific nouns survive particles and common verb endings. Avoid giving every
+# entry points just for "experience", "work", "required" or "preferred".
+GENERIC = set("경험 역량 능력 우대 필수 지원 관련 업무 담당 자격 요건 가능 보유 활용 이해 이상 인재 사람 분들 있는 사항 기술 기반 통한 진행 개발 수행".split())
+SUFFIX = re.compile(r"(?:하였습니다|했습니다|하거나|하며|하고|하는|했던|에서|으로|부터|까지|에는|와|과|을|를|은|는|에|이|가|의|도|로|한|해|자)$")
+
+
+def terms(text: str) -> set[str]:
+    words = set()
+    for word in re.findall(r"[가-힣]{2,}", text):
+        stem = SUFFIX.sub("", word)
+        if len(stem) >= 2 and stem not in GENERIC:
+            words.add(stem)
+    return words | (names(text) - COMMON_NAMES)
+
+
+def shared(text: str, asked: set[str]) -> list[str]:
+    if not asked:
+        return []
+    present = terms(text)
+    return sorted(w for w in asked if w in present or (re.fullmatch("[가-힣]+", w) and w in text))
+
+
+# These are related expressions, not proof the applicant used the posting's words.
+# Display the requirement exactly and keep the supporting sentence next to it.
+RELATED_TERMS = [
+    re.compile(r"동시|동시성|잠금|트랜잭션|중복\s*(?:예약|요청|주문)"),
+    re.compile(r"캐시|redis|caching", re.I),
+    re.compile(r"접근성|스크린\s*리더|대체\s*텍스트"),
+    re.compile(r"설문|인터뷰|리서치|사용자\s*조사"),
+    re.compile(r"광고|캠페인|퍼포먼스\s*마케팅"),
+]
+
+
+def related(text: str, asked: set[str]) -> list[str]:
+    matches = set()
+    for pattern in RELATED_TERMS:
+        if pattern.search(text):
+            matches.update(w for w in asked if pattern.fullmatch(w))
+    return sorted(matches)
+
+
 def relevance(text: str, role: str, posting: str) -> int:
-    """How many different things of this job the text mentions. Tools the posting names count double."""
-    text = text.casefold()
+    return score_text(text, role, terms(posting))
+
+
+def score_text(text: str, role: str, asked: set[str]) -> int:
     fields = [words for job, words in FIELDS if re.search(job, role, re.I)]
-    asked = names(posting) - COMMON_NAMES
-    return len({m for words in fields for m in re.findall(words, text)}) + 2 * len(asked & names(text))
+    signals = {m for words in fields for m in re.findall(words, text.casefold())}
+    exact = shared(text, asked)
+    nearby = set(related(text, asked)).difference(exact)
+    return len(signals) + 3 * min(6, len(exact)) + 2 * min(3, len(nearby))
 
 
 def ranked(found: list[Project], role: str, posting: str = "") -> list[Project]:
-    """Closest to the job first. The learner's own order decides when they are about equally close."""
-    score = lambda i: relevance(" ".join([found[i].name, found[i].about, *found[i].facts]), role, posting) - i - 3 * (not found[i].name)
-    fit = lambda p: p._replace(facts=sorted(p.facts, key=lambda f: -relevance(f, role, posting)))
-    return [fit(found[i]) for i in sorted(range(len(found)), key=lambda i: -score(i))]
+    asked = terms(posting)
+    def score(p: Project) -> int:
+        return score_text(" ".join([p.name, p.about, *p.facts]), role, asked) - 3 * (not p.name)
+    ordered = sorted(found, key=score, reverse=True)
+    return [p._replace(facts=sorted(p.facts, key=lambda f: -score_text(f, role, asked))) for p in ordered]
 
 
 def plan(order: list[Project], turn: int) -> list[Ask]:
@@ -222,7 +276,7 @@ def requirements(posting: str) -> list[str]:
         line
         for line in lines(posting)
         if len(line) <= 70
-        and re.search(r"경험|역량|능력|우대|이해|가능|활용|개발|운영|분석|기획|관리|설계|협업|소통|자격|지식|숙련", line)
+        and re.search(r"경험|역량|능력|우대|이해|가능|활용|개발|운영|분석|기획|관리|설계|협업|소통|자격|지식|숙련|담당|구현|대응|처리|조사|제작|개선|수립|검증|최적화", line)
         and not re.search(r"복지|급여|연봉|근무지|근무\s*(?:시간|형태)|접수|마감|전형|제출|휴가|보험|지원금|수습|자격\s*요건$|우대\s*사항$", line)
     ]
     return found[:JOB]
@@ -232,6 +286,45 @@ def about(question: str, source: str) -> bool:
     """The question uses words of the line it is said to come from."""
     pairs = lambda t: {w[i : i + 2] for w in re.findall(r"[가-힣]+|[A-Za-z0-9.,+#]+", t.casefold()) for i in range(len(w) - 1)}
     return len(pairs(question) & pairs(source)) >= 3
+
+
+def grounded(question: str, ask: Ask) -> bool:
+    # A repeated project name is not evidence for a claim about this specific line.
+    body = question.replace(ask.project.name, "") if ask.project.name else question
+    if not about(body, ask.fact) and not any(len(t) >= 3 and t in body.casefold() for t in terms(ask.fact)):
+        return False
+    # Reject concrete claims imported from another project or from the examples.
+    claims = re.findall(r"폐쇄|폐점|매각|수상|인수|해외|해고|실패|출시|매출|수익|적자|장애|중단|입상|채용|수출|투자|이탈|결제|유출", body)
+    if any(term not in ask.fact for term in claims):
+        return False
+    # Preventing an incident does not mean it happened. A new risk or
+    # evaluation step is appropriate only as a hypothetical question.
+    for event in (r"발생|일어났|생겼", r"끊|단절|손실", r"검증|측정|테스트|실험", r"오탐|미탐", r"충돌|누락"):
+        if re.search(event, body) and not re.search(event, ask.fact):
+            if re.search(r"했|였|았|었|됐|된 경우|발생한|끊긴 경우", body) or not re.search(r"다면|라면|할 때|시겠|수 있|해야", body):
+                return False
+    return True
+
+
+# Each prompt is conditional on evidence in this line. The angle is guidance for
+# the local model, not a claim that a specific tool, metric or outcome existed.
+DEPTH = [
+    (r"백엔드|서버|back-?end", r"중복|잠금|동시|트랜잭션", "요청이 겹칠 때 데이터 일관성을 확인하는 방법"),
+    (r"백엔드|서버|back-?end", r"캐시|redis", "원본이 바뀌었을 때 캐시를 갱신하는 기준"),
+    (r"백엔드|서버|back-?end", r"api|응답|쿼리|인덱스", "응답 성능을 검증한다면 어떤 지표를 볼지"),
+    (r"프론트|front-?end|리액트", r"렌더링|화면|성능|로딩", "화면 성능의 변화를 비교하는 지표"),
+    (r"안드로이드|앱 개발|ios|모바일", r"gps|위치", "위치 신호가 끊긴다면 경로를 기록할 방법"),
+    (r"안드로이드|앱 개발|ios|모바일", r"오프라인", "오프라인 기능에서 기기 저장 공간을 관리할 방법"),
+    (r"ai|ml|인공지능|머신러닝", r"모델|분류|판독|추론|정확도", "오탐과 미탐 중 더 중요하게 본 오류와 그 이유"),
+    (r"기획|프로덕트|pm", r"요구|인터뷰|설문|우선순위", "사용자 요구가 충돌할 때 우선순위를 정하는 기준"),
+    (r"마케|홍보", r"광고|콘텐츠|캠페인", "캠페인 효과와 외부 요인을 구분하는 기준"),
+    (r"데이터|분석가", r"데이터|분석|통계|지표", "표본의 편향이나 누락을 확인하는 방법"),
+    (r"영업|서비스|상담", r"고객|응대|매장", "고객의 요구를 확인한 구체적인 과정"),
+]
+
+
+def depth(role: str, fact: str) -> str:
+    return next((tip for job, clue, tip in DEPTH if re.search(job, role, re.I) and re.search(clue, fact, re.I)), "")
 
 
 def names(text: str) -> set[str]:
@@ -251,8 +344,8 @@ def acceptable(question: str, grounds: str, seen: list[str]) -> bool:
         and bool(re.search(r"(?:요|까|오)[.?]?$", question))
         and question.count("?") <= 1
         and ":" not in question
-        and not re.search(r"다\.\s", question)  # The line itself, copied in front of the question.
-        and not re.search(r"못했나요|않았나요", question)
+        and not re.search(r"(?:다|요)\.\s|…|\.{2,}|예를 들어", question)  # The line itself, copied in front of the question.
+        and not re.search(r"못했나요|않았나요|어떤 문제와 어떻게", question)
         and not re.search(r"(?:이며|이고|였고|었고|했고)\s*,", question)  # Two questions in one.
         and numbers(question) <= numbers(grounds)
         and all(n in COMMON_NAMES or n in grounds.casefold() for n in names(question))
@@ -272,7 +365,7 @@ SYSTEM = (
 # One made-up example per angle. Without them a small model copies the line instead of asking.
 EXAMPLES = [
     ("동네 책방 지도", "설문 응답 40건을 기준으로 지도 분류를 바꿨습니다.", "decision", "동네 책방 지도에서 분류를 바꾸기로 판단한 근거는 무엇이었나요?"),
-    ("학과 축제", "예약이 중복되는 문제를 시간표 잠금으로 막았습니다.", "problem", "학과 축제에서 예약이 중복되는 원인을 어떻게 찾아냈나요?"),
+    ("학과 축제", "예약이 중복되는 문제를 시간표 잠금으로 막았습니다.", "problem", "학과 축제에서 시간표 잠금으로 중복 예약을 어떻게 막았나요?"),
     ("", "재고 정리 시간을 2시간에서 30분으로 줄임", "result", "재고 정리 시간이 30분으로 줄어든 것을 어떻게 확인했나요?"),
     ("봄 캠페인", "카드뉴스 12건을 제작했습니다.", "method", "봄 캠페인의 카드뉴스는 어떤 순서로 제작했나요?"),
     ("교내 신문 앱", "기사 알림 기능을 개발했습니다.", "role", "교내 신문 앱의 알림 기능에서 본인이 직접 맡은 부분은 어디까지였나요?"),
@@ -285,11 +378,15 @@ def item(role: str, project: str, about: str, fact: str, angle: str) -> str:
     return "\n".join(row for row in rows if row)
 
 
-async def word(client, role: str, ask: Ask, seed: int) -> str:
+async def word(client, role: str, ask: Ask, seed: int, probe: bool = True) -> str:
     messages = [{"role": "system", "content": SYSTEM}]
     for project, fact, angle, question in EXAMPLES:
         messages += [{"role": "user", "content": item("사무직", project, "", fact, angle)}, {"role": "assistant", "content": json.dumps({"question": question}, ensure_ascii=False)}]
-    messages.append({"role": "user", "content": item(role, ask.project.name, ask.project.about, ask.fact, ask.angle)})
+    prompt = item(role, ask.project.name, ask.project.about, ask.fact, ask.angle)
+    tip = depth(role, ask.fact)
+    if tip and probe:
+        prompt += f"\n직무 관점: {tip}. 실제로 했다고 가정하지 말고, 문장에 나온 대상을 포함해서 가정형으로 질문하세요. 끝은 하시겠어요? 로 씁니다."
+    messages.append({"role": "user", "content": prompt})
     response = await client.post(
         llm.OLLAMA_BASE_URL.rstrip("/").removesuffix("/v1") + "/api/chat",
         json={
@@ -328,24 +425,27 @@ async def generate(req: InterviewRequest) -> InterviewResponse:
     found = projects(req.resume)
     if not found:
         return InterviewResponse(questions=job)
-    asks = plan(ranked(found, req.role, req.posting), req.round)
+    posting = "\n".join(requirements(req.posting)) or req.posting
+    asked = terms(posting)
+    asks = plan(ranked(found, req.role, posting), req.round)
     kept: list[InterviewQuestion] = []
     focus: list[str] = []
     tried = 0
     async with httpx.AsyncClient(timeout=60, trust_env=False) as client:
         for ask in asks:
             p = ask.project
-            grounds = "\n".join([p.name, p.about, *p.facts, req.company, req.role])
+            grounds = "\n".join([p.name, p.about, ask.fact, req.role])
             for attempt in range(2):
                 tried += 1
-                question = await word(client, req.role, ask, 7 + 10 * req.round + attempt)
-                if about(question, f"{ask.fact} {p.name}") and acceptable(question, grounds, [q.question for q in kept]):
-                    kept.append(InterviewQuestion(question=question, source=ask.fact, basis="resume"))
+                question = await word(client, req.role, ask, 7 + 10 * req.round + attempt, probe=attempt == 0)
+                if grounded(question, ask) and acceptable(question, grounds, [q.question for q in kept]):
+                    matches = shared(ask.fact, asked) or related(ask.fact, asked) or shared(f"{p.name} {p.about}", asked)
+                    kept.append(InterviewQuestion(question=question, source=ask.fact, basis="resume", match=" · ".join(matches[:3])[:100]))
                     if p.name and p.name not in focus:
                         focus.append(p.name)
                     break
     # Counts only. The questions hold the learner's own history.
     print("interview questions", tried, "written", len(kept), "kept", len(found), "projects", flush=True)
-    if not kept:
+    if not kept and not job:
         raise ValueError("no grounded question")
     return InterviewResponse(questions=kept + job, focus=focus)

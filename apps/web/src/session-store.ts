@@ -25,6 +25,7 @@ export interface SessionMeta {
   type: string;
   situation?: string;
   // One answer of an interview session. follow: an answer to the follow-up question of another attempt.
+  mock?: import('./mock-interview').MockAttempt;
   question?: { index: number; total: number; text: string; follow?: { id: string; from: string; base: string } };
   source: 'live' | 'upload';
   createdAt: string;
@@ -121,6 +122,7 @@ export function getCompletedSession(sessionId: string): CompletedSession | null 
 
 export function saveCompletedSession(session: CompletedSession): void {
   if (!canUseDomStorage()) return;
+  respectErasure(session);
   const sessions = getCompletedSessions().filter(
     (item) => (item.attempt ?? item.sessionId) !== (session.attempt ?? session.sessionId),
   );
@@ -142,6 +144,7 @@ export function getPendingAnalysis(): PendingAnalysis | null {
 
 export function setPendingAnalysis(payload: PendingAnalysis): void {
   if (!canUseDomStorage()) return;
+  respectErasure(payload);
   localStorage.setItem(pendingKey(payload.attempt ?? payload.sessionId), JSON.stringify(payload));
 }
 
@@ -154,6 +157,38 @@ export function unfinishedAnalyses(): PendingAnalysis[] {
     .map((key) => parseJson<PendingAnalysis | null>(localStorage.getItem(key), null))
     .filter((p): p is PendingAnalysis => !!p?.sessionId && !getCompletedSession(p.attempt ?? p.sessionId))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+// A different tab may still be finishing an older answer.
+function respectErasure(row: CompletedSession | PendingAnalysis) {
+  if (!row.question || !localStorage.getItem(scoped('speakup-forgot-' + row.sessionId))) return;
+  delete row.question;
+  delete row.mock;
+  if ('answer' in row) delete row.answer;
+  row.project = 'AI 면접';
+  row.situation = '';
+}
+
+// Include partial reports with a pending AI retry, even though they are also completed.
+export function clearInterviewRecords(id: string, generated: string) {
+  localStorage.setItem(scoped('speakup-forgot-' + id), '1');
+  const clean = (row: CompletedSession | PendingAnalysis) => {
+    if (row.sessionId !== id) return;
+    delete row.question;
+    delete row.mock;
+    if ('answer' in row) delete row.answer;
+    if (row.project === generated) row.project = 'AI 면접';
+    if (row.situation === generated) row.situation = 'AI 면접';
+  };
+  const sessions = getCompletedSessions();
+  sessions.forEach(clean);
+  localStorage.setItem(scoped(STORAGE_KEY), JSON.stringify(sessions));
+  for (const key of Object.keys(localStorage).filter(k => k.startsWith(scoped(PENDING_KEY) + ':'))) {
+    const row = parseJson<PendingAnalysis | null>(localStorage.getItem(key), null);
+    if (row?.sessionId !== id) continue;
+    clean(row);
+    setPendingAnalysis(row);
+  }
 }
 
 export function clearPendingAnalysis(): void {

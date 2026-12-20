@@ -10,6 +10,7 @@ import importlib.util
 import io
 import json
 import sys
+from itertools import permutations
 from pathlib import Path
 from unittest.mock import patch
 
@@ -73,6 +74,50 @@ check("markdown résumé", names("## 프로젝트\n### 동네 나눔 앱 (2025.0
 check("jobs", names("경력\n한강카페 | 마케터 | 2024.01 - 2025.02\n콘텐츠 48건을 제작했습니다.\n바다서점 | 인턴 | 2023.07 - 2023.12\n독서 모임을 운영했습니다."), [("한강카페", 1), ("바다서점", 1)])
 check("an essay heading is not a project", names("지원 동기\n카페에서 대기 시간을 줄였습니다.\n성장 과정\n동아리 예산을 관리했습니다."), [("", 1), ("", 1)])
 check("no headings", names(CV), [("", 3)])
+single = """### 책방 예약 서비스
+Java, Spring Boot, MySQL
+- 도서 예약 API를 설계하고 개발했습니다.
+- 데이터베이스 잠금으로 중복 예약을 막았습니다."""
+check("one structured project keeps every fact", names(single), [("책방 예약 서비스", 2)])
+one = coach.projects(single)[0]
+check("a project name alone cannot ground a question",
+      coach.grounded("책방 예약 서비스에서 해외 지점을 폐쇄하기로 결정한 이유는 무엇인가요?", coach.Ask("decision", one, one.facts[0])), False)
+for q, i, valid in [
+    ("책방 예약 서비스에서 예약 중복이 발생했을 때 어떻게 대처했나요?", 1, False),
+    ("책방 예약 서비스에서 도서 예약 API 응답 속도를 어떻게 검증했나요?", 0, False),
+    ("책방 예약 서비스에서 도서 예약 API 응답 속도를 검증한다면 어떤 지표를 보시겠어요?", 0, True),
+]:
+    check("hypothesis vs claim " + q, coach.grounded(q, coach.Ask("method", one, one.facts[i])), valid)
+campaign = coach.projects("""### 브랜드 캠페인
+- 인스타그램 콘텐츠를 제작하고 광고 캠페인을 운영했습니다.
+### 고객 리서치
+- 설문을 설계하고 고객 인터뷰를 진행했습니다.""")
+check("Korean job requirements", [coach.ranked(campaign, "마케터", job)[0].name for job in
+      ("인스타그램 광고 운영 경험 우대", "고객 인터뷰와 설문 설계 경험 우대")], ["브랜드 캠페인", "고객 리서치"])
+check("a posting term can relate to a different expression in the evidence",
+      coach.related(one.facts[1], coach.terms("동시 요청 처리 경험 우대")), ["동시"])
+check("no irrelevant expertise", coach.depth("백엔드 개발자", "행사 홍보를 담당했습니다."), "")
+check("job-specific depth", all(coach.depth(r, f) for r, f in [
+    ("백엔드", "중복 예약 방지"), ("프론트엔드", "렌더링 개선"), ("AI 엔지니어", "분류 모델 개발"),
+    ("서비스 기획", "요구사항 조율"), ("마케팅", "광고 캠페인 운영")]))
+
+# Vary both the role and the order of the same projects. These are combinations,
+# not independent measurements of real learner résumés.
+
+samples = [
+    ("백엔드 개발자", "책방 예약 서비스", "Java, Spring Boot, MySQL", "도서 예약 API를 설계하고 개발했습니다.", "데이터베이스 잠금으로 중복 예약을 막았습니다."),
+    ("안드로이드 앱 개발자", "동네 산책 지도", "Kotlin, Jetpack Compose", "GPS로 산책 경로를 기록하는 안드로이드 앱을 개발했습니다.", "오프라인에서도 지도를 볼 수 있도록 구현했습니다."),
+    ("마케터", "책방 홍보 행사", "Instagram, Canva", "인스타그램 광고 캠페인을 기획했습니다.", "팔로워가 절반 이상 늘었습니다."),
+    ("데이터 분석가", "상권 조사", "Python, SQL, Tableau", "고객 데이터를 전처리하고 시각화했습니다.", "시간대별 매출 지표를 분석했습니다."),
+]
+for job, title, *_ in samples:
+    for count in [1, 2, 4]:
+        for group in permutations(samples, count):
+            if title not in [row[1] for row in group]:
+                continue
+            cv = "\n".join(f"### {name}\n{tools}\n- {a}\n- {b}" for _, name, tools, a, b in group)
+            top = coach.ranked(coach.projects(cv), job)[0]
+            check(f"rank {job} / {count}", (top.name, len(top.facts)), (title, 2))
 
 # An interviewer digs into the two or three projects closest to the job, not into all of them.
 found = coach.projects(LONG)
@@ -100,6 +145,7 @@ check("invented number", ok("사용자 100만 명이 동시에 접속하면 어�
 check("invented technology", ok("Redis를 어떤 방식으로 적용해 응답시간을 줄였나요?"), False)
 check("private topic", ok("결혼 계획이 업무에 어떤 영향을 줄 것 같나요?"), False)
 check("accusation", ok("장애가 났을 때 어떤 문제를 해결하지 못했나요?"), False)
+check("no template remnants", ok("인덱스를 추가할 때 …한다면 어떻게 하시겠어요?"), False)
 check("two questions in one", ok("장애가 발생한 원인은 무엇이며, 해결한 방법은 무엇인가요?"), False)
 check("repeated", ok("장애 2회 발생 후 재시도 로직을 왜 추가했나요?", ["장애 2회 발생 후 재시도 로직을 추가했나요?"]), False)
 check("polite ending", coach.polite("무엇을 했는가?"), "무엇을 했나요?")
@@ -137,6 +183,8 @@ def generate(*replies, **fields):
 
 
 wrap = lambda q: json.dumps({"question": q}, ensure_ascii=False)
+out, sent, _ = generate(resume="", posting="대규모 트래픽 처리 경험 우대")
+check("posting alone needs no model", (out.questions[0].basis, len(sent)), ("posting", 0))
 good = [
     "중고거래 앱 백엔드에서 본인이 맡은 범위는 어디까지였나요?",
     "목록 조회 응답시간이 줄어든 것을 어떻게 확인했나요?",
@@ -183,6 +231,7 @@ check("the starting situation is not a result", found("신입 회원이 크게 �
 check("off-topic sentence", found("저는 어제 영화표를 세 장 샀습니다.", "다른 이야기", "action"), False)
 check("link to the job", found("백엔드 업무에서도 느린 조회를 먼저 찾겠습니다.", "의견·다짐", "link"))
 check("reason", (found("쓰기보다 읽기가 많았기 때문입니다.", "상황", "reason"), found("저는 인덱스를 추가했습니다.", "내 행동", "reason")), (True, False))
+check("equivalent numbers", answer.mismatch("0.30초", "0.3초"), "")
 check("different number", "0.5초" in answer.mismatch("0.5초로 줄였습니다", "1.8초 걸리던 조회를 개선"), True)
 check("same or unclear numbers", [answer.mismatch(*x) for x in (("0.3초로 줄였습니다", "0.3초"), ("0.5초로 줄였습니다", "1.8초에서 0.3초로"), ("3명이 했습니다", "4개월"))], [""] * 3)
 
@@ -209,6 +258,12 @@ said = "조회가 많이 느렸습니다. 저는 조회 쿼리에 인덱스를 �
 out, sent, log = review(said, ["상황", "내 행동"])
 check("quote and follow-up", ([(i.id, i.found, i.quote) for i in out.items], out.follow_id),
       ([("action", True, "저는 조회 쿼리에 인덱스를 추가했습니다."), ("result", False, "")], "result"))
+check("references the actual action", "조회 쿼리에 인덱스" in out.follow_up)
+cache, _, _ = review("저는 Redis 캐시를 적용했습니다. 응답 시간이 0.3초로 줄었습니다.", ["내 행동", "결과"])
+check("probe cache consistency only when mentioned", "캐시" in cache.follow_up and "최신" in cache.follow_up)
+check("ask about a method", cache.follow_id, "method")
+method, _, _ = review("원본이 바뀔 때마다 해당 항목을 삭제하고 다음 조회에서 다시 읽겠습니다.", ["의견·다짐"], focus=cache.follow_id)
+check("check the method rather than a reason", (method.items[0].found, method.follow_up), (True, ""))
 check("the answer is not logged", "인덱스" in log, False)
 check("works without the embedding model", review(said, ["상황", "내 행동"], near=None)[0].status, "checked")
 out, sent, _ = review(said, ["상황", "내 행동"], near=0.2)

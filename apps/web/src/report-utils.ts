@@ -60,6 +60,11 @@ export function comparable(sessions: CompletedSession[]) {
   return sessions.filter((s) => scoreGroup(s) === key);
 }
 
+export function questionKey(row: CompletedSession) {
+  const q = row.question;
+  return q ? JSON.stringify([row.sessionId, q.index, q.follow?.base ?? q.text, q.follow?.id ?? '', q.text]) : '';
+}
+
 export function findPreviousSession(
   sessions: CompletedSession[],
   current: CompletedSession,
@@ -68,8 +73,8 @@ export function findPreviousSession(
     .filter(
       (session) =>
         session.createdAt < current.createdAt &&
-        session.project === current.project &&
-        session.question?.text === current.question?.text &&
+        (current.question || session.project === current.project) &&
+        questionKey(session) === questionKey(current) &&
         scoreGroup(session) === scoreGroup(current),
     )
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));

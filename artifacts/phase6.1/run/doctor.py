@@ -119,11 +119,13 @@ def check(a):
     try:
         names = [m["name"] for m in get(a.ollama + "/api/tags")["models"]]
     except (OSError, ValueError, KeyError):
-        fail("Ollama", "오픽 과제 판단과 말하기 코칭 코칭", f"{a.ollama} 에서 응답이 없습니다(꺼져 있거나 주소가 다름)",
+        fail("Ollama", "오픽 과제 판단과 말하기 코칭", f"{a.ollama} 에서 응답이 없습니다(꺼져 있거나 주소가 다름)",
              "Ollama 앱을 켜거나 'ollama serve' 를 실행하세요. 없으면 https://ollama.com")
     else:
+        if not any(name in ("bge-m3", "bge-m3:latest") for name in names):
+            warn("AI 면접", "질문과 답변의 관련성 검사를 생략합니다. 선택 설치는 ollama pull bge-m3")
         sizes = {"qwen3:4b": " (약 2.5GB 내려받음)", "gemma3:4b": " (약 3.3GB 내려받음)"}
-        for model, role in ((a.review, "오픽 과제 판단"), (a.coach, "말하기 코칭 코칭과 리포트")):
+        for model, role in ((a.review, "오픽 과제 판단"), (a.coach, "말하기 코칭과 리포트")):
             if model in names or model + ":latest" in names:
                 ok("Ollama 모델", f"{model} ({role})")
             else:
@@ -203,7 +205,7 @@ def ready(url):
         "account": ("계정과 기록", ["database"]),
         "toeic": ("토익스피킹 분석", ["database", "ffmpeg"]),
         "opic": ("오픽 분석", ["database", "ffmpeg", "review"]),
-        "practice": ("말하기 코칭 코칭", ["database", "ffmpeg", "aggregator", "coach"]),
+        "practice": ("말하기 코칭", ["database", "ffmpeg", "aggregator", "coach"]),
     }
     for key, (label, needs) in features.items():
         if state["can"][key]:
