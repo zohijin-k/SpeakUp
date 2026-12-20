@@ -118,8 +118,10 @@ export function interviewSetup(setError: (message?: string) => void) {
       try {
         const result = await writeQuestions({ ...data, round }, mine.signal);
         made = result.questions;
-        message = 'AI가 만든 질문이에요. 어색한 질문은 고치거나 빼 주세요.';
-        if (result.trimmed) message += ' 이력서가 길어 경험이 담긴 문장을 골라 읽었어요.';
+        const about = (result.focus ?? []).map((name) => name.split(' · ')[0]).join(', ');
+        message = about
+          ? `지원 직무와 가까운 순서로 ${about}에 대해 물어요. 어색한 질문은 고치거나 빼 주세요.`
+          : 'AI가 만든 질문이에요. 어색한 질문은 고치거나 빼 주세요.';
       } catch (error) {
         if (mine.signal.aborted) return false;
         if (more) {

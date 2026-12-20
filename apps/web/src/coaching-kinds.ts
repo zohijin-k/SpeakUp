@@ -10,7 +10,7 @@ export function kindOf(type?: string | null): Kind {
 
 export const kinds = {
   interview: {
-    label: 'AI 면접 코칭',
+    label: 'AI 면접',
     title: '어떤 면접을 준비하나요?',
     copy: '지원하는 곳과 이력서를 넣으면 AI가 맞춤 질문을 만들고, 답변의 전달력과 자세를 코칭해요.',
     example: '예) 최종 면접 1차 리허설',

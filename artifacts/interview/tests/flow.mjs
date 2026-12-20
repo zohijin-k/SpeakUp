@@ -31,7 +31,7 @@ async function open(b, { write, resume, review, sessions = [] } = {}) {
     if (u.pathname === '/api/auth/me') return json({ user: { id: 't1', email: 'a@example.test', display_name: 'T' } });
     if (u.pathname === '/api/interview/questions') {
       calls.write.push(r.request().postDataJSON());
-      return write ? write(json, calls.write.length) : json({ questions: made(), trimmed: false });
+      return write ? write(json, calls.write.length) : json({ questions: made(), focus: ['한강 배달 앱 · 주문 관리', '날씨 봇'] });
     }
     if (u.pathname === '/api/interview/review') {
       calls.review.push(r.request().postDataJSON());
@@ -86,6 +86,7 @@ const checks = {
     await fill(p);
     await p.press('#role', 'Enter');
     await p.locator('#question-list li').nth(3).waitFor();
+    await p.getByText('가까운 순서로 한강 배달 앱, 날씨 봇에 대해').waitFor();
     // An unticked question is not saved, an edited one is saved as edited.
     await p.locator('#question-list input').nth(1).uncheck();
     await p.locator('#question-list textarea').nth(2).fill('고친 질문입니다.');
@@ -120,7 +121,7 @@ const checks = {
       if (n === 1) await new Promise((r) => setTimeout(r, 1500));
       if (n === 2) return json({ detail: 'model timeout' }, 504);
       if (n === 4) return json({ detail: 'x' }, 502);
-      return json({ questions: made(' ' + n), trimmed: false });
+      return json({ questions: made(' ' + n) });
     } });
     await fill(p);
     await next(p);
@@ -190,7 +191,7 @@ const checks = {
     await p.goto(base + 'dashboard.html');
     await p.getByText('자기소개를 해 주세요.').locator('visible=true').first().waitFor();
     // The growth group holds both questions, so its name must not be one of them.
-    assert.deepEqual(await p.locator('#group option').allInnerTexts(), ['AI 면접 코칭 · 음성 · 2회']);
+    assert.deepEqual(await p.locator('#group option').allInnerTexts(), ['AI 면접 · 음성 · 2회']);
   },
   async 'answer content with the learner\'s own words'(b) {
     const { p, calls } = await open(b, { sessions: [kept], review: (json, n) => (n === 3 ? json({ detail: 'busy' }, 503) : json(checked)) });

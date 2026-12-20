@@ -42,7 +42,7 @@ export async function writeQuestions(
   input: { company: string; role: string; posting: string; resume: string; round: number },
   signal: AbortSignal,
 ) {
-  return answer<{ questions: InterviewQuestion[]; trimmed: boolean }>(
+  return answer<{ questions: InterviewQuestion[]; focus?: string[] }>(
     await fetch('/api/interview/questions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

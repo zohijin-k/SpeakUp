@@ -44,10 +44,53 @@ check("work lines stay", len([f for f in facts if "백엔드" in f or "인덱스
 check("a date range is not a phone number", coach.lines("배달 앱 운영 2024.03-2025.08 담당"), ["배달 앱 운영 2024.03-2025.08 담당"])
 check("resident number", "990302" in " ".join(coach.lines("주민번호 990302-1234567 카페 매장 운영 담당")), False)
 
-# A long résumé keeps the lines about work, in order, and says that it was shortened.
-long = [f"취미와 관심사에 대한 이야기 {'가나다라마바사'[i % 7]}{i % 7}" for i in range(7)] + ["배송 추적 화면을 개발해 문의를 30% 줄임"]
-kept, trimmed = coach.fit(long, 60)
-check("shortened", (trimmed, long[-1] in kept), (True, True))
+# Projects: a heading with its period and tools, then what was done. The summary on top repeats them.
+LONG = """윤다온
+백엔드 개발자
+두 프로젝트에서 신청과 점검 시스템을 개발했습니다.
+주요 프로젝트
+동네 지원금 신청 시스템 GitHub ↗
+팀 프로젝트 · 판독 엔진 개발 · 2026.03 - 2026.08
+Python · FastAPI · SQLite
+신청 서류를 읽고 심사 기준과 연결하는 엔진을 개발했습니다.
+판독이 불확실하면 심사를 보류하도록 했습니다.
+서류 90건을 직접 채점해 시스템 판정과 비교했습니다.
+PING · 주소 점검 도구 GitHub ↗
+개인 프로젝트 · 설계 및 개발 · 2026
+Java · Spring Boot · Docker
+주소 11개의 상태를 나눠 점검했습니다.
+중복 실행을 만료 시각으로 막았습니다.
+주요 수상
+장려상 · 지원금 신청
+길찾기 앱 GitHub ↗
+개인 프로젝트 · 기획 · 2026
+Kotlin · Compose · Room
+최단 경로를 구하는 화면을 구현했습니다."""
+names = lambda text: [(p.name, len(p.facts)) for p in coach.projects(text)]
+check("projects", names(LONG), [("동네 지원금 신청 시스템", 3), ("PING · 주소 점검 도구", 2), ("길찾기 앱", 1)])
+check("markdown résumé", names("## 프로젝트\n### 동네 나눔 앱 (2025.03 ~ 2025.08)\nReact Native, Firebase\n- 채팅 기능 구현\n- 알림 지연을 5초에서 1초로 단축\n### 시간표 생성기\n- 겹치는 과목을 찾는 알고리즘 설계"),
+      [("동네 나눔 앱", 2), ("시간표 생성기", 1)])
+check("jobs", names("경력\n한강카페 | 마케터 | 2024.01 - 2025.02\n콘텐츠 48건을 제작했습니다.\n바다서점 | 인턴 | 2023.07 - 2023.12\n독서 모임을 운영했습니다."), [("한강카페", 1), ("바다서점", 1)])
+check("an essay heading is not a project", names("지원 동기\n카페에서 대기 시간을 줄였습니다.\n성장 과정\n동아리 예산을 관리했습니다."), [("", 1), ("", 1)])
+check("no headings", names(CV), [("", 3)])
+
+# An interviewer digs into the two or three projects closest to the job, not into all of them.
+found = coach.projects(LONG)
+first_for = lambda role, posting="": coach.ranked(found, role, posting)[0].name
+check("backend", first_for("백엔드 개발자"), "PING · 주소 점검 도구")
+check("app", first_for("안드로이드 앱 개발자"), "길찾기 앱")
+check("AI", first_for("AI 엔지니어"), "동네 지원금 신청 시스템")
+check("an unknown job follows the learner's order", first_for("우주비행사"), "동네 지원금 신청 시스템")
+check("the posting decides", first_for("개발자", "Kotlin, Room 경험"), "길찾기 앱")
+check("java is not javascript", coach.relevance("JavaScript", "백엔드 개발자", ""), 0)
+many = [coach.Project(str(i), "", [f"{i}번째 프로젝트에서 {k}번째 일을 했습니다." for k in range(4)]) for i in range(5)]
+first, second = coach.plan(many, 0), coach.plan(many, 1)
+check("three, two and one, project by project", "".join(a.project.name for a in first), "000112")
+check("no line and no angle twice", (len({a.fact for a in first}), len({a.angle for a in first})), (6, 6))
+check("writing again keeps the main projects and changes the third", "".join(a.project.name for a in second), "000113")
+check("writing again takes another line first", first[0].fact != second[0].fact)
+check("short projects are filled up from the others", [a.project.name for a in coach.plan([p._replace(facts=p.facts[:1]) for p in many[:2]] + many[2:3], 0)], ["0", "1", "2", "2", "2", "2"])
+check("one line, one question", len(coach.plan([coach.Project("", "", ["매장을 운영했습니다."])], 3)), 1)
 
 grounds = "\n".join(facts) + "\n한강배달 백엔드 개발자"
 ok = lambda q, seen=(): coach.acceptable(q, grounds, list(seen))
@@ -93,28 +136,29 @@ def generate(*replies, **fields):
     return out, sent, log.getvalue()
 
 
-good = {
-    "role": "중고거래 앱에서 백엔드 담당으로 어떤 범위를 맡았나요?",
-    "method": "인덱스 추가로 응답시간을 줄인 과정을 어떻게 진행했나요?",
-    "decision": "Redis 100대를 쓰기로 한 이유는 무엇인가요?",
-    "problem": "날씨 알림 봇에서 장애 2회의 원인을 어떻게 파악했나요?",
-    "result": "",
-    "learned": "",
-}
-body = json.dumps({k: {"fact": 1, "question": v} for k, v in good.items()}, ensure_ascii=False)
-out, sent, log = generate(body, posting="대규모 트래픽 처리 경험")
-check("only grounded questions", [q.question for q in out.questions][:3], [good["role"], good["method"], good["problem"]])
-# The model said line 1 for all three. The source must be the line each question is about.
+wrap = lambda q: json.dumps({"question": q}, ensure_ascii=False)
+good = [
+    "중고거래 앱 백엔드에서 본인이 맡은 범위는 어디까지였나요?",
+    "목록 조회 응답시간이 줄어든 것을 어떻게 확인했나요?",
+    "날씨 알림 봇의 장애 2회는 원인을 어떻게 찾았나요?",
+]
+out, sent, log = generate(*map(wrap, good), posting="대규모 트래픽 처리 경험")
+check("a question per line", [q.question for q in out.questions[:3]], good)
 check("sources", ["백엔드" in out.questions[0].source, "인덱스" in out.questions[1].source, "장애" in out.questions[2].source], [True] * 3)
+check("no project name is claimed for a résumé without headings", out.focus, [])
 check("posting is quoted", (out.questions[3].basis, "‘대규모 트래픽 처리 경험’" in out.questions[3].question), ("posting", True))
-check("one call is enough", len(sent), 1)
-check("model never sees contact details", any(x in json.dumps(sent, ensure_ascii=False) for x in ("010-1234", "gaon@", "1999.03")), False)
+check("one call per line is enough", len(sent), 3)
+check("model never sees contact details", any(x in json.dumps(sent, ensure_ascii=False) for x in ("010-1234", "gaon@", "1999.03", "가온")), False)
 check("log holds counts only", any(x in log for x in ("가온", "백엔드", "인덱스")), False)
-out, sent, _ = generate("broken", body)
-check("retry after a broken answer", (len(sent), len(out.questions)), (2, 3))
+# The line copied in front, an invented number and a question about another line are written again or left out.
+bad = ["목록 조회 응답시간을 줄였습니다. 이유는 무엇인가요?", "목록 조회를 100만 명이 쓰면 어떻게 되나요?"]
+out, sent, _ = generate(wrap(good[0]), *map(wrap, bad), wrap(good[0]), wrap(good[2]))
+check("bad wording is retried, then left out", ([q.question for q in out.questions], len(sent)), ([good[0], good[2]], 5))
+out, _, _ = generate(wrap("주소 점검 도구에서 중복 실행을 어떻게 막았나요?"), "broken", resume=LONG)
+check("only projects with accepted questions appear in the summary", out.focus, ["PING · 주소 점검 도구"])
 out, sent, _ = generate("broken")
-check("no question is better than an invented one", (type(out), len(sent)), (ValueError, 2))
-a, b = generate(body)[1][0]["options"]["seed"], generate(body, round=1)[1][0]["options"]["seed"]
+check("no question is better than an invented one", (type(out), len(sent)), (ValueError, 6))
+a, b = (generate(wrap(good[0]), round=n)[1][0]["options"]["seed"] for n in (0, 1))
 check("writing again asks differently", a != b)
 
 # Answers: the model only labels sentences. Code decides what is evidence, and it never praises
