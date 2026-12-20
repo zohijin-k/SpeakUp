@@ -1,0 +1,27 @@
+Why the same Whisper base file gives different transcripts in Docker (2026-12-20). Clips: Phase 5.1 synthetic t09, t15, o10.
+
+host   : ffmpeg version 9.0, CTranslate2 4.9.3 (macOS arm64), faster-whisper 1.2.1
+docker : ffmpeg version 7.1.6-0+deb13u1, CTranslate2 4.9.4 (linux aarch64), faster-whisper 1.2.1
+
+== 1. the decoded 16 kHz mono PCM already differs (sha256 of the WAV each FFmpeg writes from the same WebM)
+46306e9282a37ab1 t09-host.wav
+2b91bd46bc080007 t09-docker.wav
+4314bd39cbb2f5e6 t15-host.wav
+6f1352cbb2fe6409 t15-docker.wav
+b19d26be5cf2d46d o10-host.wav
+c2e10227df8f70e9 o10-docker.wav
+
+== 2. same PCM file, same model file, different process
+--- host process
+t09-host.wav | I work out at the gym every other day. He worked there too. | mean prob 0.9435
+t09-docker.wav | I work out at the gym every other day. He worked there too. | mean prob 0.9434
+t15-host.wav | At 1 p.m., you can attend clean transport. Energy storage starts at 3 p.m. | mean prob 0.8730
+o10-host.wav | I support flexible hours, but teams should agree on a shared hour each day to meet. | mean prob 0.9619
+--- docker process
+t09-host.wav | I work out at the gym every other day. He worked there too. | mean prob 0.9364
+t09-docker.wav | I work out at the gym every other day, he worked there too. | mean prob 0.9264
+t15-host.wav | At 1 p.m. you can attend Clean Transport, Energy Storage starts at 3 p.m. | mean prob 0.8463
+o10-host.wav | I support flexible hours, but teams should agree on a shared hour each day to meet. | mean prob 0.9611
+
+Reading: the host process gives the same text for either PCM; the Docker process gives a different text
+even for the PCM decoded on the host (t15). Both the decoder version and the inference build contribute.

@@ -1,0 +1,10 @@
+start rss 166 MiB
+{"round": 1, "minutes": 1.7, "requests": 50, "failed": 0, "transcript_differs_from_phase5.1": 0, "rss_mib": 116, "toeic_p50": 1.07, "opic_p50": 2.89, "toeic_max": 3.96, "opic_max": 5.98}
+{"round": 2, "minutes": 3.1, "requests": 50, "failed": 0, "transcript_differs_from_phase5.1": 0, "rss_mib": 381, "toeic_p50": 1.08, "opic_p50": 2.27, "toeic_max": 4.54, "opic_max": 4.95}
+{"round": 3, "minutes": 4.4, "requests": 50, "failed": 0, "transcript_differs_from_phase5.1": 0, "rss_mib": 335, "toeic_p50": 0.8, "opic_p50": 2.3, "toeic_max": 1.81, "opic_max": 3.54}
+{"round": 4, "minutes": 5.7, "requests": 50, "failed": 0, "transcript_differs_from_phase5.1": 0, "rss_mib": 447, "toeic_p50": 0.77, "opic_p50": 2.27, "toeic_max": 1.52, "opic_max": 5.04}
+{"round": 5, "minutes": 7.0, "requests": 50, "failed": 0, "transcript_differs_from_phase5.1": 0, "rss_mib": 441, "toeic_p50": 0.69, "opic_p50": 2.28, "toeic_max": 1.86, "opic_max": 3.8}
+{"round": 6, "minutes": 8.4, "requests": 50, "failed": 0, "transcript_differs_from_phase5.1": 0, "rss_mib": 451, "toeic_p50": 0.73, "opic_p50": 2.47, "toeic_max": 3.16, "opic_max": 6.37}
+{"round": 7, "minutes": 9.6, "requests": 50, "failed": 0, "transcript_differs_from_phase5.1": 0, "rss_mib": 466, "toeic_p50": 0.67, "opic_p50": 2.44, "toeic_max": 1.59, "opic_max": 3.57}
+{"round": 8, "minutes": 11.1, "requests": 50, "failed": 0, "transcript_differs_from_phase5.1": 0, "rss_mib": 470, "toeic_p50": 1.04, "opic_p50": 2.53, "toeic_max": 2.74, "opic_max": 5.06}
+{"session_still_valid": true, "total_requests": 400, "total_failed": 0}

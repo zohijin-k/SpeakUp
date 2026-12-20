@@ -1,0 +1,10 @@
+tested focus
+tested empty-home
+tested empty-records
+tested empty-growth
+PASS touch, keyboard, menu escape, guide mode after signup, no devices, reduced motion, privacy dialog
+RETIRED earlier OPIc drill recording, see artifacts/phase5.2/tests/legacy.mjs
+tested avatar
+tested camera
+tested voice
+{ issues: 0 }

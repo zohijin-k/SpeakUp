@@ -20,17 +20,26 @@ services:
     build: ./services/audio-pipeline
     container_name: presentation-coach-audio
     ports:
-      - "8000:8000"
+      # 이 컴퓨터에서만 연다. 다른 기기에 공개하지 않는다.
+      - "127.0.0.1:8000:8000"
     environment:
       COOKIE_SECURE: ${COOKIE_SECURE:-0}
       STT_PROVIDER: ${STT_PROVIDER:-local}
       WHISPER_MODEL: ${WHISPER_MODEL:-medium}
       WHISPER_DEVICE: auto       # auto|cuda|cpu
       WHISPER_COMPUTE_TYPE: auto # auto|float16|int8|float32
+      # 억양 측정 코드의 컴파일 결과도 모델 캐시와 함께 보관한다(첫 분석 지연 방지)
+      NUMBA_CACHE_DIR: /root/.cache/numba
       JEONBUK_API_KEY: ${JEONBUK_API_KEY:-}
       JEONBUK_BASE_URL: ${JEONBUK_BASE_URL:-https://ai.jb.go.kr/student-api/v1}
       JEONBUK_STT_MODEL: ${JEONBUK_STT_MODEL:-cohere-transcribe}
       DATABASE_URL: ${DATABASE_URL:-postgresql://speakup:speakup@postgres:5432/speakup}
+      # 오픽 의미 검토(근거 문장 선택)가 쓰는 Ollama. 주소는 coach와 같은 변수를 공유하고,
+      # 모델은 coach의 OLLAMA_MODEL과 따로 정한다. 컨테이너 안의 127.0.0.1은 호스트가 아니다.
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+      OLLAMA_REVIEW_MODEL: ${OLLAMA_REVIEW_MODEL:-qwen3:4b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       # 모델 캐시 영속화 (재시작마다 8GB 재다운로드 방지)
       - whisper-cache:/root/.cache

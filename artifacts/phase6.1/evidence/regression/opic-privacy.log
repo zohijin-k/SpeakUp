@@ -1,0 +1,3 @@
+PASS explicit consent, offline setup, replay cap after reload, active tab lock
+PASS level floor, delayed second session, survey reuse and immutable snapshot
+PASS no video or model, no POST before review, workspace leave stops mic

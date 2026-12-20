@@ -1,0 +1,67 @@
+Default Docker Compose check, 2026-12-19 (KST 20:02-20:09). Development check with synthetic speech.
+Project name speakup-p6 with artifacts/phase6/run/compose.verify.yml (container names and published
+ports only; images, environment defaults and commands are those of docker-compose.yml).
+Docker 29.9.3, Docker Desktop VM 8 CPU / 4.785 GiB.
+
+== images
+speakup-p6-audio:latest 1.97GB
+speakup-p6-coach:latest 439MB
+speakup-p6-aggregator:latest 288MB
+
+== first start (audio container log, UTC)
+created                     2026-12-19T11:02:53Z
+2026-12-19T11:03:00Z [STT] loading medium device=cpu compute_type=int8
+2026-12-19T11:05:50Z [STT] loaded in 170.7s        (downloads 1.5G into the whisper-cache volume)
+2026-12-19T11:05:50Z Application startup complete.
+
+== Ollama reachability from inside the audio container
+http://127.0.0.1:11434/api/tags FAIL URLError <urlopen error [Errno 111] Connection refused>
+http://host.docker.internal:11434/api/tags 200 666
+
+== coach container defaults
+env http://host.docker.internal:11434/v1 gemma3:4b ollama
+gemma3:4b FAIL HTTP Error 404: Not Found {"error":{"message":"model \"gemma3:4b\" not found, try pulling it first"...
+qwen3:4b 200
+
+== sign-up, login, text review (http://127.0.0.1:28100)
+signup 200
+me 200 True
+opic bank 200 159
+toeic review 200 checked
+logout 200
+login 200
+
+== OPIc text review, same three synthetic answers
+--- docker default
+op-home-01 200 failed [] 0.0s
+op-home-02 200 failed [] 0.0s
+op-home-03 200 failed [] 0.0s
+--- host (same code, same input, Ollama reachable)
+op-home-01 complete ['주변 물건', '편한 공간'] 7.1s
+op-home-02 complete ['귀가 후 일과', '쉬는 방법'] 1.7s
+op-home-03 complete ['동네 산책', '발견한 장소'] 2.1s
+
+== audio analysis, same synthetic clips (POST /api/english)
+--- docker default (medium)
+tk 200 16.5s task= checked review= clear words= 14 audio_s= 3.39
+tk 200 6.2s task= checked review= clear words= 14 audio_s= 3.39
+op-home-01 200 11.5s task= failed review= clear words= 29 audio_s= 7.75
+op-home-02 200 6.4s task= failed review= clear words= 29 audio_s= 7.43
+speakup-p6-audio 2.672GiB / 4.785GiB
+--- host check profile (base)
+tk 200 2.9s task= checked review= clear words= 14 audio_s= 3.39
+tk 200 0.7s task= checked review= clear words= 14 audio_s= 3.39
+op-home-01 200 2.9s task= complete review= clear words= 29 audio_s= 7.75
+op-home-02 200 2.5s task= complete review= clear words= 29 audio_s= 7.43
+op-home-03 200 2.5s task= complete review= clear words= 27 audio_s= 7.64
+web rss 446 MiB
+
+== stop and start again
+restart ready after 10s
+[STT] loaded in 2.3s
+me with old cookie 200
+login 200
+
+== cleanup
+docker compose -p speakup-p6 ... down -v ; docker rmi speakup-p6-audio speakup-p6-coach speakup-p6-aggregator
+The learner's own container presentation-coach-postgres and volume speakup_postgres-data were not touched.

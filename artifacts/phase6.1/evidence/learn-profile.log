@@ -1,0 +1,103 @@
+=== start learn host
+실행 환경을 검사합니다(host)…
+  [정상] Docker · 29.9.3, Compose 5.7.0
+  [정상] Python, faster-whisper · 3.11.18
+  [정상] FFmpeg · 9.0
+  [정상] 웹 화면 빌드 · 최신
+  [정상] Ollama 모델 · qwen3:4b (오픽 과제 판단)
+  [정상] Ollama 모델 · qwen3:4b (자유 연습 코칭과 리포트)
+  [정상] Whisper 모델 · base, 로컬 파일 사용(내려받지 않음)
+  [정상] 저장 공간 · 41GB 남음
+  [정상] PostgreSQL · 연결됨
+  결과: 필요한 조치 0건, 주의 0건
+서비스를 시작합니다(Whisper base 적재 포함)…
+
+  [가능] 계정과 기록
+  [가능] 토익스피킹 분석
+  [가능] 오픽 분석
+  [가능] 자유 연습 코칭
+  모델: Whisper base · 오픽 qwen3:4b · 코치 qwen3:4b
+
+  학습 화면      http://127.0.0.1:8000/
+  검증 도구      http://127.0.0.1:8090/   (원본 전사 작성, 세션 기록)
+  자료 내보내기  http://127.0.0.1:8000/phase6-export.html
+  종료           bash artifacts/phase6/run/speakup.sh stop learn
+
+  항상 위 주소 그대로, 같은 Chrome 프로필로 여세요. 주소(localhost, 다른 포트)나 프로필이 바뀌면
+  브라우저가 다른 저장소를 써서 이전 녹음이 보이지 않습니다.
+real 3.36
+user 0.42
+sys 0.27
+=== status
+  web  실행 중  127.0.0.1:8000
+  agg  실행 중  127.0.0.1:8001
+  coach  실행 중  127.0.0.1:8002
+  desk  실행 중  127.0.0.1:8090
+  지금 할 수 있는 일
+  [가능] 계정과 기록
+  [가능] 토익스피킹 분석
+  [가능] 오픽 분석
+  [가능] 자유 연습 코칭
+  모델: Whisper base · 오픽 qwen3:4b · 코치 qwen3:4b
+Python 127.0.0.1:8000
+Python 127.0.0.1:8001
+Python 127.0.0.1:8002
+Python 127.0.0.1:8090
+home 200
+signed out 401
+=== stop
+learn: 서비스를 종료했습니다. 계정, 학습 기록, 녹음은 그대로입니다.
+=== start learn docker
+실행 환경을 검사합니다(docker)…
+  [정상] Docker · 29.9.3, Compose 5.7.0
+  [정상] 웹 화면 빌드 · 최신
+  [정상] Ollama 모델 · qwen3:4b (오픽 과제 판단)
+  [정상] Ollama 모델 · qwen3:4b (자유 연습 코칭과 리포트)
+  [정상] Whisper 모델 · base, 로컬 파일 사용(내려받지 않음)
+  [정상] 저장 공간 · 41GB 남음
+  [정상] Docker 메모리 · 4.8GiB 할당. Whisper base 에는 2.5GiB 이상을 권합니다
+  [정상] PostgreSQL · 연결됨
+  결과: 필요한 조치 0건, 주의 0건
+서비스를 시작합니다(Whisper base 적재 포함)…
+Docker 이미지를 만듭니다(처음에는 몇 분, 약 2.7GB)…
+
+  [가능] 계정과 기록
+  [가능] 토익스피킹 분석
+  [가능] 오픽 분석
+  [가능] 자유 연습 코칭
+  모델: Whisper base · 오픽 qwen3:4b · 코치 qwen3:4b
+
+  학습 화면      http://127.0.0.1:8000/
+  검증 도구      http://127.0.0.1:8090/   (원본 전사 작성, 세션 기록)
+  자료 내보내기  http://127.0.0.1:8000/phase6-export.html
+  종료           bash artifacts/phase6/run/speakup.sh stop learn
+
+  항상 위 주소 그대로, 같은 Chrome 프로필로 여세요. 주소(localhost, 다른 포트)나 프로필이 바뀌면
+  브라우저가 다른 저장소를 써서 이전 녹음이 보이지 않습니다.
+real 5.66
+user 1.13
+sys 0.93
+=== status
+  audio  실행 중 (Docker)
+  aggregator  실행 중 (Docker)
+  coach  실행 중 (Docker)
+  desk  실행 중  127.0.0.1:8090
+  지금 할 수 있는 일
+  [가능] 계정과 기록
+  [가능] 토익스피킹 분석
+  [가능] 오픽 분석
+  [가능] 자유 연습 코칭
+  모델: Whisper base · 오픽 qwen3:4b · 코치 qwen3:4b
+Python 127.0.0.1:8090
+com.docke 127.0.0.1:8000
+home 200
+signed out 401
+=== stop
+learn: 서비스를 종료했습니다. 계정, 학습 기록, 녹음은 그대로입니다.
+=== status after stop
+  web  꺼짐      127.0.0.1:8000
+  agg  꺼짐      127.0.0.1:8001
+  coach  꺼짐      127.0.0.1:8002
+  desk  꺼짐      127.0.0.1:8090
+  시작: bash artifacts/phase6/run/speakup.sh start
+learner database: same container, same start time, same schema, same row counts

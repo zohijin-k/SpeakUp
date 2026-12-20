@@ -10,7 +10,7 @@ SpeakUp에 관심 가져주셔서 감사합니다. 버그 리포트, 기능 제�
 ```bash
 git clone https://github.com/zohijin-k/SpeakUp.git
 cd SpeakUp
-cp .env.example .env   # LLM/STT API 키 설정 (Gemini 무료 키만으로도 동작)
+cp .env.example .env   # 기본은 로컬 Ollama. 필요한 모델은 README의 로컬 실행 참고
 
 # 백엔드
 docker compose up -d postgres audio aggregator coach

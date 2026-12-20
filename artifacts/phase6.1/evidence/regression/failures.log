@@ -1,0 +1,16 @@
+PASS denyCamera camera 카메라 또는 마이크 권한이 거부됐어요. 사이트 설정에서 권한을 확인해 주세요. {"calls":[{"audio":true,"video":true}],"recorders":[],"exposures":0,"tracks":[]}
+PASS denyCamera avatar 카메라 또는 마이크 권한이 거부됐어요. 사이트 설정에서 권한을 확인해 주세요. {"calls":[{"audio":true,"video":true}],"recorders":[],"exposures":0,"tracks":[]}
+PASS denyMic voice 마이크 권한이 거부됐어요. 사이트 설정에서 권한을 확인해 주세요. {"calls":[{"audio":true,"video":false}],"recorders":[],"exposures":0,"tracks":[]}
+PASS vrm avatar 초기화 실패 · 아바타 모델을 불러오지 못했습니다. {"calls":[{"audio":true,"video":true}],"recorders":[],"exposures":0,"tracks":[["audio","ended"],["video","ended"]]}
+PASS model retry
+PASS model avatar 초기화 실패 · MediaPipe 추적 모델을 불러오지 못했습니다. {"calls":[{"audio":true,"video":true}],"recorders":[],"exposures":0,"tracks":[["audio","ended"],["video","ended"]]}
+PASS lost avatar 초기화 실패 · 얼굴을 추적하지 못했습니다. 조명과 위치를 확인해 주세요. {"calls":[{"audio":true,"video":true}],"recorders":[],"exposures":0,"tracks":[["audio","ended"],["video","ended"]]}
+PASS explicit voice choice
+PASS render avatar 아바타 렌더링이 중단됐습니다. {"calls":[{"audio":true,"video":true}],"recorders":["avatar+mic","mic","mic"],"exposures":0,"tracks":[["audio","ended"],["video","ended"],["video","ended"]]}
+PASS encoder avatar test encoder failure {"calls":[{"audio":true,"video":true}],"recorders":["avatar+mic"],"exposures":0,"tracks":[["audio","ended"],["video","ended"],["video","ended"]]}
+PASS async avatar 기록 중 오류가 발생했습니다. {"calls":[{"audio":true,"video":true}],"recorders":["avatar+mic","mic","mic"],"exposures":0,"tracks":[["audio","ended"],["video","ended"],["video","ended"]]}
+PASS disconnect avatar 장치 연결이 끊겼습니다. {"calls":[{"audio":true,"video":true}],"recorders":["avatar+mic","mic","mic"],"exposures":0,"tracks":[["audio","ended"],["video","ended"],["video","ended"]]}
+PASS disconnect voice 장치 연결이 끊겼습니다. {"calls":[{"audio":true,"video":false}],"recorders":["mic","mic"],"exposures":0,"tracks":[["audio","ended"]]}
+PASS disconnect camera 장치 연결이 끊겼습니다. {"calls":[{"audio":true,"video":true}],"recorders":["camera+mic","mic"],"exposures":33,"tracks":[["audio","ended"],["video","ended"]]}
+PASS leave voice [ [ 'audio', 'ended' ] ]
+PASS logout avatar [ [ 'audio', 'ended' ], [ 'video', 'ended' ], [ 'video', 'ended' ] ]

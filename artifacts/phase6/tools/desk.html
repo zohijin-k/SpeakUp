@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SpeakUp 검증 도구</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font: 16px/1.55 system-ui, 'Apple SD Gothic Neo', sans-serif; color: #16233a; background: #f5f7fa; margin: 0; padding: 20px; }
+  main { max-width: 980px; margin: auto; }
+  section { background: white; border: 1px solid #dce3ef; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 0 0 10px; } h3 { font-size: 16px; margin: 18px 0 6px; }
+  p, li, small { color: #3d4b61; } small { font-size: 14px; }
+  nav { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button, select { min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 1px solid #c9d3e3; background: white; cursor: pointer; }
+  button.primary, nav button[aria-pressed='true'] { background: #215bd6; color: white; border-color: transparent; }
+  button.danger { color: #c52f36; border-color: #e7b6b9; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e6ebf3; vertical-align: top; }
+  tr.open { cursor: pointer; } tr.open:hover { background: #f2f6ff; }
+  textarea, input[type='text'] { width: 100%; border: 1px solid #c9d3e3; border-radius: 10px; padding: 10px; }
+  textarea { min-height: 120px; } textarea.small { min-height: 62px; }
+  audio { width: 100%; margin: 8px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .prompt { background: #f2f6ff; border-radius: 10px; padding: 12px 14px; white-space: pre-wrap; }
+  .shown { background: #fafbfd; border: 1px solid #e6ebf3; border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; margin: 6px 0; }
+  .q { margin: 10px 0; } .q label { margin-right: 14px; white-space: nowrap; }
+  .done { color: #0a7d4f; font-weight: 600; } .wait { color: #8a94a6; }
+  [hidden] { display: none !important; }
+</style>
+<main>
+  <h1>SpeakUp 검증 도구</h1>
+  <small>이 컴퓨터 안에서만 동작합니다. 녹음과 전사는 저장소 밖 비공개 폴더에 있습니다.</small>
+  <nav>
+    <button data-view="list" aria-pressed="true">답변</button>
+    <button data-view="note" aria-pressed="false">세션 기록</button>
+    <button data-view="trash" aria-pressed="false">삭제</button>
+    <a href="#" id="export" target="_blank" rel="noopener" style="align-self:center">SpeakUp에서 자료 내보내기 →</a>
+  </nav>
+
+  <section id="list">
+    <h2>내보낸 답변</h2>
+    <p id="coverage"></p>
+    <table><thead><tr><th>시험</th><th>유형</th><th>회차</th><th>녹음 시각</th><th>길이</th><th>원본 전사</th><th>평가 검토</th></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+
+  <section id="item" hidden>
+    <button id="back">← 목록</button>
+    <h2 id="title"></h2>
+    <div class="prompt" id="prompt"></div>
+    <audio id="player" controls preload="metadata"></audio>
+    <label>재생 속도 <select id="rate"><option>1</option><option>0.75</option><option>0.5</option></select></label>
+
+    <div id="blind">
+      <h3>1. 들리는 그대로 적기</h3>
+      <small>자동 전사를 보기 전에 적습니다. 틀린 문법, 반복, 고쳐 말한 부분, um·uh도 말한 그대로 적습니다. 숫자는 영어 단어로, 알아들을 수 없는 곳은 (?)로 적습니다.</small>
+      <textarea id="text" lang="en" spellcheck="false"></textarea>
+      <h3>2. 확인할 표현 표시</h3>
+      <small>위 전사에 있는 표현을 한 줄에 하나씩, 적은 그대로 옮깁니다. 없으면 비워 둡니다.</small>
+      <div class="grid">
+        <label>문법이 틀린 채로 말한 부분<br /><small>말한 그대로 =&gt; 맞는 표현 (예: He work =&gt; He works)</small><textarea class="small" id="p-error" lang="en" spellcheck="false"></textarea></label>
+        <label>부정 표현<br /><small>예: didn't go, never, not</small><textarea class="small" id="p-negation" lang="en" spellcheck="false"></textarea></label>
+        <label>숫자와 시간<br /><small>예: seven thirty, two hours</small><textarea class="small" id="p-number" lang="en" spellcheck="false"></textarea></label>
+        <label>장소와 고유명사<br /><small>예: Jeonju, Han River</small><textarea class="small" id="p-place" lang="en" spellcheck="false"></textarea></label>
+        <label>머뭇거림과 고쳐 말하기<br /><small>예: um, I go I went</small><textarea class="small" id="p-filler" lang="en" spellcheck="false"></textarea></label>
+        <label>답의 핵심 표현<br /><small>빠지면 답의 뜻이 달라지는 말</small><textarea class="small" id="p-key" lang="en" spellcheck="false"></textarea></label>
+      </div>
+      <p><label><input type="checkbox" id="unclear" /> 녹음이 잘 들리지 않아 원본 전사를 확신할 수 없음</label></p>
+      <label>적은 사람 <input type="text" id="rater" placeholder="예: 학습자 본인, 평가자 A" style="max-width:320px" /></label>
+      <p><button class="primary" id="save">원본 전사 저장</button> <span id="saved" role="status"></span></p>
+    </div>
+
+    <div id="review" hidden>
+      <h3>3. 평가 검토</h3>
+      <div id="steps"></div>
+      <label>메모<textarea class="small" id="memo"></textarea></label>
+      <p><button class="primary" id="judge">검토 저장</button> <span id="judged" role="status"></span></p>
+    </div>
+    <p id="pending" class="wait" hidden>평가 검토는 원본 전사를 저장한 뒤 분석 스크립트(evaluate.py)를 실행하면 열립니다.</p>
+  </section>
+
+  <section id="note" hidden>
+    <h2>세션 기록</h2>
+    <small>연습을 마친 직후에 적습니다. 숫자는 대략이어도 됩니다. 취향(보기 좋다, 싫다)과 실제로 막힌 일은 칸을 나눠 적습니다.</small>
+    <div class="grid" style="margin-top:12px">
+      <label>날짜와 연습 시간<input type="text" id="n-when" placeholder="예: 12/20 21:00, 약 20분" /></label>
+      <label>장치<input type="text" id="n-device" placeholder="예: 맥북 내장 마이크, Chrome" /></label>
+      <label>접속부터 첫 녹음 시작까지<input type="text" id="n-first" placeholder="예: 약 2분" /></label>
+      <label>분석을 기다린 느낌<input type="text" id="n-wait" placeholder="예: 길어서 다른 탭을 봄" /></label>
+    </div>
+    <label>막힌 곳 · 찾지 못한 기능 · 불필요했던 이동<textarea class="small" id="n-stuck"></textarea></label>
+    <label>전사 확인 과정에서 불편했던 점<textarea class="small" id="n-transcript"></textarea></label>
+    <label>이해하지 못했거나 틀렸다고 느낀 피드백<textarea class="small" id="n-feedback"></textarea></label>
+    <label>녹음과 장치 문제(첫·끝 음절 누락, 소음, 질문 음원 재입력, 끊김)<textarea class="small" id="n-audio"></textarea></label>
+    <label>디자인에 대한 취향<textarea class="small" id="n-taste"></textarea></label>
+    <label>다시 연습하고 싶은가, 그 이유<textarea class="small" id="n-again"></textarea></label>
+    <p><button class="primary" id="note-save">기록 저장</button> <span id="note-saved" role="status"></span></p>
+    <h3>저장된 기록</h3>
+    <div id="notes"></div>
+  </section>
+
+  <section id="trash" hidden>
+    <h2>삭제</h2>
+    <p>여기서 지우는 것은 검증용으로 복사한 자료입니다. SpeakUp 안의 학습 기록은 그대로 남습니다. SpeakUp 안의 기록을 지우는 방법은 artifacts/phase6/README.md의 “자료 보관과 삭제”에 있습니다.</p>
+    <p><button class="danger" id="purge">복사한 검증 자료 모두 삭제</button> <span id="purged" role="status"></span></p>
+  </section>
+</main>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const api = async (path, body) => {
+    const res = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+    if (!res.ok) throw Error(String(res.status));
+    return res.json();
+  };
+  const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text }, props);
+  const probes = ['error', 'negation', 'number', 'place', 'filler', 'key'];
+  let current;
+  $('export').href = (await api('/api/ping')).app + '/phase6-export.html';
+
+  function view(name) {
+    for (const id of ['list', 'item', 'note', 'trash']) $(id).hidden = id !== name;
+    for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', String(b.dataset.view === name));
+    $('player').pause();
+  }
+  for (const b of document.querySelectorAll('nav button'))
+    b.onclick = () => {
+      view(b.dataset.view);
+      if (b.dataset.view === 'list') list();
+      if (b.dataset.view === 'note') notes();
+    };
+  $('back').onclick = () => (view('list'), list());
+
+  async function list() {
+    const rows = await api('/api/items');
+    const count = {};
+    for (const r of rows) {
+      const k = (r.exam === 'toeic' ? '토익스피킹' : '오픽') + ' · ' + r.label;
+      count[k] ??= [0, 0];
+      count[k][r.attempt > 1 ? 1 : 0]++;
+    }
+    $('coverage').textContent = rows.length
+      ? Object.entries(count).map(([k, [a, b]]) => k + ' 첫 답변 ' + a + ' · 재연습 ' + b).join(' / ')
+      : '아직 내보낸 답변이 없습니다. SpeakUp에서 연습한 뒤 “자료 내보내기”를 여세요.';
+    $('rows').replaceChildren(
+      ...rows.map((r) => {
+        const row = el('tr', '', { className: 'open' });
+        for (const text of [r.exam === 'toeic' ? '토익스피킹' : '오픽', r.label, r.attempt + '번째', new Date(r.created).toLocaleString('ko-KR'), Math.round(r.seconds) + '초'])
+          row.append(el('td', text));
+        row.append(el('td', r.reference ? '작성함' : '대기', { className: r.reference ? 'done' : 'wait' }));
+        row.append(el('td', r.judged ? '완료' : r.review ? '검토할 차례' : '대기', { className: r.judged ? 'done' : 'wait' }));
+        row.onclick = () => open(r.id);
+        return row;
+      }),
+    );
+  }
+
+  async function open(id) {
+    current = await api('/api/item/' + id);
+    view('item');
+    $('title').textContent = (current.exam === 'toeic' ? '토익스피킹' : '오픽') + ' · ' + current.label + ' · ' + current.attempt + '번째 답변';
+    const q = current.question;
+    $('prompt').textContent =
+      [q.context, q.prompt, q.sheet && q.sheet.title + ' · ' + q.sheet.venue + ' · ' + q.sheet.date + '\n' + q.sheet.rows.map((r) => r.join('  ')).join('\n'), q.image && '(사진 문항: ' + q.image + ')']
+        .filter(Boolean)
+        .join('\n\n');
+    $('player').src = '/clip/' + id;
+    $('player').playbackRate = Number($('rate').value);
+    const ref = current.reference;
+    $('text').value = ref?.text ?? '';
+    for (const p of probes) $('p-' + p).value = (ref?.probes?.[p] ?? []).join('\n');
+    $('unclear').checked = !!ref?.unclear;
+    $('rater').value = ref?.rater ?? localStorage.rater ?? '';
+    $('saved').textContent = ref ? '저장됨 · 고치면 평가 검토를 다시 만들어야 합니다.' : '';
+    review();
+  }
+  $('rate').onchange = () => ($('player').playbackRate = Number($('rate').value));
+  const lines = (id) => $(id).value.split('\n').map((s) => s.trim()).filter(Boolean);
+  $('save').onclick = async () => {
+    const text = $('text').value.trim();
+    if (!text && !$('unclear').checked) return ($('saved').textContent = '전사를 적어 주세요.');
+    // Every marked expression has to appear in the transcript exactly as written.
+    const flat = ' ' + text.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+    for (const p of probes)
+      for (const line of lines('p-' + p)) {
+        const said = line.split('=>')[0].trim().toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ');
+        if (!flat.includes(' ' + said + ' ')) return ($('saved').textContent = '전사에 없는 표현입니다: ' + line);
+        if (p === 'error' && !line.includes('=>')) return ($('saved').textContent = '“말한 그대로 => 맞는 표현” 형식으로 적어 주세요: ' + line);
+      }
+    localStorage.rater = $('rater').value.trim();
+    await api('/api/reference/' + current.id, {
+      text, unclear: $('unclear').checked, rater: $('rater').value.trim(),
+      probes: Object.fromEntries(probes.map((p) => [p, lines('p-' + p)])),
+    });
+    await open(current.id);
+    $('saved').textContent = '저장했습니다.';
+  };
+
+  // The review is a list of steps. A step shows what the system produced only after the questions of
+  // the previous step are answered, so the first judgement is made without seeing the system's answer.
+  function review() {
+    const data = current.review;
+    $('review').hidden = !data;
+    $('pending').hidden = !!data || !current.reference;
+    if (!data) return;
+    const answers = current.judged?.answers ?? {};
+    $('memo').value = current.judged?.note ?? '';
+    $('judged').textContent = current.judged ? '저장됨' : '';
+    $('steps').replaceChildren();
+    data.steps.forEach((step, n) => {
+      const box = el('div', '', { hidden: n > 0 && !current.judged });
+      box.append(el('h3', step.title));
+      for (const block of step.show ?? []) {
+        box.append(el('small', block.label));
+        box.append(el('div', block.text, { className: 'shown' }));
+      }
+      for (const q of step.questions) {
+        const line = el('div', '', { className: 'q' });
+        line.append(el('div', q.text));
+        for (const [value, label] of q.choices) {
+          const input = Object.assign(document.createElement('input'), { type: 'radio', name: q.id, value, checked: answers[q.id] === value });
+          const wrap = el('label', '');
+          wrap.append(input, ' ' + label);
+          line.append(wrap);
+        }
+        box.append(line);
+      }
+      if (n < data.steps.length - 1 && !current.judged) {
+        const next = el('button', '다음 단계 보기');
+        next.onclick = () => {
+          if (step.questions.some((q) => !box.querySelector('input[name="' + q.id + '"]:checked'))) return (next.textContent = '모든 질문에 답한 뒤 다음 단계 보기');
+          // Answers of a finished step are fixed before the system's output is revealed.
+          for (const input of box.querySelectorAll('input')) input.disabled = true;
+          $('steps').children[n + 1].hidden = false;
+          next.remove();
+        };
+        box.append(next);
+      }
+      $('steps').append(box);
+    });
+  }
+  $('judge').onclick = async () => {
+    const answers = {};
+    for (const q of current.review.steps.flatMap((s) => s.questions)) {
+      const picked = document.querySelector('input[name="' + q.id + '"]:checked');
+      if (!picked) return ($('judged').textContent = '답하지 않은 질문이 있습니다.');
+      answers[q.id] = picked.value;
+    }
+    await api('/api/judgement/' + current.id, { answers, note: $('memo').value.trim(), rater: localStorage.rater ?? '' });
+    $('judged').textContent = '저장했습니다.';
+  };
+
+  const fields = ['when', 'device', 'first', 'wait', 'stuck', 'transcript', 'feedback', 'audio', 'taste', 'again'];
+  async function notes() {
+    const rows = await api('/api/notes');
+    $('notes').replaceChildren(...rows.map((r) => el('div', fields.filter((f) => r[f]).map((f) => f + ': ' + r[f]).join('\n'), { className: 'shown' })));
+  }
+  $('note-save').onclick = async () => {
+    await api('/api/note', Object.fromEntries(fields.map((f) => [f, $('n-' + f).value.trim()])));
+    for (const f of fields) $('n-' + f).value = '';
+    $('note-saved').textContent = '저장했습니다.';
+    notes();
+  };
+  $('purge').onclick = async () => {
+    if (!confirm('복사한 녹음, 전사, 검토, 세션 기록을 모두 지웁니다. 되돌릴 수 없습니다.')) return;
+    await api('/api/purge', { confirm: 'DELETE' });
+    $('purged').textContent = '모두 지웠습니다.';
+  };
+  list();
+</script>
+</html>

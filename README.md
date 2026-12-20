@@ -140,29 +140,53 @@ flowchart TD
 
 ### 요구사항
 
-- Docker Desktop 또는 Docker Engine + Compose, Node.js 22.12 이상, Ollama
-- 데스크톱 Chrome 권장
-- 최초 설치와 모델 다운로드에 인터넷 연결 및 충분한 디스크 공간 필요
+- Docker Desktop 또는 Docker Engine + Compose, Node.js 22.12 이상, [Ollama](https://ollama.com)
+- 호스트 실행에는 Python 3.11과 FFmpeg 추가. 데스크톱 Chrome 권장
+- 최초 설치와 모델 다운로드에 인터넷 연결 필요. Ollama `qwen3:4b` 약 2.5GB, Whisper base 145MB
+
+### 설치
 
 ```bash
 git clone https://github.com/zohijin-k/SpeakUp.git
 cd SpeakUp
-cp .env.example .env
-
-# 호스트의 Ollama가 실행 중이어야 합니다.
-ollama pull gemma3:4b
+(cd apps/web && npm ci)
 ollama pull qwen3:4b
 
-# Docker 이미지가 정적 빌드 결과를 포함하도록 먼저 웹을 빌드합니다.
-(cd apps/web && npm ci && npm run build)
-docker compose up -d --build postgres audio aggregator coach
+python3.11 -m venv .venv
+.venv/bin/pip install -r services/audio-pipeline/requirements.txt -r services/coach/requirements.txt -r services/aggregator/requirements.txt
+.venv/bin/python -c "from faster_whisper import download_model; download_model('base')"
+```
+
+### 실행
+
+```bash
+bash artifacts/phase6/run/speakup.sh start      # 점검, 빌드, 시작. 빠진 것이 있으면 원인과 해결 명령을 안내
+bash artifacts/phase6/run/speakup.sh status     # 기능별 분석 가능 여부
+bash artifacts/phase6/run/speakup.sh stop       # 종료. 계정과 기록은 유지
 ```
 
 로컬 주소: **http://127.0.0.1:8000/**
 
-기본 `.env.example`은 `LLM_PROVIDER=ollama`, `STT_PROVIDER=local`, `OLLAMA_MODEL=gemma3:4b`, `WHISPER_MODEL=medium`을 사용합니다. Docker의 coach 서비스는 호스트 Ollama에 연결합니다. 속도를 우선하면 Whisper `small` 또는 `base`를 선택할 수 있습니다. API 키나 실제 사용자 데이터는 커밋하지 마세요.
+점검만 하려면 `doctor`, 서비스를 컨테이너로 실행하려면 `start learn docker`를 씁니다. 두 방식은 같은 주소와 같은 데이터베이스를 씁니다. Whisper 모델은 `SPEAKUP_WHISPER=base|small|medium`으로 고릅니다. [학습 시작 안내](artifacts/phase6.1/USER_START_GUIDE.md) · [설정과 차이](artifacts/phase6.1/ENVIRONMENT_CONFIGURATION.md)
 
-> 전체 Compose 환경은 이번 품질 검증에서 재실행하지 않았습니다. 오픽의 추가 의미 검토는 audio 서비스의 `127.0.0.1:11434`에서 qwen3:4b를 사용하는 코드이므로 기본 Compose 구성에서는 해당 모델 호출이 실패해 규칙 기반 경로로 제한될 수 있습니다. 로컬 모델을 활용한 검증은 [호스트 실행 환경 및 재현 절차](artifacts/phase5.1/REPRODUCTION.md)를 참고하세요. 공개 인터넷에 서비스를 직접 노출하지 마세요.
+<details>
+<summary><strong>Docker Compose를 직접 실행</strong></summary>
+
+```bash
+cp .env.example .env
+ollama pull qwen3:4b      # 오픽 의미 검토
+ollama pull gemma3:4b     # 자유 연습 코칭의 Compose 기본값. 또는 .env에서 OLLAMA_MODEL=qwen3:4b
+(cd apps/web && npm ci && npm run build)
+docker compose up -d --build postgres audio aggregator coach
+```
+
+기본값은 `LLM_PROVIDER=ollama`, `STT_PROVIDER=local`, `OLLAMA_MODEL=gemma3:4b`, `OLLAMA_REVIEW_MODEL=qwen3:4b`, `WHISPER_MODEL=medium`입니다. 첫 시작 때 Whisper medium 약 1.5GB를 내려받습니다. audio와 coach 서비스는 `OLLAMA_BASE_URL`로 호스트의 Ollama에 연결합니다. `http://127.0.0.1:8000/api/health/ready`에서 기능별 준비 상태를 볼 수 있습니다.
+
+</details>
+
+API 키나 실제 사용자 데이터는 커밋하지 마세요. 서비스는 이 컴퓨터에서만 열리며, 공개 인터넷에 직접 노출하지 마세요.
+
+> Phase 6.1에서 호스트와 Docker 실행의 로컬 모델 분석을 확인했습니다. macOS(Apple Silicon)에서만 검증했습니다. 같은 Whisper 모델이라도 두 방식의 전사가 일부 다를 수 있어, 이전 단계의 검증 수치는 호스트 실행 기준입니다. [모델 실행 차이](artifacts/phase6.1/MODEL_RUNTIME.md)
 
 개발 서버 또는 코드 변경 후 빌드:
 
@@ -200,6 +224,7 @@ Vite 개발 서버는 실행 중인 audio 서비스(기본 8000)로 API 및 WebS
 - [토익스피킹 엔진·문항·음원](artifacts/phase4/README.md) · [오픽 엔진·문항·음원](artifacts/phase5/README.md)
 - [학습 신뢰성 개선](artifacts/phase5.1/README.md) · [실패 사례](artifacts/phase5.1/FAILURE_CASES.md) · [사용자 검증 계획](artifacts/phase5.1/USER_TEST_PLAN.md)
 - [화면 완성도와 학습 동선 개선](artifacts/phase5.2/README.md) · [남은 문제](artifacts/phase5.2/ISSUES_AND_RISKS.md)
+- [실행 환경 안정화](artifacts/phase6.1/README.md) · [실패와 복구](artifacts/phase6.1/RECOVERY_VERIFICATION.md)
 - [Frontend V1 전체 화면](docs/frontendver1/)
 
 ## 개발 이력과 기여

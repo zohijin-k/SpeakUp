@@ -1,0 +1,16 @@
+PASS sign-up on the real screen, session kept after reload
+PASS export page without recordings: nothing found, no browser database created []
+PASS toeic: 2 recordings analysed with local Whisper base, 1 transcript confirmed, first take unchanged {"wait_seconds":2.8}
+PASS opic: recording stored before analysis and kept after a reload
+PASS opic: second recording analysed (Whisper base, Ollama review) {"wait_seconds":4.3}
+services restarted
+PASS restart: still signed in, 2 TOEIC and 2 OPIc answers with identical recordings
+PASS export: 4 answers copied after consent, recordings byte-identical, first and second attempt numbered, folder is owner-only
+PASS desk: blind until a reference is saved, 4 synthetic reference transcripts written, unknown marked expression refused
+stt {"model": "base", "load_seconds": 0.38, "peak_rss_mib": 675, "recordings": 4}
+stt {"model": "small", "load_seconds": 0.69, "peak_rss_mib": 1081, "recordings": 4}
+stt {"model": "medium", "load_seconds": 2.43, "peak_rss_mib": 1702, "recordings": 4}
+evaluate {"review_sheets": 4}
+PASS review flow: 4 review sheets answered in order, report built with counts only (68 lines, kept in the check folder)
+PASS delete: copied recordings, transcripts and notes removed; records inside the app unchanged
+virtual microphone only {"streams":4,"recordings":4,"video":0} origins contacted ["http://127.0.0.1:28000","http://127.0.0.1:28090"]

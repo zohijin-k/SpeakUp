@@ -1,0 +1,5 @@
+Docker check profile, first analysis after the audio container is replaced (2026-12-20)
+empty cache: 12.5s
+files in /root/.cache/numba (volume): 54
+new container, NUMBA_CACHE_DIR=/root/.cache/numba: 4.4s
+new container, NUMBA_CACHE_DIR=/tmp/none: 13.8s

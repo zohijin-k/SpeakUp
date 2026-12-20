@@ -1,0 +1,24 @@
+PASS toeic: service killed during analysis, recording kept, no result invented
+PASS toeic: cause and next step shown 녹음이 저장되어 있습니다 분석이 완료되지 않았습니다. 로컬 서버 연결을 확인하고 분석을 이어가세요.
+PASS toeic: retry while still down changes nothing
+PASS toeic: reload during analysis, still one recording
+PASS toeic: network lost, recording kept, retry offered
+PASS toeic: three clicks on retry send one request 1
+PASS toeic: after the failures one answer, same recording, result on the right question I work out at the gym every other day. He worked there too. checked
+PASS toeic: database back, reloading the notice returns to the exam page without a new login
+PASS toeic: database down is not presented as a sign-out /create-project.html SpeakUp 자유 연습 토익스피킹 오픽 학습 기록 계정 서버에 연결하지 못했습니다 로그아웃된 것이 아닙니다. 녹음과 기록은 그대로 있습니다. 서버 상태를 확인한 뒤 이 화면을 새로 고치세요. 이메일 비밀번호 이름 회원가입 시 선택 로그인 회원가입 후 계속
+PASS toeic: database back, still signed in, record listed
+PASS toeic: no page errors []
+PASS opic: recording stored before any analysis
+PASS opic: speech recognition out of memory, recording kept, retry offered 저장 답변 분석 · 1
+PASS opic: Ollama disconnected, transcript and measurements saved, task marked failed We played soccer outside all afternoon, at sunset we walked home together.
+PASS opic: failure shown on the result screen
+PASS opic: transcript restored after a reload
+PASS opic: retry from the records page completes the same answer complete
+PASS opic: no page errors []
+PASS practice: speech recognition failed, screen offers a retry
+PASS practice: services restarted before the transcript, the take still reaches its report {"result":"report","session":{"saved":1,"status":"completed","ai":"complete","overall":95.1},"tries":["RuntimeError 다시 시도"]}
+PASS practice: no page errors []
+PASS practice: services restarted while the coach report is running, the take still reaches its report {"result":"report","session":{"saved":1,"status":"completed","ai":"complete","overall":91.6},"tries":[]}
+PASS practice: no page errors []
+PASS storage: browser storage full, recording stays on screen and is saved by the retry 저장하지 못했습니다 페이지를 닫지 말고 저장 공간과 다른 탭을 확인하세요. 저장 재시도

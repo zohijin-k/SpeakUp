@@ -1,0 +1,2 @@
+PASS simulated zero chunks in Q8, stayed on Q8, first 7 clips intact, start time unchanged, listens 1
+PASS retried Q8 without replay, advanced to Q9, saved bytes 19779 8 SHA-256 hashes preserved through early finish

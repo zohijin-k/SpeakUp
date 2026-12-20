@@ -1,6 +1,7 @@
 """One bounded queue for the shared local inference device. Rules never queue."""
 
 import asyncio
+import os
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
@@ -12,7 +13,7 @@ from packages.schema import (
     SignalWindow,
 )
 
-from . import evaluation, local
+from . import evaluation, llm, local
 from .agent import AgentFeedbackResponse, AgentTriggerRequest, generate_agent_feedback
 from .llm import PROVIDER, provider_info
 from .rules import evaluate as evaluate_window
@@ -24,6 +25,27 @@ device = asyncio.Lock()
 @app.get("/healthz")
 async def healthz():
     return {"ok": True, **provider_info()}
+
+
+@app.get("/readyz")
+async def readyz():
+    """Is the configured model usable, not just this process alive? Generates nothing."""
+    info = provider_info()
+    if PROVIDER != "ollama":
+        # Hosted providers are optional. Never spend a paid call on a health check.
+        key = {"claude": "ANTHROPIC_API_KEY", "jeonbuk": "JEONBUK_API_KEY"}.get(PROVIDER, "GOOGLE_API_KEY")
+        return {"ok": True, **info} if os.environ.get(key) else {"ok": False, **info, "reason": "key missing"}
+    root = llm.OLLAMA_BASE_URL.rstrip("/").removesuffix("/v1")
+    info["address"] = httpx.URL(root).netloc.decode()
+    del info["base_url"]
+    try:
+        async with httpx.AsyncClient(timeout=3, trust_env=False) as client:
+            names = [m["name"] for m in (await client.get(root + "/api/tags")).raise_for_status().json()["models"]]
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        return {"ok": False, **info, "reason": "unreachable"}
+    if llm.OLLAMA_MODEL not in names and llm.OLLAMA_MODEL + ":latest" not in names:
+        return {"ok": False, **info, "reason": "model missing"}
+    return {"ok": True, **info}
 
 
 @app.post("/live", response_model=LiveHudResponse)
@@ -41,11 +63,14 @@ async def infer(request, value, local_fn, other_fn, timeout):
                     return await local_fn(value)
                 return await asyncio.to_thread(other_fn, value)
     except (TimeoutError, httpx.TimeoutException):
+        print("inference failure", "timeout", provider_info().get("model"), flush=True)
         raise HTTPException(504, "model timeout")
     except HTTPException:
         raise
     except Exception as exc:
-        print("inference failure", type(exc).__name__, flush=True)
+        # Operator-facing cause. A 404 from Ollama means the configured model is not installed.
+        code = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else ""
+        print("inference failure", type(exc).__name__, code, provider_info().get("model"), flush=True)
         raise HTTPException(
             502, "model unavailable" if isinstance(exc, httpx.HTTPError) else "invalid model output"
         )

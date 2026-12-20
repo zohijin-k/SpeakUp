@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SpeakUp 검증 자료 내보내기</title>
+<!--
+  Phase 6 validation tool, not part of the product. speakup.sh copies it into the build output so that it
+  is served from the same address as SpeakUp and can read the recordings this browser keeps for the
+  signed-in account. It only reads. The chosen recordings go to the desk on this computer (127.0.0.1).
+-->
+<style>
+  body { font: 16px/1.55 system-ui, 'Apple SD Gothic Neo', sans-serif; color: #16233a; background: #f5f7fa; margin: 0; padding: 24px; }
+  main { max-width: 860px; margin: auto; background: white; border: 1px solid #dce3ef; border-radius: 14px; padding: 24px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p, li { color: #3d4b61; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e6ebf3; }
+  input[type='date'], button { font: inherit; min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1px solid #c9d3e3; background: white; }
+  button.primary { background: #215bd6; color: white; border-color: transparent; }
+  button:disabled { opacity: .5; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  .note { background: #f2f6ff; border-radius: 10px; padding: 12px 14px; }
+  #status { font-weight: 600; }
+</style>
+<main>
+  <h1>검증 자료 내보내기</h1>
+  <p id="who">계정을 확인하고 있습니다…</p>
+  <div class="note">
+    <ul>
+      <li>고른 답변의 <b>녹음, 자동 전사, 분석 결과</b>를 이 컴퓨터의 비공개 폴더(<code id="where">검증 도구</code>)로 복사합니다. 인터넷으로 보내지 않습니다.</li>
+      <li>SpeakUp의 학습 기록은 읽기만 하고 바꾸지 않습니다.</li>
+      <li>복사한 자료는 검증 도구의 “삭제”에서 언제든 지울 수 있습니다. 저장소(GitHub)에는 올라가지 않습니다.</li>
+    </ul>
+  </div>
+  <div class="row">
+    <label>시작 <input type="date" id="from" /></label>
+    <label>끝 <input type="date" id="to" /></label>
+    <button id="find">답변 찾기</button>
+  </div>
+  <table id="list" hidden>
+    <thead><tr><th><input type="checkbox" id="all" checked aria-label="모두 선택" /></th><th>시험</th><th>유형</th><th>녹음 시각</th><th>길이</th><th>분석</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="row">
+    <label><input type="checkbox" id="consent" /> 고른 녹음과 전사를 이 컴퓨터 안에서 SpeakUp 검증에 쓰는 데 동의합니다.</label>
+  </div>
+  <div class="row"><button class="primary" id="send" disabled>내보내기</button><span id="status" role="status"></span></div>
+</main>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const desk = 'http://127.0.0.1:' + (Number(location.port) + 90);
+  const day = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  $('from').value = $('to').value = day(new Date());
+  const kinds = { read: '지문 읽기', photo: '사진 묘사', interview: '질문 답변', schedule: '자료 활용', opinion: '의견 제시' };
+  let user, found = [];
+
+  // Opens a database only if the app already created it. A missing one is never created here.
+  async function open(name) {
+    if (!(await indexedDB.databases()).some((d) => d.name === name)) return null;
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(name);
+      req.onupgradeneeded = () => req.transaction.abort();
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => reject(Error('다른 탭이 저장소를 쓰고 있습니다.'));
+    });
+  }
+  const all = (db, store) =>
+    new Promise((resolve, reject) => {
+      const req = db.transaction(store, 'readonly').objectStore(store).getAll();
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  const get = (db, store, key) =>
+    new Promise((resolve, reject) => {
+      const req = db.transaction(store, 'readonly').objectStore(store).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  async function encode(blob) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
+  }
+
+  async function collect() {
+    const from = new Date($('from').value + 'T00:00:00').getTime();
+    const to = new Date($('to').value + 'T23:59:59.999').getTime();
+    const out = [];
+    const toeic = await open('speakup-toeic-v1:' + user.id);
+    if (toeic) {
+      const bank = Object.fromEntries((await (await fetch('/api/toeic')).json()).map((q) => [q.id, q]));
+      for (const run of await all(toeic, 'runs'))
+        for (const [n, take] of run.takes.entries()) {
+          const q = bank[take.question];
+          if (!q || run.created < from || run.created > to) continue;
+          out.push({
+            id: take.id, exam: 'toeic', kind: q.kind, label: kinds[q.kind], created: run.created + n, seconds: take.elapsed / 1000,
+            question: { id: q.id, prompt: q.prompt, kind: q.kind, topic: q.topic, number: q.number, seconds: q.seconds, prepare: q.prepare, context: q.context, image: q.image, sheet: q.sheet },
+            run: { id: run.id, mode: run.mode, timed: run.timed, complete: run.complete },
+            result: take.result ?? null, confirmed: take.confirmed ?? null,
+            blob: () => get(toeic, 'audio', take.id),
+          });
+        }
+    }
+    const opic = await open('speakup-opic-v1:' + user.id);
+    if (opic)
+      for (const run of await all(opic, 'runs'))
+        for (const [n, a] of run.answers.entries()) {
+          const q = run.questions[n];
+          if (!q || a.skipped || a.created < from || a.created > to) continue;
+          out.push({
+            id: a.id, exam: 'opic', kind: q.question_type, label: q.label, created: a.created, seconds: a.elapsed / 1000,
+            question: { id: q.question_id, prompt: q.prompt, kind: q.question_type, topic: q.topic, subtopic: q.subtopic, difficulty: q.difficulty, tasks: q.expected_communicative_tasks },
+            run: { id: run.id, mock: run.mock, level: run.level },
+            result: a.result ?? null, confirmed: a.confirmed ?? null, original: a.original ?? null,
+            blob: () => get(opic, 'clips', a.id),
+          });
+        }
+    return out.sort((a, b) => a.created - b.created);
+  }
+  function draw() {
+    const body = $('list').tBodies[0];
+    body.replaceChildren(
+      ...found.map((item, i) => {
+        const row = document.createElement('tr');
+        const cells = [
+          '', item.exam === 'toeic' ? '토익스피킹' : '오픽', item.label,
+          new Date(item.created).toLocaleString('ko-KR'), Math.round(item.seconds) + '초',
+          item.confirmed ? '전사 확인함' : item.result ? '자동 분석' : '분석 전',
+        ];
+        cells.forEach((text) => (row.insertCell().textContent = text));
+        const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: true });
+        box.dataset.index = i;
+        box.setAttribute('aria-label', '내보낼 답변');
+        row.cells[0].append(box);
+        return row;
+      }),
+    );
+    $('list').hidden = !found.length;
+    $('status').textContent = found.length ? found.length + '개 답변을 찾았습니다.' : '이 기간에 저장된 답변이 없습니다.';
+    ready();
+  }
+  const picked = () => [...$('list').tBodies[0].querySelectorAll('input:checked')].map((b) => found[b.dataset.index]);
+  const ready = () => ($('send').disabled = !$('consent').checked || !picked().length);
+  $('all').onchange = () => {
+    for (const b of $('list').tBodies[0].querySelectorAll('input')) b.checked = $('all').checked;
+    ready();
+  };
+  $('list').onchange = $('consent').onchange = ready;
+  $('find').onclick = async () => {
+    found = await collect();
+    draw();
+  };
+  $('send').onclick = async () => {
+    $('send').disabled = true;
+    const chosen = picked();
+    let saved = 0;
+    try {
+      // One answer per request keeps each request small.
+      for (const { blob, ...item } of chosen) {
+        const clip = await blob();
+        if (!clip) continue;
+        $('status').textContent = '복사 중 ' + (saved + 1) + ' / ' + chosen.length;
+        const res = await fetch(desk + '/export', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            account: user.id, exported: Date.now(), consent: 'local validation only',
+            items: [{ ...item, type: clip.type || 'audio/webm', audio: await encode(clip) }],
+          }),
+        });
+        if (!res.ok) throw Error('검증 도구가 거절했습니다(' + res.status + ').');
+        saved += (await res.json()).saved;
+      }
+      $('status').textContent = saved + '개를 복사했습니다. 검증 도구(' + desk + ')에서 원본 전사를 작성하세요.';
+    } catch (e) {
+      $('status').textContent = '실패: ' + e.message + ' 검증 도구가 켜져 있는지 확인하세요. 이미 복사한 ' + saved + '개는 남아 있습니다.';
+    }
+    ready();
+  };
+  try {
+    const res = await fetch('/api/auth/me', { cache: 'no-store' });
+    if (!res.ok) throw Error();
+    user = (await res.json()).user;
+    $('who').textContent = '로그인한 계정의 답변만 찾습니다 · ' + (user.display_name || user.name || '계정') ;
+    $('where').textContent = desk;
+    found = await collect();
+    draw();
+  } catch {
+    $('who').textContent = '로그인이 필요합니다. SpeakUp에 로그인한 뒤 이 페이지를 다시 여세요.';
+    $('find').disabled = true;
+  }
+</script>
+</html>

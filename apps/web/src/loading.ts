@@ -13,7 +13,7 @@ import {
 } from './session-store';
 
 import { getActiveUser, saveRemoteSession } from './app-api';
-import { createAggregatorClient, finalizeSession } from './ws/client';
+import { createAggregatorClient, finalizeSession, type AudioAnalysisResult } from './ws/client';
 
 type StepState = 'is-pending' | 'is-current' | 'is-complete';
 type Phase = 'video' | 'audio' | 'content' | 'done';
@@ -125,6 +125,28 @@ async function run() {
     setPendingAnalysis(pending!);
   }
 
+  // The analysis server keeps a running attempt in memory only. If it restarted, the transcript and
+  // measurements are still here: open the same attempt again instead of repeating the same error.
+  async function finalize(audio: AudioAnalysisResult | null | undefined, retry = false, prepare = false) {
+    const { sessionId, attempt, scenario, goal, mode, source } = pending!;
+    try {
+      return await finalizeSession(sessionId, audio, '', attempt, retry, prepare);
+    } catch (e) {
+      if (!(e instanceof Error) || e.message !== 'attempt expired' || !pending!.audio) throw e;
+      if (source === 'upload') {
+        pending!.visionComplete = false;
+        setPendingAnalysis(pending!);
+        throw new Error('분석 서버가 다시 시작되었습니다. 다시 시도하면 영상 신호부터 다시 측정합니다.');
+      }
+      // Live camera signals cannot be measured again. Keep the report that already holds them.
+      if (!prepare && mode !== 'voice') throw e;
+      const client = createAggregatorClient();
+      await client.start(sessionId, scenario, goal, attempt, mode);
+      client.close();
+      return finalizeSession(sessionId, pending!.audio, '', attempt, retry, prepare);
+    }
+  }
+
   try {
     const media = await sessionMedia(pending, 'replay');
     if (!media) throw new Error('저장된 연습 파일을 확인할 수 없습니다.');
@@ -186,14 +208,7 @@ async function run() {
       };
       if (stages.rules?.status !== 'complete') {
         mark('rules', 'running');
-        const rules = (await finalizeSession(
-          pending.sessionId,
-          pending.audio,
-          '',
-          pending.attempt,
-          false,
-          true,
-        )) as Result;
+        const rules = (await finalize(pending.audio, false, true)) as Result;
         if (!rules?.report) throw new Error('정량 분석 결과 없음');
         pending.report = rules.report;
         pending.events = rules.events;
@@ -205,7 +220,7 @@ async function run() {
         const retry = stages.ai?.status === 'failed';
         mark('ai', 'running');
         try {
-          const result = (await finalizeSession(pending.sessionId, null, '', pending.attempt, retry)) as Result;
+          const result = (await finalize(null, retry)) as Result;
           if (result.ai_status === 'withheld') {
             pending.report = result.report;
             mark('ai', 'withheld', result.reason);

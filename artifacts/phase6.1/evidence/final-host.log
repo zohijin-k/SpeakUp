@@ -1,0 +1,19 @@
+INFO /api/health/db 200 /api/health/ready 200 {"ready": true, "can": {"account": true, "toeic": true, "opic": true, "practice": true}, "database": {"ok": true}, "ffmpeg": {"ok": true}, "stt": {"ok": true, "provider": "local", "model": "base", "device": "cpu", "compute_type": "int8"}, "review": {"ok": true, "model": "qwen3:4b", "address": "127.0.0.1:11434"}, "aggregator": {"ok": true}, "coach": {"ok": true, "provider": "ollama", "model": "qwen3:4b", "address": "127.0.0.1:11434"}}
+PASS sign-up
+PASS logout, then login again
+PASS toeic text review checked
+PASS opic text review op-home-01 complete evidence {"편한 공간": "My favorite spot at home is the chair next to my bedroom window.", "주변 물건": "Around me I can see a small lamp, my desk and a shelf full of books."} 1.6s
+PASS opic text review op-home-02 complete evidence {"귀가 후 일과": "When I get home I usually take a shower and cook a simple dinner in the kitchen.", "쉬는 방법": "Then I relax on the sofa and listen to music to unwind."} 1.4s
+PASS opic text review op-home-03 complete evidence {"동네 산책": "Last weekend I took a walk near my house in the evening.", "발견한 장소": "Along the way I discovered a small bakery on a quiet street behind my apartment."} 1.5s
+PASS toeic audio t09 s5q5 task checked transcript same as Phase 5.1 True 2.4s
+PASS toeic audio t20 s5q5 task partial transcript same as Phase 5.1 True 1.0s
+PASS opic audio o01 op-start-02 task complete (Phase 5.1: complete) evidence {"요즘 생활": "I am studying nursing these days.", "기다려지는 시간": "I look forward to seeing my cousins on Friday nights."} 2.3s
+PASS opic audio o02 op-cafe-01 task complete (Phase 5.1: complete) evidence {"카페 내부": "The room has yellow walls and tall windows, the chairs are wide and soft.", "좌석 특징": "The room has yellow walls and tall windows, the chairs are wide and soft."} 2.1s
+PASS opic audio o03 op-green-02 task partial (Phase 5.1: partial) evidence {"쓰레기 줄이는 습관": "I pack a cloth bag to avoid plastic waste whenever I go shopping.", "실천하는 상황": "I pack a cloth bag to avoid plastic waste whenever I go shopping."} 2.9s
+PASS free practice: start
+PASS free practice: local transcript and prosody 200 segments 7 frames 7 1.9s
+PASS free practice: coach report from the local model 200 ai_status complete reason None priorities 0 2.5s
+PASS free practice: coach answers a typed question 200 발표를 시작할 때 첫 문장을 '안녕하세요, 오늘은 제가 자주 가는 동네 공원을 소개해 보려고 합니다.'라고 말해 보세요. 이 문장은 발표의 목적을 명확히 하고, 발표자의 개인적 경험을 자연스럽게 연결해 주는 데 도움이 됩니다. 추가로, 발표 시작 시 첫 문장은 발표의 주제를 간결하게 전달하는 것이 중요합니다. 예를 들어, '이번 발표에서 저는 [주제]에 대해 [간단한 설명]을 소개하고자 합니다.'와 같이 구조를 따를 수 있습니다. 9.7s
+PASS record: session with its report snapshot saved
+PASS record: coach message saved
+RESULT all passed

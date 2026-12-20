@@ -47,9 +47,15 @@ async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 // Never choose a workspace from client-controlled profile data.
-let current = await apiJson<{ user: SpeakupUser }>('/api/auth/me')
-  .then((r) => r.user)
-  .catch(() => null);
+// Only 401 means signed out. Anything else is a server or database that cannot answer right now.
+let down = false;
+let current = await fetch('/api/auth/me')
+  .then(async (r) => {
+    if (r.ok) return ((await r.json()) as { user: SpeakupUser }).user;
+    down = r.status !== 401;
+    return null;
+  })
+  .catch(() => ((down = true), null));
 
 function leaveWorkspace() {
   window.dispatchEvent(new Event('workspaceleave'));
@@ -59,7 +65,8 @@ function leaveWorkspace() {
     location.pathname.endsWith('dashboard.html') ? 'dashboard' :
     location.pathname.endsWith('profile.html') ? 'profile' : '';
   location.replace('/create-project.html' + (target ? '?return=' + target + '&exam=' +
-    (new URLSearchParams(location.search).get('exam') === 'opic' ? 'opic' : 'toeic') : ''));
+    (new URLSearchParams(location.search).get('exam') === 'opic' ? 'opic' : 'toeic') : '') +
+    (down ? (target ? '&' : '?') + 'down' : ''));
 }
 
 if (!current && !['/', '/index.html', '/home.html', '/create-project.html'].includes(location.pathname)) {

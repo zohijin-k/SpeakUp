@@ -1,0 +1,26 @@
+PASS toeic: service killed during analysis, recording kept, no result invented
+PASS toeic: cause and next step shown 녹음이 저장되어 있습니다 분석이 완료되지 않았습니다. 로컬 서버 연결을 확인하고 분석을 이어가세요.
+PASS toeic: retry while still down changes nothing
+PASS toeic: reload during analysis, still one recording
+PASS toeic: after the failures one answer, same recording, result on the right question I work out at the gym every other day. He worked there too. checked
+PASS toeic: database back, still signed in, record listed. While it was down the page showed: /create-project.html SpeakUp 자유 연습 토익스피킹 오픽 학습 기록 로그인 토익스피킹 화면으로 이동하려면 로그인하세요. 이메일 비밀번호 이름 회원가입 시 선택 로그인 회원가입 후 계속
+FAIL toeic: no page errors ["로그인이 필요합니다."]
+PASS opic: recording stored before any analysis
+FAIL opic: stopped TimeoutError: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('분석을 마치지 못했습니다').first() to be visible
+
+FAIL practice: stopped TimeoutError: page.waitForSelector: Timeout 60000ms exceeded.
+Call log:
+  - waiting for locator('#btn-start:enabled') to be visible
+
+FAIL storage: browser storage full, recording stays on screen and is saved by the retry SpeakUp 자유 연습 토익스피킹 오픽 학습 기록 오픽 복습 기록 및 복습 나의 이야기 · 자기소개와 기본 정보 Introduce yourself and tell me one thing you enjoy doing. 아직 분석하지 않은 답변입니다. 녹음은 보관되어 있습니다. 복습 완료
+RESULT 4 failed
+
+== same checks with the corrected test steps, pages still as in b322df4 (before the fix)
+PASS practice: speech recognition failed, screen offers a retry
+FAIL practice: services restarted before the transcript, the take still reaches its report {"result":"stopped","session":false,"tries":["RuntimeError 다시 시도","attempt expired 다시 시도"]}
+PASS practice: no page errors []
+FAIL practice: services restarted while the coach report is running, the take still reaches its report {"result":"report","session":{"saved":1,"status":"quantitative","ai":"failed","overall":95.1},"tries":[]}
+PASS practice: no page errors []
+RESULT 2 failed

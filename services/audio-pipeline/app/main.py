@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 import os
 import re
 import secrets
+import shutil
 import subprocess
 import tempfile
 import time
@@ -159,6 +160,43 @@ AGG = os.getenv("AGGREGATOR_URL", "http://aggregator:8001")
 COACH = os.getenv("COACH_URL", "http://coach:8002")
 
 
+@app.get("/api/health/ready")
+def ready():
+    """A running server is not yet a server that can analyse an answer. Report, as seen
+    from this process, each dependency a learner needs before recording. No model is run."""
+
+    def peer(url):
+        try:
+            return httpx.get(url, trust_env=False, timeout=5).raise_for_status().json()
+        except (httpx.HTTPError, ValueError):
+            return {"ok": False, "reason": "unreachable"}
+
+    try:
+        init_db()
+        database = {"ok": True}
+    except Exception as error:
+        database = {"ok": False, "reason": type(error).__name__}
+    local = stt.provider == "local"
+    parts = dict(
+        database=database,
+        ffmpeg={"ok": bool(shutil.which("ffmpeg"))},
+        stt=dict(ok=True, provider=stt.provider, model=os.path.basename(stt.model_name.rstrip("/")),
+                 **({"device": stt.device, "compute_type": stt.compute_type} if local else {})),
+        review=english.reviewer(),
+        aggregator=peer(AGG + "/healthz"),
+        coach=peer(COACH + "/readyz"),
+    )
+    ok = lambda *names: all(parts[n].get("ok") is True for n in names)
+    # English drills need local Whisper (see /api/english). Only OPIc asks the reviewer model.
+    can = dict(
+        account=ok("database"),
+        toeic=local and ok("database", "ffmpeg"),
+        opic=local and ok("database", "ffmpeg", "review"),
+        practice=ok("database", "ffmpeg", "aggregator", "coach"),
+    )
+    return {"ready": all(can.values()), "can": can, **parts}
+
+
 def same_origin(request):
     origin = request.headers.get("origin")
     return not origin or urlsplit(origin).netloc == request.headers.get("host")
@@ -170,7 +208,8 @@ async def guard(request: Request, call_next):
         return JSONResponse({"error": "origin"}, 403)
     path = request.url.path
     if path.startswith(("/api/", "/session/", "/analyze", "/transcribe", "/convert/")):
-        if path not in ("/api/auth/signup", "/api/auth/login", "/api/auth/logout", "/api/health/db"):
+        if path not in ("/api/auth/signup", "/api/auth/login", "/api/auth/logout", "/api/health/db",
+                        "/api/health/ready"):
             user = await run_in_threadpool(identity, request.cookies.get(COOKIE))
             if not user:
                 return JSONResponse({"error": "login required"}, 401)

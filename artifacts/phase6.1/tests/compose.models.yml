@@ -1,0 +1,11 @@
+# Verification only: lets a Compose run use the Whisper files already on this computer instead of
+# downloading them again. Nothing about addresses, the LLM or the code is changed here.
+#   WHISPER_SRC   host folder holding the model (read-only inside the container)
+#   WHISPER_PATH  path of the model folder inside the container
+services:
+  audio:
+    environment:
+      WHISPER_MODEL: ${WHISPER_PATH}
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - ${WHISPER_SRC}:/models/src:ro

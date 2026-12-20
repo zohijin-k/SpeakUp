@@ -3,6 +3,7 @@
 import hmac
 import json
 import math
+import os
 import re
 import secrets
 from collections import Counter
@@ -163,6 +164,43 @@ def signature(owner, question, text):
     return hmac.digest(_retry_key, encoded, "sha256").hex()
 
 
+# One address contract with the coach service: OLLAMA_BASE_URL, with or without the
+# OpenAI-compatible "/v1" suffix. Evidence selection needs Ollama's native API for
+# schema-constrained output. The reviewer model is set apart from the coach's OLLAMA_MODEL.
+OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
+REVIEW_MODEL = os.environ.get("OLLAMA_REVIEW_MODEL", "qwen3:4b")
+REVIEW_TIMEOUT = 25
+
+
+def ollama(path):
+    return OLLAMA_BASE_URL.rstrip("/").removesuffix("/v1") + path
+
+
+def reviewer():
+    """Can this process reach the reviewer model right now? Asks Ollama, generates nothing."""
+    state = dict(ok=False, model=REVIEW_MODEL, address=httpx.URL(ollama("")).netloc.decode())
+    try:
+        tags = httpx.get(ollama("/api/tags"), trust_env=False, timeout=3).raise_for_status()
+        names = [m["name"] for m in tags.json()["models"]]
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        return state | dict(reason="unreachable")
+    if REVIEW_MODEL not in names and REVIEW_MODEL + ":latest" not in names:
+        return state | dict(reason="model missing")
+    return state | dict(ok=True)
+
+
+def explain(error):
+    # Operator-facing cause for the service log. Learners see the existing retry notice.
+    if isinstance(error, httpx.TimeoutException):
+        return f"no answer within {REVIEW_TIMEOUT}s"
+    if isinstance(error, httpx.HTTPStatusError):
+        code = error.response.status_code
+        return f"model {REVIEW_MODEL} is not installed" if code == 404 else f"HTTP {code}"
+    if isinstance(error, httpx.HTTPError):
+        return f"cannot reach Ollama ({type(error).__name__})"
+    return f"invalid model output ({type(error).__name__})"
+
+
 def semantic(prompt, sentences, cues):
     """The model may only select evidence. Never return generated prose or scores."""
     options = {
@@ -186,11 +224,11 @@ def semantic(prompt, sentences, cues):
     }
     try:
         response = httpx.post(
-            "http://127.0.0.1:11434/api/chat",
+            ollama("/api/chat"),
             trust_env=False,
-            timeout=25,
+            timeout=REVIEW_TIMEOUT,
             json={
-                "model": "qwen3:4b",
+                "model": REVIEW_MODEL,
                 "stream": False,
                 "think": False,
                 "format": schema,
@@ -223,9 +261,11 @@ def semantic(prompt, sentences, cues):
                 for k, i in picks.items()
             )
         ):
-            return None
+            raise ValueError("choice outside the offered sentences")
         return {k: sentences[i] for k, i in picks.items() if i >= 0}
-    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+    except (httpx.HTTPError, ValueError, KeyError, TypeError) as error:
+        # A failed review stays "failed". It is never reported as a finished assessment.
+        print(f"[review] failed at {ollama('')}: {explain(error)}", flush=True)
         return None
 
 

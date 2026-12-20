@@ -1,0 +1,20 @@
+PASS docker drop: transcript kept, task failed, no evidence invented
+PASS docker drop: both services report the cause unreachable
+PASS docker drop: retry answers with quotes ['요즘 생활', '기다려지는 시간']
+PASS docker missing: transcript kept, task failed, no evidence invented
+PASS docker missing: both services report the cause model missing
+PASS docker missing: retry answers with quotes ['요즘 생활', '기다려지는 시간']
+PASS docker garbage: transcript kept, task failed, no evidence invented
+PASS docker garbage: retry answers with quotes ['요즘 생활', '기다려지는 시간']
+PASS docker slow: transcript kept, task failed, no evidence invented
+PASS docker slow: retry answers with quotes ['요즘 생활', '기다려지는 시간']
+     log: ['[review] failed at http://host.docker.internal:21434: cannot reach Ollama (RemoteProtocolError)', '[review] failed at http://host.docker.internal:21434: model qwen3:4b is not installed', '[review] failed at http://host.docker.internal:21434: invalid model output (JSONDecodeError)', '[review] failed at http://host.docker.internal:21434: no answer within 25s']
+PASS disk full while decoding: an error, no result 422 {"detail":"decode failed"}
+PASS disk already full: an error, no result 500 Internal Server Error
+PASS disk full: nothing of the recording left in /tmp
+PASS disk full: the service keeps running, still signed in
+PASS space available again: the same recording is analysed
+     left in the killed container: ['tmp/tmpn87hhng8/answer.wav', 'tmp/tmpn87hhng8/answer.webm']
+PASS after restart: no recording in the container
+PASS after restart: still signed in, same recording analysed
+RESULT all passed

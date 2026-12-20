@@ -1,0 +1,79 @@
+PASS sign-up
+
+== model
+PASS drop: readiness says OPIc no, TOEIC yes unreachable
+PASS drop: OPIc keeps transcript and measurements, task marked failed, no evidence invented failed
+PASS drop: free practice keeps the measured report, AI part failed model unavailable 2s
+PASS drop: TOEIC unaffected
+     log: [review] failed at http://127.0.0.1:21434: cannot reach Ollama (RemoteProtocolError) | inference failure RemoteProtocolError  qwen3:4b
+PASS drop: OPIc retry after recovery complete
+PASS drop: free-practice retry, same measurements complete
+PASS missing: readiness says OPIc no, TOEIC yes model missing
+PASS missing: OPIc keeps transcript and measurements, task marked failed, no evidence invented failed
+PASS missing: free practice keeps the measured report, AI part failed model unavailable 2s
+PASS missing: TOEIC unaffected
+     log: [review] failed at http://127.0.0.1:21434: model qwen3:4b is not installed | inference failure HTTPStatusError 404 qwen3:4b
+PASS missing: OPIc retry after recovery complete
+PASS missing: free-practice retry, same measurements complete
+PASS garbage: OPIc keeps transcript and measurements, task marked failed, no evidence invented failed
+PASS garbage: free practice keeps the measured report, AI part failed invalid model output 2s
+PASS garbage: TOEIC unaffected
+     log: [review] failed at http://127.0.0.1:21434: invalid model output (JSONDecodeError) | inference failure ValueError  qwen3:4b
+PASS garbage: OPIc retry after recovery complete
+PASS garbage: free-practice retry, same measurements complete
+PASS wrong: OPIc keeps transcript and measurements, task marked failed, no evidence invented failed
+PASS wrong: free practice keeps the measured report, AI part failed invalid model output 2s
+PASS wrong: TOEIC unaffected
+     log: [review] failed at http://127.0.0.1:21434: invalid model output (ValueError) | inference failure ValueError  qwen3:4b
+PASS wrong: OPIc retry after recovery complete
+PASS wrong: free-practice retry, same measurements complete
+PASS cut: OPIc keeps transcript and measurements, task marked failed, no evidence invented failed
+PASS cut: free practice keeps the measured report, AI part failed model unavailable 2s
+PASS cut: TOEIC unaffected
+     log: [review] failed at http://127.0.0.1:21434: cannot reach Ollama (RemoteProtocolError) | inference failure RemoteProtocolError  qwen3:4b
+PASS cut: OPIc retry after recovery complete
+PASS cut: free-practice retry, same measurements complete
+PASS slow: OPIc keeps transcript and measurements, task marked failed, no evidence invented failed
+PASS slow: free practice keeps the measured report, AI part failed model timeout 65s
+PASS slow: TOEIC unaffected
+     log: [review] failed at http://127.0.0.1:21434: no answer within 25s | inference failure RemoteProtocolError  qwen3:4b
+PASS slow: OPIc retry after recovery complete
+PASS slow: free-practice retry, same measurements complete
+PASS Ollama stopped and started again: readiness says OPIc no, TOEIC yes unreachable
+PASS Ollama stopped and started again: OPIc keeps transcript and measurements, task marked failed, no evidence invented failed
+PASS Ollama stopped and started again: free practice keeps the measured report, AI part failed model unavailable 2s
+PASS Ollama stopped and started again: TOEIC unaffected
+     log: [review] failed at http://127.0.0.1:21434: cannot reach Ollama (ConnectError) | inference failure ConnectError  qwen3:4b
+PASS Ollama stopped and started again: OPIc retry after recovery complete
+PASS Ollama stopped and started again: free-practice retry, same measurements complete
+
+== stt
+PASS STT out of memory: exam answer is an error, not a result 500 Internal Server Error
+PASS STT out of memory: free practice names the stage 502 {'stage': 'stt', 'error': 'RuntimeError'}
+PASS STT recovered: retry without sending the recording again 200
+PASS STT recovered: exam answer analysed complete
+PASS three identical requests at once: one transcription, one result 2.0s
+PASS three report requests at once: one model call 1
+PASS damaged recording is refused 422 {'detail': 'decode failed'}
+FAIL no temporary recording left behind ['.ses']
+
+== db
+PASS database refuse: session check ends with an error, not a sign-out or a hang 500 Internal Server Error 0.0s
+PASS database refuse: exam answer ends with an error, not a sign-out or a hang 500 Internal Server Error 0.0s
+PASS database refuse: readiness names it {'ok': False, 'reason': 'OperationalError'}
+PASS database refuse: same login works again afterwards
+PASS database refuse: exam answer analysed on retry 200
+FAIL database hang: session check ends with an error, not a sign-out or a hang 0 TimeoutError 30.0s
+FAIL database hang: readiness names it TimeoutError
+PASS database hang: same login works again afterwards
+PASS database hang: exam answer analysed on retry 200
+
+== service
+PASS audio service killed during an analysis: the request fails at once RemoteDisconnected
+PASS audio service back: still signed in
+PASS audio service back: same recording analysed complete
+PASS audio service back: asks for the recording again (kept by the browser) 410 {'detail': 'media required'}
+PASS aggregator restarted: the running attempt is gone 409 {'detail': 'attempt expired'}
+PASS attempt opened again with the transcript the browser kept: same measurements 200
+
+RESULT 3 failed

@@ -1,0 +1,73 @@
+After the changes: docker run through speakup.sh, check profile, real local models (Whisper base, Ollama qwen3:4b). 2026-12-20 16:15 KST
+
+== first start
+실행 환경을 검사합니다(docker)…
+  [정상] Docker · 29.9.3, Compose 5.7.0
+  [정상] 웹 화면 빌드 · 최신
+  [정상] Ollama 모델 · qwen3:4b (오픽 과제 판단)
+  [정상] Ollama 모델 · qwen3:4b (자유 연습 코칭과 리포트)
+  [정상] Whisper 모델 · base, 로컬 파일 사용(내려받지 않음)
+  [정상] 저장 공간 · 45GB 남음
+  [정상] Docker 메모리 · 4.8GiB 할당. Whisper base 에는 2.5GiB 이상을 권합니다
+  결과: 필요한 조치 0건, 주의 0건
+서비스를 시작합니다(Whisper base 적재 포함)…
+Docker 이미지를 만듭니다(처음에는 몇 분, 약 2.7GB)…
+
+  [가능] 계정과 기록
+  [가능] 토익스피킹 분석
+  [가능] 오픽 분석
+  [가능] 자유 연습 코칭
+  모델: Whisper base · 오픽 qwen3:4b · 코치 qwen3:4b
+
+  학습 화면      http://127.0.0.1:28000/
+  검증 도구      http://127.0.0.1:28090/   (원본 전사 작성, 세션 기록)
+  자료 내보내기  http://127.0.0.1:28000/phase6-export.html
+  종료           bash artifacts/phase6/run/speakup.sh stop check
+
+bash $R start check $m  1.04s user 0.97s system 17% cpu 11.604 total
+exit 0
+
+== probe
+INFO /api/health/db 200 /api/health/ready 200 {"ready": true, "can": {"account": true, "toeic": true, "opic": true, "practice": true}, "database": {"ok": true}, "ffmpeg": {"ok": true}, "stt": {"ok": true, "provider": "local", "model": "base", "device": "cpu", "compute_type": "int8"}, "review": {"ok": true, "model": "qwen3:4b", "address": "host.docker.internal:11434"}, "aggregator": {"ok": true}, "coach": {"ok": true, "provider": "ollama", "model": "qwen3:4b", "address": "host.docker.internal:11434"}}
+PASS sign-up
+PASS logout, then login again
+PASS toeic text review checked
+PASS opic text review op-home-01 complete evidence {"편한 공간": "My favorite spot at home is the chair next to my bedroom window.", "주변 물건": "Around me I can see a small lamp, my desk and a shelf full of books."} 1.7s
+PASS opic text review op-home-02 complete evidence {"귀가 후 일과": "When I get home I usually take a shower and cook a simple dinner in the kitchen.", "쉬는 방법": "Then I relax on the sofa and listen to music to unwind."} 1.4s
+PASS opic text review op-home-03 complete evidence {"동네 산책": "Last weekend I took a walk near my house in the evening.", "발견한 장소": "Along the way I discovered a small bakery on a quiet street behind my apartment."} 1.7s
+FAIL toeic audio t09 s5q5 task checked transcript same as Phase 5.1 False 10.5s
+PASS toeic audio t20 s5q5 task partial transcript same as Phase 5.1 True 1.2s
+PASS opic audio o01 op-start-02 task complete (Phase 5.1: complete) evidence {"요즘 생활": "I am studying nursing these days.", "기다려지는 시간": "I look forward to seeing my cousins on Friday nights."} 2.6s
+PASS opic audio o02 op-cafe-01 task complete (Phase 5.1: complete) evidence {"카페 내부": "The room has yellow walls and tall windows, the chairs are wide and soft.", "좌석 특징": "The room has yellow walls and tall windows, the chairs are wide and soft."} 3.1s
+PASS opic audio o03 op-green-02 task partial (Phase 5.1: partial) evidence {"쓰레기 줄이는 습관": "I pack a cloth bag to avoid plastic waste whenever I go shopping.", "실천하는 상황": "I pack a cloth bag to avoid plastic waste whenever I go shopping."} 3.7s
+PASS free practice: start
+PASS free practice: local transcript and prosody 200 segments 7 frames 7 2.2s
+PASS free practice: coach report from the local model 200 ai_status complete reason None priorities 0 2.3s
+PASS free practice: coach answers a typed question 200 발표를 시작할 때 첫 문장을 '안녕하세요, 오늘은 제가 자주 가는 동네 공원을 소개해 보려고 합니다.'라고 말해 보세요. 이 문장은 발표의 목적을 명확히 하고, 발표자의 개인적 경험을 자연스럽게 연결해 줍니다. 이처럼 발표 시작 시 첫 문장은 발표의 주제와 개인적 연결점을 강조하는 것이 중요합니다. 8.1s
+PASS record: session with its report snapshot saved
+PASS record: coach message saved
+RESULT 1 failed
+exit 1
+
+== restart (docker)
+  검증 도구      http://127.0.0.1:28090/   (원본 전사 작성, 세션 기록)
+  자료 내보내기  http://127.0.0.1:28000/phase6-export.html
+  종료           bash artifacts/phase6/run/speakup.sh stop check
+
+bash $R restart check  0.85s user 0.87s system 34% cpu 4.941 total
+tail -4  0.00s user 0.00s system 0% cpu 4.941 total
+
+== earlier records after the restart
+PASS restore: login with the earlier account
+PASS restore: free-practice session still listed
+PASS restore: saved report snapshot unchanged
+PASS restore: coach messages unchanged 1
+exit 0
+
+== listening addresses
+Python 127.0.0.1:28090
+com.docke 127.0.0.1:28000
+
+== external API keys inside the audio service: 0 0
+
+check: 서비스와 임시 데이터베이스를 종료했습니다.

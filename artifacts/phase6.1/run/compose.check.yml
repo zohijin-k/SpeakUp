@@ -1,0 +1,17 @@
+# Check profile in Docker mode: own container names, own address, a database that lives in memory.
+# The learner's containers, volume and address are never used.
+services:
+  postgres:
+    container_name: speakup-check-postgres
+    ports: !override []
+    volumes: !override []
+    tmpfs:
+      - /var/lib/postgresql/data
+  audio:
+    container_name: speakup-check-audio
+    ports: !override
+      - "127.0.0.1:28000:8000"
+  aggregator:
+    container_name: speakup-check-aggregator
+  coach:
+    container_name: speakup-check-coach

@@ -47,6 +47,7 @@ class STT:
         if compute_type == "auto":
             compute_type = "float16" if device == "cuda" else "int8"
 
+        self.model_name, self.device, self.compute_type = model_name, device, compute_type
         print(f"[STT] loading {model_name} device={device} compute_type={compute_type}", flush=True)
         t0 = time.perf_counter()
         self.model = WhisperModel(model_name, device=device, compute_type=compute_type)

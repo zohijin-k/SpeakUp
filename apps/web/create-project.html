@@ -213,7 +213,7 @@
         const destinationName = destination === 'english' && params.get('exam') === 'opic' ? '오픽'
           : Object.hasOwn(destinations, destination) ? destinations[destination] : '';
         const titles = {
-          0: ['로그인', destinationName ? `${destinationName} 화면으로 이동하려면 로그인하세요.` : '로그인하면 연습 기록을 저장하고 다시 볼 수 있어요.'],
+          0: params.has('down') ? ['계정 서버에 연결하지 못했습니다', '로그아웃된 것이 아닙니다. 녹음과 기록은 그대로 있습니다. 서버 상태를 확인한 뒤 이 화면을 새로 고치세요.'] : ['로그인', destinationName ? `${destinationName} 화면으로 이동하려면 로그인하세요.` : '로그인하면 연습 기록을 저장하고 다시 볼 수 있어요.'],
           1: ['무엇을 연습할까요?', '이름에 상황을 적으면 그에 맞는 코칭을 받을 수 있어요.'],
           2: ['집중할 항목 선택', '코칭을 받고 싶은 항목을 하나 이상 선택하세요.'],
           existing: ['세션 이어서 연습하기', '이전 목표와 포커스를 가져와 같은 흐름으로 연습합니다.'],
@@ -225,6 +225,15 @@
         prevBtn.textContent = key === '1' ? '시작 가이드' : '이전';
         startBtn.hidden = key === '0';
         startBtn.textContent = mode === 'existing' ? '선택한 세션 시작' : step < LAST_NEW_STEP ? '다음' : '세션 시작';
+      }
+
+      // Back to the page that asked for an account.
+      function leave() {
+        const params = new URLSearchParams(location.search);
+        const exam = params.get('exam') === 'opic' ? 'opic' : 'toeic';
+        const url = { home: 'home.html', toeic: 'toeic.html', english: 'english.html?exam=' + exam, profile: 'profile.html', dashboard: 'dashboard.html' }[params.get('return')];
+        if (url) location.replace(url);
+        return Boolean(url);
       }
 
       async function ensureUser(action) {
@@ -240,12 +249,7 @@
             ? await signupUser(email, password, displayNameInput.value.trim() || email.split('@')[0])
             : await loginUser(email, password);
 
-          const params = new URLSearchParams(location.search);
-          if (params.get('return') === 'home') return location.replace('home.html');
-          if (params.get('return') === 'toeic') return location.replace('toeic.html');
-          if (params.get('return') === 'english') return location.replace('english.html?exam=' + (params.get('exam') === 'opic' ? 'opic' : 'toeic'));
-          if (params.get('return') === 'profile') return location.replace('profile.html');
-          if (params.get('return') === 'dashboard') return location.replace('dashboard.html');
+          if (leave()) return;
           step = 1;
           await loadExistingSessions();
           render();
@@ -402,6 +406,8 @@
       syncFocus();
       document.getElementById('login-btn').disabled = false;
       document.getElementById('signup-btn').disabled = false;
+      // Still signed in after the server came back: return without asking again.
+      if (new URLSearchParams(location.search).has('down') && activeUser) leave();
       void loadExistingSessions();
       render();
     </script>

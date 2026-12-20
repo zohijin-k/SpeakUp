@@ -33,7 +33,8 @@ def _require_database_url() -> str:
 
 @contextmanager
 def get_conn() -> Iterator[psycopg.Connection]:
-    conn = psycopg.connect(_require_database_url(), row_factory=dict_row)
+    # A paused or sleeping database accepts the connection and never answers. Fail instead of waiting.
+    conn = psycopg.connect(_require_database_url(), row_factory=dict_row, connect_timeout=5)
     try:
         yield conn
         conn.commit()

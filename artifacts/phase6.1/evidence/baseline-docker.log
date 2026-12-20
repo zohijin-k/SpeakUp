@@ -1,0 +1,87 @@
+Baseline (before any change): default docker-compose.yml at b322df4, isolated as project speakup-p6
+(artifacts/phase6/run/compose.verify.yml = names and ports only; artifacts/phase6.1/tests/compose.models.yml = local Whisper base, no download)
+2026-12-20 14:13:41 KST
+b322df44c8d793214e9e6d136a42ad089b388512
+tracked changes under services/, docker-compose.yml, .env.example: 0
+
+== audio container environment (Ollama-related)
+STT_PROVIDER=local
+WHISPER_COMPUTE_TYPE=auto
+WHISPER_DEVICE=auto
+WHISPER_MODEL=/models/src/models--Systran--faster-whisper-base/snapshots/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66
+(no OLLAMA_* variable reaches the audio container)
+
+== Ollama reachability from inside the audio container
+http://127.0.0.1:11434/api/tags FAIL URLError <urlopen error [Errno 111] Connection refused>
+http://host.docker.internal:11434/api/tags 200 666
+
+== coach container
+LLM_PROVIDER=ollama
+OLLAMA_BASE_URL=http://host.docker.internal:11434/v1
+OLLAMA_MODEL=gemma3:4b
+healthz {"ok":true,"provider":"ollama","model":"gemma3:4b","base_url":"http://host.docker.internal:11434/v1"}
+gemma3:4b FAIL 404 {"error":"model \"gemma3:4b\" not found, try pulling it first"}
+qwen3:4b 200
+
+== probe (sign-up, text review, audio analysis) http://127.0.0.1:28100
+health 200 signup 200
+logout 200 me after logout 401 login 200
+toeic text review checked
+opic text review op-home-01 failed evidence 0 of 2 0.0s
+opic text review op-home-02 failed evidence 0 of 2 0.0s
+opic text review op-home-03 failed evidence 0 of 2 0.0s
+audio s1q5 200 8.8s task checked transcript check clear audio seconds 3.39
+audio s1q5 200 0.8s task checked transcript check clear audio seconds 3.39
+audio op-home-01 200 1.1s task failed transcript check clear audio seconds 7.75
+audio op-home-02 200 1.1s task failed transcript check clear audio seconds 7.43
+
+== audio container log (tail)
+INFO:     172.23.0.1:58558 - "POST /api/auth/signup HTTP/1.1" 200 OK
+INFO:     172.23.0.1:58568 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     172.23.0.1:58576 - "POST /api/auth/logout HTTP/1.1" 200 OK
+INFO:     172.23.0.1:58586 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     172.23.0.1:58600 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     172.23.0.1:58612 - "GET /api/toeic HTTP/1.1" 200 OK
+INFO:     172.23.0.1:58620 - "POST /api/toeic/review HTTP/1.1" 200 OK
+INFO:     172.23.0.1:58636 - "POST /api/opic/review HTTP/1.1" 200 OK
+INFO:     172.23.0.1:58646 - "POST /api/opic/review HTTP/1.1" 200 OK
+INFO:     172.23.0.1:58648 - "POST /api/opic/review HTTP/1.1" 200 OK
+INFO:     172.23.0.1:58656 - "POST /api/english HTTP/1.1" 200 OK
+INFO:     172.23.0.1:60816 - "POST /api/english HTTP/1.1" 200 OK
+INFO:     172.23.0.1:60822 - "POST /api/english HTTP/1.1" 200 OK
+INFO:     172.23.0.1:60834 - "POST /api/english HTTP/1.1" 200 OK
+
+== Phase 6.1 probe against the same baseline stack (http://127.0.0.1:28100): real audio, free practice through the gateway
+INFO /api/health/db 200 /api/health/ready 401 
+PASS sign-up
+PASS logout, then login again
+PASS toeic text review checked
+FAIL opic text review op-home-01 failed evidence {} 0.0s
+FAIL opic text review op-home-02 failed evidence {} 0.0s
+FAIL opic text review op-home-03 failed evidence {} 0.0s
+FAIL toeic audio t09 s5q5 task checked transcript same as Phase 5.1 False 0.9s
+PASS toeic audio t20 s5q5 task partial transcript same as Phase 5.1 True 1.3s
+FAIL opic audio o01 op-start-02 task failed (Phase 5.1: complete) evidence {} 0.9s
+FAIL opic audio o02 op-cafe-01 task failed (Phase 5.1: complete) evidence {} 0.8s
+FAIL opic audio o03 op-green-02 task failed (Phase 5.1: partial) evidence {} 1.4s
+PASS free practice: start
+PASS free practice: local transcript and prosody 200 segments 7 frames 7 2.0s
+FAIL free practice: coach report from the local model 200 ai_status failed reason model unavailable priorities 0 0.1s
+FAIL free practice: coach answers a typed question 502 model unavailable 0.0s
+PASS record: session with its report snapshot saved
+PASS record: coach message saved
+RESULT 9 failed
+exit 1
+
+== coach container log
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8002 (Press CTRL+C to quit)
+INFO:     127.0.0.1:47834 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57390 - "GET /healthz HTTP/1.1" 200 OK
+inference failure HTTPStatusError
+INFO:     172.23.0.4:49800 - "POST /comprehensive HTTP/1.1" 502 Bad Gateway
+inference failure HTTPStatusError
+INFO:     172.23.0.5:41634 - "POST /agent-feedback HTTP/1.1" 502 Bad Gateway
+
+== audio container: lines about the failed OPIc review
+(none: the cause is not logged anywhere)

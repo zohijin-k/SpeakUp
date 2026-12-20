@@ -1,0 +1,17 @@
+# Isolation only. Used on top of the repository's docker-compose.yml to check the default Compose setup
+# without touching the user's own containers, database volume or ports:
+#   docker compose -p speakup-p6 -f docker-compose.yml -f artifacts/phase6/run/compose.verify.yml up -d --build
+# Nothing about the services themselves is changed here: same images, same environment defaults.
+# -p speakup-p6 gives the volumes their own names (speakup-p6_postgres-data, speakup-p6_whisper-cache).
+services:
+  postgres:
+    container_name: speakup-p6-postgres
+    ports: !override []
+  audio:
+    container_name: speakup-p6-audio
+    ports: !override
+      - "127.0.0.1:28100:8000"
+  aggregator:
+    container_name: speakup-p6-aggregator
+  coach:
+    container_name: speakup-p6-coach

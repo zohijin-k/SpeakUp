@@ -1,0 +1,9 @@
+# Used by speakup.sh in Docker mode, on top of docker-compose.yml. Mounts the Whisper files that are
+# already on this computer read-only, so no model is downloaded and the chosen model is explicit.
+services:
+  audio:
+    environment:
+      WHISPER_MODEL: /models/${SPEAKUP_WHISPER_NAME}
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - ${SPEAKUP_WHISPER_DIR}:/models/${SPEAKUP_WHISPER_NAME}:ro

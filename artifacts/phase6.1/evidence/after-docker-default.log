@@ -1,0 +1,73 @@
+After the fix: the same default docker-compose.yml run (project speakup-p6, same overrides as the baseline), no environment set by hand
+2026-12-20 14:18:08 KST
+
+== audio container environment
+OLLAMA_BASE_URL=http://host.docker.internal:11434/v1
+OLLAMA_REVIEW_MODEL=qwen3:4b
+STT_PROVIDER=local
+WHISPER_MODEL=/models/src/models--Systran--faster-whisper-base/snapshots/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66
+
+== readiness as seen from inside the stack
+{
+    "ready": false,
+    "can": {
+        "account": true,
+        "toeic": true,
+        "opic": true,
+        "practice": false
+    },
+    "database": {
+        "ok": true
+    },
+    "ffmpeg": {
+        "ok": true
+    },
+    "stt": {
+        "ok": true,
+        "provider": "local",
+        "model": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+        "device": "cpu",
+        "compute_type": "int8"
+    },
+    "review": {
+        "ok": true,
+        "model": "qwen3:4b",
+        "address": "host.docker.internal:11434"
+    },
+    "aggregator": {
+        "ok": true
+    },
+    "coach": {
+        "ok": false,
+        "provider": "ollama",
+        "model": "gemma3:4b",
+        "address": "host.docker.internal:11434",
+        "reason": "model missing"
+    }
+}
+
+== probe, coach model left at the Compose default (gemma3:4b, not installed on this computer)
+INFO /api/health/db 200 /api/health/ready 200 {"ready": false, "can": {"account": true, "toeic": true, "opic": true, "practice": false}, "database": {"ok": true}, "ffmpeg": {"ok": true}, "stt": {"ok": true, "provider": "local", "model": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66", "device": "cpu", "compute_type": "int8"}, "review": {"ok": true, "model": "qwen3:4b", "address": "host.docker.internal:11434"}, "aggregator": {"ok": true}, "coach": {"ok": false, "provider": "ollama", "model": "gemma3:4b", "address": "host.docker.internal:11434", "reason": "model missing"}}
+PASS sign-up
+PASS logout, then login again
+PASS toeic text review checked
+PASS opic text review op-home-01 complete evidence {"편한 공간": "My favorite spot at home is the chair next to my bedroom window.", "주변 물건": "Around me I can see a small lamp, my desk and a shelf full of books."} 4.5s
+PASS opic text review op-home-02 complete evidence {"귀가 후 일과": "When I get home I usually take a shower and cook a simple dinner in the kitchen.", "쉬는 방법": "Then I relax on the sofa and listen to music to unwind."} 1.4s
+PASS opic text review op-home-03 complete evidence {"동네 산책": "Last weekend I took a walk near my house in the evening.", "발견한 장소": "Along the way I discovered a small bakery on a quiet street behind my apartment."} 1.4s
+FAIL toeic audio t09 s5q5 task checked transcript same as Phase 5.1 False 9.1s
+PASS toeic audio t20 s5q5 task partial transcript same as Phase 5.1 True 1.3s
+PASS opic audio o01 op-start-02 task complete (Phase 5.1: complete) evidence {"요즘 생활": "I am studying nursing these days.", "기다려지는 시간": "I look forward to seeing my cousins on Friday nights."} 2.5s
+PASS opic audio o02 op-cafe-01 task complete (Phase 5.1: complete) evidence {"카페 내부": "The room has yellow walls and tall windows, the chairs are wide and soft.", "좌석 특징": "The room has yellow walls and tall windows, the chairs are wide and soft."} 2.3s
+PASS opic audio o03 op-green-02 task partial (Phase 5.1: partial) evidence {"쓰레기 줄이는 습관": "I pack a cloth bag to avoid plastic waste whenever I go shopping.", "실천하는 상황": "I pack a cloth bag to avoid plastic waste whenever I go shopping."} 3.2s
+PASS free practice: start
+PASS free practice: local transcript and prosody 200 segments 7 frames 7 2.0s
+FAIL free practice: coach report from the local model 200 ai_status failed reason model unavailable priorities 0 0.1s
+FAIL free practice: coach answers a typed question 502 model unavailable 0.0s
+PASS record: session with its report snapshot saved
+PASS record: coach message saved
+RESULT 3 failed
+exit 1
+
+== service logs now name the cause
+inference failure HTTPStatusError 404 gemma3:4b
+inference failure HTTPStatusError 404 gemma3:4b
