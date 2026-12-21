@@ -1,6 +1,7 @@
 import { getActiveUser, scoped } from './app-api';
+import { kindOf } from './coaching-kinds';
 import { bindGuestNavigation } from './guest-navigation';
-import { coachingGoal, lastPractice, routes, type Practice } from './preferences';
+import { coachingGoal, isExam, lastPractice, routes, type Practice } from './preferences';
 
 const el = (id: string) => document.getElementById(id)!;
 const user = getActiveUser();
@@ -13,10 +14,43 @@ const descriptions = {
   toeic: '마이크로 답해요. 집중 연습은 한 문항씩, 모의고사는 11문항을 이어서 녹음해요.',
   opic: '질문을 듣고 내 경험을 이야기해요. 마이크만 사용하고 답변이 끝나면 직접 종료해요.',
 };
+const samples = {
+  free: {
+    lead: '주말에 ', before: '그냥 좀 쉬었어요.', after: '동네 공원을 걷고 카페에서 책을 읽었어요.',
+    tip: '무엇을 했는지 구체적으로 말해 보세요.',
+  },
+  interview: {
+    lead: '저는 ', before: '팀원들과 잘 협력했습니다.', after: '팀원들의 의견을 모아 업무 순서를 정했습니다.',
+    tip: '팀에서 직접 맡은 일을 말해 보세요.',
+  },
+  presentation: {
+    lead: '오늘은 ', before: '설문에 대해 발표하겠습니다.', after: '설문에서 가장 많이 나온 불편 두 가지를 소개하겠습니다.',
+    tip: '청중이 듣게 될 핵심 내용을 먼저 알려 주세요.',
+  },
+  toeic: {
+    lead: 'The woman ', before: 'is working.', after: 'is typing on a laptop at her desk.',
+    tip: '사진 속 행동과 장소를 함께 묘사해 보세요.',
+  },
+  opic: {
+    lead: 'Last weekend, I ', before: 'go to the park.', after: 'went to the park.',
+    tip: '지난 주말에 한 일을 과거형으로 말해 보세요.',
+  },
+};
 let mode = 'voice';
-let choice: Practice = 'toeic';
-let kind: string | undefined;
+let choice: Practice = 'general';
+let kind: string | undefined = 'interview';
 let step = 0;
+function showSample() {
+  const sample = samples[choice === 'general' ? kindOf(kind) : choice];
+  el('sample-tip').textContent = sample.tip;
+  for (const part of ['before', 'after'] as const) {
+    const line = el('sample-' + part);
+    line.lang = choice === 'general' ? 'ko' : 'en';
+    const phrase = document.createElement(part === 'after' ? 'ins' : choice === 'opic' ? 'del' : 'span');
+    phrase.textContent = sample[part];
+    line.replaceChildren(sample.lead, phrase);
+  }
+}
 function draw() {
   el('tour-title').textContent = [
     '무엇을 연습할까요?',
@@ -30,6 +64,7 @@ function draw() {
   ][step];
   el('inputs').hidden = step !== 1;
   el('sample').hidden = step !== 2;
+  if (step === 2) showSample();
   for (const b of inputs) {
     b.hidden = choice !== 'general' && b.dataset.input !== 'voice';
     b.setAttribute('aria-pressed', String(b.dataset.input === (choice === 'general' ? mode : 'voice')));
@@ -61,12 +96,11 @@ for (const b of purposes)
   };
 el('next').onclick = () => {
   if (step === 2) {
-    const target = document.querySelector<HTMLAnchorElement>(
-      '.site-nav nav a[href="' + routes[choice] + '"]',
-    )!;
     if (choice === 'general') {
       location.assign(routes.general + '?type=' + kind + '&input=' + mode);
-    } else target.click();
+    } else {
+      document.querySelector<HTMLAnchorElement>('.site-nav nav a[href="' + routes[choice] + '"]')!.click();
+    }
   } else {
     step++;
     draw();
@@ -114,7 +148,7 @@ if (!user) {
   const read = (key: string) => localStorage.getItem(scoped('speakup-' + key)) || '';
   const goal = read('goal');
   const exam = read('exam'),
-    grade = read('grade'),
+    grade = isExam(exam) ? read('grade') : '',
     date = read('exam-date');
   el('greeting').textContent =
     user.display_name +
@@ -141,15 +175,16 @@ if (!user) {
     el('home-date').textContent = days === 0 ? 'D-Day' : days > 0 ? 'D-' + days : 'D+' + -days;
   }
   const action = el('home-action') as HTMLAnchorElement;
-  action.href =
-    lastPractice() || (exam === coachingGoal ? routes.general + '?type=interview' : exam === '오픽' ? routes.opic : routes.toeic);
+  const preferred = exam === '토익스피킹' ? routes.toeic : exam === '오픽' ? routes.opic :
+    exam === coachingGoal ? action.href : lastPractice();
+  if (preferred && preferred !== routes.general) action.href = preferred;
   if (action.href.endsWith(routes.toeic) || action.href.endsWith(routes.opic)) {
     const toeic = action.href.endsWith(routes.toeic);
     el('topic').textContent = toeic ? '토익스피킹 · 지문 읽기' : '오픽 · 주제별 연습';
     el('description').textContent = toeic
       ? '45초 동안 준비한 다음 지문을 소리 내어 읽어 보세요.'
       : '관심 주제를 선택하고 질문에 담긴 상황을 내 경험과 연결해 보세요.';
-  }
+  } else action.querySelector('span')!.textContent = 'AI 면접 시작';
   const { onInterviewErased } = await import('./session-store');
   onInterviewErased(() => location.reload());
   const { records, rowLabel } = await import('./recent-practice');

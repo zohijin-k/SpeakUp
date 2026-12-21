@@ -62,6 +62,7 @@ async function learner(b) {
   await p.fill('#email', 'r-' + Date.now() + Math.random().toString(36).slice(2) + '@example.invalid');
   await p.fill('#password', 'check-only-pass');
   await p.click('#signup-btn');
+  await p.click('#signup-submit');
   await p.waitForURL('**/home.html');
   const click = (name) => p.getByRole('button', { name, exact: true }).click();
   // Recordings and results as the browser stored them.

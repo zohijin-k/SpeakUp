@@ -32,11 +32,11 @@ async function answer<T>(response: Response): Promise<T> {
   throw Object.assign(new Error(typeof body.detail === 'string' ? body.detail : ''), { status: response.status });
 }
 
-export async function readResume(file: File) {
+export async function readResume(file: File, signal: AbortSignal) {
   const form = new FormData();
   form.append('file', file);
   return answer<{ text: string; pages: number; trimmed: boolean }>(
-    await fetch('/api/interview/resume', { method: 'POST', body: form }),
+    await fetch('/api/interview/resume', { method: 'POST', body: form, signal }),
   );
 }
 

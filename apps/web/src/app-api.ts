@@ -58,7 +58,20 @@ let current = await fetch('/api/auth/me')
   })
   .catch(() => ((down = true), null));
 
+// Draft transcripts survive a reload in this tab, but never an account change.
+const draftPrefix = 'speakup-answer-draft:';
+export function transcriptPrefix(sessionId: string) {
+  return draftPrefix + scoped('') + ':' + encodeURIComponent(sessionId) + ':';
+}
+export function clearDrafts(prefix = draftPrefix) {
+  try {
+    for (const key of Object.keys(sessionStorage)) if (key.startsWith(prefix)) sessionStorage.removeItem(key);
+  } catch { /* Tab storage can be disabled. */ }
+}
+if (!current) clearDrafts();
+
 function leaveWorkspace() {
+  clearDrafts();
   window.dispatchEvent(new Event('workspaceleave'));
   current = null;
   document.documentElement.hidden = true;
@@ -77,6 +90,9 @@ if (!current && !['/', '/index.html', '/home.html', '/create-project.html'].incl
 
 window.addEventListener('storage', (e) => {
   if (e.key === ACTIVE_USER_KEY && e.newValue !== current?.id) leaveWorkspace();
+  if (current && e.key?.startsWith('speakup-forgot-') && e.newValue && e.key.endsWith(scoped(''))) {
+    clearDrafts(transcriptPrefix(e.key.slice('speakup-forgot-'.length, -scoped('').length)));
+  }
 });
 async function verifyWorkspace() {
   if (!current) return;
@@ -104,6 +120,16 @@ window.addEventListener('pagehide', () => {
 
 export function getActiveUser() {
   return current;
+}
+
+export async function updateDisplayName(name: string): Promise<SpeakupUser> {
+  const result = await apiJson<{ user: SpeakupUser }>('/api/auth/me', {
+    method: 'PATCH',
+    body: JSON.stringify({ display_name: name }),
+  });
+  if (current?.id !== result.user.id) throw new Error('계정이 변경되었습니다.');
+  current = result.user;
+  return result.user;
 }
 
 function setActiveUser(user: SpeakupUser) {

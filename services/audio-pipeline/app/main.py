@@ -37,6 +37,7 @@ from db import (
     owned,
     rotate_token,
     save_message,
+    update_display_name,
     upsert_session,
 )
 from fastapi import (
@@ -258,6 +259,22 @@ def me(request: Request):
     return {"user": request.state.user}
 
 
+def _display_name(value: object) -> str:
+    if not isinstance(value, str) or not 1 <= len(value.strip()) <= 40:
+        raise HTTPException(400, "이름은 1~40자로 입력해 주세요.")
+    return value.strip()
+
+
+@app.patch("/api/auth/me")
+async def rename_me(request: Request):
+    payload = await _json_payload(request)
+    name = _display_name(payload.get("display_name"))
+    try:
+        return {"user": await run_in_threadpool(update_display_name, request.state.uid, name)}
+    except Exception as e:
+        return _db_error_response(e)
+
+
 @app.post("/api/auth/logout")
 def logout(request: Request):
     rotate_token(request.cookies.get(COOKIE, ""))
@@ -388,7 +405,7 @@ async def signup(request: Request):
     payload = await _json_payload(request)
     email = _require_text(payload, "email", "email")
     password = _require_text(payload, "password", "password")
-    display_name = str(payload.get("display_name") or email.split("@")[0]).strip()
+    display_name = _display_name(payload.get("display_name") or email.split("@")[0][:40])
     if len(password) < 4:
         raise HTTPException(status_code=400, detail="password must be at least 4 characters")
     try:

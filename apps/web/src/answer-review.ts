@@ -1,6 +1,7 @@
 // What the learner said, next to what an interviewer listens for. No score: each item shows the
 // sentence it was found in, or a suggestion when none was found.
 import { access, reviewAnswer, type AnswerReview } from './interview';
+import { transcriptPrefix } from './app-api';
 import { mockSummary } from './mock-interview';
 import { findPreviousSession } from './report-utils';
 import { extractSessionMetrics } from './growth-metrics';
@@ -90,12 +91,26 @@ export function answerCard(session: CompletedSession) {
   const body = card.querySelector<HTMLElement>('.answer-body')!;
   const text = card.querySelector('textarea')!;
   const again = card.querySelector<HTMLButtonElement>('#answer-again')!;
+  const attempt = session.attempt ?? session.sessionId;
+  const key = transcriptPrefix(session.sessionId) + encodeURIComponent(attempt);
+  const editor = card.querySelector('details')!;
+  const auto = (session.report.subtitle_segments ?? []).map(s => s.text.trim()).join(' ').trim();
+  let sequence = 0;
+  let unsafe = false;
   text.value = spokenText(session);
+  try {
+    const draft = sessionStorage.getItem(key);
+    if (draft !== null) text.value = draft;
+  } catch { /* The unload warning protects edits if storage is unavailable. */ }
+  window.addEventListener('beforeunload', event => {
+    if (!unsafe || interviewErased(session.sessionId)) return;
+    event.preventDefault();
+    event.returnValue = true;
+  });
 
   const original = el('p', '', 'original-text');
   again.before(original);
-  function show(review: AnswerReview) {
-    const auto = (session.report.subtitle_segments ?? []).map(s => s.text.trim()).join(' ').trim();
+  function show(review: AnswerReview, saved = true) {
     original.textContent = auto && auto !== text.value.trim() ? '자동 전사 · ' + auto : '';
     original.hidden = !original.textContent;
     const parts: HTMLElement[] = [];
@@ -113,43 +128,90 @@ export function answerCard(session: CompletedSession) {
       parts.push(list);
     }
     if (review.mismatch) parts.push(el('p', review.mismatch, 'mismatch'));
-    if (review.follow_up) {
+    if (saved && review.follow_up) {
       const next = el('div', '', 'follow');
       const link = el('a', '꼬리 질문에 답하기', 'btn btn-ghost');
       link.href = followUpLink(session);
       next.append(el('small', '이어질 수 있는 질문'), el('strong', review.follow_up), link);
       parts.push(next);
     }
-    const compare = comparison(session, review);
+    const compare = saved && comparison(session, review);
     if (compare) parts.push(compare);
-    const summary = mockSummary(session);
+    const summary = saved && mockSummary(session);
     if (summary) parts.unshift(summary);
     body.replaceChildren(...parts);
   }
 
+  function syncDraft() {
+    const changed = text.value.trim() !== spokenText(session).trim();
+    again.textContent = changed ? '수정한 답변 분석하기' : '다시 확인';
+    try {
+      if (changed) sessionStorage.setItem(key, text.value);
+      else sessionStorage.removeItem(key);
+      unsafe = false;
+    } catch { unsafe = changed; }
+    return changed;
+  }
+
+  function edited() {
+    sequence++;
+    again.disabled = false;
+    original.hidden = true;
+    if (syncDraft()) {
+      editor.open = true;
+      body.replaceChildren(el('p', unsafe
+        ? '임시 저장이 안 돼요. 이 화면을 떠나기 전에 수정한 답변을 분석해 주세요.'
+        : '수정한 내용은 아직 분석하지 않았어요. 이 탭에 임시 저장했어요.'));
+    } else if (session.answer) show(session.answer.review);
+    else body.replaceChildren(el('p', '원래 전사로 돌아왔어요. 다시 확인을 눌러 주세요.'));
+  }
+
   async function check() {
+    const request = ++sequence;
     body.replaceChildren(el('p', '답변 내용을 확인하고 있어요.'));
     again.disabled = true;
     const answer = text.value.trim();
     try {
       const review = await checkAnswer(session, answer);
-      if (!getCompletedSessions().some(r => (r.attempt ?? r.sessionId) === (session.attempt ?? session.sessionId) && r.question)) return;
-      session.answer = { text: answer, review };
-      saveCompletedSession(session);
+      if (request !== sequence || answer !== text.value.trim() || interviewErased(session.sessionId)) return;
+      const latest = getCompletedSessions().find(r => r.sessionId === session.sessionId && (r.attempt ?? r.sessionId) === attempt);
+      if (!latest?.question || latest.question.text !== question!.text) {
+        body.replaceChildren(el('p', '이전 연습을 찾지 못했어요. 학습 기록에서 다시 확인해 주세요.'));
+        return;
+      }
+      if (latest.answer?.text !== session.answer?.text && latest.answer?.text !== answer) {
+        body.replaceChildren(el('p', '다른 탭에서 답변이 바뀌었어요. 새로고침한 뒤 수정 내용을 확인해 주세요.'));
+        return;
+      }
+      latest.answer = { text: answer, review };
+      try {
+        saveCompletedSession(latest);
+      } catch {
+        show(review, false);
+        body.prepend(el('p', '분석 결과를 저장하지 못했어요. 브라우저 저장 공간을 확보한 뒤 다시 확인해 주세요.', 'mismatch'));
+        return;
+      }
+      session.answer = latest.answer;
+      syncDraft();
       show(review);
     } catch {
+      if (request !== sequence) return;
       if (interviewErased(session.sessionId)) {
         location.reload();
         return;
       }
       body.replaceChildren(el('p', '답변 내용을 확인하지 못했어요. 녹음과 전달력 리포트는 그대로 있어요.'));
-      const summary = mockSummary(session);
+      const summary = answer === spokenText(session).trim() && mockSummary(session);
       if (summary) body.prepend(summary);
+      editor.open = true;
+      again.textContent = '답변 분석 다시 시도';
     } finally {
-      again.disabled = false;
+      if (request === sequence) again.disabled = false;
     }
   }
   again.onclick = () => void check();
-  if (session.answer) show(session.answer.review);
+  text.oninput = edited;
+  if (text.value.trim() !== spokenText(session).trim()) edited();
+  else if (session.answer) show(session.answer.review);
   else void check();
 }

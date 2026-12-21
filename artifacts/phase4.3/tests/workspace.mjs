@@ -26,7 +26,8 @@ async function auth(signup, mail = email) {
   await wait('#login-btn:enabled');
   await p.fill('#email', mail);
   await p.fill('#password', password);
-  await click(signup ? '#signup-btn' : '#login-btn');
+  if (signup) await click('#signup-btn');
+  await click(signup ? '#signup-submit' : '#login-btn');
 }
 async function logout() {
   await click('.account');

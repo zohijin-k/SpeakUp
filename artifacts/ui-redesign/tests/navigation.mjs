@@ -20,7 +20,7 @@ const auth=async (signup=false, account=credentials)=>{
   await wait('#login-btn:enabled');
   await p.fill('#email',account[0]);
   await p.fill('#password',account[1]);
-  if(signup)await p.click('#signup-btn');
+  if(signup) { await p.click('#signup-btn'); await p.click('#signup-submit'); }
   else await p.press('#password','Enter');
 };
 const logout=async ()=>{

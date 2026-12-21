@@ -1,5 +1,5 @@
 import { historyList, type Result } from './drills';
-import { getCompletedSessions, sessionMedia } from './session-store';
+import { readHistory, sessionMedia, type CompletedSession } from './session-store';
 import { audio, labels, list, type Question } from './toeic/store';
 import { getDisplayAxisScores, scoreGroup, questionKey } from './report-utils';
 import { extractSessionMetrics } from './growth-metrics';
@@ -49,8 +49,8 @@ function measures(result?: Result) {
   };
 }
 
-async function general(): Promise<Entry[]> {
-  return getCompletedSessions().map((s) => {
+async function general(sessions: CompletedSession[]): Promise<Entry[]> {
+  return sessions.map((s) => {
     const mode = s.mode ? modes[s.mode].label : s.source === 'upload' ? '업로드' : '이전 기록';
     const params = new URLSearchParams({ project: s.question ? 'AI 면접' : s.project, type: s.type, goal: s.goal.join(',') });
     if (s.sessionId && s.source === 'live') params.set('sessionId', s.sessionId);
@@ -186,12 +186,13 @@ async function interviews(): Promise<Entry[]> {
 }
 
 export async function records() {
-  const sources = await Promise.allSettled([general(), english(), toeic(), interviews()]);
+  const history = readHistory();
+  const sources = await Promise.allSettled([general(history.sessions), english(), toeic(), interviews()]);
   const rows = sources
     .flatMap((s) => (s.status === 'fulfilled' ? s.value : []))
     .filter((row) => Number.isFinite(row.created))
     .sort((a, b) => b.created - a.created);
-  return { rows, partial: sources.some((s) => s.status === 'rejected') };
+  return { rows, partial: history.partial || sources.some((s) => s.status === 'rejected') };
 }
 
 export function rowLabel(row: Entry) {

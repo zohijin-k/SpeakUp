@@ -59,6 +59,7 @@ try {
   console.log('PASS guest sign-in navigation');
   await page.fill('#password', randomUUID());
   await page.click('#signup-btn');
+  await page.click('#signup-submit');
   await page.waitForSelector('#project-name');
   const delay = ms => async route => {
     await new Promise(resolve => setTimeout(resolve, ms));

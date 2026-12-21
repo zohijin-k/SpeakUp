@@ -129,6 +129,7 @@ try {
   await p.fill('#email', 'long-' + Date.now() + '@example.invalid');
   await p.fill('#password', 'check-only-pass');
   await p.click('#signup-btn');
+  await p.click('#signup-submit');
   await p.waitForURL('**/home.html');
   // The sign-in page asks who is signed in; before the account exists the right answer is one 401.
   const signedOut = errors.splice(0);

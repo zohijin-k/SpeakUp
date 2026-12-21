@@ -13,6 +13,8 @@ export function interviewSetup(setError: (message?: string) => void, busyChanged
   const pdf = $<HTMLInputElement>('resume-pdf');
   const pick = $<HTMLButtonElement>('resume-pick');
   const note = $('resume-note');
+  const cancelPdf = $<HTMLButtonElement>('resume-cancel');
+  let reading: AbortController | undefined;
   const list = $<HTMLOListElement>('question-list');
   const summary = $('question-note');
   const again = $<HTMLButtonElement>('question-again');
@@ -33,27 +35,42 @@ export function interviewSetup(setError: (message?: string) => void, busyChanged
   });
 
   pick.onclick = () => pdf.click();
+  function setReader(controller?: AbortController) {
+    reading?.abort();
+    reading = controller;
+    resume.readOnly = !!reading;
+    cancelPdf.hidden = !reading;
+    pick.textContent = reading ? 'PDF 교체' : 'PDF 올리기';
+    busyChanged();
+  }
+  cancelPdf.onclick = () => {
+    setReader();
+    setError();
+    note.textContent = '읽기를 취소했어요. 내용을 직접 입력해 주세요.';
+    resume.focus();
+  };
   pdf.onchange = async () => {
     const file = pdf.files?.[0];
     pdf.value = '';
     if (!file) return;
     if (resume.value.trim() && !confirm('적어 둔 내용을 PDF 내용으로 바꿀까요?')) return;
     setError();
-    pick.disabled = resume.readOnly = true;
-    busyChanged();
+    const request = new AbortController();
+    setReader(request);
     note.textContent = 'PDF를 읽고 있어요.';
     try {
-      const read = await readResume(file);
+      const read = await readResume(file, request.signal);
+      if (reading !== request) return;
       resume.value = read.text;
       note.textContent = read.trimmed
         ? '앞부분만 가져왔어요. 중요한 내용이 있는지 확인해 주세요.'
         : `${read.pages}쪽을 가져왔어요. 빠진 내용이 없는지 확인해 주세요.`;
     } catch (error) {
+      if (reading !== request) return;
       note.textContent = '';
       setError((error as Error).message || 'PDF를 읽지 못했어요. 내용을 복사해 붙여넣어 주세요.');
     } finally {
-      pick.disabled = resume.readOnly = false;
-      busyChanged();
+      if (reading === request) setReader();
     }
   };
 
@@ -211,9 +228,9 @@ export function interviewSetup(setError: (message?: string) => void, busyChanged
   }
 
   return {
-    reading: () => pick.disabled,
+    reading: () => !!reading,
     ready() {
-      if (pick.disabled) {
+      if (reading) {
         setError('PDF를 다 읽은 뒤 내용을 확인해 주세요.');
         return false;
       }

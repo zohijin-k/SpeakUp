@@ -12,7 +12,7 @@ import {
 } from './report-utils';
 import type { AnnotatedMoment } from './review/types';
 import type { CompletedSession, LiveCoachingEvent } from './session-store';
-import { onInterviewErased, getCompletedSession, getCompletedSessions, sessionMedia } from './session-store';
+import { onInterviewErased, getCompletedSession, readHistory, sessionMedia } from './session-store';
 
 declare const Chart: any;
 
@@ -684,7 +684,7 @@ function renderChart(session: ReturnType<typeof getCompletedSession>) {
 async function render() {
   setDownloadVideoAvailable(false);
   const params = new URLSearchParams(location.search);
-  const sessions = getCompletedSessions();
+  const { sessions, partial: incompleteHistory } = readHistory();
   const session = params.get('session')
     ? getCompletedSession(params.get('session')!)
     : sessions[0] ?? null;
@@ -694,7 +694,9 @@ async function render() {
     clearReportMedia();
     const layout = document.querySelector<HTMLElement>('.report-layout')!;
     const message = document.createElement('h2');
-    message.textContent = '이 계정에서 리포트를 찾지 못했어요.';
+    message.textContent = incompleteHistory
+      ? '일부 연습 기록을 읽지 못했어요. 학습 기록에서 다른 리포트를 열어 보세요.'
+      : '이 계정에서 리포트를 찾지 못했어요.';
     const back = document.createElement('a');
     back.className = 'btn btn-primary';
     back.href = 'dashboard.html';
@@ -709,6 +711,12 @@ async function render() {
   }
 
   const picker = document.querySelector<HTMLSelectElement>('#report-list')!;
+  if (incompleteHistory) {
+    const warning = document.createElement('p');
+    warning.setAttribute('role', 'status');
+    warning.textContent = '일부 기록을 읽지 못해 확인 가능한 기록만 표시해요.';
+    document.querySelector('.report-main')!.prepend(warning);
+  }
   for (const row of sessions) {
     const key = row.attempt ?? row.sessionId;
     const selected = key === (session.attempt ?? session.sessionId);

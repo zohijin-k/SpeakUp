@@ -29,15 +29,15 @@
           <div class="paper goals">
             <h2>내 학습 목표</h2>
             <label
-              >준비하는 시험<select id="exam">
+              >연습 분야<select id="exam">
                 <option value="">선택 안 함</option>
+                <option value="자유 연습">면접·발표</option>
                 <option>토익스피킹</option>
                 <option>오픽</option>
-                <option value="자유 연습">면접·발표</option>
               </select></label
             >
-            <label>목표 등급<input id="grade" maxlength="16" placeholder="예) IH" /></label>
-            <label>시험 예정일<input type="date" id="exam-date" /></label>
+            <label id="grade-field" hidden>목표 등급<input id="grade" maxlength="16" placeholder="예) IH" /></label>
+            <label><span id="date-label">목표일</span><input type="date" id="exam-date" /></label>
             <label>학습 목표<input id="goal" maxlength="120" placeholder="예) 주 3회 연습하기" /></label>
           </div>
           <div class="paper defaults">
@@ -64,8 +64,14 @@
       <section id="account" class="paper" hidden>
         <h2>계정 정보</h2>
         <dl>
-          <dt>이름</dt>
-          <dd id="name"></dd>
+          <dt><label for="name">이름</label></dt>
+          <dd>
+            <form id="name-form">
+              <input id="name" autocomplete="nickname" maxlength="40" required />
+              <button class="btn btn-primary" type="submit">이름 저장</button>
+            </form>
+            <small id="name-status" role="status"></small>
+          </dd>
           <dt>이메일</dt>
           <dd id="email"></dd>
         </dl>
@@ -84,7 +90,10 @@
         <small id="privacy-status" role="status"
           >이 브라우저에서 내 계정에만 적용됩니다. 상세 복습은 계속 이용할 수 있어요.</small
         >
-        <button type="button" id="policy-info" class="link">마이크·카메라 저장 범위 보기</button>
+        <div class="actions-row">
+          <button type="button" id="policy-info" class="link">마이크·카메라 저장 범위 보기</button>
+          <button type="button" id="history-info" class="link">리포트 관리</button>
+        </div>
         <dialog aria-labelledby="policy-title">
           <h3 id="policy-title">마이크·카메라</h3>
           <p>권한은 브라우저의 사이트 설정에서 변경할 수 있습니다. 음성 모드에서는 마이크만 사용합니다.</p>
@@ -92,6 +101,14 @@
             아바타 모드는 고양이 영상과 음성을 저장합니다. 카메라 원본은 저장하지 않습니다. 카메라 모드는 실제
             영상과 음성을 저장합니다.
           </p>
+          <form method="dialog"><button class="btn">닫기</button></form>
+        </dialog>
+        <dialog id="history-tools" aria-labelledby="history-title">
+          <h3 id="history-title">말하기 연습 리포트 관리</h3>
+          <p>이 브라우저의 내 계정에 저장된 면접·발표·자유 말하기 기록을 내보냅니다. 전사와 읽지 못한 원본에 개인정보가 포함될 수 있어요. 녹음과 영상은 별도로 내려받으세요.</p>
+          <p id="history-status" role="status"></p>
+          <button type="button" id="export-history" class="btn btn-primary">기록 내보내기</button>
+          <button type="button" id="clean-history" class="btn" hidden>읽지 못한 기록 정리</button>
           <form method="dialog"><button class="btn">닫기</button></form>
         </dialog>
         <h3>저장된 미디어</h3>

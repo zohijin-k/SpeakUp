@@ -19,10 +19,10 @@
       <section class="welcome" hidden>
         <div class="intro">
           <div class="voice-line" aria-hidden="true"></div>
-          <h2>내 말에 귀 기울이는<br /><em>말하기 연습</em></h2>
-          <p>영어 시험부터 면접·발표까지, 내 답변을 녹음하고<br />다시 들으며 한 문장씩 다듬어 보세요.</p>
+          <h2>AI 면접부터<br /><em>대화와 발표까지</em></h2>
+          <p>지원 직무에 맞는 질문에 답해 보세요.<br />일상 대화와 발표도 녹음하고 다시 들을 수 있어요.</p>
           <div class="actions-row">
-            <a class="btn btn-primary" href="toeic.html">토익스피킹 시작</a>
+            <a class="btn btn-primary" href="create-project.html?type=interview">AI 면접 시작</a>
             <a class="link" href="create-project.html?return=home">로그인 · 회원가입</a>
           </div>
         </div>
@@ -33,10 +33,10 @@
           <div class="actions-row">
             <span id="next-label" class="kicker">첫 연습</span><small id="category"></small>
           </div>
-          <h2 id="topic">첫 연습을 시작해 보세요.</h2>
-          <p id="description">좋아하는 일이나 오늘 있었던 일을 짧게 소개해 보세요.</p>
+          <h2 id="topic">AI 면접을 시작해 보세요.</h2>
+          <p id="description">지원 직무를 입력하고 이력서나 채용 공고를 더해 맞춤 질문을 받아 보세요.</p>
           <div class="actions-row">
-            <a class="btn btn-primary" id="home-action" href="toeic.html"
+            <a class="btn btn-primary" id="home-action" href="create-project.html?type=interview"
               ><span>연습 시작</span> →</a
             >
             <a class="link" id="previous" hidden>지난 답변 듣기</a>
@@ -80,11 +80,11 @@
             <h2 id="tour-title"></h2>
             <p id="tour-copy"></p>
             <div id="purpose" aria-label="학습 목적">
-              <button data-purpose="toeic">토익스피킹<small>유형별·모의고사</small></button>
-              <button data-purpose="opic">오픽<small>경험 이야기</small></button>
-              <button data-purpose="general" data-kind="interview">AI 면접<small>한국어 답변 리허설</small></button>
-              <button data-purpose="general" data-kind="presentation">발표<small>한국어 리허설</small></button>
-              <button data-purpose="general" data-kind="free">자유 말하기<small>한국어 주제 말하기</small></button>
+              <button data-purpose="general" data-kind="interview">AI 면접<small>한국어 직무 면접</small></button>
+              <button data-purpose="general" data-kind="free">자유 말하기<small>한국어 일상 대화</small></button>
+              <button data-purpose="general" data-kind="presentation">발표<small>한국어 발표 연습</small></button>
+              <button data-purpose="toeic">토익스피킹<small>유형별 연습·모의고사</small></button>
+              <button data-purpose="opic">오픽<small>영어로 경험 말하기</small></button>
             </div>
             <div id="inputs" aria-label="입력 모드" hidden>
               <button data-input="voice">음성<small>마이크만 사용</small></button>
@@ -92,10 +92,10 @@
               <button data-input="camera">카메라<small>내 영상과 음성 저장</small></button>
             </div>
             <div id="sample" hidden>
-              <small>복습 예시 · 내 답변</small>
-              <p lang="en">I <del>go</del> there yesterday.</p>
-              <small>교정 후 다시 말하기</small>
-              <p lang="en">I <ins>went</ins> there yesterday.</p>
+              <small>복습 예시 · 처음 말한 문장</small>
+              <p id="sample-before"></p>
+              <small id="sample-tip"></small>
+              <p id="sample-after"></p>
             </div>
           </div>
           <div class="row">

@@ -7,6 +7,7 @@ export const routes = {
 };
 // Saved by the profile form before this area was split. Kept so that saved goals still match.
 export const coachingGoal = '자유 연습';
+export const isExam = (goal: string) => goal === '토익스피킹' || goal === '오픽';
 export type Practice = keyof typeof routes;
 export function lastPractice() {
   const last = localStorage.getItem(scoped('speakup-last'));

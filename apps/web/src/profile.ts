@@ -1,11 +1,38 @@
-import { clearActiveUser, getActiveUser, scoped } from './app-api';
-import { getCompletedSessions, sessionMedia } from './session-store';
+import { clearActiveUser, getActiveUser, scoped, updateDisplayName } from './app-api';
+import { coachingGoal, isExam } from './preferences';
+import { discardUnreadableHistory, getCompletedSessions, historyExport, sessionMedia } from './session-store';
 import { historyList } from './drills';
 
 const el = (id: string) => document.getElementById(id)!;
 const user = getActiveUser()!;
-el('name').textContent = user.display_name;
+const nameInput = el('name') as HTMLInputElement;
+nameInput.value = user.display_name;
 el('profile-user').textContent = user.display_name;
+const nameForm = el('name-form') as HTMLFormElement;
+const nameStatus = el('name-status');
+nameInput.oninput = () => { nameStatus.textContent = ''; };
+nameForm.onsubmit = async (event) => {
+  event.preventDefault();
+  if (nameInput.disabled) return;
+  const name = nameInput.value.trim();
+  if (!name) {
+    nameStatus.textContent = '이름을 입력해 주세요.';
+    return;
+  }
+  const save = nameForm.querySelector('button')!;
+  nameInput.disabled = save.disabled = true;
+  nameStatus.textContent = '저장 중…';
+  try {
+    const updated = await updateDisplayName(name);
+    nameInput.value = updated.display_name;
+    el('profile-user').textContent = updated.display_name;
+    nameStatus.textContent = '계정에 이름을 저장했습니다.';
+  } catch {
+    nameStatus.textContent = '이름을 저장하지 못했습니다. 다시 시도해 주세요.';
+  } finally {
+    nameInput.disabled = save.disabled = false;
+  }
+};
 
 el('email').textContent = user.email;
 el('logout-btn').onclick = () => {
@@ -17,7 +44,35 @@ el('logout-btn').onclick = () => {
 const fields = ['exam', 'grade', 'goal', 'exam-date', 'mode'].map(
   (id) => el(id) as HTMLInputElement | HTMLSelectElement,
 );
-el('policy-info').onclick = () => document.querySelector('dialog')!.showModal();
+el('policy-info').onclick = () => document.querySelector<HTMLDialogElement>('dialog[aria-labelledby=policy-title]')!.showModal();
+const tools = el('history-tools') as HTMLDialogElement;
+function showHistoryStatus() {
+  const { sessions, rejected, unreadable, backup } = historyExport();
+  const damaged = rejected.length > 0 || unreadable !== null || backup !== null;
+  el('clean-history').hidden = !damaged;
+  el('history-status').textContent = '열 수 있는 리포트 ' + sessions.length + '개' +
+    (damaged ? ' · 읽지 못한 기록이 있어요. 정리하기 전에 먼저 내보내세요.' : '');
+}
+el('history-info').onclick = () => {
+  showHistoryStatus();
+  tools.showModal();
+};
+el('export-history').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(historyExport())], { type: 'application/json' }));
+  link.download = 'speakup-history.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
+el('clean-history').onclick = () => {
+  if (!confirm('읽지 못한 기록과 그 원본 백업을 영구 삭제할까요? 열 수 있는 리포트와 녹음은 유지합니다.')) return;
+  try {
+    discardUnreadableHistory();
+    showHistoryStatus();
+  } catch {
+    el('history-status').textContent = '정리하지 못했어요. 브라우저 저장 공간을 확인해 주세요.';
+  }
+};
 const sections = el('study-tabs').querySelectorAll('button');
 sections.forEach(
   (button, i) =>
@@ -29,6 +84,14 @@ sections.forEach(
 const voice = el('voice') as HTMLInputElement;
 const form = document.querySelector('form')!;
 for (const input of fields) input.value = localStorage.getItem(scoped('speakup-' + input.id)) || '';
+const subject = el('exam') as HTMLSelectElement;
+function showGoalFields() {
+  const exam = isExam(subject.value);
+  el('grade-field').hidden = !exam;
+  el('date-label').textContent = exam ? '시험 예정일' : subject.value === coachingGoal ? '면접·발표일' : '목표일';
+}
+subject.onchange = showGoalFields;
+showGoalFields();
 voice.checked = localStorage.getItem(scoped('speakup-agent-voice')) === 'true';
 form.oninput = () => {
   el('saved').textContent = '';

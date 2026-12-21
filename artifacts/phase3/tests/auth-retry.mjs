@@ -18,6 +18,7 @@ try {
     return r.continue();
   });
   await p.click('#signup-btn');
+  await p.click('#signup-submit');
   await p.waitForURL('**/english.html?exam=opic');
   assert.equal(await p.isVisible('#timed'), false);
   release();

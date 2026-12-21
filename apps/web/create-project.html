@@ -40,20 +40,21 @@
             <div class="auth-grid">
               <label class="field">
                 <span>이메일</span>
-                <input id="email" type="email" placeholder="you@example.com" autocomplete="email" />
+                <input id="email" type="email" placeholder="you@example.com" autocomplete="username" />
               </label>
               <label class="field">
                 <span>비밀번호</span>
                 <input id="password" type="password" placeholder="4자 이상" autocomplete="current-password" />
               </label>
-              <label class="field">
-                <span>이름 <small>회원가입 시 선택</small></span>
-                <input id="display-name" type="text" placeholder="표시할 이름" autocomplete="name" />
+              <label class="field" id="signup-name" hidden>
+                <span>이름 <small>선택</small></span>
+                <input id="display-name" type="text" placeholder="비워 두면 이메일 앞부분을 사용해요" maxlength="40" autocomplete="nickname" />
               </label>
             </div>
             <div class="wizard-actions">
               <button type="button" class="btn btn-primary" id="login-btn" disabled>로그인</button>
-              <button type="button" class="btn btn-ghost" id="signup-btn" disabled>회원가입 후 계속</button>
+              <button type="button" class="btn btn-primary" id="signup-submit" hidden>가입하고 계속하기</button>
+              <button type="button" class="btn btn-ghost" id="signup-btn" disabled>회원가입</button>
             </div>
           </section>
 
@@ -102,6 +103,7 @@
               <input type="file" id="resume-pdf" accept="application/pdf,.pdf" aria-label="이력서 PDF" hidden />
               <textarea id="resume" rows="5" maxlength="20000" placeholder="내용을 붙여넣거나 PDF를 올려 주세요. 맡은 일과 결과가 구체적일수록 질문도 구체적이에요."></textarea>
               <small id="resume-note" role="status"></small>
+              <button type="button" class="link" id="resume-cancel" hidden>읽기 취소하고 직접 입력</button>
             </div>
             <details class="field">
               <summary>채용 공고 추가 <small>선택</small></summary>
@@ -222,6 +224,10 @@
       const emailInput = document.getElementById('email');
       const passwordInput = document.getElementById('password');
       const displayNameInput = document.getElementById('display-name');
+      const loginButton = document.getElementById('login-btn');
+      const signupButton = document.getElementById('signup-submit');
+      const switchAuth = document.getElementById('signup-btn');
+      let signingUp = false;
 
       const scenarioMap = {
         presentation: 'presentation',
@@ -326,6 +332,9 @@
           2: ['집중할 항목 선택', '코칭을 받고 싶은 항목을 하나 이상 선택하세요.'],
           existing: ['세션 이어서 연습하기', '이전 목표와 포커스를 가져와 같은 흐름으로 연습합니다.'],
         };
+        if (key === '0' && signingUp) {
+          titles[0] = ['회원가입', '이름은 가입 후 마이페이지에서 변경할 수 있어요.'];
+        }
         const [nextTitle, nextCopy] = titles[key];
         title.textContent = nextTitle;
         copy.textContent = nextCopy;
@@ -355,7 +364,8 @@
         return Boolean(url);
       }
 
-      async function ensureUser(action) {
+      async function ensureUser() {
+        if (switchAuth.disabled) return;
         setError('');
         const email = emailInput.value.trim();
         const password = passwordInput.value;
@@ -363,17 +373,22 @@
           setError('이메일과 비밀번호를 입력하세요.');
           return;
         }
+        switchAuth.disabled = loginButton.disabled = signupButton.disabled = true;
         try {
-          activeUser = action === 'signup'
-            ? await signupUser(email, password, displayNameInput.value.trim() || email.split('@')[0])
+          activeUser = signingUp
+            ? await signupUser(email, password, displayNameInput.value.trim())
             : await loginUser(email, password);
 
+          passwordInput.value = '';
+          displayNameInput.value = '';
           if (leave()) return;
           step = 1;
           await loadExistingSessions();
           render();
         } catch (err) {
-          setError(err instanceof Error ? err.message : '로그인 처리에 실패했습니다.');
+          setError(err instanceof Error ? err.message : '계정 처리에 실패했습니다.');
+        } finally {
+          switchAuth.disabled = loginButton.disabled = signupButton.disabled = false;
         }
       }
 
@@ -551,11 +566,24 @@
         }
       }
 
-      document.getElementById('login-btn').addEventListener('click', () => ensureUser('login'));
-      passwordInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.isComposing) ensureUser('login');
+      loginButton.addEventListener('click', ensureUser);
+      signupButton.addEventListener('click', ensureUser);
+      switchAuth.addEventListener('click', () => {
+        signingUp = !signingUp;
+        loginButton.hidden = signingUp;
+        signupButton.hidden = document.getElementById('signup-name').hidden = !signingUp;
+        switchAuth.textContent = signingUp ? '로그인으로 돌아가기' : '회원가입';
+        passwordInput.autocomplete = signingUp ? 'new-password' : 'current-password';
+        if (!signingUp) displayNameInput.value = '';
+        setError();
+        render();
+        (!emailInput.value ? emailInput : !passwordInput.value || !signingUp ? passwordInput : displayNameInput).focus();
       });
-      document.getElementById('signup-btn').addEventListener('click', () => ensureUser('signup'));
+      for (const field of [passwordInput, displayNameInput]) {
+        field.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.isComposing) ensureUser();
+        });
+      }
       prevBtn.addEventListener('click', () => {
         if (writing) return setup.stop();
         if (currentPanelKey() === flow[0]) return location.assign('index.html#guide');
@@ -588,8 +616,7 @@
 
       bindGuestNavigation(render);
       syncFocus();
-      document.getElementById('login-btn').disabled = false;
-      document.getElementById('signup-btn').disabled = false;
+      loginButton.disabled = switchAuth.disabled = false;
       // Still signed in after the server came back: return without asking again.
       if (new URLSearchParams(location.search).has('down') && activeUser) leave();
       onInterviewErased(() => void loadExistingSessions());

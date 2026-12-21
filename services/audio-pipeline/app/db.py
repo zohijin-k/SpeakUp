@@ -213,6 +213,18 @@ def message_public(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def update_display_name(user_id: str, display_name: str) -> dict[str, Any]:
+    with get_conn() as conn:
+        row = conn.execute(
+            """UPDATE users SET display_name = %s WHERE id = %s
+               RETURNING id, email, display_name, created_at""",
+            (display_name, user_id),
+        ).fetchone()
+        if not row:
+            raise PermissionError
+        return user_public(row)
+
+
 def create_user(email: str, password: str, display_name: str) -> dict[str, Any]:
     with get_conn() as conn:
         row = conn.execute(

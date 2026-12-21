@@ -93,8 +93,9 @@ try {
   await touch.waitForSelector('#login-btn:enabled');
   await touch.fill('#email', crypto.randomUUID() + '@example.test');
   await touch.fill('#password', crypto.randomUUID());
-  await touch.fill('#display-name', 'QA');
   await touch.tap('#signup-btn');
+  await touch.fill('#display-name', 'QA');
+  await touch.tap('#signup-submit');
   await touch.waitForSelector('#project-name');
   await touch.tap('#scenarios button:first-child');
   await touch.press('#project-name', 'Enter');

@@ -45,6 +45,7 @@ try {
   await page.fill('#email', email);
   await page.fill('#password', password);
   await page.click('#signup-btn');
+  await page.click('#signup-submit');
   await inspect('.prompt', 'practice');
   await page.click('#theme');
   await page.reload();

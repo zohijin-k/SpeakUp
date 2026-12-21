@@ -51,6 +51,7 @@ try {
   await p.fill('#email',randomUUID()+'@example.test');
   await p.fill('#password',randomUUID());
   await p.click('#signup-btn');
+  await p.click('#signup-submit');
   await p.waitForSelector('.prompt');
   await home();
   assert.equal(await p.getAttribute('#home-action','href'),base+'toeic.html');

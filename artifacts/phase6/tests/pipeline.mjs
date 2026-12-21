@@ -123,6 +123,7 @@ try {
   await p.fill('#email', mail);
   await p.fill('#password', 'check-only-pass');
   await p.click('#signup-btn');
+  await p.click('#signup-submit');
   await p.waitForURL('**/home.html');
   await p.reload();
   assert.equal((await p.evaluate(async () => (await fetch('/api/auth/me')).status)), 200);

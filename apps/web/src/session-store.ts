@@ -1,6 +1,6 @@
 import { modes, type Mode, type MediaKind } from './practice/mode';
 import type { Capture } from './recorder/canvas-record';
-import { getActiveUser, scoped } from './app-api';
+import { clearDrafts, getActiveUser, scoped, transcriptPrefix } from './app-api';
 import type { ComprehensiveReport } from './review/types';
 
 const STORAGE_KEY = 'speakup-completed-sessions';
@@ -106,11 +106,89 @@ function parseJson<T>(raw: string | null, fallback: T): T {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function usable(value: unknown): value is CompletedSession {
+  if (!isRecord(value) || !isRecord(value.report)) return false;
+  const { sessionId, attempt, project, type, createdAt, mode, goal, question, answer, report } = value;
+  const rows = (v: unknown): v is Record<string, unknown>[] => Array.isArray(v) && v.every(isRecord);
+  if (typeof sessionId !== 'string' || !sessionId || typeof project !== 'string' || typeof type !== 'string' ||
+      typeof createdAt !== 'string' || !Number.isFinite(Date.parse(createdAt)) ||
+      (attempt != null && typeof attempt !== 'string') || (mode != null && (typeof mode !== 'string' || !Object.hasOwn(modes, mode))) ||
+      !Array.isArray(goal) || !goal.every(g => typeof g === 'string')) return false;
+  if (question != null && (!isRecord(question) || typeof question.text !== 'string' || !Number.isInteger(question.index) ||
+      !Number.isInteger(question.total) || (question.follow != null &&
+        (!isRecord(question.follow) || typeof question.follow.base !== 'string')))) return false;
+  if (answer != null && (!isRecord(answer) || typeof answer.text !== 'string' || !isRecord(answer.review) ||
+      !rows(answer.review.items))) return false;
+  if (value.mock != null && (!isRecord(value.mock) || !question || typeof value.mock.id !== 'string' ||
+      !Number.isFinite(value.mock.seconds) || !Number.isFinite(value.mock.minutes))) return false;
+  return Number.isFinite(report.accuracy_overall) && typeof report.overall_summary === 'string' &&
+    rows(report.accuracy_per_axis) && report.accuracy_per_axis.every(a => typeof a.axis === 'string' &&
+      (a.score == null || Number.isFinite(a.score))) &&
+    rows(report.score_timeline) && report.score_timeline.every(t => Number.isFinite(t.score) && Number.isFinite(t.t)) &&
+    rows(report.training_prescriptions) && report.training_prescriptions.every(d => Array.isArray(d.steps)) &&
+    ['annotated_moments', 'evidence_clips', 'top_priorities', 'strengths', 'improvements'].every(key => rows(report[key])) &&
+    (report.subtitle_segments == null || (rows(report.subtitle_segments) &&
+      report.subtitle_segments.every(segment => typeof segment.text === 'string'))) &&
+    (report.recommendations == null || (rows(report.recommendations) &&
+      report.recommendations.every(r => typeof r.suggestion === 'string'))) &&
+    [value.events, value.liveEvents, report.transcript_checks].every(v => v == null || rows(v)) &&
+    (report.limitations == null || Array.isArray(report.limitations));
+}
+
+// Reading a partial history must never rewrite it. Preserve unrecognized entries on future writes.
+export function readHistory() {
+  const raw = canUseDomStorage() ? localStorage.getItem(scoped(STORAGE_KEY)) : null;
+  const parsed = raw === null ? [] : parseJson<unknown>(raw, null);
+  const items = isRecord(parsed) && parsed.version === 2 ? parsed.items : parsed;
+  const sessions: CompletedSession[] = [];
+  const rejected: unknown[] = [];
+  if (Array.isArray(items)) {
+    for (const row of items) {
+      if (!usable(row)) rejected.push(row);
+      else {
+        respectErasure(row);
+        sessions.push(row);
+      }
+    }
+  }
+  sessions.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const unreadable = Array.isArray(items) ? null : raw;
+  return { sessions, rejected, unreadable, partial: unreadable !== null || rejected.length > 0 };
+}
+
+function writeHistory(history: ReturnType<typeof readHistory>) {
+  const key = scoped(STORAGE_KEY);
+  if (history.unreadable !== null) {
+    // If a backup cannot be made, leave the only copy untouched and surface the storage error.
+    const backup = key + ':unreadable';
+    const saved = localStorage.getItem(backup);
+    if (saved !== null && saved !== history.unreadable) throw new Error('읽지 못한 이전 기록을 먼저 내보내 주세요.');
+    localStorage.setItem(backup, history.unreadable);
+  }
+  localStorage.setItem(key, JSON.stringify([...history.sessions, ...history.rejected]));
+}
+
 export function getCompletedSessions(): CompletedSession[] {
-  if (!canUseDomStorage()) return [];
-  const sessions = parseJson<CompletedSession[]>(localStorage.getItem(scoped(STORAGE_KEY)), []);
-  sessions.forEach(respectErasure);
-  return sessions.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return readHistory().sessions;
+}
+
+export function historyExport() {
+  const { sessions, rejected, unreadable } = readHistory();
+  const backup = localStorage.getItem(scoped(STORAGE_KEY) + ':unreadable');
+  return { sessions, rejected, unreadable, backup };
+}
+
+// Re-read at confirmation time so other tabs' new reports are not lost.
+export function discardUnreadableHistory() {
+  const history = readHistory();
+  const key = scoped(STORAGE_KEY);
+  if (history.unreadable !== null) localStorage.removeItem(key);
+  else if (history.rejected.length) writeHistory({ ...history, rejected: [] });
+  localStorage.removeItem(key + ':unreadable');
 }
 
 export function getCompletedSession(sessionId: string): CompletedSession | null {
@@ -124,11 +202,12 @@ export function getCompletedSession(sessionId: string): CompletedSession | null 
 export function saveCompletedSession(session: CompletedSession): void {
   if (!canUseDomStorage()) return;
   respectErasure(session);
-  const sessions = getCompletedSessions().filter(
+  const history = readHistory();
+  history.sessions = history.sessions.filter(
     (item) => (item.attempt ?? item.sessionId) !== (session.attempt ?? session.sessionId),
   );
-  sessions.unshift(session);
-  localStorage.setItem(scoped(STORAGE_KEY), JSON.stringify(sessions));
+  history.sessions.unshift(session);
+  writeHistory(history);
 }
 
 function pendingKey(
@@ -156,7 +235,8 @@ export function unfinishedAnalyses(): PendingAnalysis[] {
   return Object.keys(localStorage)
     .filter((key) => key.startsWith(prefix))
     .map((key) => parseJson<PendingAnalysis | null>(localStorage.getItem(key), null))
-    .filter((p): p is PendingAnalysis => !!p?.sessionId && !getCompletedSession(p.attempt ?? p.sessionId))
+    .filter((p): p is PendingAnalysis => !!p?.sessionId && typeof p.createdAt === 'string' &&
+      !getCompletedSession(p.attempt ?? p.sessionId))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
@@ -187,8 +267,9 @@ function respectErasure(row: CompletedSession | PendingAnalysis) {
 
 // Include partial reports with a pending AI retry, even though they are also completed.
 export function clearInterviewRecords(id: string, generated: string) {
+  clearDrafts(transcriptPrefix(id));
   localStorage.setItem(scoped(FORGOT + id), '1');
-  const clean = (row: CompletedSession | PendingAnalysis) => {
+  const clean = (row: CompletedSession | PendingAnalysis | Record<string, unknown>) => {
     if (row.sessionId !== id) return;
     delete row.question;
     delete row.mock;
@@ -196,9 +277,12 @@ export function clearInterviewRecords(id: string, generated: string) {
     if (row.project === generated) row.project = 'AI 면접';
     if (row.situation === generated) row.situation = 'AI 면접';
   };
-  const sessions = parseJson<CompletedSession[]>(localStorage.getItem(scoped(STORAGE_KEY)), []);
-  sessions.forEach(clean);
-  localStorage.setItem(scoped(STORAGE_KEY), JSON.stringify(sessions));
+  const history = readHistory();
+  history.sessions.forEach(clean);
+  for (const row of history.rejected) {
+    if (isRecord(row)) clean(row);
+  }
+  if (history.unreadable === null) writeHistory(history);
   for (const key of Object.keys(localStorage).filter(k => k.startsWith(scoped(PENDING_KEY) + ':'))) {
     const row = parseJson<PendingAnalysis | null>(localStorage.getItem(key), null);
     if (row?.sessionId !== id) continue;

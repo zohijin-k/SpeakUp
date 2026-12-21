@@ -83,6 +83,7 @@ try {
   await p.fill('#email',crypto.randomUUID()+'@example.test');
   await p.fill('#password',crypto.randomUUID());
   await p.click('#signup-btn');
+  await p.click('#signup-submit');
   await p.waitForSelector('#goal');
   await visit();
   assert.equal(await links.count(),0);

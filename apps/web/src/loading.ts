@@ -104,6 +104,12 @@ function redirectToReport(sessionId: string) {
 async function run() {
   const pending = getPendingAnalysis();
   if (!pending) {
+    const query = new URLSearchParams(location.search);
+    const id = query.get('attempt') || query.get('session');
+    if (id && getCompletedSession(id)) {
+      location.replace('report.html?session=' + encodeURIComponent(id));
+      return;
+    }
     document.querySelector('h1')!.textContent = '진행 중인 분석이 없어요';
     setStatus('저장된 답변과 리포트는 학습 기록에서 확인하세요.');
     stepsEl!.hidden = true;
@@ -261,20 +267,8 @@ async function run() {
     const completed: import('./session-store').CompletedSession = {
       ...session, report, answer: previous?.answer, stages: { ...stages, save: { status: 'complete' } },
     };
-    if (session.mock && session.question && !previous?.answer) {
-      setStatus('답변을 확인하고 다음 질문을 준비하고 있어요.');
-      try {
-        const text = spokenText(completed);
-        completed.answer = { text, review: await checkAnswer(completed, text) };
-      } catch { /* The recording stays usable when the content review is unavailable. */ }
-    }
-    // Reviewing a corrected transcript later must not reopen a finished interview.
-    if (completed.mock && completed.question && completed.question.index + 1 === completed.question.total &&
-        (completed.question.follow || !completed.answer?.review.follow_up)) {
-      completed.mock.end = true;
-    }
     saveCompletedSession(completed);
-    touchProject(pending.projectId);
+    try { touchProject(pending.projectId); } catch { /* The report is already saved. */ }
     if (partial) mark('save', 'complete');
     else {
       clearPendingAnalysis();
@@ -287,11 +281,34 @@ async function run() {
         }
       }
     }
+    if (completed.mock && completed.question && !previous?.answer) {
+      const id = completed.attempt ?? completed.sessionId;
+      setStatus('답변을 확인하고 다음 질문을 준비하고 있어요.');
+      const link = document.createElement('a');
+      link.className = 'btn btn-primary';
+      link.href = 'report.html?session=' + encodeURIComponent(id);
+      link.textContent = '전달력 리포트 먼저 보기';
+      noteEl?.replaceChildren(link);
+      try {
+        const text = spokenText(completed);
+        const review = await checkAnswer(completed, text);
+        const latest = getCompletedSession(id);
+        if (latest?.question && latest.sessionId === completed.sessionId && !latest.answer &&
+            latest.question.text === completed.question.text && spokenText(latest) === text) {
+          latest.answer = { text, review };
+          if (latest.mock && latest.question.index + 1 === latest.question.total &&
+              (latest.question.follow || !review.follow_up)) latest.mock.end = true;
+          saveCompletedSession(latest);
+        }
+      } catch { /* Retry from the report without repeating the recording. */ }
+    }
     const next = !previous && continueMock(completed);
     if (next) location.replace(next);
     else redirectToReport(pending.attempt ?? pending.sessionId);
   } catch (error) {
-    const detail = error instanceof Error ? error.message : '분석 실패';
+    const quota = error instanceof DOMException && error.name === 'QuotaExceededError';
+    const detail = quota ? '브라우저 저장 공간이 부족해요. 필요한 자료를 내려받고 공간을 확보한 뒤 다시 시도해 주세요.'
+      : error instanceof Error ? error.message : '분석 실패';
     if ((error as { stage?: string }).stage === 'signals') {
       mark('stt', 'complete');
       stage = 'signals';
@@ -313,6 +330,20 @@ async function run() {
       button.textContent = '다시 시도';
       button.onclick = () => location.reload();
       noteEl.append(button);
+      if (quota) {
+        const download = (label: string, filename: string, data: Blob) => {
+          const link = document.createElement('a');
+          link.textContent = label;
+          link.className = 'link';
+          link.download = filename;
+          link.href = URL.createObjectURL(data);
+          noteEl.append(link);
+        };
+        if (pending.report) download('리포트 내보내기', 'speakup-report.json',
+          new Blob([JSON.stringify(pending.report)], { type: 'application/json' }));
+        const media = await sessionMedia(pending, 'replay').catch(() => null);
+        if (media) download('녹음 내려받기', media.filename, media.blob);
+      }
       // With a report the recording belongs to it. Without one, this is the only way to drop it.
       if (!getCompletedSession(pending.attempt ?? pending.sessionId)) {
         const discard = document.createElement('button');

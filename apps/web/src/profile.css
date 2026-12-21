@@ -20,7 +20,11 @@
 .profile dl { display: grid; grid-template-columns: 80px 1fr; gap: 20px; }
 .profile dt { color: var(--ink-muted); }
 .profile dd { margin: 0; }
-#account { max-height: 100%; }
+#account { max-height: 100%; overflow: auto; }
+#name-form { display: flex; flex-wrap: wrap; gap: 8px; }
+#name-form input { flex: 1 1 160px; }
+#name-status:empty { display: none; }
+#account dt:first-child { line-height: 44px; }
 #logout-btn { align-self: start; background: var(--warning-bg); color: var(--warning); }
 #media h3 { margin: 0; }
 #media { gap: 14px; }
