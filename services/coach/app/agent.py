@@ -261,14 +261,14 @@ def _format_context(ctx: "MultimodalContext") -> str:
     return "\n".join(lines) if lines else "(추가 컨텍스트 없음)"
 
 
-def _user_prompt(req: AgentTriggerRequest) -> str:
+def _user_prompt(req: AgentTriggerRequest, *, brief: str | None = None) -> str:
     ctx = req.context
     # Back-compat: older clients only sent recent_transcript at the top level.
     if not ctx.recent_transcript and req.recent_transcript:
         ctx = ctx.model_copy(update={"recent_transcript": req.recent_transcript})
 
     return (
-        f"[트리거] {_trigger_brief(req)}\n"
+        f"[트리거] {brief or _trigger_brief(req)}\n"
         f"[지시] {_trigger_directive(req.kind)}\n"
         f"[멀티모달 컨텍스트]\n{_format_context(ctx)}\n"
         "위 컨텍스트를 함께 보고 한 줄 코칭을 결정해줘. 트리거 하나만 보지 말 것."

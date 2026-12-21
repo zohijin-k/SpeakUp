@@ -73,17 +73,21 @@ const CONTENT_MIN_INTERVAL_S = 1.5;
 // ── Continuous-state triggers ─────────────────────────────────────────────
 
 export class SilenceTrigger {
-  private lastFireT = -Infinity;
+  private notified = false;
 
   evaluate(silenceSeconds: number, t: number): TriggerEvent | null {
-    if (silenceSeconds < SUSTAIN_S) return null;
-    if (t - this.lastFireT < RATE_LIMIT_S) return null;
-    this.lastFireT = t;
+    // A long pause is a single event, even if inference finishes before speech resumes.
+    if (silenceSeconds < SUSTAIN_S) {
+      this.reset();
+      return null;
+    }
+    if (this.notified) return null;
+    this.notified = true;
     return { kind: 'silence', t, payload: { silence_seconds: silenceSeconds } };
   }
 
   reset() {
-    this.lastFireT = -Infinity;
+    this.notified = false;
   }
 }
 

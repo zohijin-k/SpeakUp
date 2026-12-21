@@ -7,6 +7,8 @@ export function guidance(result: Result) {
     case 'agreed':
     case 'clear':
       return '';
+    case 'amplified':
+      return '작은 소리를 키워 다시 인식한 결과가 원래 전사와 일치했어요. 원음을 듣고 확인해 주세요.';
     case 'silent':
       return '발화가 감지되지 않았습니다. 다시 녹음해 보세요.';
     case 'quiet':

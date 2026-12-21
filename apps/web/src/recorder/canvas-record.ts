@@ -10,8 +10,9 @@ export type Capture =
 
 function writer(stream: MediaStream, fail: (e: Error) => void) {
   const audio = stream.getVideoTracks().length === 0;
-  const preferred = audio ? 'audio/webm;codecs=opus' : 'video/webm;codecs=vp9,opus';
-  const mimeType = MediaRecorder.isTypeSupported(preferred) ? preferred : audio ? 'audio/webm' : 'video/webm';
+  // Prefer the cheaper real-time encoder when sharing the CPU with tracking and STT.
+  const codecs = audio ? ['audio/webm;codecs=opus'] : ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus'];
+  const mimeType = codecs.find((type) => MediaRecorder.isTypeSupported(type)) ?? (audio ? 'audio/webm' : 'video/webm');
   const recorder = new MediaRecorder(stream, { mimeType });
   const chunks: Blob[] = [];
   let stopping = false;

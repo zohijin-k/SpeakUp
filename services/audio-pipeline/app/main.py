@@ -411,7 +411,8 @@ async def signup(request: Request):
     if len(password) < 4:
         raise HTTPException(status_code=400, detail="password must be at least 4 characters")
     try:
-        return signed_in(request, await run_in_threadpool(create_user, email, password, display_name))
+        user = await run_in_threadpool(create_user, email, password, display_name)
+        return await run_in_threadpool(signed_in, request, user)
     except Exception as e:
         return _db_error_response(e)
 
@@ -427,7 +428,7 @@ async def login(request: Request):
         return _db_error_response(e)
     if not user:
         raise HTTPException(status_code=401, detail="invalid email or password")
-    return signed_in(request, user)
+    return await run_in_threadpool(signed_in, request, user)
 
 
 @app.get("/api/sessions")
@@ -436,7 +437,7 @@ async def api_list_sessions(request: Request, user_id: str | None = None):
         raise HTTPException(403)
     user_id = request.state.uid
     try:
-        return {"sessions": list_sessions(user_id)}
+        return {"sessions": await run_in_threadpool(list_sessions, user_id)}
     except Exception as e:
         return _db_error_response(e)
 
@@ -455,7 +456,7 @@ async def api_create_session(
         _require_text(payload, key, key)
     _with_interview(payload)
     try:
-        return {"session": upsert_session(payload, request_id)}
+        return {"session": await run_in_threadpool(upsert_session, payload, request_id)}
     except Exception as e:
         return _db_error_response(e)
 
@@ -463,7 +464,7 @@ async def api_create_session(
 @app.patch("/api/sessions/{session_id}")
 async def api_update_session(session_id: str, request: Request):
     payload = await _json_payload(request)
-    require_owner(request, session_id)
+    await run_in_threadpool(require_owner, request, session_id)
     payload["id"] = session_id
     if payload.get("user_id", request.state.uid) != request.state.uid:
         raise HTTPException(403)
@@ -472,16 +473,16 @@ async def api_update_session(session_id: str, request: Request):
         _require_text(payload, key, key)
     _with_interview(payload)
     try:
-        return {"session": upsert_session(payload)}
+        return {"session": await run_in_threadpool(upsert_session, payload)}
     except Exception as e:
         return _db_error_response(e)
 
 
 @app.get("/api/sessions/{session_id}/messages")
 async def api_list_messages(session_id: str, request: Request):
-    require_owner(request, session_id)
+    await run_in_threadpool(require_owner, request, session_id)
     try:
-        return {"messages": list_messages(session_id)}
+        return {"messages": await run_in_threadpool(list_messages, session_id)}
     except Exception as e:
         return _db_error_response(e)
 
@@ -489,14 +490,15 @@ async def api_list_messages(session_id: str, request: Request):
 @app.post("/api/sessions/{session_id}/messages")
 async def api_save_message(session_id: str, request: Request):
     payload = await _json_payload(request)
-    require_owner(request, session_id)
+    await run_in_threadpool(require_owner, request, session_id)
     role = _require_text(payload, "role", "role")
     content = _require_text(payload, "content", "content")
     t = payload.get("t")
     numeric_t = float(t) if isinstance(t, (int, float)) else None
     try:
         return {
-            "message": save_message(
+            "message": await run_in_threadpool(
+                save_message,
                 session_id=session_id,
                 role=role,
                 content=content,
@@ -598,33 +600,54 @@ def english_answer(request: Request, question: str = Form(...), owner: str = For
             raise HTTPException(422, "decode failed")
         if wav.stat().st_size > limit * 32000:
             raise HTTPException(413, "answer too long")
-        if interview:
-            metrics = english.acoustic(str(wav))
-            result = (stt.transcribe(str(wav), language="en") if metrics["volume"] is not None
-                      else {"full_text": "", "segments": []})
-            return english.evaluate(question, result, metrics, owner, task=opic.assess,
-                                    recheck=lambda: stt.recheck_english(str(wav)))
-        if question not in toeic.BANK:
+        if not interview and question not in toeic.BANK:
             metrics = english.acoustic(str(wav))
             result = stt.transcribe(str(wav), language="en")
             return english.evaluate(question, result, metrics, owner)
-        # Both readers use the same immutable, decoded mono file. Wait for
-        # both before its temporary directory can be removed.
-        with ThreadPoolExecutor(max_workers=1) as pool:
-            acoustic = pool.submit(english.acoustic, str(wav))
-            result = stt.transcribe(str(wav), language="en")
-            metrics = acoustic.result()
+        if interview:
+            metrics = english.acoustic(str(wav), check_gain=True)
+            result = (stt.transcribe(str(wav), language="en") if metrics["volume"] is not None or "_gain" in metrics
+                      else {"full_text": "", "segments": []})
+        else:
+            # Wait for both readers before removing the decoded file.
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                acoustic = pool.submit(english.acoustic, str(wav), check_gain=True)
+                result = stt.transcribe(str(wav), language="en")
+                metrics = acoustic.result()
+        gain = metrics.pop("_gain", None)
+        if gain and (metrics["volume"] is None or metrics["volume"] < -38):
+            verified = english.verify_quiet(
+                question, result, metrics, opic.assess if interview else toeic.assess,
+                lambda: stt.recheck_english(str(wav), gain=gain),
+            )
+            if verified:
+                return verified
+            if metrics["volume"] is None:
+                result = {"full_text": "", "segments": []}
+        if interview:
+            return english.evaluate(question, result, metrics, owner, task=opic.assess,
+                                    recheck=lambda: stt.recheck_english(str(wav)))
         grade = english.evaluate(question, result, metrics, owner, task=toeic.assess)
-        # Retry a second weak word only when there is ample independent context.
+        # Limit the extra decode to short answers with isolated weak words.
         weak = len(grade["uncertain"])
-        isolated = weak == 1 or (weak == 2 and len(grade["words"]) >= 10)
+        isolated = weak == 1 or (2 <= weak <= 4 and len(grade["words"]) >= 4 * weak)
         if (isolated and grade["review"]["state"] in ("localized", "uncertain")
                 and 1 <= metrics["seconds"] <= 15 and grade["task"]["status"] != "checked"):
             try:
+                # Keep the original fast confirmation even on dual-model hosts.
                 alternate = stt.recheck_english(str(wav))
+                checked = toeic.reconcile(question, grade, alternate)
+                if checked["task"]["status"] == "checked" or (grade["confidence"] or 0) < 0.8:
+                    return checked
+                if stt.has_english_verifier:
+                    alternate = stt.recheck_english(str(wav), use_verifier=True)
+                    checked = toeic.reconcile(question, grade, alternate)
+                    if checked["task"]["status"] == "checked":
+                        return checked
+                wide = stt.recheck_english(str(wav), use_verifier=True, wide=True)
+                return toeic.reconcile(question, grade, wide)
             except (RuntimeError, ValueError, OSError):
                 return grade
-            return toeic.reconcile(question, grade, alternate)
         return grade
 
 

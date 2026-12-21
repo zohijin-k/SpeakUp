@@ -67,6 +67,28 @@ with (
     retry.return_value = result()
     r = post()
     assert r["task"]["status"] == "checked" and r["metrics"] == metrics
+    sentence = "I swim at the pool every day."
+    strong = result(sentence, weak=1)
+    main.stt.transcribe.return_value = strong
+    main.stt.has_english_verifier = True
+    retry.reset_mock()
+    retry.side_effect = [result(sentence)]
+    assert post()["task"]["status"] == "checked"
+    retry.assert_called_once()
+    assert not retry.call_args.kwargs
+    retry.reset_mock()
+    retry.side_effect = [strong, result(sentence)]
+    assert post()["task"]["status"] == "checked"
+    assert retry.call_count == 2 and retry.call_args.kwargs == {"use_verifier": True}
+    for available in (True, False):
+        main.stt.has_english_verifier = available
+        retry.reset_mock()
+        retry.side_effect = [strong] * (1 + int(available)) + [result("I never swim at the pool.")]
+        rejected = post()
+        assert rejected["text"] == sentence and rejected["task"]["status"] == "partial"
+        assert rejected["uncertain"] == ["I"] and rejected["review"]["state"] == "localized"
+        assert retry.call_count == 2 + int(available) and retry.call_args.kwargs["wide"]
+    retry.side_effect = None
     retry.reset_mock()
     for raw in (result(weak=2), out_of_range, result("")):
         main.stt.transcribe.return_value = raw

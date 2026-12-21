@@ -25,6 +25,7 @@ jobs:
 
       - name: Interview browser regression (virtual devices)
         run: |
+          node artifacts/interview/tests/coaching.mjs
           npm install --prefix "$RUNNER_TEMP/interview" --no-audit --no-fund playwright@1.56.1
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/interview/node_modules/playwright/index.mjs" node artifacts/interview/tests/flow.mjs services/audio-pipeline/app/static
 

@@ -8,6 +8,15 @@ import toeic
 from opic_bank import BANK
 from opic_cues import cues
 
+# Transcripts can omit '?'. Keep inverted questions and indirect requests,
+# but a modal in the middle of a statement is not evidence of a question.
+ASK_REQUEST = (
+    r"^(?:can|could|may|would|will|is|are|do|does|should)"
+    r"|(?:can|could|may|would|will|should|do|does|is|are)\s+(?:i|we|you|they|he|she|it|there)"
+    r"|how|when|where|what|which|who|please|tell me|wondering|any chance"
+    r"|(?:want|need|would like|'d like) to know"
+)
+
 SIGNALS = {
     "시간 순서": r"first|next|then|later|before|after|finally|when|at first|in the end",
     "과거 표현": r"visited|learned|worked|played|traveled|travelled|stopped|decided|changed|went|had|was|were|saw|took|did|got|felt|met|found|made|drove|ate|bought|lost",
@@ -183,7 +192,8 @@ def assess(key, text, safe, metrics, words, *, support=None):
         grammar.extend(errors)
         style.extend(edits)
         for name in FOCUS[kind] + ["문장 연결", "반복 후보", "자기 수정 후보"]:
-            match = re.search(rf"\b(?:{SIGNALS[name]})\b", sentence, re.IGNORECASE)
+            pattern = ASK_REQUEST if kind == "ask" and name == "질문과 요청" else SIGNALS[name]
+            match = re.search(rf"\b(?:{pattern})\b", sentence, re.IGNORECASE)
             if match:
                 signals.setdefault(name, match.group())
     views = support.views if support else {s: s for s in sentences}
@@ -200,11 +210,7 @@ def assess(key, text, safe, metrics, words, *, support=None):
         and len(sentences) <= 64
         and candidates(q, context, context if complete_context else text)
     ):
-        request = (
-            SIGNALS["질문과 요청"]
-            + "|tell me|wondering|is it|are there|do I|does|are you|will|is a|any chance|is this|do we|is there"
-        )
-        options = cues(q, request)
+        options = cues(q, ASK_REQUEST)
         allowed = {
             name: {
                 s

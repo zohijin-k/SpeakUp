@@ -399,17 +399,23 @@ async function start(items: Question[], mock: boolean) {
     stop.disabled = stage === 'saving';
     stop.classList.toggle('btn-primary', !mock && stage === 'answer');
     const early = !mock && (stage === 'preview' || stage === 'prepare');
-    skip.hidden = !early;
+    // Leave the old target empty after the countdown. Under load a pointer
+    // event can arrive even after the double-click guard has expired.
+    skip.hidden = !early && !wasEarly;
+    skip.style.visibility = early ? '' : 'hidden';
+    skip.disabled = !early;
     if (early) skip.textContent = stage === 'preview' ? '자료 확인 완료' : '준비 완료';
     const moved = wasEarly;
     wasEarly = early;
     if (moved) {
-      // The next control takes the same place. A double click, or a click just as the time runs
-      // out, must not press it too.
+      // Also guard against repeated keyboard activation as focus moves.
+      const step = last;
       skip.disabled = stop.disabled = true;
       setTimeout(() => {
-        skip.disabled = stop.disabled = false;
-        if (document.activeElement === document.body) (skip.hidden ? stop : skip).focus();
+        if (last !== step) return;
+        skip.disabled = !early;
+        stop.disabled = stage === 'saving';
+        if (document.activeElement === document.body) (early ? skip : stop).focus();
       }, 600);
     }
     if (stage !== 'saving') material(item, stage, mock);

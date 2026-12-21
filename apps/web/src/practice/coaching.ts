@@ -630,7 +630,12 @@ export function createCoaching(mode: Mode, goals: string[], signal: AbortSignal)
     focusGoals: goals,
     getContext: buildMultimodalContext,
     onFeedback: onAgentFeedback,
-    onError: (message) => appendAgentMessage('system', message, null, {}, false),
+    onError: (message) => {
+      if (signal.aborted) return;
+      appendAgentMessage('system', message, null, {}, false);
+      // The chat panel is collapsed by default. Keep the notice out of saved feedback and TTS.
+      if (document.body.dataset.state === 'recording') showLiveCoachToast(message, currentSessionSeconds);
+    },
   });
   signal.addEventListener(
     'abort',

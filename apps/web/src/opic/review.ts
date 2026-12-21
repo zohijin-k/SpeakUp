@@ -129,7 +129,7 @@ export async function review(run: Run, runs: Run[], bank: Question[], index: num
           (r.wpm ?? '—') +
           ' WPM · 필러 후보 ' +
           (r.fillers?.length ?? 0) +
-          '회 · 무음 ' +
+          '회 · 저음량 구간 ' +
           r.metrics.quiet.length +
           '회'
         : '')
@@ -328,7 +328,7 @@ export async function review(run: Run, runs: Run[], bank: Question[], index: num
           (answer.original ? '<p>최초 자동 전사 · ' + esc(answer.original.text) + '</p>' : '') +
           '<p>단어 사이 멈춤(초) ' +
           esc(result.gaps?.map((r) => r.join('–')).join(', ') || '확인된 구간 없음') +
-          '</p><p>무음 구간(초) ' +
+          '</p><p>저음량 구간(초) ' +
           esc(result.metrics.quiet.map((r) => r.join('–')).join(', ') || '없음') +
           ' · 필러 후보 ' +
           esc(result.fillers?.join(', ') || '없음') +

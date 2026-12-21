@@ -274,7 +274,7 @@ function records() {
     (recurring.length
       ? '<div><h2>반복해서 확인할 주제와 유형</h2><p>' +
         esc(recurring.map(([k, n]) => k + ' ' + n + '건').join(' · ')) +
-        '</p><p>근거 보류나 긴 침묵 등 복습 표시가 두 번 이상 붙은 항목입니다. 실제 실력과 다를 수 있어요.</p></div>'
+        '</p><p>근거 보류나 긴 저음량 구간 등 복습 표시가 두 번 이상 붙은 항목입니다. 실제 실력과 다를 수 있어요.</p></div>'
       : '') +
       (next
         ? '<div><span class="kicker">먼저 확인해 보세요</span><h2>' +

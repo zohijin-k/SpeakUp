@@ -20,6 +20,10 @@ from .rules import evaluate as evaluate_window
 
 app = FastAPI(title="Presentation Coach")
 device = asyncio.Lock()
+# Count running and waiting automatic cues together. Keep the device serial
+# and include queueing in the existing deadline so stale cues expire.
+automatic_slots = asyncio.BoundedSemaphore(8)
+NUDGE_DEADLINE = 10
 
 
 @app.get("/healthz")
@@ -94,10 +98,26 @@ async def answer_review(req: answer.ReviewRequest, request: Request):
 
 @app.post("/agent-feedback", response_model=AgentFeedbackResponse)
 async def agent_feedback(req: AgentTriggerRequest, request: Request):
-    manual = req.payload.get("manual") is True
-    if not manual and device.locked():
-        raise HTTPException(429, "busy")
-    result = await infer(request, req, local.respond, generate_agent_feedback, 100 if manual else 20)
-    if manual and not result.message:
+    if req.payload.get("manual") is not True:
+        if automatic_slots.locked():
+            raise HTTPException(429, "busy")
+        async with automatic_slots:
+            options = local.measured_options(req) if PROVIDER == "ollama" and device.locked() else None
+            if options:
+                # Only measured nudges have a safe non-generative fallback.
+                # Free speech and direct questions always require a real reply.
+                try:
+                    async with asyncio.timeout(NUDGE_DEADLINE):
+                        return await infer(request, req, local.select_nudge, None, 20)
+                except TimeoutError:
+                    if await request.is_disconnected():
+                        raise HTTPException(499)
+                    return AgentFeedbackResponse(
+                        message="기본 연습 안내 · " + options[0], tone="nudge",
+                        evidence={"source": "rule", "reason": "busy"},
+                    )
+            return await infer(request, req, local.respond, generate_agent_feedback, 20)
+    result = await infer(request, req, local.respond, generate_agent_feedback, 100)
+    if not result.message:
         raise HTTPException(502, "empty answer")
     return result

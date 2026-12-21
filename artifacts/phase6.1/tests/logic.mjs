@@ -146,6 +146,10 @@ const checks = {
     await p.mouse.up();
     await p.waitForTimeout(900);
     eq(await p.getAttribute('body', 'data-state'), 'answer');
+    // A delayed click at the old target must also miss the enabled stop button.
+    await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await p.waitForTimeout(300);
+    eq(await p.getAttribute('body', 'data-state'), 'answer');
     await p.getByRole('button', { name: '녹음 종료' }).click();
     await p.waitForSelector('body[data-state=result]');
   },

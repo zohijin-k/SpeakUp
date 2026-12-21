@@ -7,6 +7,34 @@ sys.path.insert(0, "services/audio-pipeline/app")
 import english
 import opic
 
+
+def check_requests():
+    key = "op-work-06"
+    dress = opic.BANK[key]["expected_communicative_tasks"][1]
+    for statement in [
+        "My cousin could wear a jacket to the party.",
+        "My coworkers will wear uniforms.",
+        "She may wear a dress.",
+        "This is a uniform.",
+    ]:
+        with patch("english.semantic", side_effect=AssertionError):
+            result = opic.assess(key, statement, statement, {}, [])
+            assert not result["evidence"] and "질문과 요청" not in result["signals"]
+    for question in [
+        "Could I wear jeans to work",
+        "Hello, can you tell me about the dress code",
+        "I was wondering if a uniform is required.",
+        "What should we wear",
+        "A uniform?",
+    ]:
+        with patch("english.semantic", return_value={dress: question}):
+            result = opic.assess(key, question, question, {}, [])
+            assert result["evidence"] == {dress: question}, question
+
+
+check_requests()
+print("PASS statements with modal verbs, unpunctuated questions and indirect requests")
+
 key = "op-park-02"
 text = "I is in a park every Sunday."
 tasks = opic.BANK[key]["expected_communicative_tasks"]

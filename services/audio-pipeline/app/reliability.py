@@ -27,15 +27,15 @@ class Evidence:
         return {"state": self.state, "regions": self.regions}
 
 
-def inspect(text, words, metrics, aligned, confidence):
+def inspect(text, words, metrics, aligned, confidence, *, verified_quiet=False):
     evidence = Evidence()
-    if metrics.get("volume") is None:
+    if metrics.get("volume") is None and not verified_quiet:
         return Evidence(state="quiet" if metrics.get("weak_signal") else "silent")
     if not re.search("[a-z0-9]", text, re.IGNORECASE):
         return Evidence(state="undecoded")
     if not aligned or not words:
         return Evidence(state="unaligned")
-    if metrics["volume"] < -38 or (confidence is not None and confidence < 0.6):
+    if (not verified_quiet and metrics["volume"] < -38) or (confidence is not None and confidence < 0.6):
         return Evidence(state="poor")
 
     # Same compact character coordinate system as the upstream word alignment.
@@ -93,6 +93,8 @@ def inspect(text, words, metrics, aligned, confidence):
         evidence.views.pop(view, None)
     if evidence.regions:
         evidence.state = "localized" if evidence.views else "uncertain"
+    elif verified_quiet:
+        evidence.state = "amplified"
     return evidence
 
 

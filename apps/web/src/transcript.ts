@@ -18,7 +18,7 @@ export interface Region {
 // point at, and older records without a review fall back to the same 0.55 word probability boundary.
 export function regions(result: Result): Region[] {
   const info = result.review;
-  if (info && ['clear', 'agreed', 'silent', 'quiet', 'poor', 'undecoded', 'unaligned'].includes(info.state))
+  if (info && ['clear', 'agreed', 'amplified', 'silent', 'quiet', 'poor', 'undecoded', 'unaligned'].includes(info.state))
     return [];
   return info?.regions ?? result.words.filter((w) => w.prob == null || w.prob < 0.55);
 }

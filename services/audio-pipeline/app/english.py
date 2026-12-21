@@ -132,7 +132,7 @@ def catalog():
     }
 
 
-def acoustic(path):
+def acoustic(path, *, check_gain=False):
     y, sr = librosa.load(path, sr=16000)
     duration = len(y) / sr
     rms = librosa.feature.rms(y=y, frame_length=1024, hop_length=320)[0]
@@ -165,10 +165,56 @@ def acoustic(path):
         quiet=gaps,
         pitch=pitch,
         volume=round(float(np.median(active)), 1) if active.size else None,
+        **(_quiet_gain(y, duration) if check_gain else {}),
         emphasis=round(float(np.percentile(active, 90) - np.median(active)), 1)
         if active.size >= 10
         else None,
     )
+
+
+def _quiet_gain(samples, duration):
+    """Internal decoder gain for short, quiet speech with a clear noise floor."""
+    if not 1 <= duration <= 15 or samples.size < 320:
+        return {}
+    # Estimate background from disjoint 20 ms windows. The overlapping RMS
+    # used for the silence chart smears nearby speech into short pauses.
+    windows = samples[: samples.size // 320 * 320].reshape(-1, 320)
+    db = 10 * np.log10(np.maximum(1e-16, np.mean(windows**2, axis=1)))
+    floor, level = np.percentile(db, [20, 95])
+    if not -70 <= level < -30 or level - floor < 15:
+        return {}
+    peak = float(np.max(np.abs(samples)))
+    gain = min(64.0, 0.65 / peak) if peak else 0
+    if gain <= 1 or level + 20 * math.log10(gain) < -32:
+        return {}
+    return {"_gain": gain}
+
+
+def verify_quiet(question, original, metrics, task, recheck):
+    """Accept a quiet answer only on complete, high-confidence agreement.
+
+    Keep raw acoustic measurements and show the verification notice to the learner.
+    """
+    if not original.get("full_text") or not 1 <= metrics["seconds"] <= 15:
+        return None
+    if metrics.get("volume") is None and not metrics.get("weak_signal"):
+        return None
+    try:
+        other = recheck()
+    except (RuntimeError, OSError, ValueError):
+        return None
+    if original["full_text"].casefold().split() != other["full_text"].casefold().split():
+        return None
+    for result in (original, other):
+        _, words, timed, aligned = _aligned_words(result, metrics["seconds"])
+        if not timed or not aligned or len(words) < 3 or any(w["prob"] is None for w in words):
+            return None
+        if sum(w["prob"] for w in words) / len(words) < 0.8:
+            return None
+        if result is other and not all(reliability.trusted(w) for w in words):
+            return None
+    grade = evaluate(question, other, metrics, task=task, verified_quiet=True)
+    return grade if grade["review"]["state"] == "amplified" else None
 
 
 # Only server-verified sentences can be retried, and only by their owner.
@@ -383,7 +429,7 @@ def language(question, text, reliable):
     )
 
 
-def evaluate(question, result, metrics, owner=None, *, task=None, recheck=None):
+def _aligned_words(result, seconds):
     text = result["full_text"].strip()
     words = [
         dict(
@@ -398,8 +444,6 @@ def evaluate(question, result, metrics, owner=None, *, task=None, recheck=None):
         for w in s.get("words") or []
         if w.get("word", "").strip()
     ]
-    seconds = metrics["seconds"]
-    tokens = re.findall(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*", text)
     timed = bool(words) and all(
         isinstance(w.get("start"), (int, float))
         and isinstance(w.get("end"), (int, float))
@@ -410,7 +454,13 @@ def evaluate(question, result, metrics, owner=None, *, task=None, recheck=None):
     aligned = "".join(text.split()) == "".join(
         "".join(w["word"].split()) for w in words
     )
+    return text, words, timed, aligned
 
+
+def evaluate(question, result, metrics, owner=None, *, task=None, recheck=None, verified_quiet=False):
+    seconds = metrics["seconds"]
+    text, words, timed, aligned = _aligned_words(result, seconds)
+    tokens = re.findall(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*", text)
     uncertain = [w["word"].strip() for w in words if not reliability.trusted(w)]
     # A weak word excludes its entire sentence. Never join the remaining
     # fragments to manufacture a correction across the rejected region.
@@ -449,7 +499,7 @@ def evaluate(question, result, metrics, owner=None, *, task=None, recheck=None):
     support = None
     if task:
         support = reliability.inspect(
-            text, words, metrics, aligned and timed, confidence
+            text, words, metrics, aligned and timed, confidence, verified_quiet=verified_quiet
         )
         if (
             recheck

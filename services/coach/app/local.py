@@ -15,7 +15,7 @@ from pydantic import (
 
 from .agent import _user_prompt
 from .llm import OLLAMA_BASE_URL, OLLAMA_MODEL
-from .questions import observe, check_reply
+from .questions import observe, check_reply, pace_label
 from .agent import AgentFeedbackResponse
 
 Text = Annotated[
@@ -37,6 +37,48 @@ class Answer(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     message: Text
     tone: Literal["praise", "critique", "nudge"]
+
+
+class Choice(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    pick: Literal["a", "b", "c"]
+
+
+# During bursts keep model output short. Each option must stand on its own
+# using only the measured signal, even if inference never gets a turn.
+NUDGES = {
+    "빠름": ("문장이 끝날 때 한 번 쉬어 보세요.", "핵심 단어를 천천히 발음해 보세요.", "긴 문장을 두 구절로 나눠 보세요."),
+    "느림": ("짧은 구절을 한 호흡으로 이어 보세요.", "단어 사이보다 문장 끝에서 쉬어 보세요.", "다음 문장은 조금 더 가볍게 이어 보세요."),
+    "silence": ("다음 핵심어부터 말해 보세요.", "숨을 고르고 짧은 문장으로 이어 보세요.", "방금 말한 요점을 한 줄로 정리해 보세요."),
+    "gaze": ("시선을 청중 쪽으로 돌려 보세요.", "핵심어를 말할 때 카메라를 바라보세요.", "메모에서 눈을 떼고 정면을 봐 주세요."),
+    "smile_absence": ("얼굴의 긴장을 풀어 보세요.", "내용에 맞게 표정을 바꿔 보세요.", "턱에 힘을 빼고 이어 보세요."),
+    "motion_absence": ("강조할 때 가볍게 손을 움직여 보세요.", "어깨에 힘을 빼 보세요.", "핵심어에 맞춰 고개를 가볍게 끄덕여 보세요."),
+    "filler": ("다음 말이 떠오를 때까지 짧게 쉬어 보세요.", "군더더기 말 대신 숨을 골라 보세요.", "문장 첫 단어를 정하고 시작해 보세요."),
+}
+
+
+def measured_options(req):
+    if req.payload.get("manual") is True:
+        return None
+    field = {
+        "speech_rate": "wpm", "silence": "silence_seconds", "gaze": "gaze_off_seconds",
+        "smile_absence": "absence_seconds", "motion_absence": "absence_seconds", "filler": "filler_count",
+    }.get(req.kind)
+    value = req.payload.get(field)
+    if type(value) not in (float, int) or not 0 < value < float("inf"):
+        return None
+    return NUDGES.get(pace_label(value) if req.kind == "speech_rate" else req.kind)
+
+
+async def select_nudge(req):
+    options = dict(zip("abc", measured_options(req), strict=True))
+    choice = await structured(
+        Choice,
+        "최근 발화에 맞고 직전 조언과 겹치지 않는 연습 방법 하나를 골라 주세요.",
+        {"options": options, "speech": req.context.recent_transcript[-240:],
+         "recent": req.context.recent_agent_messages[-3:]},
+    )
+    return AgentFeedbackResponse(message=options[choice.pick], tone="nudge", evidence={"source": "model_selection"})
 
 
 class RejectedExercise(ValueError):
@@ -81,7 +123,7 @@ async def structured(contract, instruction, data, validate=None):
                     "think": False,
                     "options": {
                         "temperature": 0.1,
-                        "num_predict": 260,
+                        "num_predict": 24 if contract is Choice else 260,
                     },
                 },
             )
@@ -213,7 +255,19 @@ async def respond(req):
             tone=answer.tone,
             evidence=info,
         )
-    task = "실시간 말하기 코칭을 한 문장으로 짧게 작성하세요."
+    task = (
+        "실시간 말하기 코칭을 한 문장으로 짧게 작성하세요. "
+        "측정값은 판단에만 사용하고 숫자나 단위 없이 지금 연습할 행동을 안내하세요."
+    )
     if req.focus_goals:
         task += f" 사용자가 고른 집중 항목은 {', '.join(req.focus_goals)}입니다. 이 항목과 관련된 내용만 말하세요."
-    return await structured(Answer, task, _user_prompt(req))
+    # The output validator rejects numeric WPM claims. Give the model the
+    # observed direction instead of a measurement it may repeat verbatim.
+    brief = None
+    if req.kind == "speech_rate":
+        rate = req.payload.get("wpm", req.context.wpm)
+        band = pace_label(rate) if isinstance(rate, (int, float)) and rate > 0 else "자료 부족"
+        brief = f"최근 말 속도 판정은 {band}입니다."
+    if req.context.wpm is not None:
+        req = req.model_copy(update={"context": req.context.model_copy(update={"wpm": None})})
+    return await structured(Answer, task, _user_prompt(req, brief=brief))

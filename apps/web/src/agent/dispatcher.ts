@@ -74,6 +74,7 @@ export class AgentDispatcher {
   // a silence event, don't fire a second silence request.
   private inflight = new Map<string, AbortController>();
   private lastEmitT = -Infinity;
+  private automaticUnavailable = false;
   // What we (the agent) have actually said to the user in this session,
   // oldest → newest. Exposed in the multimodal context so the prompt can
   // tell the model not to repeat itself.
@@ -128,9 +129,11 @@ export class AgentDispatcher {
         throw new Error(String(resp.status));
       }
       const json = (await resp.json()) as AgentFeedbackResponse;
+      if (this.inflight.get(key) !== controller || controller.signal.aborted) return;
+      if (!manual) this.automaticUnavailable = false;
       const msg = json.message?.trim();
       if (manual && !msg) throw new Error('empty answer');
-      if (!msg || controller.signal.aborted) return; // model chose to stay silent — that's fine
+      if (!msg) return; // model chose to stay silent — that's fine
       // Only update the global cooldown when we actually emit something.
       if (manual) this.previous = { previous_question: String(event.payload.segment), previous_answer: msg };
       this.lastEmitT = event.t;
@@ -138,16 +141,23 @@ export class AgentDispatcher {
       if (this.selfHistory.length > 20) this.selfHistory.shift();
       this.ctx.onFeedback(msg, event.t, event.kind, json.tone ?? null);
     } catch (err) {
-      if (manual && this.inflight.has(key))
+      if (this.inflight.get(key) !== controller) return;
+      if (manual) {
         this.ctx.onError('질문에 답하지 못했습니다. 잠시 후 다시 질문해 주세요.');
+      } else if (!this.automaticUnavailable) {
+        // Skip stale automatic cues. One local notice per outage, never a saved AI assessment.
+        this.automaticUnavailable = true;
+        this.ctx.onError('실시간 코칭을 잠시 받을 수 없어요. 녹음은 계속됩니다.');
+      }
     } finally {
       clearTimeout(timer);
-      this.inflight.delete(key);
+      if (this.inflight.get(key) === controller) this.inflight.delete(key);
     }
   }
 
   reset() {
     this.previous = undefined;
+    this.automaticUnavailable = false;
     this.inflight.forEach((c) => c.abort());
     this.inflight.clear();
     this.lastEmitT = -Infinity;

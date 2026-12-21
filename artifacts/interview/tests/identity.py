@@ -1,7 +1,9 @@
 """Exercise DB timeout recovery without opening a database or a browser."""
 import asyncio
 import sys
+from contextlib import ExitStack
 from pathlib import Path
+from threading import get_ident
 from unittest.mock import AsyncMock, patch
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -11,7 +13,7 @@ from fastapi.responses import JSONResponse  # noqa: E402
 from psycopg.errors import ConnectionTimeout  # noqa: E402
 
 with patch("stt.STT"), patch("fastapi.staticfiles.StaticFiles"):
-    from main import guard
+    import main
 
 
 async def test_lookup():
@@ -23,7 +25,7 @@ async def test_lookup():
         request = Request({"type": "http", "method": "GET", "path": "/api/auth/me", "headers": []})
         handler = AsyncMock(return_value=JSONResponse({}))
         with patch("main.identity", side_effect=results) as lookup:
-            response = await guard(request, handler)
+            response = await main.guard(request, handler)
             assert lookup.call_count == len(results)
         assert response.status_code == status
         assert handler.await_count == int(status == 200)
@@ -33,5 +35,43 @@ async def test_lookup():
             assert not hasattr(request.state, "uid")
 
 
+async def test_storage_threads():
+    """A slow DB call must not stall recording WebSockets on the same event loop."""
+    loop_thread = get_ident()
+
+    async def receive():
+        return {"type": "http.request", "body": (
+            b'{"title":"demo","scenario":"presentation","role":"user","content":"demo",'
+            b'"email":"qa@example.test","password":"test"}'
+        )}
+
+    for handler, args, kwargs, expected in [
+        (main.signup, (), {}, ["create_user", "signed_in"]),
+        (main.login, (), {}, ["authenticate_user", "signed_in"]),
+        (main.api_list_sessions, (), {}, ["list_sessions"]),
+        (main.api_create_session, (), {"request_id": None}, ["upsert_session"]),
+        (main.api_update_session, ("demo",), {}, ["require_owner", "upsert_session"]),
+        (main.api_list_messages, ("demo",), {}, ["require_owner", "list_messages"]),
+        (main.api_save_message, ("demo",), {}, ["require_owner", "save_message"]),
+    ]:
+        request = Request({"type": "http", "headers": []}, receive)
+        request.state.uid = "qa"
+        calls = []
+
+        def record(name):
+            def run(*args, **kwargs):
+                calls.append((name, get_ident() != loop_thread))
+                return {"id": "qa"}
+            return run
+
+        with ExitStack() as stack:
+            for name in expected:
+                stack.enter_context(patch.object(main, name, record(name)))
+            await handler(*args, request, **kwargs)
+        assert calls == [(name, True) for name in expected], (handler.__name__, calls)
+
+
 asyncio.run(test_lookup())
 print("PASS temporary database timeout, database unavailable and signed out")
+asyncio.run(test_storage_threads())
+print("PASS login, session and message storage stays off the event loop")

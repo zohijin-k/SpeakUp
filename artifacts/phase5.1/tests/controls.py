@@ -2,6 +2,7 @@
 
 import sys
 from unittest.mock import patch
+import numpy as np
 
 sys.path.insert(0, "services/audio-pipeline/app")
 import english
@@ -35,6 +36,33 @@ def run(q, text, weak=(), vol=-20, override=None, alternate=None):
 q = "op-bike-06"
 asks = opic.BANK[q]["expected_communicative_tasks"]
 s = "Can you tell me the rental fee? Does it include a helmet?"
+
+
+def check_quiet():
+    signal = np.repeat([0.0001, 0.002], 16000)
+    assert english._quiet_gain(signal, 2)["_gain"] > 1
+    assert not english._quiet_gain(np.full(32000, 0.002), 2)
+    assert not english._quiet_gain(np.zeros(32000), 2)
+    assert not english._quiet_gain(signal, 300)
+    metrics = {"volume": None, "weak_signal": True, "seconds": 5}
+    said = "I take a bus for twenty minutes."
+
+    def check(alt, raw=None):
+        return english.verify_quiet("s1q5", raw or fixture(said), metrics, toeic.assess, lambda: alt)
+
+    good = check(fixture(said))
+    assert good["review"]["state"] == "amplified" and good["metrics"]["volume"] is None
+    assert check(fixture("I never take a bus for twenty minutes.")) is None
+    assert check(fixture(said, (1,))) is None
+    bad = fixture(said)
+    bad["segments"][0]["words"][0]["end"] = 80
+    assert check(bad) is None and check(fixture(said), bad) is None
+    metrics["weak_signal"] = False
+    assert check(fixture(said)) is None
+
+
+check_quiet()
+print("PASS quiet speech, unchanged measurements, silence, noise, disagreement, alignment and confidence")
 
 
 def force_all(prompt, sentences, options):

@@ -46,13 +46,29 @@ async def identify(request, data):
     attempt = data.get("attempt", "default")
     if not all(isinstance(k, str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,120}", k) for k in (sid, attempt)):
         raise HTTPException(400, "invalid id")
-    async with httpx.AsyncClient() as client:
-        r = await client.get(
-            f"{AUDIO}/api/sessions/{sid}", headers={"cookie": request.headers.get("cookie", "")}
-        )
-    if r.status_code != 200:
-        raise HTTPException(r.status_code, "access denied")
-    return r.json()["user_id"], sid, attempt
+    # Retry only the read-only owner lookup, within the browser's 10 s start deadline.
+    try:
+        async with asyncio.timeout(7), httpx.AsyncClient(timeout=3) as client:
+            for retry in (False, True):
+                try:
+                    r = await client.get(
+                        f"{AUDIO}/api/sessions/{sid}", headers={"cookie": request.headers.get("cookie", "")}
+                    )
+                    break
+                except httpx.TimeoutException:
+                    if retry:
+                        raise
+        if r.status_code in (401, 403, 404):
+            raise HTTPException(r.status_code, "access denied")
+        if r.status_code != 200:
+            raise HTTPException(503, "session lookup unavailable")
+        payload = r.json()
+        owner = payload.get("user_id") if isinstance(payload, dict) else None
+        if not isinstance(owner, str) or not owner:
+            raise HTTPException(503, "session lookup unavailable")
+    except (TimeoutError, httpx.HTTPError, ValueError) as exc:
+        raise HTTPException(503, "session lookup unavailable") from exc
+    return owner, sid, attempt
 
 
 @app.post("/session/start")

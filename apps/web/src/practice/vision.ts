@@ -36,13 +36,24 @@ export async function prepareVision(
   signal.throwIfAborted();
   signal.addEventListener('abort', () => closeLandmarkers(models), { once: true });
   let previous = performance.now();
+  let lastVideoTime = -1;
   let lostSince = 0;
   resetSignalState();
   return {
     source:
       mode === 'camera' ? ({ mode, video: camera } as const) : ({ mode, canvas: avatar!.canvas } as const),
     update(now: number, sampleAt?: number, paused = false) {
-      const result = video.readyState >= 2 ? detect(models, video, now) : null;
+      // Raw camera recording uses the track directly. Only run inference for
+      // the 5 Hz signal samples. The avatar also needs fresh preview frames.
+      if (!avatar && sampleAt === undefined) return { ready: true, frame: null };
+      if (video.readyState < 2 || video.currentTime === lastVideoTime) {
+        if (avatar && !paused && now - previous > 3000) throw new Error('카메라 영상이 중단됐습니다.');
+        return { ready: !avatar, frame: null };
+      }
+      if (avatar && sampleAt === undefined && now - previous < 1000 / 30 - 1)
+        return { ready: false, frame: null };
+      lastVideoTime = video.currentTime;
+      const result = detect(models, video, now);
       const tracking = result?.face.faceLandmarks.length && result.face.facialTransformationMatrixes?.length;
       if (avatar) {
         // Stepping away during a pause must not end the recording.

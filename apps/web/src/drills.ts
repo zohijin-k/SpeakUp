@@ -9,6 +9,7 @@ export const analysis = z.object({
       state: z.enum([
         'clear',
         'agreed',
+        'amplified',
         'repeated',
         'silent',
         'quiet',

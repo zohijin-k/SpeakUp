@@ -53,8 +53,7 @@ class STT:
         t0 = time.perf_counter()
         self.model = WhisperModel(model_name, device=device, compute_type=compute_type)
         print(f"[STT] loaded in {time.perf_counter() - t0:.1f}s", flush=True)
-        # A larger model for finished Korean answers. Live coaching and the English exams keep the
-        # first one: the first needs speed, the second was verified with it.
+        # Keep the fast model for live transcription and the first English pass.
         self.korean, self.korean_name = self.model, model_name
         if korean_model and korean_model != model_name:
             try:
@@ -68,14 +67,27 @@ class STT:
             return self._transcribe_jeonbuk(path, language=language)
         return self._transcribe_local(path, language=language, model=self.korean if final and language == "ko" else None)
 
-    def recheck_english(self, path: str) -> dict:
-        """Shift the decoder window, without supplying any answer text."""
+    @property
+    def has_english_verifier(self):
+        return self.korean is not self.model and self.korean.model.is_multilingual
+
+    def recheck_english(self, path: str, *, use_verifier=False, wide=False, gain=1.0) -> dict:
+        """Re-decode the same audio, without supplying prompt or answer text."""
         from faster_whisper.audio import decode_audio
         import numpy as np
 
-        samples = decode_audio(path, sampling_rate=16000)
+        samples = decode_audio(path, sampling_rate=16000) * gain
+        # Reuse a resident multilingual model when the host already has one.
+        # A single-model install uses another offset and a wider beam.
+        model = self.model
+        if use_verifier and self.has_english_verifier:
+            model = self.korean
         pad = 4800
-        result = self._transcribe_local(np.pad(samples, (pad, 0)), "en", beam_size=1)
+        if wide:
+            pad = 0 if model is not self.model else 12800
+        result = self._transcribe_local(
+            np.pad(samples, (pad, 0)), "en", beam_size=5 if wide else 1, model=model
+        )
         for segment in result["segments"]:
             for item in [segment, *segment["words"]]:
                 for key in ("start", "end"):

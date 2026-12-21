@@ -153,7 +153,8 @@ export function concerns(answer: Answer, q: Picked) {
   if (grade) {
     const m = grade.metrics;
     if ((grade.fillers?.length || 0) >= Math.max(3, m.seconds / 10)) items.push('필러');
-    if (m.quiet.some(([a, b]) => b - a >= 3)) items.push('긴 침묵');
+    // The raw level can stay below the threshold even during a verified utterance.
+    if (m.quiet.some(([a, b]) => b - a >= 3)) items.push('긴 저음량 구간');
     if (
       ['past', 'event', 'opinion', 'compare'].includes(q.question_type) &&
       !t?.signals['문장 연결'] &&
