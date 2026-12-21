@@ -6,7 +6,7 @@ from collections import Counter
 from difflib import SequenceMatcher
 
 import reliability
-from english import RULES, evaluate, spoken_version, subject_unclear
+from english import RULES, approximate_quantity, evaluate, spoken_version, subject_unclear
 from toeic_bank import BANK, INTERVIEWS, OPINIONS
 
 # Facts checked against the final local photographs, in photo-N order.
@@ -529,11 +529,7 @@ def corrections(text):
                     continue
                 if m.start() == 0 and sentence.endswith("?") and regex.startswith("^"):
                     continue
-                if regex.startswith("(discuss") and re.match(
-                    r"\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|\w+teen|\w+ty|a|an|half|several)\b",
-                    sentence[m.end() :],
-                    re.IGNORECASE,
-                ):
+                if approximate_quantity(m):
                     continue
                 if re.match(r"(?i)(he|she|it) have", m.group()) and m.start():
                     continue
