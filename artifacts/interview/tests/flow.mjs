@@ -84,6 +84,120 @@ function gate() {
 }
 
 const checks = {
+  async 'draft survives unavailable account lookup but not logout or an account change'(b) {
+    const { p } = await open(b, { sessions: [kept] });
+    const url = base + 'report.html?session=a1';
+    const field = p.locator('#answer-card textarea');
+    const drafts = () => p.evaluate(() => Object.keys(sessionStorage).filter(k => k.startsWith('speakup-answer-draft:')).length);
+    await p.goto(base + 'home.html');
+    await seed(p, [{ ...answered(1), answer: { text: '원본', review: checked } }]);
+    await p.goto(url);
+    await p.click('#answer-card summary');
+    await field.fill('임시 답변');
+    let status = 200;
+    await p.route('**/api/auth/me', r => status === 200 ? r.fallback() : status === 0 ? r.abort() :
+      r.fulfill(status === 'other' ? { json: { user: { id: 't2' } } } : { status, json: {} }));
+    for (status of [503, 0, 401]) {
+      await p.reload();
+      await p.waitForURL('**/create-project.html**');
+      await p.waitForSelector('#login-btn:enabled');
+      const signedOut = status === 401;
+      assert.equal(await drafts(), signedOut ? 0 : 1);
+      status = 200;
+      await p.goto(url);
+      await p.waitForSelector('#answer-card:not([hidden])');
+      assert.equal(await field.inputValue(), signedOut ? '원본' : '임시 답변');
+    }
+    await p.click('#answer-card summary');
+    await field.fill('다른 계정에서는 삭제');
+    assert.equal(await drafts(), 1);
+    status = 'other';
+    await p.goto(base + 'home.html');
+    await p.waitForSelector('#recent-practice[aria-busy=false]');
+    assert.equal(await drafts(), 0);
+  },
+  async 'login and signup follow the last guest menu through the focus step'(b) {
+    const { p } = await open(b, { guest: true });
+    for (const auth of ['login', 'signup']) {
+      await p.route('**/api/auth/' + auth, r => r.fulfill({ json: { user: { id: 't1' } } }));
+      for (const [from, to] of [['presentation', 'interview'], ['free', 'interview'], ['interview', 'free'], ['interview', 'presentation']]) {
+        await p.goto(base + 'create-project.html?type=' + from);
+        await p.waitForSelector('#login-btn:enabled');
+        if (auth === 'signup') await p.click('#signup-btn');
+        await p.fill('#email', 'guest@example.test');
+        await p.fill('#password', 'qa-only');
+        await p.click('#sections a[href$="type=' + to + '"]');
+        await p.click(auth === 'login' ? '#login-btn' : '#signup-submit');
+        await p.waitForSelector('.session-choice:not([hidden])');
+        const interview = to === 'interview';
+        assert.equal(await p.isVisible('#role'), interview);
+        assert.equal(await p.isVisible('#project-name'), !interview);
+        await p.fill(interview ? '#role' : '#project-name', '연습');
+        await next(p);
+        if (interview) {
+          await p.waitForSelector('#question-list textarea');
+          await next(p);
+        }
+        await p.waitForSelector('#focus-chip-group');
+        assert.equal(await p.innerText('#start-session'), '세션 시작');
+      }
+    }
+  },
+  async 'double start saves once and a failed save reuses its key until the setup changes'(b) {
+    for (const type of ['presentation', 'interview']) {
+      const { p } = await open(b);
+      const hold = gate();
+      const keys = [];
+      await p.route('**/api/sessions', async r => {
+        if (r.request().method() !== 'POST') return r.fallback();
+        keys.push(r.request().headers()['idempotency-key']);
+        if (keys.length === 1) {
+          await hold.wait;
+          return r.abort();
+        }
+        if (keys.length === 2) return r.fulfill({ status: 503, json: { detail: 'busy' } });
+        return r.fallback();
+      });
+      await p.goto(base + 'create-project.html?type=' + type);
+      await p.fill(type === 'interview' ? '#role' : '#project-name', '연습');
+      await next(p);
+      if (type === 'interview') await next(p);
+      await p.click('#focus-chip-group label');
+      await p.locator('#start-session').dblclick();
+      await p.waitForSelector('#start-session:disabled');
+      assert.equal(await p.isDisabled('#prev-step'), true);
+      hold.release();
+      await p.waitForSelector('#start-session:enabled');
+      assert.equal(keys.length, 1);
+      assert.ok(keys[0]);
+      await next(p);
+      await p.getByText('busy', { exact: true }).waitFor();
+      assert.equal(keys[0], keys[1]);
+      await p.locator('#focus-chip-group label').nth(1).click();
+      await next(p);
+      await p.waitForURL('**/practice.html**');
+      assert.equal(keys.length, 3);
+      assert.notEqual(keys[1], keys[2]);
+    }
+  },
+  async 'bad aggregate metrics leave other measurements, history and raw records intact'(b) {
+    const { p, calls } = await open(b, { sessions: [kept] });
+    const rows = [answered(1), { ...answered(0), goal: ['말 속도', '필러 표현'],
+      answer: { text: '답변', review: checked },
+      events: [{ kind: 'aggregate', t_end: 20, metrics: { avg_wpm: 120, filler_per_min: 'bad' } }] }];
+    await p.goto(base + 'home.html');
+    await seed(p, rows);
+    await p.reload();
+    await p.waitForSelector('#recent-practice a[href*="session=a1"]');
+    await p.waitForSelector('#recent-practice a[href*="session=a0"]');
+    await p.goto(base + 'dashboard.html');
+    await p.waitForSelector('#open[href*="session=a1"]');
+    await p.goto(base + 'report.html?session=a0');
+    await p.waitForSelector('.focus-analysis-score', { state: 'attached' });
+    assert.deepEqual(await p.locator('.focus-analysis-score').allTextContents(), ['120어절/분', '—']);
+    assert.deepEqual(await readSaved(p), rows);
+    assert.equal(calls.error, undefined);
+  },
   async 'quota failure keeps previous answer and allows saving the edit again'(b) {
     const { p } = await open(b, { sessions: [kept], review: json => json(checked) });
     await p.goto(base + 'home.html');

@@ -13,6 +13,19 @@ export function getAxisScore(report: ComprehensiveReport, axis: string): number 
   return item ? item.score : null;
 }
 
+// Keep readable reports and their original storage intact when one measurement is corrupt.
+export function deliveryAggregate(session: CompletedSession) {
+  const event = session.events?.find(e => e.kind === 'aggregate');
+  const measurement = (value?: number) =>
+    typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
+  return {
+    hasMetrics: !!event?.metrics,
+    seconds: measurement(event?.t_end),
+    wpm: measurement(event?.metrics?.avg_wpm),
+    fillersPerMin: measurement(event?.metrics?.filler_per_min),
+  };
+}
+
 export function average(values: Array<number | null | undefined>): number | null {
   const valid = values.filter((value): value is number => typeof value === 'number' && Number.isFinite(value));
   if (valid.length === 0) return null;

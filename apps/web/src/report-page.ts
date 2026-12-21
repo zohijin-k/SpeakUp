@@ -3,6 +3,7 @@ import { answerCard } from './answer-review';
 import { modes } from './practice/mode';
 import {
   average,
+  deliveryAggregate,
   findAxis,
   findPreviousSession,
   formatTimeShort,
@@ -440,11 +441,11 @@ function renderCoachingSummary(session: CompletedSession) {
 
 function deliveryReading(session: CompletedSession, focus: string) {
   if (getAxisScore(session.report, 'delivery') === null) return '—';
-  const metrics = session.events?.find(e => e.kind === 'aggregate')?.metrics;
-  if (!metrics) return '—';
-  if (focus.includes('속도') && metrics.avg_wpm != null) return Math.round(metrics.avg_wpm) + '어절/분';
-  if (focus.includes('필러') && metrics.filler_per_min != null) return metrics.filler_per_min.toFixed(1) + '회/분';
-  if (focus.includes('침묵')) return session.events!.filter(e => e.kind === 'long_pause').length + '회';
+  const { hasMetrics, wpm, fillersPerMin } = deliveryAggregate(session);
+  if (!hasMetrics) return '—';
+  if (focus.includes('속도') && wpm != null) return Math.round(wpm) + '어절/분';
+  if (focus.includes('필러') && fillersPerMin != null) return fillersPerMin.toFixed(1) + '회/분';
+  if (focus.includes('침묵') && session.events) return session.events.filter(e => e.kind === 'long_pause').length + '회';
   return '—';
 }
 

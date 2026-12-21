@@ -52,7 +52,10 @@ async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
 let down = false;
 let current = await fetch('/api/auth/me')
   .then(async (r) => {
-    if (r.ok) return ((await r.json()) as { user: SpeakupUser }).user;
+    if (r.ok) {
+      const { user } = await r.json() as { user: SpeakupUser };
+      if (typeof user?.id === 'string' && user.id) return user;
+    }
     down = r.status !== 401;
     return null;
   })
@@ -60,18 +63,36 @@ let current = await fetch('/api/auth/me')
 
 // Draft transcripts survive a reload in this tab, but never an account change.
 const draftPrefix = 'speakup-answer-draft:';
+const accountDraftPrefix = (userId: string) => draftPrefix + ':' + userId + ':';
 export function transcriptPrefix(sessionId: string) {
-  return draftPrefix + scoped('') + ':' + encodeURIComponent(sessionId) + ':';
+  if (!current) throw new Error('로그인이 필요합니다.');
+  return accountDraftPrefix(current.id) + encodeURIComponent(sessionId) + ':';
 }
-export function clearDrafts(prefix = draftPrefix) {
+function removeDrafts(matches: (key: string) => boolean) {
   try {
-    for (const key of Object.keys(sessionStorage)) if (key.startsWith(prefix)) sessionStorage.removeItem(key);
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith(draftPrefix) && matches(key)) sessionStorage.removeItem(key);
+    }
   } catch { /* Tab storage can be disabled. */ }
 }
-if (!current) clearDrafts();
+export function clearDrafts(prefix = draftPrefix) {
+  removeDrafts(key => key.startsWith(prefix));
+}
+function keepAccountDrafts(user: SpeakupUser) {
+  const prefix = accountDraftPrefix(user.id);
+  removeDrafts(key => {
+    if (!key.startsWith(prefix)) return true;
+    // An erasure in another tab may have happened while /me was unavailable.
+    const session = key.slice(prefix.length).split(':', 1)[0];
+    try {
+      return !!localStorage.getItem('speakup-forgot-' + decodeURIComponent(session) + ':' + user.id);
+    } catch { return false; }
+  });
+}
+if (current) keepAccountDrafts(current);
+else if (!down) clearDrafts();
 
-function leaveWorkspace() {
-  clearDrafts();
+function redirectToLogin() {
   window.dispatchEvent(new Event('workspaceleave'));
   current = null;
   document.documentElement.hidden = true;
@@ -83,8 +104,13 @@ function leaveWorkspace() {
     (down ? (target ? '&' : '?') + 'down' : ''));
 }
 
+function leaveWorkspace() {
+  clearDrafts();
+  redirectToLogin();
+}
+
 if (!current && !['/', '/index.html', '/home.html', '/create-project.html'].includes(location.pathname)) {
-  leaveWorkspace();
+  redirectToLogin();
   throw new Error('로그인이 필요합니다.');
 }
 
@@ -101,7 +127,10 @@ async function verifyWorkspace() {
     if (response.status === 401) {
       // A recording in progress is saved first. The next check leaves the page.
       if (window.dispatchEvent(new Event('sessionexpired', { cancelable: true }))) leaveWorkspace();
-    } else if (response.ok && (await response.json()).user.id !== current?.id) leaveWorkspace();
+    } else if (response.ok) {
+      const id = (await response.json()).user?.id;
+      if (typeof id === 'string' && id && id !== current?.id) leaveWorkspace();
+    }
   } catch {
     /* Transient network loss must not terminate a recording. */
   }
@@ -133,7 +162,9 @@ export async function updateDisplayName(name: string): Promise<SpeakupUser> {
 }
 
 function setActiveUser(user: SpeakupUser) {
+  keepAccountDrafts(user);
   current = user;
+  down = false;
   localStorage.setItem(ACTIVE_USER_KEY, user.id);
 }
 
@@ -184,9 +215,10 @@ export async function saveRemoteSession(payload: {
   status?: string;
   last_report?: unknown;
   interview?: import('./interview').Interview;
-}): Promise<SpeakupSession> {
+}, requestId?: string): Promise<SpeakupSession> {
   const result = await apiJson<{ session: SpeakupSession }>('/api/sessions', {
     method: 'POST',
+    headers: requestId ? { 'Idempotency-Key': requestId } : undefined,
     body: JSON.stringify(payload),
   });
   return result.session;

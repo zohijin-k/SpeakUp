@@ -255,8 +255,12 @@ def authenticate_user(email: str, password: str) -> dict[str, Any] | None:
     return user_public(row)
 
 
-def upsert_session(payload: dict[str, Any]) -> dict[str, Any]:
-    session_id = payload.get("id") or new_id("sess")
+def upsert_session(payload: dict[str, Any], request_id: uuid.UUID | None = None) -> dict[str, Any]:
+    # Scope creation retries to the authenticated user and let the primary key serialize them.
+    if request_id is not None:
+        session_id = "sess_" + uuid.uuid5(request_id, payload["user_id"]).hex
+    else:
+        session_id = payload.get("id") or new_id("sess")
     with get_conn() as conn:
         row = conn.execute(
             """
@@ -272,7 +276,7 @@ def upsert_session(payload: dict[str, Any]) -> dict[str, Any]:
               last_report = COALESCE(EXCLUDED.last_report, sessions.last_report),
               interview = COALESCE(EXCLUDED.interview, sessions.interview),
               updated_at = now()
-            WHERE sessions.user_id = EXCLUDED.user_id
+            WHERE sessions.user_id = EXCLUDED.user_id AND %s
             RETURNING *
             """,
             (
@@ -286,8 +290,15 @@ def upsert_session(payload: dict[str, Any]) -> dict[str, Any]:
                 payload.get("status") or "ready",
                 Jsonb(payload["last_report"]) if payload.get("last_report") is not None else None,
                 Jsonb(payload["interview"]) if payload.get("interview") is not None else None,
+                request_id is None,
             ),
         ).fetchone()
+        if request_id is not None and not row:
+            # Never replay the original fields over a completed session or an erased interview.
+            row = conn.execute(
+                "SELECT * FROM sessions WHERE id = %s AND user_id = %s",
+                (session_id, payload["user_id"]),
+            ).fetchone()
     if not row:
         raise PermissionError
     return session_public(row)

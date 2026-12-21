@@ -10,7 +10,7 @@
 // - overall        : 리포트 종합 점수
 
 import type { CompletedSession } from './session-store';
-import { estimateSessionDuration, getAxisScore, scoreGroup } from './report-utils';
+import { deliveryAggregate, estimateSessionDuration, getAxisScore, scoreGroup } from './report-utils';
 
 export interface SessionMetrics {
   wpm: number | null;
@@ -33,13 +33,13 @@ function transcriptWordCount(session: CompletedSession): number | null {
 }
 
 export function extractSessionMetrics(session: CompletedSession): SessionMetrics {
-  const aggregate = session.events?.find(event => event.kind === 'aggregate');
-  const durationSec = Math.max(1, aggregate?.t_end ?? estimateSessionDuration(session.report));
+  const aggregate = deliveryAggregate(session);
+  const durationSec = Math.max(1, aggregate.seconds ?? estimateSessionDuration(session.report));
   const durationMin = durationSec / 60;
   const measured = getAxisScore(session.report, 'delivery') !== null;
   const words = transcriptWordCount(session);
-  const wpm = measured ? aggregate?.metrics?.avg_wpm ?? (words ? words / durationMin : null) : null;
-  const fillersPerMin = measured ? aggregate?.metrics?.filler_per_min ?? null : null;
+  const wpm = measured ? aggregate.wpm ?? (words ? words / durationMin : null) : null;
+  const fillersPerMin = measured ? aggregate.fillersPerMin : null;
   const silenceCount = measured && session.events
     ? session.events.filter(event => event.kind === 'long_pause').length
     : null;

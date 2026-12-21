@@ -20,6 +20,7 @@ import tempfile
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
+from uuid import UUID
 
 import httpx
 import psycopg
@@ -44,6 +45,7 @@ from fastapi import (
     FastAPI,
     File,
     Form,
+    Header,
     HTTPException,
     Request,
     UploadFile,
@@ -440,8 +442,12 @@ async def api_list_sessions(request: Request, user_id: str | None = None):
 
 
 @app.post("/api/sessions")
-async def api_create_session(request: Request):
+async def api_create_session(
+    request: Request, request_id: UUID | None = Header(default=None, alias="Idempotency-Key")
+):
     payload = await _json_payload(request)
+    if request_id is not None and payload.get("id"):
+        raise HTTPException(400, "Idempotency-Key is only for new sessions")
     if payload.get("user_id", request.state.uid) != request.state.uid:
         raise HTTPException(403)
     payload["user_id"] = request.state.uid
@@ -449,7 +455,7 @@ async def api_create_session(request: Request):
         _require_text(payload, key, key)
     _with_interview(payload)
     try:
-        return {"session": upsert_session(payload)}
+        return {"session": upsert_session(payload, request_id)}
     except Exception as e:
         return _db_error_response(e)
 

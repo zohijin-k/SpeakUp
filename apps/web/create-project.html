@@ -237,14 +237,23 @@
         online: 'presentation',
         free: 'presentation',
       };
-      let mode = new URLSearchParams(location.search).get('mode') === 'existing' ? 'existing' : 'new';
-      let step = getActiveUser() ? 1 : 0;
+      let mode = 'new';
+      let step = 0;
       let activeUser = getActiveUser();
       let existingSessions = [];
-      const setup = kindOf(chosenType()) === 'interview' ? interviewSetup(setError, render) : null;
-      const flow = setup ? ['apply', 'questions', '2'] : ['1', '2'];
-      const LAST_NEW_STEP = flow.length;
+      let setup = null;
+      let flow = [];
       let writing = false;
+      let saving = false;
+      let lastRequest;
+
+      // Guest navigation can change the URL without reloading the login form.
+      function beginSetup() {
+        mode = new URLSearchParams(location.search).get('mode') === 'existing' ? 'existing' : 'new';
+        setup = kindOf(chosenType()) === 'interview' ? interviewSetup(setError, render) : null;
+        flow = setup ? ['apply', 'questions', '2'] : ['1', '2'];
+        step = 1;
+      }
 
       document.getElementById('mock-duration').onchange = () => {
         const timed = setup.mock();
@@ -310,7 +319,9 @@
         if (activeUser) visit('general');
         const choice = document.querySelector('.session-choice');
         choice.hidden = !activeUser;
-        choice.inert = false;
+        choice.inert = saving;
+        prevBtn.disabled = saving;
+        document.querySelector('[data-step="2"]').inert = saving;
         document.querySelector('.session-wizard-card').hidden = false;
         syncModeButtons();
         panels.forEach((panel) => panel.classList.toggle('is-active', panel.dataset.step === key));
@@ -341,10 +352,10 @@
         prevBtn.hidden = key === '0';
         prevBtn.textContent = writing ? '취소' : key === flow[0] ? '시작 가이드' : '이전';
         startBtn.hidden = key === '0';
-        startBtn.textContent = mode === 'existing' ? '선택한 세션 시작' : step < LAST_NEW_STEP ? (writing ? '질문 만드는 중…' : '다음') : '세션 시작';
+        startBtn.textContent = mode === 'existing' ? '선택한 세션 시작' : step < flow.length ? (writing ? '질문 만드는 중…' : '다음') : saving ? '저장 중…' : '세션 시작';
         const reading = key === 'apply' && setup?.reading();
         if (reading) startBtn.textContent = 'PDF 읽는 중…';
-        startBtn.disabled = writing || reading;
+        startBtn.disabled = saving || writing || reading;
         if (key === 'existing') updateExistingAction();
         if (key === 'questions' && setup.mock()) copy.textContent = '선택한 순서대로 답하고, 답변에 따라 꼬리 질문이 이어져요. 종합 리포트는 마지막에 확인하세요.';
         if (setup?.mock() && key === '2') {
@@ -382,7 +393,7 @@
           passwordInput.value = '';
           displayNameInput.value = '';
           if (leave()) return;
-          step = 1;
+          beginSetup();
           await loadExistingSessions();
           render();
         } catch (err) {
@@ -403,7 +414,7 @@
           setError('세션 명을 입력하세요.');
           return false;
         }
-        if (step === LAST_NEW_STEP && getSelectedFocus().length === 0) {
+        if (step === flow.length && getSelectedFocus().length === 0) {
           setError('집중 포커스를 하나 이상 선택해야 합니다.');
           return false;
         }
@@ -503,12 +514,13 @@
       };
 
       async function startSession(regular = false) {
+        if (saving || writing) return;
         if (!activeUser) {
           setError('로그인이 필요합니다.');
           return;
         }
         setError('');
-        if (mode === 'new' && step < LAST_NEW_STEP) {
+        if (mode === 'new' && step < flow.length) {
           if (!validateStep()) return;
           if (flow[step - 1] === 'apply') {
             writing = setup.writes();
@@ -535,7 +547,7 @@
             if (!validateStep()) return;
             const sessionTitle = setup ? setup.title() : projectName.value.trim();
             const inferredScenario = setup ? 'interview' : scenarioFor(sessionTitle);
-            session = await saveRemoteSession({
+            const payload = {
               user_id: activeUser.id,
               title: sessionTitle,
               scenario: inferredScenario,
@@ -544,7 +556,13 @@
               source: 'live',
               status: 'ready',
               ...(setup && { interview: setup.chosen() }),
-            });
+            };
+            // A lost response can mean the server already committed this exact setup.
+            const body = JSON.stringify(payload);
+            if (lastRequest?.body !== body) lastRequest = { body, id: crypto.randomUUID() };
+            saving = true;
+            render();
+            session = await saveRemoteSession(payload, lastRequest.id);
           }
           const focus = session.focus_goals.join(', ');
           const scenario = scenarioMap[session.scenario] || 'presentation';
@@ -562,6 +580,8 @@
           if (input) url.searchParams.set('input',input);
           location.href = url.toString();
         } catch (err) {
+          saving = false;
+          render();
           setError(err instanceof Error ? err.message : '세션 생성에 실패했습니다.');
         }
       }
@@ -619,6 +639,7 @@
       loginButton.disabled = switchAuth.disabled = false;
       // Still signed in after the server came back: return without asking again.
       if (new URLSearchParams(location.search).has('down') && activeUser) leave();
+      if (activeUser) beginSetup();
       onInterviewErased(() => void loadExistingSessions());
       void loadExistingSessions();
       render();
