@@ -9,7 +9,6 @@ import secrets
 from collections import Counter
 
 import httpx
-import librosa
 import numpy as np
 import reliability
 
@@ -111,6 +110,23 @@ CLAUSE_START = re.compile(
 )
 
 
+# In "discuss about twelve options", about qualifies the number.
+_APPROXIMATE = re.compile(
+    r"\s+(?:[$£€¥₩]?\s*(?:\d|\.\d|[½¼¾])|"
+    r"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+    r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|"
+    r"thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|"
+    r"billion|a|an|half|several|USD|EUR|GBP|KRW)\b)",
+    re.IGNORECASE,
+)
+
+
+def approximate_quantity(match):
+    return match.group().lower() in {"discuss about", "discussed about"} and bool(
+        _APPROXIMATE.match(match.string[match.end():])
+    )
+
+
 def subject_unclear(sentence, match):
     return bool(
         AGREEMENT.fullmatch(match.group())
@@ -133,6 +149,8 @@ def catalog():
 
 
 def acoustic(path, *, check_gain=False):
+    import librosa
+
     y, sr = librosa.load(path, sr=16000)
     duration = len(y) / sr
     rms = librosa.feature.rms(y=y, frame_length=1024, hop_length=320)[0]
@@ -361,7 +379,7 @@ def language(question, text, reliable):
         changes = []
         for regex, replace, reason in RULES:
             for m in re.finditer(rf"\b(?:{regex})\b", sentence, re.IGNORECASE):
-                if subject_unclear(sentence, m) or any(
+                if approximate_quantity(m) or subject_unclear(sentence, m) or any(
                     a < m.end() and b > m.start() for a, b, _ in changes
                 ):
                     continue

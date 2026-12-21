@@ -48,3 +48,9 @@ jobs:
           pip install "pydantic>=2,<3" httpx fastapi PyYAML "pypdfium2>=5,<6"
           python artifacts/interview/tests/questions.py
           python artifacts/interview/tests/signals.py
+      - name: English correction controls and frozen evidence
+        run: |
+          pip install numpy
+          python artifacts/phase5.1/tests/controls.py
+          python artifacts/phase5.1/tests/quantities.py
+          python artifacts/phase5.1/tests/current_results.py

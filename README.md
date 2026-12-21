@@ -115,6 +115,8 @@ flowchart LR
 
 ### 영어 답변을 어디까지 판정할 수 있나요?
 
+[12월 21일 문항별 판정](artifacts/phase5.1/evidence/20261221.tsv) · [집계 코드](artifacts/phase5.1/tests/current_results.py) · [12월 19일 이전 기록](artifacts/phase5.1/evidence/final-after.log)
+
 [기준 표본](artifacts/phase5.1/tests/final.tsv)에서 무음 대조군 2건은 판정을 보류했습니다. 나머지 48건은 음성을 그대로 분석한 결과와 정확한 기준 전사를 입력한 결과를 각각 비교했습니다.
 
 | 검사 항목 | 자동 음성 분석 | 기준 전사로 재검토 |
@@ -122,6 +124,12 @@ flowchart LR
 | 토익스피킹 요구 충족 여부 일치 | 19/23 | 23/23 |
 | 오픽 수행 과제 목록 일치 | 24/25 | 25/25 |
 | 문법 오류 발견 | 4/8 | 8/8 |
+
+저장소 루트에서 `python3 artifacts/phase5.1/tests/current_results.py`로 기존 결과를 다시 집계합니다. 음성에서 불일치한 문항은 t06·t15·t16·t20·o21이며, 문법 오류는 4건을 놓쳤고 오탐은 없었습니다. 같은 표본을 사용한 회귀 평가입니다. 12월 19일 기록과의 차이를 새 교정 규칙의 성능 향상으로 해석할 수 없습니다.
+
+[실행 스크립트](artifacts/phase5.1/tests/run.py)의 기본 설정은 Whisper base, CPU int8입니다. [검토한 코드](https://github.com/zohijin-k/SpeakUp/commit/9001adaf0bc3f35702c00755f89a021e58186790)와 별도로 당시 실행 파일의 커밋, 문항별 보조 모델과 재시도 횟수는 원본에 남아 있지 않습니다. 표의 state는 전사 검토 결과, status는 과제 판정입니다. 원본 로그가 있으면 `python3 artifacts/phase5.1/tests/score.py final current`로 음원 지문과 질문을 대조한 뒤 집계 명령에 `artifacts/phase5.1/evidence`를 인자로 추가해 표를 다시 생성합니다.
+
+[수량 표현 검사](artifacts/phase5.1/tests/quantities.py)는 별도입니다. 세 교정 경로에서 “discussed about twelve options” 등 근삿값 50건을 보존하고 “discussed about the plan” 등 4건을 교정합니다.
 
 자동 전사가 불확실하면 판정을 보류하거나 일부 근거만 표시합니다. 이 수치는 합성 답변에 대한 자체 기준과의 일치 건수입니다. 공식 시험 등급 예측이나 발음 채점은 제공하지 않습니다.
 
