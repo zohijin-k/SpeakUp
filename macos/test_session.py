@@ -20,6 +20,24 @@ class LearningSession(unittest.TestCase):
             with self.assertRaises(app.Problem):
                 app.managed('web')
 
+    def test_symlinked_venv_must_be_same_file_and_exact_port(self):
+        (app.STATE / "web.pid").write_text("1234\nstart\n")
+        root = app.STATE / "moved"
+        binary = root / ".venv/bin/uvicorn"
+        binary.parent.mkdir(parents=True)
+        binary.touch()
+        alias = app.STATE / "original"
+        alias.symlink_to(root, target_is_directory=True)
+        with patch.object(app, "ROOT", root):
+            for folder, port in [(alias, 8000), (root, 8000), (alias, 80001), (app.STATE, 8000)]:
+                command = f"python {folder}/.venv/bin/uvicorn main:app --port {port}"
+                with patch.object(app, "output", side_effect=["start", command]):
+                    if port == 8000 and folder in (alias, root):
+                        self.assertTrue(app.managed("web"))
+                    else:
+                        with self.assertRaises(app.Problem):
+                            app.managed("web")
+
     def test_reopen_is_read_only(self):
         with patch.object(app, 'managed', side_effect=lambda n: n == 'web'), \
              patch.object(app, 'ready') as ready, patch.object(app, 'run_cli') as run:

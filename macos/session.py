@@ -39,8 +39,17 @@ def managed(name):
     if not current or " ".join(current.split()) != birth:
         return False
     command = output("/bin/ps", "-ww", "-p", pid, "-o", "command=")
-    target = ("artifacts/phase6/tools/desk.py" if name == "desk" else str(ROOT / ".venv/bin/uvicorn"))
-    if target not in command or f"--port {PORTS[name]}" not in command:
+    # The Dock launcher can start a venv through a symlink. ps keeps its
+    # original spelling even after the project is moved. Verify the same file.
+    args = command.split()
+    port = str(PORTS[name])
+    if name == "desk":
+        owned = any(arg.endswith("artifacts/phase6/tools/desk.py") for arg in args[:2])
+    else:
+        target = ROOT / ".venv/bin/uvicorn"
+        owned = any(Path(arg).is_absolute() and Path(arg).resolve() == target.resolve()
+                    for arg in args[:2] if arg.endswith("/uvicorn"))
+    if not owned or ("--port", port) not in zip(args, args[1:]):
         raise Problem("다른 프로그램의 실행 기록이 있어요. 기존 프로세스를 유지했어요.")
     return True
 
