@@ -218,7 +218,7 @@ try {
     say('toeic headline', await p.locator('.focus h2').innerText());
     await shot('toeic-2-feedback');
     // Transcript check: listen, correct to what was actually said, and review again.
-    await p.locator('#data').getByRole('button', { name: first.regions.length ? '녹음과 전사 확인' : '전사 수정', exact: true }).click();
+    await p.locator('#data').getByRole('button', { name: '전사 수정', exact: true }).click();
     await p.waitForSelector('#data.confirm textarea');
     assert.equal(await p.inputValue('textarea'), first.auto);
     assert.equal(await p.locator('#data.confirm audio').count(), 1);

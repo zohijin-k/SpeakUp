@@ -344,7 +344,7 @@ function menu(mode = 0, filter = 0) {
                     : task.grammar.length
                       ? '문법'
                       : task.coverage === null && !t.confirmed
-                        ? '전사 확인'
+                        ? '말하기 연습'
                         : '내용 확인'),
                 i,
               );
@@ -726,11 +726,6 @@ function show(run: Run, index: number, tab = 0) {
     if (tab === 0) {
       feedback(data, take.result, q, take.confirmed, {
         confirm: () => confirmTranscript(run, index, 0),
-        check:
-          !take.confirmed &&
-          (take.result.review
-            ? !!guidance(take.result) && !['quiet', 'silent'].includes(take.result.review.state)
-            : take.result.task.status !== 'checked'),
         compare: peers.length > 1 ? () => show(run, index, 3) : undefined,
         attempts: peers.length,
       });
@@ -766,32 +761,34 @@ function show(run: Run, index: number, tab = 0) {
     }
   };
   refresh(run.id);
-  if (run.takes.length > 1)
+  controls.append(
+    button(run.mode === 'drill' ? '다시 연습' : '이 문항 연습', () => {
+      timed = run.timed;
+      if (run.mode === 'drill') void start([q], false);
+      else menu();
+    }),
+  );
+  if (run.takes.length > 1) {
     controls.append(
-      button(index + 1 === run.takes.length ? '첫 답변으로' : '다음 답변', () =>
-        show(run, (index + 1) % run.takes.length),
+      button(
+        index + 1 === run.takes.length ? '첫 답변으로' : '다음 답변',
+        () => show(run, (index + 1) % run.takes.length),
+        true,
       ),
     );
-  else
+  } else {
     controls.append(
-      button('다음 문제', () => {
-        const group = pool();
-        q = group[(group.indexOf(q) + 1) % group.length];
-        menu();
-      }),
+      button(
+        '다음 문제',
+        () => {
+          const group = pool();
+          q = group[(group.indexOf(q) + 1) % group.length];
+          menu();
+        },
+        true,
+      ),
     );
-  controls.append(
-    button(
-      // A mock answer reopens as a single-question drill; only a drill answer restarts recording at once.
-      run.mode === 'drill' ? '다시 연습' : '이 문항 연습',
-      () => {
-        timed = run.timed;
-        if (run.mode === 'drill') void start([q], false);
-        else menu();
-      },
-      true,
-    ),
-  );
+  }
 }
 try {
   const response = await fetch('/api/toeic');
