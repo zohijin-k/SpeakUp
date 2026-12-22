@@ -132,7 +132,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 return
             }
             launched = true
-            display("ready","연습 가능 · 음성 분석 준비 완료","연습이 끝나면 이 창이나 MAPI에서 서버를 종료하세요. 녹음과 복습 기록은 같은 Chrome 프로필에 남아요.")
+            display("ready","연습 가능 · 음성 분석 준비 완료","연습이 끝나면 이 창에서 ‘서버 종료’를 누르세요. 녹음과 복습 기록은 같은 Chrome 프로필에 남아요.")
             open(0)
             timer?.invalidate()
             timer = Timer.scheduledTimer(withTimeInterval:60,repeats:true) { [weak self] _ in

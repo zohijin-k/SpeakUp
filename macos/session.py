@@ -137,7 +137,7 @@ def session(action):
             run_cli("stop")
         if any(managed(name) for name in PORTS):
             raise Problem("일부 서비스가 아직 실행 중이에요.")
-        # Never shut down Docker Desktop, MAPI, Ollama, or a shared DB.
+        # Keep Docker Desktop, other apps, and shared databases running.
         db = db_info()
         if db and db[0] == "running":
             clients = output("docker", "exec", db[1], "psql", "-U", "speakup", "-d", "speakup",
