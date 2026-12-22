@@ -30,6 +30,10 @@ check) web=28000 agg=28001 coach=28002 desk=28090 project=speakup-check prefix=s
 *) echo "profile: learn | check" >&2; exit 2 ;;
 esac
 case "$mode" in "" | host | docker) ;; *) echo "mode: host | docker" >&2; exit 2 ;; esac
+# The Dock app uses the same learner profile and PID files. It does not need
+# the research desk, export tool or an eager four-hour Ollama residency.
+desktop=0
+if test "${SPEAKUP_DESKTOP:-0}:$profile:${mode:-host}" = 1:learn:host; then desktop=1; fi
 private=${SPEAKUP_PRIVATE:-$HOME/SpeakUp-private}
 if test "$profile" = learn; then data=$private/phase6; else data=$root/.venv/phase6-check; fi
 state=$data/run
@@ -74,6 +78,7 @@ database_url() { # learn profile. Only POSTGRES_* and DATABASE_URL are read from
 doctor() { # $1: --owned when this script's own services hold the ports
   ports=$web,$desk
   if test "$mode" = host; then ports=$web,$agg,$coach,$desk; fi
+  if test "$desktop" = 1; then ports=$web,$agg,$coach; fi
   db=
   if test "$profile" = learn; then db=$(database_url); fi
   DOCTOR_DB=$db python3 $tools/doctor.py check --mode "$mode" --ports "$ports" --ollama "$ollama" \
@@ -238,19 +243,22 @@ start() {
   fi
   # The export page has to be served from the same address as the app to read its browser storage.
   # It is a validation tool, not part of the product: it lives in the build output only.
-  cp artifacts/phase6/tools/export.html services/audio-pipeline/app/static/phase6-export.html
+  if test "$desktop" = 0; then cp artifacts/phase6/tools/export.html services/audio-pipeline/app/static/phase6-export.html; fi
 
   say "서비스를 시작합니다(Whisper $model 적재 포함)…"
   clean
   echo "$mode" > "$state/mode"
   "start_$mode" || { stop; exit 1; }
-  run desk "$root" python3 artifacts/phase6/tools/desk.py --port "$desk" --data "$data" --app "http://127.0.0.1:$web"
+  if test "$desktop" = 0; then
+    run desk "$root" python3 artifacts/phase6/tools/desk.py --port "$desk" --data "$data" --app "http://127.0.0.1:$web"
+  fi
   for i in $(seq 1 180); do
-    if up "$web" /api/health/ready && up "$desk" /api/ping; then break; fi
+    if up "$web" /api/health/ready && { test "$desktop" = 1 || up "$desk" /api/ping; }; then break; fi
     if test "$i" -gt 3 && ! still_up; then give_up "시작 실패."; fi
     sleep 1
   done
   up "$web" /api/health/ready || give_up "시작 시간 초과."
+  if test "$desktop" = 1; then return 0; fi
   # A cold local model can exceed the 25-second limit of the first OPIc review. Load it now, and see it answer.
   for m in $(printf '%s\n' "$review" "$llm" | sort -u); do
     curl -s -f -m 180 "$ollama/api/generate" \

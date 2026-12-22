@@ -47,6 +47,10 @@ SpeakUp은 2026 전북대학교 SW경진대회 동상 수상작으로 시작한 
 
 ## 로컬 실행
 
+**Mac에서 토익스피킹만 연습하려면** 아래 명령에서 Whisper 모델 다운로드까지만 마친 뒤 [Dock 앱 설치 방법](macos/README.md)을 따라 하세요. 앱을 열면 학습 서버가 시작되고 Chrome에서 집중 연습으로 이동합니다. 토익스피킹에는 Ollama가 필요하지 않습니다.
+
+### 전체 기능 실행
+
 macOS 또는 Linux의 Bash 환경에서 Node.js 22.12 이상, Python 3.11, FFmpeg, Docker와 Compose, [Ollama](https://ollama.com)가 필요합니다. Docker와 Ollama를 먼저 실행하세요. 최초 설치와 모델 다운로드에는 인터넷 연결이 필요합니다.
 
 ```bash
