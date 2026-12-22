@@ -1,7 +1,7 @@
 import { guidance, recurring } from '../review-guidance';
 import { chips, listen as replayRegions, marked, regions, wordTable } from '../transcript';
 import { visit } from '../preferences';
-import { getActiveUser } from '../app-api';
+import { getActiveUser, scoped } from '../app-api';
 import { monitor, updateDial } from '../practice/dial';
 import { review } from '../english-review';
 import { asset, Session, type Stage } from './engine';
@@ -170,6 +170,19 @@ function recent(run: Run, index: number) {
     }
   }
 }
+const guide = byId('exam-guide') as HTMLDialogElement;
+const guideKey = scoped('toeic-format-v1');
+function examGuide() {
+  if (guide.open) return;
+  guide.showModal();
+  guide.querySelector('.guide-content')!.scrollTop = 0;
+  try {
+    localStorage.setItem(guideKey, 'seen');
+  } catch {
+    // Practice still works if browser preferences are unavailable.
+  }
+}
+
 function menu(mode = 0, filter = 0) {
   reset('setup');
   document.body.dataset.lesson = ['drill', 'mock', 'history'][mode];
@@ -178,6 +191,12 @@ function menu(mode = 0, filter = 0) {
   const search = new URLSearchParams({ question: q.id, timed: String(timed) });
   history.replaceState(null, '', mode === 2 ? '#history' : mode === 1 ? '?mock=' + number : '?' + search);
   head.append(tabs(['집중 연습', '모의고사', '기록·복습'], mode, (i) => menu(i)));
+  if (mode !== 2) {
+    const info = button('시험 안내', examGuide);
+    info.className = 'guide-open';
+    info.setAttribute('aria-haspopup', 'dialog');
+    head.append(info);
+  }
   const bar = el('div', '', 'options');
   if (mode === 2) {
     outline.hidden = !runs.length;
@@ -261,12 +280,12 @@ function menu(mode = 0, filter = 0) {
     const brief = el('div', '', 'brief');
     brief.append(
       el('h2', '응시 전 확인'),
-      el('p', '마이크와 음량을 확인하세요.'),
+      el('p', '실제 시험은 약 20분입니다. 이 모의고사는 약 12분이며 분석 시간은 별도예요.'),
       el('p', '준비 시간이 끝나면 자동으로 녹음하고 다음 문항으로 넘어갑니다.'),
       el('p', '모든 답변을 마친 뒤 결과를 확인할 수 있어요.'),
     );
     data.append(brief);
-    data.prepend(el('h1', '11문항 · 약 12분 + 분석'));
+    data.prepend(el('h1', '모의고사 11문항 · 약 12분'));
     const table = el('table');
     table.className = 'timing';
     const names = table.createTHead().insertRow();
@@ -795,6 +814,7 @@ try {
   if (!response.ok) throw Error();
   bank = await response.json();
   runs = await list();
+  const fromHome = !location.search && !location.hash;
   const params = new URLSearchParams(location.search);
   q = bank.find((x) => x.id === params.get('question')) || bank[0];
   timed = params.get('timed') !== 'false';
@@ -805,6 +825,14 @@ try {
   const index = Number(new URLSearchParams(location.hash.slice(1)).get('take'));
   if (saved && saved.takes.length) show(saved, saved.takes[index] ? index : 0);
   else menu(reviewId || location.hash === '#history' ? 2 : params.has('mock') ? 1 : 0);
+  // Never interrupt a recording, a review link, or an explicit question selection.
+  if (fromHome) {
+    try {
+      if (!localStorage.getItem(guideKey)) examGuide();
+    } catch {
+      // The guide remains available from the header.
+    }
+  }
 } catch {
   data.textContent = '문제 또는 기록을 열 수 없습니다. 브라우저 저장 권한과 서버 연결을 확인하세요.';
   controls.append(button('다시 연결', () => location.reload()));

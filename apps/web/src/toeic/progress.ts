@@ -1,4 +1,5 @@
 import { editHtml as edit, esc, marked, regions, type Edit } from '../transcript';
+import { recommendation } from './examples';
 import { labels, type Take, type Run, type Question, type Grade } from './store';
 
 function line(panel: HTMLElement, title: string, value: string) {
@@ -35,7 +36,7 @@ export interface ReviewLinks {
 }
 // Give a practice cue even when the recognizer cannot support a grammar or
 // coverage judgment. Never promote an automatic transcript to a confirmed one.
-function practiceCue(r: Grade, q: Question): [string, string] {
+function practiceCue(r: Grade, q: Question, hasAction: boolean): [string, string] {
   if (r.review?.state === 'silent' || r.review?.state === 'quiet')
     return [
       r.review.state === 'silent' ? '목소리가 녹음되지 않았어요' : '목소리가 너무 작게 들려요',
@@ -79,6 +80,11 @@ function practiceCue(r: Grade, q: Question): [string, string] {
           : ' 부근이 원문과 다르게 들렸어요. 음성 인식 차이일 수도 있어요.'),
     ];
   }
+  if (q.kind === 'photo' && hasAction)
+    return [
+      '동작에 세부 묘사를 더해 보세요',
+      lead + '다음 문장에 손의 움직임이나 주변 사물을 하나 더 담으면 장면이 선명해져요.',
+    ];
   const tip = {
     photo: [
       '인물과 동작을 한 문장으로 묶어 보세요',
@@ -112,6 +118,8 @@ export function feedback(
   const marks = confirmed ? [] : regions(r);
   const missing = t.checks.filter((c) => !c.quote).map((c) => c.label);
   const first = t.grammar[0];
+  const sample = recommendation(q, text);
+  const photo = sample && 'full' in sample ? sample.full : undefined;
   const flow = document.createElement('div');
   flow.className = 'review-flow';
   const part = (name: string, html: string) => {
@@ -150,7 +158,7 @@ export function feedback(
     title = '의미가 모호할 수 있는 표현';
     body = '“' + t.clarity.source + '” · ' + t.clarity.reason;
   } else if (t.status !== 'checked') {
-    [title, body] = practiceCue(r, q);
+    [title, body] = practiceCue(r, q, !!photo && photo[0] !== sample?.line);
   } else if (t.reading?.changes[0]) {
     title = '원문과 다르게 들린 부분';
     body = t.reading.changes[0] + '\n해당 구절을 앞뒤 단어와 이어 읽어 보세요.';
@@ -186,6 +194,33 @@ export function feedback(
     focus.append(note);
   }
   flow.prepend(focus);
+
+  if (sample) {
+    const name = photo ? '추천 문장' : q.kind === 'read' ? '끊어 읽기 예시' : '예시 답변';
+    const box = part(
+      'model-answer',
+      '<h2>' +
+        name +
+        ' <small>' +
+        q.seconds +
+        '초 연습</small></h2>' +
+        '<p class="spoken" lang="en">' +
+        esc(sample.line) +
+        '</p><p class="model-tip">' +
+        esc(sample.tip) +
+        '</p>',
+    );
+    if (photo) {
+      const example = document.createElement('details');
+      example.innerHTML =
+        '<summary>사진 묘사 전체 예시 보기</summary><p lang="en">' +
+        photo.map((line) => (line === sample.line ? '<mark>' + esc(line) + '</mark>' : esc(line))).join(' ') +
+        '</p><small>인물과 동작을 먼저 말하고, 가까운 사물에서 배경으로 시선을 옮겨 보세요.</small>';
+      box.append(example);
+    }
+    // Keep long answers out of the way of the learner's own transcript.
+    if (photo) focus.after(box);
+  }
 
   // Corrections beyond the headline. A corrected or polished answer is shown only when it differs.
   const more = t.grammar.filter((e) => e !== shown);

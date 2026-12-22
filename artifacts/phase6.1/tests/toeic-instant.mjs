@@ -12,6 +12,21 @@ try {
   const questions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((number) => ({
     id: 's1q' + number,
     set: 1,
+    image: number === 3 ? 'photo-0.jpg' : undefined,
+    sheet:
+      number === 8
+        ? {
+            title: 'Forum',
+            venue: 'Harbor Hall',
+            date: 'May 12',
+            rows: [
+              ['9:00 AM', 'Welcome'],
+              ['10:00 AM', 'Talk'],
+              ['1:00 PM', 'Walk'],
+              ['2:00 PM', 'Close'],
+            ],
+          }
+        : undefined,
     number,
     topic: 'Practice',
     level: 'A',
@@ -106,6 +121,33 @@ try {
   const click = (name) => p.getByRole('button', { name, exact: true }).click();
   const primary = p.locator('#controls .btn-primary');
   const focus = p.locator('#data .review-flow > .focus:first-child');
+  await p.goto(base + 'toeic.html');
+  const guide = p.getByRole('dialog', { name: /20분.*11문항/ });
+  await guide.waitFor();
+  assert.equal(await guide.locator('tbody tr').count(), 5);
+  assert.match(await guide.innerText(), /두 번/);
+  await click('연습 화면으로');
+  await p.goto(base + 'toeic.html');
+  await p.locator('.guide-open').waitFor();
+  assert.equal(await guide.count(), 0);
+  await click('시험 안내');
+  await guide.waitFor();
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    assert(
+      await guide.evaluate(
+        (d) => d.scrollWidth <= d.clientWidth && d.getBoundingClientRect().bottom <= innerHeight,
+      ),
+    );
+    assert(await guide.locator('.guide-content').evaluate((d) => d.scrollWidth <= d.clientWidth));
+  }
+  await p.keyboard.press('Escape');
+  await guide.waitFor({ state: 'hidden' });
+  await p.setViewportSize({ width: 1280, height: 800 });
   await p.goto(base + 'toeic.html?question=s1q5&timed=false');
   await click('녹음 시작');
   await p.waitForSelector('[data-state=answer]');
@@ -120,7 +162,8 @@ try {
   assert.equal(analyses, 1);
   const cases = [
     [1, { ...answer, text: 'Our office close at nine.' }, '이 구절'],
-    [3, answer, '인물과 동작'],
+    [3, { ...answer, text: 'A woman is arranging flowers.' }, '세부 묘사'],
+    [3, { ...answer, text: 'There are yellow flowers in the shop.' }, '인물과 동작'],
     [5, { ...answer, gaps: [[0.7, 2.6]] }, '1.9초'],
     [8, answer, '일정 이름'],
     [11, answer, '예시'],
@@ -171,6 +214,17 @@ try {
       ),
     );
     assert.equal(edits, 0);
+    const sample = p.locator('.model-answer');
+    if (cases[i][0] === 3) {
+      const expectedLine = i === 1 ? /holding the stems/ : /arranging a bouquet/;
+      assert.match(await sample.locator('.spoken').innerText(), expectedLine);
+      await sample.locator('summary').click();
+      assert.match(await sample.locator('mark').innerText(), expectedLine);
+      assert.match(await sample.locator('details').innerText(), /metal buckets/);
+      assert.equal(await p.locator('.said .spoken').innerText(), cases[i][1].text);
+    }
+    if (cases[i][0] === 8) assert.match(await sample.innerText(), /on May 12 at Harbor Hall/);
+    if (cases[i][0] === 11) assert.match(await sample.innerText(), /public parks/);
   }
   await click('전사 수정');
   await p.locator('textarea').fill('I get to work by bus.');

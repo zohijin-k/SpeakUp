@@ -14,7 +14,7 @@
         <header class="row">
           <div>
             <h1>토익스피킹</h1>
-            <p>유형과 문항을 선택하고 준비 시간에 맞춰 답해 보세요.</p>
+            <p>실제 시험 약 20분 · 11문항 · 5개 유형</p>
           </div>
           <div id="head" class="row"></div>
         </header>
@@ -34,6 +34,36 @@
         </div>
       </section>
     </main>
+    <dialog id="exam-guide" aria-labelledby="guide-title">
+      <form method="dialog">
+        <div class="guide-top">
+          <div>
+            <span class="kicker">TOEIC SPEAKING</span>
+            <h2 id="guide-title">약 20분 · 11문항 · 5개 유형</h2>
+          </div>
+          <button type="submit" class="guide-close" aria-label="시험 안내 닫기">×</button>
+        </div>
+        <div class="guide-content">
+          <p>실제 시험은 아래 순서로 진행돼요. 준비 시간이 끝나고 신호음이 들리면 답하세요.</p>
+          <table aria-label="토익스피킹 유형별 준비 시간과 답변 시간">
+            <thead><tr><th>문항</th><th>유형</th><th>준비</th><th>답변</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1–2</th><td>지문 읽기</td><td>각 45초</td><td>각 45초</td></tr>
+              <tr><th scope="row">3–4</th><td>사진 묘사</td><td>각 45초</td><td>각 30초</td></tr>
+              <tr><th scope="row">5–7</th><td>듣고 답하기</td><td>각 3초</td><td>15 · 15 · 30초</td></tr>
+              <tr><th scope="row">8–10</th><td>자료 보고 답하기</td><td>각 3초</td><td>15 · 15 · 30초</td></tr>
+              <tr><th scope="row">11</th><td>의견 제시</td><td>45초</td><td>60초</td></tr>
+            </tbody>
+          </table>
+          <p class="guide-note">8~10번은 질문을 듣기 전에 자료를 읽는 시간이 45초 주어져요. 10번 질문은 두 번 들려요.</p>
+          <p>집중 연습에서는 한 문제를 끝낼 때마다 피드백을 볼 수 있어요. 모의고사는 11문항을 마친 뒤 한꺼번에 복습해요.</p>
+        </div>
+        <div class="guide-actions">
+          <a href="https://www.toeicswt.co.kr/common/template/viewContents.php?contentsCode=72" target="_blank" rel="noopener noreferrer">공식 시험 안내 ↗</a>
+          <button type="submit" class="btn btn-primary" autofocus>연습 화면으로</button>
+        </div>
+      </form>
+    </dialog>
     <script type="module" src="/src/toeic/page.ts"></script>
   </body>
 </html>
