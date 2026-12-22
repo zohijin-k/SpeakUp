@@ -115,11 +115,13 @@ def check(a):
     else:
         ok("웹 화면 빌드", f"시작할 때 자동으로 빌드합니다(Node {text})")
 
+    # TOEIC uses local Whisper. A missing chat model must not block that path.
+    ollama_issue = warn if os.getenv("SPEAKUP_DESKTOP") == "1" and a.mode == "host" else fail
     # Ollama as seen from this computer. After a start, "ready" asks again from inside the services.
     try:
         names = [m["name"] for m in get(a.ollama + "/api/tags")["models"]]
     except (OSError, ValueError, KeyError):
-        fail("Ollama", "오픽 과제 판단과 말하기 코칭", f"{a.ollama} 에서 응답이 없습니다(꺼져 있거나 주소가 다름)",
+        ollama_issue("Ollama", "오픽 과제 판단과 말하기 코칭", f"{a.ollama} 에서 응답이 없습니다(꺼져 있거나 주소가 다름)",
              "Ollama 앱을 켜거나 'ollama serve' 를 실행하세요. 없으면 https://ollama.com")
     else:
         if not any(name in ("bge-m3", "bge-m3:latest") for name in names):
@@ -129,7 +131,7 @@ def check(a):
             if model in names or model + ":latest" in names:
                 ok("Ollama 모델", f"{model} ({role})")
             else:
-                fail(f"Ollama 모델 {model}", role, "설치되지 않았습니다. 이대로는 분석 요청이 404로 실패합니다",
+                ollama_issue(f"Ollama 모델 {model}", role, "설치되지 않았습니다. 이대로는 분석 요청이 404로 실패합니다",
                      f"ollama pull {model}{sizes.get(model, '')}")
 
     folder = whisper_dir(a.whisper)
