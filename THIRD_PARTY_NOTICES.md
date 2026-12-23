@@ -1,7 +1,6 @@
 # Third-Party Notices
 
-SpeakUp은 MIT 라이선스로 배포되며, 아래 오픈소스 소프트웨어를 사용합니다.
-각 소프트웨어는 해당 라이선스 조건을 따릅니다.
+SpeakUp 자체 소스 코드는 [MIT 라이선스](LICENSE)를 따릅니다. 외부 라이브러리와 모델에는 각 배포자의 조건이 적용됩니다. [아바타](#아바타)와 [영어 연습 자료](#영어-연습-자료)의 출처와 이용 범위는 아래에서 구분해 안내합니다.
 
 ## Frontend (apps/web)
 
@@ -45,11 +44,32 @@ SpeakUp은 MIT 라이선스로 배포되며, 아래 오픈소스 소프트웨어
 Web Speech API, MediaRecorder, WebSocket 등 브라우저 표준 API는 별도 라이선스
 고지 대상이 아닙니다.
 
-## 에셋
+## 아바타
 
-- `apps/web/public/avatars/default.vrm`: 샘플 VRM 아바타.
-  <!-- TODO: 아바타 출처와 이용약관(재배포 허용 여부)을 확인하여 여기에 기재할 것.
-       재배포가 허용되지 않는 모델이라면 저장소에서 제거하고 다운로드 안내로 대체. -->
+두 VRM 파일은 [VRM Public License 1.0](https://vrm.dev/licenses/1.0/)과 각 파일에 저장된 `VRMC_vrm.meta` 설정을 따릅니다. [VRM 1.0 사양](https://github.com/vrm-c/vrm-specification/blob/master/specification/VRMC_vrm-1.0/meta.md)에 따라 생략된 항목에는 기본값이 적용됩니다.
+
+| 파일 | 제작자와 출처 | 사용 범위 |
+|---|---|---|
+| [cat.vrm](apps/web/public/avatars/cat.vrm) · 기본 아바타 | SpeakUp · [AI의 도움을 받아 Three.js로 제작한 고양이](apps/web/scripts/cat.mjs) | 개인은 비영리 목적으로 아바타를 사용하고 원본을 재배포할 수 있습니다. 출처 표시가 필요하며 모델 수정과 상업적 이용은 허용하지 않습니다. |
+| [default.vrm](apps/web/public/avatars/default.vrm) · 선택 아바타 | © 2022 pixiv Inc. · [VRM1_Constraint_Twist_Sample v1.0.1](https://github.com/vrm-c/vrm-specification/tree/master/samples/VRM1_Constraint_Twist_Sample) | 누구나 아바타로 사용 가능. 기업의 상업적 이용, 원본 재배포와 수정본 재배포 허용. 출처 표시 선택. 반사회적 행위와 혐오 표현 용도 금지. |
+
+`default.vrm`은 배포 파일명만 변경했습니다. [공식 샘플](https://github.com/vrm-c/vrm-specification/blob/master/samples/VRM1_Constraint_Twist_Sample/vrm/VRM1_Constraint_Twist_Sample.vrm)과 동일한 Git 객체 ID는 `8ee8717df1af676c4ab89c2344d5bcd907d039f9`입니다. [아바타 안내](apps/web/public/avatars/README.md)에서 선택 방법과 생성 명령을 확인할 수 있습니다.
+
+## 영어 연습 자료
+
+SpeakUp은 독립적인 말하기 연습 도구입니다. TOEIC Speaking과 OPIc은 연습 형식을 설명하기 위해 사용한 명칭입니다. 시험기관의 공식 문항·음원·교재 이미지를 포함하지 않으며 공식 점수나 등급을 제공하지 않습니다.
+
+| 자료 | 출처와 제작 방식 |
+|---|---|
+| [토익스피킹 55문항](services/audio-pipeline/app/toeic_bank.py) | 지문·질문·일정표·안내를 SpeakUp에서 작성했습니다. [문항 구성과 제작 기록](artifacts/phase4/README.md) |
+| [사진 묘사 이미지 10장](apps/web/public/toeic/) | `photo-0.jpg`부터 `photo-9.jpg`까지 OpenAI 이미지 생성 도구로 제작한 가상 장면입니다. |
+| [오픽 159문항](services/audio-pipeline/app/interviews.txt) | 생성형 AI를 활용해 영어 질문과 한국어 과제 단서를 작성했습니다. [문항 제작 기록](artifacts/phase5/QUESTION_QUALITY.md) · [시험 형식 참고 자료](artifacts/phase5/OFFICIAL_FORMAT.md) |
+| [토익스피킹 MP3 50개](apps/web/public/toeic/) | 질문 35개, 상황 설명 10개, 공통 안내 5개를 [로컬에서 합성](artifacts/phase4/tests/narrate.py)했습니다. |
+| [오픽 MP3 161개](apps/web/public/opic/) | [현재 문항 음원 159개](artifacts/phase5/tests/narrate.py)와 [이전 연습용 음원](artifacts/phase4.3/README.md) `park.mp3`, `trip.mp3` 두 개입니다. |
+
+음원 제작에는 [Piper](https://github.com/OHF-Voice/piper1-gpl)와 [en_US-ljspeech-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD)을 사용했습니다. 앱에는 합성한 MP3를 포함하며 Piper 실행 파일과 음성 모델은 포함하지 않습니다. 모델 카드의 퍼블릭 도메인 표기는 학습 원자료인 [LJ Speech Dataset](https://keithito.com/LJ-Speech-Dataset/)에 해당합니다.
+
+**검증용 자료** · [L2-ARCTIC](https://doi.org/10.21437/Interspeech.2018-1110) 음성은 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)에 따라 로컬 비상업 검증에서만 사용했습니다. 원본 음성은 앱과 저장소에 포함하지 않습니다. [자료 출처와 측정 방법](artifacts/phase5.1/MODEL_COMPARISON.md)
 
 ## 외부 API 서비스
 

@@ -127,4 +127,4 @@ flowchart LR
 
 **[사람 검증표 열기](docs/HUMAN_VERIFICATION.md)** · 실제 기기에서 입 모양과 소리가 맞는지, 피드백이 발화의 의미를 보존하는지, 처음 쓰는 사람이 혼자 복습할 수 있는지 등 20개 항목을 직접 기록할 수 있습니다.
 
-[기여 안내](CONTRIBUTING.md) · [자동 검사 설정](.github/workflows/ci.yml) · [MIT 라이선스](LICENSE) · [제3자 소프트웨어와 자료](THIRD_PARTY_NOTICES.md)
+[기여 안내](CONTRIBUTING.md) · [자동 검사 설정](.github/workflows/ci.yml) · [소스 코드 · MIT](LICENSE) · [아바타와 영어 학습 자료](THIRD_PARTY_NOTICES.md#아바타) · [외부 소프트웨어](THIRD_PARTY_NOTICES.md)
