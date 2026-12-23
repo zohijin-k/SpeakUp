@@ -25,6 +25,7 @@ export default defineConfig({
         home: resolve(__dirname, 'home.html'),
         profile: resolve(__dirname, 'profile.html'),
         toeic: resolve(__dirname, 'toeic.html'),
+        transfer: resolve(__dirname, 'transfer.html'),
         english: resolve(__dirname, 'english.html'),
         index: resolve(__dirname, 'index.html'),
         createProject: resolve(__dirname, 'create-project.html'),

@@ -190,3 +190,80 @@
 @media(max-width:700px) and (min-height:701px) {
   [data-lesson]:not([data-lesson=mock]) #data.material { padding-top: 8px; }
 }
+
+/* The overview belongs to setup only. Keep the recording controls and the timer unchanged. */
+#head:has(.guide-open) { flex-wrap: nowrap; gap: 10px; }
+#head .guide-open, #exam-guide .guide-close {
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  padding: 4px;
+  min-height: 40px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+  flex: none;
+}
+#head .guide-open:hover, #exam-guide a:hover { text-decoration: underline; }
+#exam-guide {
+  width: min(560px, calc(100vw - 28px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: 0 18px 64px #13295330;
+}
+#exam-guide::backdrop { background: #0e1a3266; backdrop-filter: blur(4px); }
+#exam-guide form {
+  max-height: calc(100dvh - 32px);
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  padding: 26px 28px 22px;
+  gap: 16px;
+}
+.guide-top, .guide-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#exam-guide h2 { font-size: 25px; margin-top: 5px; }
+#exam-guide .guide-close { align-self: flex-start; font-size: 26px; width: 40px; color: var(--ink-muted); }
+#exam-guide .guide-content { overflow-y: auto; overscroll-behavior: contain; }
+#exam-guide table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0 16px; text-align: left; }
+#exam-guide :is(td,th) { padding: 11px 3px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+#exam-guide thead th { font-size: 13px; color: var(--ink-muted); }
+#exam-guide tbody th { color: var(--accent); }
+#exam-guide td:last-child { white-space: nowrap; }
+#exam-guide .guide-note { padding: 12px 14px; background: var(--tint); color: var(--ink); border-radius: var(--radius-sm); margin-bottom: 12px; }
+#exam-guide p { font-size: 15px; }
+#exam-guide a { color: var(--ink-muted); font-size: 14px; }
+#exam-guide .btn { min-height: 44px; }
+#data .review-flow .model-answer {
+  background: #f3f7ff;
+  border: 1px solid #d9e6ff;
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  gap: 9px;
+  width: 100%;
+}
+#data .model-answer h2, #data .model-answer summary { color: var(--accent); font-weight: 650; }
+#data .model-answer .spoken { font-size: 18px; line-height: 1.5; }
+#data .model-answer .model-tip { font-size: 15px; color: var(--ink-muted); }
+#data .model-answer details { width: 100%; margin: 0; border-top: 1px solid #d7e3fb; padding-top: 4px; }
+#data .model-answer summary { font-size: 15px; }
+#data .model-answer mark { color: var(--accent); font-weight: 650; background: transparent; }
+#data .model-answer small { font-size: 14px; }
+#data .model-answer details small { display: block; margin-top: 8px; }
+@media(max-width:700px) {
+  #head:has(.guide-open) { gap: 4px; }
+  #head .guide-open { font-size: 14px; }
+  #exam-guide form { padding: 17px 14px; gap: 12px; }
+  #exam-guide h2 { font-size: 20px; }
+  #exam-guide table, #exam-guide a { font-size: 13px; }
+  #exam-guide :is(td,th) { padding: 10px 2px; }
+  #exam-guide td:nth-child(2) { max-width: 82px; }
+  #exam-guide .btn { padding-inline: 12px; font-size: 14px; }
+  #exam-guide p { font-size: 14px; }
+  #data .review-flow .model-answer { padding: 13px; }
+}

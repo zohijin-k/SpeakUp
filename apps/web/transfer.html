@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>토익스피킹 기록 이전 · SpeakUp</title>
+  <link rel="stylesheet" href="/src/session.css">
+  <style>
+    body { overflow:auto; height:auto; }
+    .transfer { margin:clamp(32px,10vh,112px) auto 40px; width:min(520px,90vw); line-height:1.7; word-break:keep-all }
+    .transfer h1 { font-size:27px; letter-spacing:-.04em; margin:10px 0 16px }
+    .transfer p { margin:14px 0; font-size:15px }
+    .transfer small { opacity:.7 }
+    .transfer button { margin:10px 0 }
+    .transfer [hidden] { display:none }
+    .transfer a { color:inherit; text-decoration:underline; text-underline-offset:4px }
+    #notice { font-weight:600; min-height:28px }
+  </style>
+</head>
+<body>
+  <main class="transfer">
+    <small>SpeakUp　/　토익스피킹</small>
+    <h1>복습 기록 옮기기</h1>
+    <p id="how">로그인한 계정을 확인하고 있어요.</p>
+    <button class="btn btn-primary" id="action" hidden></button>
+    <input id="archive" type="file" accept=".speakup" hidden>
+    <p role="status" id="notice"></p>
+    <p><small>파일에는 음성과 전사, 피드백이 들어 있어요. 이 Mac에만 저장하고 옮긴 뒤에는 안전하게 보관하거나 삭제하세요.</small></p>
+    <a href="toeic.html#history">복습 기록 보기</a>
+  </main>
+  <script type="module" src="/src/toeic/transfer.ts"></script>
+</body>
+</html>

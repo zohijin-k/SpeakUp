@@ -5,6 +5,7 @@ import { analysis, save, load, historyList, type Attempt } from './drills';
 import { review } from './english-review';
 import { requestDevices, deviceError } from './practice/devices';
 import { record } from './recorder/canvas-record';
+import { playable } from './playback';
 
 interface Policy {
   label: string;
@@ -111,6 +112,7 @@ function release() {
   active = undefined;
 }
 function reset(position = index) {
+  loaded = undefined;
   player.pause();
   if (player.src) URL.revokeObjectURL(player.src);
   player.removeAttribute('src');
@@ -238,14 +240,19 @@ async function persist(item: Attempt) {
     button('저장 재시도', () => persist(item), true);
   }
 }
-function playback(item: Attempt) {
-  if (player.src) URL.revokeObjectURL(player.src);
-  player.src = URL.createObjectURL(item.audio);
+let loaded: Attempt | undefined;
+async function playback(item: Attempt) {
+  loaded = item;
   el('player').replaceChildren(player);
+  const sound = await playable(item.audio);
+  // Another answer or a new practice may have replaced this one meanwhile.
+  if (loaded !== item) return;
+  if (player.src) URL.revokeObjectURL(player.src);
+  player.src = URL.createObjectURL(sound);
 }
 function pending(item: Attempt, message = '녹음이 저장됐습니다.') {
   transition('pending', message);
-  playback(item);
+  void playback(item);
   if (archive) button('새 연습', () => location.assign(workspace));
   else button('다시 연습', () => reset());
   button('피드백 요청', () => evaluate(item), true);
@@ -308,7 +315,7 @@ let shown = '';
 function show(item: Attempt) {
   shown = item.id;
   transition('results', archive ? '이전 방식으로 저장한 답변' : '이 브라우저에 저장됨');
-  playback(item);
+  void playback(item);
   const controls = tabs.querySelectorAll('button');
   controls.forEach(
     (b) =>

@@ -133,7 +133,17 @@ exporter.register((writer) => ({
     json.extensions = {
       VRMC_vrm: {
         specVersion: '1.0',
-        meta: { name: 'SpeakUp Cat', authors: ['SpeakUp'], licenseUrl: 'https://vrm.dev/licenses/1.0/' },
+        meta: {
+          name: 'SpeakUp Cat',
+          authors: ['SpeakUp'],
+          licenseUrl: 'https://vrm.dev/licenses/1.0/',
+          references: ['https://github.com/zohijin-k/SpeakUp/tree/main/apps/web/public/avatars'],
+          avatarPermission: 'everyone',
+          commercialUsage: 'personalNonProfit',
+          creditNotation: 'required',
+          allowRedistribution: true,
+          modification: 'prohibited',
+        },
         humanoid: { humanBones },
         expressions: { preset },
       },

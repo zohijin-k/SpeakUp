@@ -363,8 +363,8 @@ export async function review(run: Run, runs: Run[], bank: Question[], index: num
           primary('저장 답변 분석 · ' + pending.length, () => analyze(pending))
         : '<a class="btn btn-primary" href="' + repeatUrl(q) + '">' + retryLabel + '</a>'),
   );
-  player(clip);
-  player(earlier || undefined, 'earlier');
+  void player(clip);
+  void player(earlier || undefined, 'earlier');
   listen(root.querySelector<HTMLElement>('.body')!, () => byId('answer') as HTMLAudioElement | null);
   document.body.dataset.state = 'review';
 }

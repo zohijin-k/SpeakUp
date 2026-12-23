@@ -66,6 +66,32 @@ def whisper_dir(name):
     return next((p for p in options if (p / "model.bin").exists()), None)
 
 
+def check_ollama(a):
+    # TOEIC uses local Whisper. Keep the normal CLI and container checks strict.
+    def ollama_issue(name, role, cause, fix):
+        if os.getenv("SPEAKUP_DESKTOP") == "1" and a.mode == "host":
+            warn(name, f"토익스피킹은 이용 가능합니다. {role}에 필요합니다. {cause}. {fix}")
+        else:
+            fail(name, role, cause, fix)
+
+    # Ollama as seen from this computer. After a start, "ready" asks again from inside the services.
+    try:
+        names = [m["name"] for m in get(a.ollama + "/api/tags")["models"]]
+    except (OSError, ValueError, KeyError):
+        ollama_issue("Ollama", "오픽 과제 판단과 말하기 코칭", f"{a.ollama} 에서 응답이 없습니다(꺼져 있거나 주소가 다름)",
+             "Ollama 앱을 켜거나 'ollama serve' 를 실행하세요. 없으면 https://ollama.com")
+    else:
+        if not any(name in ("bge-m3", "bge-m3:latest") for name in names):
+            warn("AI 면접", "질문과 답변의 관련성 검사를 생략합니다. 선택 설치는 ollama pull bge-m3")
+        sizes = {"qwen3:4b": " (약 2.5GB 내려받음)", "gemma3:4b": " (약 3.3GB 내려받음)"}
+        for model, role in ((a.review, "오픽 과제 판단"), (a.coach, "말하기 코칭과 리포트")):
+            if model in names or model + ":latest" in names:
+                ok("Ollama 모델", f"{model} ({role})")
+            else:
+                ollama_issue(f"Ollama 모델 {model}", role, "설치되지 않았습니다. 이대로는 분석 요청이 404로 실패합니다",
+                     f"ollama pull {model}{sizes.get(model, '')}")
+
+
 def check(a):
     code, text = out("docker", "version", "--format", "{{.Server.Version}}")
     docker = not code
@@ -115,22 +141,7 @@ def check(a):
     else:
         ok("웹 화면 빌드", f"시작할 때 자동으로 빌드합니다(Node {text})")
 
-    # Ollama as seen from this computer. After a start, "ready" asks again from inside the services.
-    try:
-        names = [m["name"] for m in get(a.ollama + "/api/tags")["models"]]
-    except (OSError, ValueError, KeyError):
-        fail("Ollama", "오픽 과제 판단과 말하기 코칭", f"{a.ollama} 에서 응답이 없습니다(꺼져 있거나 주소가 다름)",
-             "Ollama 앱을 켜거나 'ollama serve' 를 실행하세요. 없으면 https://ollama.com")
-    else:
-        if not any(name in ("bge-m3", "bge-m3:latest") for name in names):
-            warn("AI 면접", "질문과 답변의 관련성 검사를 생략합니다. 선택 설치는 ollama pull bge-m3")
-        sizes = {"qwen3:4b": " (약 2.5GB 내려받음)", "gemma3:4b": " (약 3.3GB 내려받음)"}
-        for model, role in ((a.review, "오픽 과제 판단"), (a.coach, "말하기 코칭과 리포트")):
-            if model in names or model + ":latest" in names:
-                ok("Ollama 모델", f"{model} ({role})")
-            else:
-                fail(f"Ollama 모델 {model}", role, "설치되지 않았습니다. 이대로는 분석 요청이 404로 실패합니다",
-                     f"ollama pull {model}{sizes.get(model, '')}")
+    check_ollama(a)
 
     folder = whisper_dir(a.whisper)
     if a.whisper not in WHISPER:

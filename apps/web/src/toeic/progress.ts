@@ -1,5 +1,5 @@
-import { guidance } from '../review-guidance';
 import { editHtml as edit, esc, marked, regions, type Edit } from '../transcript';
+import { recommendation } from './examples';
 import { labels, type Take, type Run, type Question, type Grade } from './store';
 
 function line(panel: HTMLElement, title: string, value: string) {
@@ -29,15 +29,83 @@ export function summary(t: Take) {
   );
 }
 export interface ReviewLinks {
-  // Open the recording and transcript editor. `check` marks it as the next step instead of an option.
   confirm: () => void;
-  check: boolean;
   // Earlier takes of the same question under the same condition.
   compare?: () => void;
   attempts: number;
 }
-// Reading order: what I said, what to verify, the one thing to fix first, the correction and its
-// reason, then the evidence. Nothing is repeated to fill the panel.
+// Give a practice cue even when the recognizer cannot support a grammar or
+// coverage judgment. Never promote an automatic transcript to a confirmed one.
+function practiceCue(r: Grade, q: Question, hasAction: boolean): [string, string] {
+  if (r.review?.state === 'silent' || r.review?.state === 'quiet')
+    return [
+      r.review.state === 'silent' ? '목소리가 녹음되지 않았어요' : '목소리가 너무 작게 들려요',
+      '마이크를 조금 가까이 두고 첫 문장을 말해 보세요. 지금은 다음 문제로 넘어가도 돼요.',
+    ];
+  if (!r.text.trim() || r.review?.state === 'undecoded')
+    return [
+      '영어 답변을 알아듣지 못했어요',
+      '첫 단어부터 또렷하게 말해 보세요. 이번 녹음은 문법을 평가하지 않았어요.',
+    ];
+
+  const gap = r.gaps?.filter(([a, b]) => b - a >= 1.5).sort(([a, b], [c, d]) => d - c - (b - a))[0];
+  if (gap)
+    return [
+      '긴 멈춤을 한 번 줄여 보세요',
+      '녹음 ' +
+        gap[0].toFixed(1) +
+        '초부터 ' +
+        (gap[1] - gap[0]).toFixed(1) +
+        '초 동안 단어 사이가 비었어요. ' +
+        (q.kind === 'read'
+          ? '쉼표에서는 짧게 쉬고 다음 구절을 이어 읽어 보세요.'
+          : '다음 문장을 짧게 시작하면 흐름을 이어 가기 쉬워요.'),
+    ];
+  const evidence = r.task.checks.find((c) => c.quote);
+  const lead = evidence ? '“' + evidence.quote + '”에서 ' + evidence.label + ' 단서가 들렸어요. ' : '';
+  if (q.kind === 'read') {
+    const passage = q.prompt.trim().split(/\s+/);
+    const heard = r.text.trim().split(/\s+/);
+    const token = (word: string) => word.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const pivot = passage.findIndex((word, i) => token(word) !== token(heard[i] ?? ''));
+    const start = pivot < 0 ? 0 : Math.max(0, pivot - 2);
+    const phrase = passage.slice(start, start + 6).join(' ');
+    return [
+      '이 구절을 한 번에 이어 읽어 보세요',
+      '“' +
+        phrase +
+        '”' +
+        (pivot < 0
+          ? '에서 중요한 단어를 조금 더 또렷하게 읽어 보세요.'
+          : ' 부근이 원문과 다르게 들렸어요. 음성 인식 차이일 수도 있어요.'),
+    ];
+  }
+  if (q.kind === 'photo' && hasAction)
+    return [
+      '동작에 세부 묘사를 더해 보세요',
+      lead + '다음 문장에 손의 움직임이나 주변 사물을 하나 더 담으면 장면이 선명해져요.',
+    ];
+  const tip = {
+    photo: [
+      '인물과 동작을 한 문장으로 묶어 보세요',
+      '사진 속 한 사람을 골라 “A person is …” 뒤에 보이는 동작을 붙여 보세요.',
+    ],
+    interview: [
+      '첫 문장에서 바로 답해 보세요',
+      '짧게 답한 다음 시간이나 장소처럼 구체적인 정보 한 가지를 덧붙여 보세요.',
+    ],
+    schedule: [
+      '일정 이름과 시간을 함께 말해 보세요',
+      '일정표의 해당 줄을 보고 “The … starts at …”처럼 한 문장으로 연결해 보세요.',
+    ],
+    opinion: [
+      '의견에 짧은 예시를 붙여 보세요',
+      '“I think … because …”로 이유를 말하고 “For example, …”로 경험 하나를 덧붙여 보세요.',
+    ],
+  }[q.kind];
+  return [tip[0], lead + tip[1]];
+}
+
 export function feedback(
   panel: HTMLElement,
   r: Grade,
@@ -47,10 +115,11 @@ export function feedback(
 ) {
   const t = confirmed?.task ?? r.task;
   const text = confirmed?.text || r.text;
-  const check = confirmed ? '' : guidance(r);
   const marks = confirmed ? [] : regions(r);
   const missing = t.checks.filter((c) => !c.quote).map((c) => c.label);
   const first = t.grammar[0];
+  const sample = recommendation(q, text);
+  const photo = sample && 'full' in sample ? sample.full : undefined;
   const flow = document.createElement('div');
   flow.className = 'review-flow';
   const part = (name: string, html: string) => {
@@ -70,45 +139,41 @@ export function feedback(
       (marks.length
         ? '<p class="hint">밑줄 친 ' +
           marks.length +
-          '곳은 인식이 불확실합니다. 누르면 그 부분의 녹음을 들을 수 있어요.</p>'
+          '곳은 다르게 들렸을 수 있어요. 누르면 녹음을 들을 수 있어요.</p>'
         : ''),
   );
   const open = document.createElement('button');
   open.type = 'button';
-  open.className = links.check ? 'btn' : 'link';
-  open.textContent = links.check ? '녹음과 전사 확인' : '전사 수정';
+  open.className = 'link';
+  open.textContent = '전사 수정';
   open.onclick = links.confirm;
-  if (!links.check) said.append(open);
+  said.append(open);
 
-  let title: string,
-    body: string,
-    shown: Edit | undefined;
-  if (check) {
-    title = '전사부터 확인하세요';
-    body = marks.length
-      ? (r.review?.state === 'repeated'
-          ? '다시 인식해도 같은 전사였지만 과제 근거를 찾지 못했습니다. '
-          : '') + '표시한 단어를 녹음과 비교해 전사를 확정하면 답변 전체를 다시 검토합니다.'
-      : check;
-  } else if (first) {
-    title = confirmed ? '문법 · 먼저 고칠 곳' : '문법 후보 · 먼저 볼 곳';
+  let title: string, body: string, shown: Edit | undefined;
+  if (first) {
+    title = confirmed ? '문법 · 먼저 고칠 곳' : '이렇게 말해 보세요';
     body = '';
     shown = first;
   } else if (t.clarity) {
     title = '의미가 모호할 수 있는 표현';
     body = '“' + t.clarity.source + '” · ' + t.clarity.reason;
   } else if (t.status !== 'checked') {
-    title = '판단을 보류했습니다';
-    body = '근거가 부족해 요구 충족 여부를 판단하지 않았습니다. 질문에 직접 답한 부분부터 다시 말해 보세요.';
+    [title, body] = practiceCue(r, q, !!photo && photo[0] !== sample?.line);
   } else if (t.reading?.changes[0]) {
-    title = '원문과 다르게 읽은 부분';
-    body = t.reading.changes[0];
+    title = '원문과 다르게 들린 부분';
+    body = t.reading.changes[0] + '\n해당 구절을 앞뒤 단어와 이어 읽어 보세요.';
   } else if (missing.length) {
     title = '답변에서 찾지 못한 내용';
-    body = missing.join(' · ') + '\n다른 표현으로 말했다면 녹음과 대조해 보세요.';
+    body =
+      missing.join(' · ') + '\n이 내용을 한 문장으로 덧붙여 보세요. 다른 표현은 인식하지 못할 수 있어요.';
   } else {
-    title = '고칠 점을 찾지 못했습니다';
-    body = '검사한 문법 규칙과 요구 단서 기준입니다. 발음은 평가하지 않습니다.';
+    const evidence = t.checks.find((c) => c.quote);
+    title = t.reading ? '원문과 일치하게 들렸어요' : '질문에서 요구한 내용을 담았어요';
+    body = t.reading
+      ? '원문 ' + t.reading.total + '단어가 모두 일치해요. 다음에는 문장의 핵심 단어에 강세를 줘 보세요.'
+      : evidence
+        ? '“' + evidence.quote + '”에서 ' + evidence.label + ' 단서가 들렸어요. 다음 문제로 넘어가도 좋아요.'
+        : '검사한 문법 규칙에서 고칠 점을 찾지 못했어요.';
   }
   const focus = part(
     'focus',
@@ -118,8 +183,44 @@ export function feedback(
       (body ? '<p>' + esc(body) + '</p>' : '') +
       (shown ? edit(shown) : ''),
   );
-  // When the transcript has to be verified first, that is the action of the headline itself.
-  if (links.check) focus.append(open);
+  if (
+    !confirmed &&
+    t.status !== 'checked' &&
+    text.trim() &&
+    !['silent', 'quiet', 'undecoded'].includes(r.review?.state ?? '')
+  ) {
+    const note = document.createElement('small');
+    note.textContent = '일부만 인식해 전체 답변은 채점하지 않았어요.';
+    focus.append(note);
+  }
+  flow.prepend(focus);
+
+  if (sample) {
+    const name = photo ? '추천 문장' : q.kind === 'read' ? '끊어 읽기 예시' : '예시 답변';
+    const box = part(
+      'model-answer',
+      '<h2>' +
+        name +
+        ' <small>' +
+        q.seconds +
+        '초 연습</small></h2>' +
+        '<p class="spoken" lang="en">' +
+        esc(sample.line) +
+        '</p><p class="model-tip">' +
+        esc(sample.tip) +
+        '</p>',
+    );
+    if (photo) {
+      const example = document.createElement('details');
+      example.innerHTML =
+        '<summary>사진 묘사 전체 예시 보기</summary><p lang="en">' +
+        photo.map((line) => (line === sample.line ? '<mark>' + esc(line) + '</mark>' : esc(line))).join(' ') +
+        '</p><small>인물과 동작을 먼저 말하고, 가까운 사물에서 배경으로 시선을 옮겨 보세요.</small>';
+      box.append(example);
+    }
+    // Keep long answers out of the way of the learner's own transcript.
+    if (photo) focus.after(box);
+  }
 
   // Corrections beyond the headline. A corrected or polished answer is shown only when it differs.
   const more = t.grammar.filter((e) => e !== shown);
@@ -130,7 +231,7 @@ export function feedback(
     (more.length
       ? '<h2>' +
         (confirmed ? '문법 교정' : '문법 후보') +
-        (confirmed ? '' : ' <small>전사 확인 전</small>') +
+        (confirmed ? '' : ' <small>자동 인식 기준</small>') +
         '</h2>' +
         more.map((e) => edit(e)).join('')
       : '') +
@@ -141,7 +242,11 @@ export function feedback(
     (t.style.length
       ? '<h2>선택 표현 <small>고치지 않아도 됩니다</small></h2>' + t.style.map((e) => edit(e)).join('')
       : '') +
-    (polished ? '<h2>다듬은 답변 <small>내 표현 활용</small></h2><p class="spoken" lang="en">' + esc(polished) + '</p>' : '') +
+    (polished
+      ? '<h2>다듬은 답변 <small>내 표현 활용</small></h2><p class="spoken" lang="en">' +
+        esc(polished) +
+        '</p>'
+      : '') +
     (q.kind === 'read' ? '<h2>읽을 원문</h2><p class="spoken" lang="en">' + esc(q.prompt) + '</p>' : '');
   if (fixes) part('fix', fixes);
   if (links.compare) {
@@ -174,7 +279,7 @@ export function feedback(
     line(
       panel,
       '전사 기반 초안',
-      '녹음과 다른 부분이 있으면 전사 탭에서 먼저 수정하세요. 문법 규칙만으로 모든 오류를 찾을 수는 없습니다.',
+      '인식이 다른 부분만 선택해서 고칠 수 있어요. 문법 규칙만으로 모든 오류를 찾을 수는 없습니다.',
     );
   if (t.reading) {
     const d = t.reading;
@@ -200,7 +305,8 @@ export function feedback(
         missing.join(' / ') + '\n다른 표현을 썼다면 녹음과 대조하세요.',
       );
   }
-  if (t.notes.length) line(panel, '검토 범위와 확인할 점', t.notes.join('\n'));
+  const notes = t.notes.filter((note) => !note.includes('자동 전사를 먼저 확인'));
+  if (notes.length) line(panel, '검토 범위와 확인할 점', notes.join('\n'));
   if (t.repeated.length) line(panel, '반복 어휘와 표현', t.repeated.join(' · '));
   line(
     panel,

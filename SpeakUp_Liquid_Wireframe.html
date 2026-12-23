@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SpeakUp — Liquid UI Wireframe (Light)</title>
+<style>
+html { color-scheme: light; min-height: 100%; background: #f4f6fa; }
+body { margin: 0; padding: 20px; min-height: 100dvh; box-sizing: border-box; display: grid; place-items: center; }
+#su-polished-proto { width: min(1100px, 100%); margin-inline: auto; }
+#su-polished-proto button { cursor: pointer; }
+@media(max-width: 570px) { body { padding: 8px; align-items: start; } }
+</style>
+<!-- SpeakUp handoff: final reviewed interactive design, light-only. 
+     All learning records, recording, login and timers are simulated examples.
+     Production full-viewport requirements and existing engine integration are separate.
+     No backend integration, device permissions, external calls, or real media capture. -->
+<!-- Lucide license:
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+—-
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<script>
+/* Embedded Lucide icon definitions; no CDN required. */
+(() => {
+ const definitions = {"circle-help":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"}],["path",{"d":"M12 17h.01"}]],"user-round":[["circle",{"cx":"12","cy":"8","r":"5"}],["path",{"d":"M20 21a8 8 0 0 0-16 0"}]],"clock":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 6v6l4 2"}]],"play":[["path",{"d":"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"}]],"check":[["path",{"d":"M20 6 9 17l-5-5"}]],"chevron-right":[["path",{"d":"m9 18 6-6-6-6"}]],"mic":[["path",{"d":"M12 19v3"}],["path",{"d":"M19 10v2a7 7 0 0 1-14 0v-2"}],["rect",{"x":"9","y":"2","width":"6","height":"13","rx":"3"}]],"arrow-right":[["path",{"d":"M5 12h14"}],["path",{"d":"m12 5 7 7-7 7"}]],"video":[["path",{"d":"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"}],["rect",{"x":"2","y":"6","width":"14","height":"12","rx":"2"}]],"messages-square":[["path",{"d":"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"}],["path",{"d":"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"}]],"rotate-ccw":[["path",{"d":"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"}],["path",{"d":"M3 3v5h5"}]],"chart-no-axes-column":[["path",{"d":"M5 21v-6"}],["path",{"d":"M12 21V3"}],["path",{"d":"M19 21V9"}]],"log-out":[["path",{"d":"m16 17 5-5-5-5"}],["path",{"d":"M21 12H9"}],["path",{"d":"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"}]],"audio-lines":[["path",{"d":"M2 10v3"}],["path",{"d":"M6 6v11"}],["path",{"d":"M10 3v18"}],["path",{"d":"M14 8v7"}],["path",{"d":"M18 5v13"}],["path",{"d":"M22 10v3"}]],"pause":[["rect",{"x":"14","y":"3","width":"5","height":"18","rx":"1"}],["rect",{"x":"5","y":"3","width":"5","height":"18","rx":"1"}]]};
+ const ns = 'http://www.w3.org/2000/svg';
+ window.lucide = {
+  createIcons({attrs={}}={}) {
+   document.querySelectorAll('[data-lucide]').forEach(el => {
+    if (el.namespaceURI===ns) return;
+    const name=el.getAttribute('data-lucide'), def=definitions[name];
+    if (!def) return;
+    const svg=document.createElementNS(ns,'svg');
+    for (const [key,value] of Object.entries({xmlns:ns, width:24,height:24,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round',...attrs})) svg.setAttribute(key,String(value));
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('class',('lucide lucide-'+name+' '+(el.className||'')).trim());
+    svg.setAttribute('data-lucide',name);
+    for (const [tag,attributes] of def) {
+     const child=document.createElementNS(ns,tag);
+     for (const [k,v] of Object.entries(attributes)) child.setAttribute(k,String(v));
+     svg.append(child);
+    }
+    el.replaceWith(svg);
+   });
+  }
+ };
+ document.addEventListener('DOMContentLoaded',()=>window.lucide.createIcons({attrs:{width:16,height:16}}));
+})();
+</script>
+</head>
+<body>
+<div id="su-polished-proto">
+  <style>
+    #su-polished-proto{color-scheme:light;--ink:light-dark(#18233c,#e6edff);--muted:light-dark(#64728b,#acb8d3);--canvas:light-dark(#eaf0ff,#131b2b);--panel:light-dark(#fff,#202b40);--line:light-dark(#dce5f7,#37445b);--blue:light-dark(#2458c7,#9bb8ff);--onblue:light-dark(#fff,#10224a);--soft:light-dark(#e9efff,#293a5c);--glass:light-dark(#f6f9ff,#1d2940);font-family:Inter,-apple-system,BlinkMacSystemFont,"Pretendard","Noto Sans KR",sans-serif;font-size:13px;color:var(--ink);line-height:1.45}
+    #su-polished-proto *{box-sizing:border-box}
+    #su-polished-proto button,#su-polished-proto input,#su-polished-proto select{font:inherit;color:inherit}
+    #su-polished-proto button{border:0}
+    #su-polished-proto button:focus-visible,#su-polished-proto input:focus-visible,#su-polished-proto select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    #su-polished-proto [hidden]{display:none!important}
+    #su-polished-proto .su-window{position:relative;isolation:isolate;border-radius:26px;overflow:hidden;min-height:610px;background:radial-gradient(ellipse at 88% 4%,light-dark(#c2cfff,#33436f),transparent 42%),radial-gradient(ellipse at 6% 100%,light-dark(#cee6fc,#223854),transparent 48%),var(--canvas);border:1px solid var(--line);padding:14px 18px 18px;display:flex;flex-direction:column;gap:17px}
+    #su-polished-proto .su-shell{display:flex;align-items:center;gap:12px;justify-content:space-between;min-width:0}
+    #su-polished-proto .su-brand{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:760;letter-spacing:-.7px;white-space:nowrap}
+    #su-polished-proto .su-mark{display:flex;align-items:center;gap:2px;justify-content:center;width:30px;height:30px;color:var(--blue)}
+    #su-polished-proto .su-mark b{width:3px;border-radius:5px;background:currentColor}
+    #su-polished-proto .su-mark b:nth-child(1){height:9px}
+    #su-polished-proto .su-mark b:nth-child(2){height:17px}
+    #su-polished-proto .su-mark b:nth-child(3){height:25px}
+    #su-polished-proto .su-mark b:nth-child(4){height:16px}
+    #su-polished-proto .su-mark b:nth-child(5){height:8px}
+    #su-polished-proto .su-glass{background:color-mix(in srgb,var(--glass) 88%,transparent);border:1px solid light-dark(#fff,#52617a);box-shadow:0 5px 18px light-dark(#536d9b18,#080d2266),inset 0 1px 0 light-dark(#fff,#68778a44);backdrop-filter:blur(18px)}
+    #su-polished-proto .su-nav{display:flex;gap:3px;padding:5px;border-radius:999px;align-items:center;min-width:0}
+    #su-polished-proto .su-nav button{position:relative;padding:9px 12px;border-radius:999px;white-space:nowrap;background:transparent;font-weight:650;color:var(--muted)}
+    #su-polished-proto .su-nav button[aria-current="page"]{background:var(--panel);color:var(--blue);box-shadow:0 2px 8px light-dark(#4a6aaf20,#0005)}
+    #su-polished-proto .su-tools{display:flex;gap:6px}
+    #su-polished-proto .su-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--glass);color:var(--ink);flex-shrink:0;box-shadow:0 2px 6px light-dark(#596d9b13,#0004)}
+    #su-polished-proto .su-icon svg{width:17px;height:17px}
+    #su-polished-proto .su-screen{flex:1;min-width:0;display:flex;flex-direction:column;gap:13px;animation:su-appear .22s ease}
+    #su-polished-proto .su-header{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:2px 3px}
+    #su-polished-proto .su-header h2{font-size:24px;font-weight:750;letter-spacing:-1px;margin:0;line-height:1.2}
+    #su-polished-proto .su-sub{font-size:12px;color:var(--muted);margin:5px 0 0}
+    #su-polished-proto .su-segment{display:flex;gap:3px;align-items:center;background:var(--soft);border-radius:12px;padding:4px;flex-shrink:0}
+    #su-polished-proto .su-segment button{background:transparent;color:var(--muted);font-weight:650;border-radius:9px;padding:7px 12px;white-space:nowrap}
+    #su-polished-proto .su-segment button[aria-pressed="true"]{background:var(--panel);color:var(--blue);box-shadow:0 2px 5px light-dark(#576ea219,#0004)}
+    #su-polished-proto .su-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,29%);gap:13px;flex:1;min-width:0;align-items:stretch}
+    #su-polished-proto .su-surface{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:19px;min-width:0;box-shadow:0 8px 25px light-dark(#5571aa0b,#0002)}
+    #su-polished-proto .su-main{display:flex;flex-direction:column;min-height:350px;gap:17px}
+    #su-polished-proto .su-topline{display:flex;justify-content:space-between;align-items:center;gap:9px}
+    #su-polished-proto .su-label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:750;color:var(--blue)}
+    #su-polished-proto .su-select{min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:6px 9px;font-size:12px!important}
+    #su-polished-proto .su-progress{display:flex;gap:5px}
+    #su-polished-proto .su-progress button{flex:1;min-width:0;height:28px;border-radius:7px;background:var(--soft);color:var(--muted);font-size:11px;font-weight:700;padding:0}
+    #su-polished-proto .su-progress button[aria-pressed="true"]{background:var(--blue);color:var(--onblue)}
+    #su-polished-proto .su-question{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+    #su-polished-proto .su-question h3{font-size:22px;letter-spacing:-.6px;line-height:1.25;margin:0;font-weight:750}
+    #su-polished-proto .su-question p{font-size:clamp(14px,1.9vw,21px);line-height:1.6;letter-spacing:-.15px;margin:0;color:var(--ink);max-width:60ch}
+    #su-polished-proto .su-mock-list{display:grid;gap:7px;margin-top:5px}
+    #su-polished-proto .su-mock-list>div{display:grid;grid-template-columns:75px minmax(0,1fr) auto;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:9px 11px}
+    #su-polished-proto .su-mock-list strong{color:var(--blue);font-size:12px}
+    #su-polished-proto .su-divider{border-top:1px solid var(--line);padding-top:13px;display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
+    #su-polished-proto .su-quiet{border-radius:11px;background:var(--soft);color:var(--blue);padding:9px 12px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+    #su-polished-proto .su-quiet svg{width:15px;height:15px}
+    #su-polished-proto .su-primary{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--blue);color:var(--onblue);font-weight:700;padding:12px 15px;border-radius:13px;box-shadow:0 5px 10px light-dark(#244ec72c,#0004);min-height:42px}
+    #su-polished-proto .su-primary svg{width:17px;height:17px}
+    #su-polished-proto .su-side{display:flex;flex-direction:column;align-items:stretch;gap:15px;border-radius:22px;padding:17px;min-width:0}
+    #su-polished-proto .su-side h3,#su-polished-proto .su-surface h3.su-section-title{margin:0;font-size:15px;font-weight:750;letter-spacing:-.3px}
+    #su-polished-proto .su-ready{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+    #su-polished-proto .su-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#61ad8d;margin-right:4px}
+    #su-polished-proto .su-ring{--pct:100%;margin:0 auto;width:132px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) var(--pct),var(--soft) var(--pct));box-shadow:0 8px 22px light-dark(#5f88e12b,#0003);padding:7px}
+    #su-polished-proto .su-ring-inner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:var(--panel)}
+    #su-polished-proto .su-timer{font-size:29px;font-weight:760;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+    #su-polished-proto .su-caption{font-size:11px;color:var(--muted)}
+    #su-polished-proto .su-wave{height:46px;display:flex;align-items:center;justify-content:center;gap:3px;padding:4px 3px;color:var(--blue)}
+    #su-polished-proto .su-wave span{background:currentColor;width:3px;min-width:2px;height:var(--h);border-radius:3px;opacity:.68;flex-shrink:1;animation:su-wave .9s ease-in-out infinite alternate paused;animation-delay:var(--d)}
+    #su-polished-proto .su-wave.running span{animation-play-state:running}
+    #su-polished-proto .su-balance{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    #su-polished-proto .su-balance>div{display:flex;flex-direction:column;text-align:center;padding:7px 4px;background:color-mix(in srgb,var(--panel) 76%,transparent);border-radius:10px}
+    #su-polished-proto .su-balance strong{font-size:15px;font-variant-numeric:tabular-nums}
+    #su-polished-proto .su-side .su-primary{margin-top:auto}
+    #su-polished-proto .su-assist{display:flex;gap:7px;align-items:center;justify-content:center;color:var(--muted);font-size:11px}
+    #su-polished-proto .su-assist svg{width:14px;height:14px}
+    #su-polished-proto .su-choice{display:flex;gap:7px;flex-wrap:wrap}
+    #su-polished-proto .su-choice button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;background:var(--soft);padding:11px 9px;border-radius:12px;font-weight:650;white-space:nowrap}
+    #su-polished-proto .su-choice button[aria-pressed="true"]{background:var(--blue);color:var(--onblue)}
+    #su-polished-proto .su-choice svg{width:17px;height:17px}
+    #su-polished-proto .su-general-stage{flex:1;min-height:174px;border-radius:18px;background:radial-gradient(circle at center,light-dark(#c4d3ff,#334b80),transparent 66%),var(--soft);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;text-align:center;padding:16px}
+    #su-polished-proto .su-general-stage .su-wave{height:70px;transform:scale(1.25)}
+    #su-polished-proto .su-large-icon{width:66px;height:66px;border-radius:22px;background:var(--panel);box-shadow:0 8px 20px #3968c629;display:grid;place-items:center;color:var(--blue)}
+    #su-polished-proto .su-large-icon svg{width:31px;height:31px}
+    #su-polished-proto .su-record-layout{grid-template-columns:minmax(195px,31%) minmax(0,1fr)}
+    #su-polished-proto .su-list{display:flex;flex-direction:column;gap:6px}
+    #su-polished-proto .su-list button{text-align:left;padding:13px 11px;background:transparent;border-radius:11px;display:flex;flex-direction:column;gap:4px}
+    #su-polished-proto .su-list button[aria-pressed="true"]{background:var(--soft);color:var(--blue)}
+    #su-polished-proto .su-list button strong{font-weight:700}
+    #su-polished-proto .su-list button small{font-size:11px;color:var(--muted)}
+    #su-polished-proto .su-review{display:flex;flex-direction:column;gap:16px}
+    #su-polished-proto .su-player{border-radius:12px;background:var(--soft);display:flex;gap:10px;align-items:center;padding:8px 10px}
+    #su-polished-proto .su-player .su-wave{flex:1;overflow:hidden;min-width:0}
+    #su-polished-proto .su-statrow{display:flex;gap:10px}
+    #su-polished-proto .su-statrow>div{flex:1;background:var(--soft);border-radius:12px;padding:12px 10px;display:flex;flex-direction:column;gap:4px}
+    #su-polished-proto .su-statrow strong{font-size:21px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+    #su-polished-proto .su-correction{padding:12px 14px;border-radius:12px;background:var(--soft)}
+    #su-polished-proto .su-correction p{margin:5px 0 0;font-size:14px}
+    #su-polished-proto .su-correction del{color:var(--muted)}
+    #su-polished-proto .su-correction ins{color:var(--blue);text-decoration:none;font-weight:700}
+    #su-polished-proto .su-profile-layout{grid-template-columns:minmax(0,1fr) minmax(220px,42%)}
+    #su-polished-proto .su-settings{display:flex;flex-direction:column;gap:16px}
+    #su-polished-proto .su-settings label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
+    #su-polished-proto .su-settings input,#su-polished-proto .su-settings select{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink)}
+    #su-polished-proto .su-settingrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+    #su-polished-proto .su-settingrow input{width:17px;height:17px;accent-color:var(--blue)}
+    #su-polished-proto .su-modal{position:absolute;z-index:4;inset:0;display:flex;align-items:center;justify-content:center;background:light-dark(#dce6fbad,#080f21a8);backdrop-filter:blur(8px);padding:16px}
+    #su-polished-proto .su-modal-inner{width:min(100%,430px);border-radius:26px;background:var(--panel);padding:22px;box-shadow:0 24px 70px #142a6355;display:flex;flex-direction:column;gap:14px;text-align:center}
+    #su-polished-proto .su-modal-inner h3{font-size:23px;letter-spacing:-.7px;margin:0}
+    #su-polished-proto .su-modal-inner p{color:var(--muted);margin:0}
+    #su-polished-proto .su-tour-graphic{display:grid;place-items:center;min-height:115px;border-radius:19px;background:radial-gradient(ellipse at 50% 30%,light-dark(#c8d5ff,#3a4d86),transparent 75%),var(--soft)}
+    #su-polished-proto .su-tour-dots{display:flex;justify-content:center;gap:5px}
+    #su-polished-proto .su-tour-dots b{width:6px;height:6px;border-radius:20px;background:var(--line)}
+    #su-polished-proto .su-tour-dots b.active{width:22px;background:var(--blue)}
+    #su-polished-proto .su-window.su-dark{color-scheme:dark}
+    #su-polished-proto .su-window.su-light{color-scheme:light}
+    @keyframes su-appear{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes su-wave{from{transform:scaleY(.72)}to{transform:scaleY(1.16)}}
+    @media(prefers-reduced-motion:reduce){#su-polished-proto *{animation:none!important}}
+    @media(max-width:760px){#su-polished-proto .su-window{padding:12px;gap:13px;min-height:610px}#su-polished-proto .su-shell{gap:7px}#su-polished-proto .su-nav button{padding:8px 9px;font-size:12px}#su-polished-proto .su-brand{font-size:15px}#su-polished-proto .su-surface{padding:15px}#su-polished-proto .su-side{padding:14px}#su-polished-proto .su-main{min-height:350px}#su-polished-proto .su-content{grid-template-columns:minmax(0,1fr) minmax(180px,31%)}#su-polished-proto .su-record-layout{grid-template-columns:minmax(160px,31%) minmax(0,1fr)}#su-polished-proto .su-profile-layout{grid-template-columns:minmax(0,1fr) minmax(190px,42%)}}
+    @media(max-width:570px){#su-polished-proto .su-window{padding:11px;min-height:0;border-radius:18px;gap:12px}#su-polished-proto .su-shell{flex-wrap:wrap;justify-content:space-between}#su-polished-proto .su-nav{order:3;width:100%;justify-content:space-around}#su-polished-proto .su-nav button{flex:1;padding:8px 3px;font-size:11px}#su-polished-proto .su-header{align-items:flex-start;flex-wrap:wrap}#su-polished-proto .su-header h2{font-size:21px}#su-polished-proto .su-content,#su-polished-proto .su-record-layout,#su-polished-proto .su-profile-layout{grid-template-columns:1fr;gap:10px}#su-polished-proto .su-main{min-height:0;gap:12px}#su-polished-proto .su-question{min-height:115px}#su-polished-proto .su-question h3{font-size:18px}#su-polished-proto .su-question p{font-size:15px;line-height:1.55}#su-polished-proto .su-side{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px 12px;align-items:center}#su-polished-proto .su-side h3{grid-column:1 / -1}#su-polished-proto .su-ready{grid-column:1 / -1}#su-polished-proto .su-ring{width:84px;grid-column:1;grid-row:3 / span 2;padding:5px}#su-polished-proto .su-timer{font-size:20px}#su-polished-proto .su-side .su-wave{grid-column:2;height:32px}#su-polished-proto .su-side .su-balance{grid-column:2}#su-polished-proto .su-side .su-primary,#su-polished-proto .su-side .su-assist{grid-column:1 / -1}#su-polished-proto .su-progress{gap:3px}#su-polished-proto .su-progress button{height:24px;font-size:10px}#su-polished-proto .su-list{display:grid;grid-template-columns:1fr 1fr;gap:3px}#su-polished-proto .su-list button{padding:8px}#su-polished-proto .su-statrow{gap:6px}#su-polished-proto .su-statrow>div{padding:8px}#su-polished-proto .su-statrow strong{font-size:17px}}
+    #su-polished-proto{border-radius:52px;overflow:hidden}
+    #su-polished-proto .su-window{border-radius:52px}
+    @media(max-width:570px){#su-polished-proto,#su-polished-proto .su-window{border-radius:34px}}
+    #su-polished-proto .su-brand{background:transparent;padding:4px 0;border-radius:10px}
+    #su-polished-proto .su-brand:hover{color:var(--blue)}
+    #su-polished-proto .su-home-heading{padding:5px 4px 1px}
+    #su-polished-proto .su-home-heading p{margin:6px 0 0}
+    #su-polished-proto .su-home-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,1fr);gap:15px;flex:1;min-width:0}
+    #su-polished-proto .su-home-focus{display:flex;flex-direction:column;gap:17px;padding:23px;min-width:0;border-radius:29px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 100% 0%,light-dark(#d5e1ff,#3b537f),transparent 60%),var(--panel);border:1px solid light-dark(#fff,#536482);box-shadow:0 10px 30px light-dark(#5675b619,#0003),inset 0 1px 0 light-dark(#fff,#7790bb33)}
+    #su-polished-proto .su-home-focus::before{content:"";width:220px;height:220px;position:absolute;z-index:-1;top:-98px;right:-45px;border-radius:50%;background:light-dark(#eef4ff75,#aabffe15);box-shadow:inset 0 2px 4px light-dark(#fff,#fffa),0 0 0 18px light-dark(#ffffff30,#b4c7ff0a)}
+    #su-polished-proto .su-home-focus .su-home-main-title{font-size:34px;letter-spacing:-1.25px;margin:1px 0 0;font-weight:760;line-height:1.23}
+    #su-polished-proto .su-home-topic{display:flex;flex-direction:column;gap:9px;flex:1;justify-content:center}
+    #su-polished-proto .su-home-topic p{font-size:16px;line-height:1.65;margin:0;max-width:36ch}
+    #su-polished-proto .su-home-topic .su-caption{font-size:12px}
+    #su-polished-proto .su-home-exercise{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}
+    #su-polished-proto .su-home-exercise svg{width:16px;height:16px}
+    #su-polished-proto .su-home-start{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #su-polished-proto .su-home-start .su-primary{border-radius:999px;padding:12px 22px}
+    #su-polished-proto .su-home-start .su-quiet{border-radius:999px}
+    #su-polished-proto .su-home-right{display:flex;flex-direction:column;gap:13px;min-width:0}
+    #su-polished-proto .su-brief{padding:20px;border-radius:27px;min-width:0;display:flex;flex-direction:column;gap:12px}
+    #su-polished-proto .su-brief h3{font-size:15px;margin:0;font-weight:730}
+    #su-polished-proto .su-home-goal{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    #su-polished-proto .su-home-goal h4{font-size:21px;letter-spacing:-.6px;margin:0 0 2px;font-weight:750}
+    #su-polished-proto .su-home-dday{font-size:30px;font-variant-numeric:tabular-nums;font-weight:760;letter-spacing:-1.4px;color:var(--blue);white-space:nowrap}
+    #su-polished-proto .su-home-review{flex:1;display:flex;flex-direction:column}
+    #su-polished-proto .su-home-review button.su-review-row{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);background:transparent}
+    #su-polished-proto .su-review-row:last-of-type{border-bottom:0}
+    #su-polished-proto .su-review-row strong{display:block;font-size:14px;font-weight:710;margin-bottom:2px}
+    #su-polished-proto .su-review-row svg{width:16px;height:16px;color:var(--blue);flex-shrink:0}
+    #su-polished-proto .su-home-weeks{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px}
+    #su-polished-proto .su-days{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+    #su-polished-proto .su-day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--muted)}
+    #su-polished-proto .su-day b{width:23px;height:23px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+    #su-polished-proto .su-day b svg{width:14px;height:14px}
+    #su-polished-proto .su-day.done b{background:var(--blue);color:var(--onblue)}
+    #su-polished-proto .su-home-link{background:transparent;font-weight:650;color:var(--blue);padding:3px 0;font-size:12px;white-space:nowrap}
+    @media(max-width:760px){#su-polished-proto .su-home-grid{grid-template-columns:minmax(0,1.3fr) minmax(195px,1fr);gap:12px}#su-polished-proto .su-home-focus{padding:18px;gap:13px}#su-polished-proto .su-brief{padding:16px}#su-polished-proto .su-home-focus .su-home-main-title{font-size:27px}#su-polished-proto .su-home-dday{font-size:24px}#su-polished-proto .su-day b{width:20px;height:20px}#su-polished-proto .su-days{gap:3px}}
+    @media(max-width:570px){#su-polished-proto .su-home-grid{grid-template-columns:1fr;gap:10px}#su-polished-proto .su-home-focus{min-height:0;padding:16px;gap:12px;border-radius:24px}#su-polished-proto .su-home-focus .su-home-main-title{font-size:26px}#su-polished-proto .su-home-topic{gap:7px}#su-polished-proto .su-home-topic p{font-size:14px}#su-polished-proto .su-home-right{gap:10px}#su-polished-proto .su-brief{padding:14px;gap:7px;border-radius:22px}#su-polished-proto .su-home-review button.su-review-row{padding:7px 0}#su-polished-proto .su-home-weeks{padding-top:9px}}
+    /* Account and growth screens. */
+    #su-polished-proto .su-window{color:var(--ink)}
+    #su-polished-proto .su-growth-layout{grid-template-columns:minmax(0,1.65fr) minmax(185px,0.9fr)}
+    #su-polished-proto .su-growth-chart{display:flex;flex-direction:column;gap:12px;min-width:0}
+    #su-polished-proto .su-growth-chart .su-chart{width:100%;height:230px;display:block;overflow:visible;color:var(--ink)}
+    #su-polished-proto .su-chart text{font-size:11px;fill:var(--muted)}
+    #su-polished-proto .su-chart .su-axis-value{fill:var(--ink);font-weight:700}
+    #su-polished-proto .su-growth-summary{display:flex;flex-direction:column;gap:16px;padding:20px;border-radius:25px}
+    #su-polished-proto .su-growth-summary h3{font-size:15px;font-weight:750;margin:0}
+    #su-polished-proto .su-growth-value{font-size:30px;line-height:1.1;letter-spacing:-.8px;font-weight:760;color:var(--blue);font-variant-numeric:tabular-nums}
+    #su-polished-proto .su-growth-value small{font-size:13px;font-weight:600;letter-spacing:0}
+    #su-polished-proto .su-growth-split{display:flex;align-items:center;gap:8px;justify-content:space-between;padding-bottom:13px;border-bottom:1px solid var(--line)}
+    #su-polished-proto .su-growth-split span{color:var(--muted);font-size:12px}
+    #su-polished-proto .su-growth-split strong{font-size:16px;font-weight:730}
+    #su-polished-proto .su-growth-hint{font-size:12px;color:var(--muted);line-height:1.6;margin:0;background:var(--soft);padding:11px;border-radius:12px}
+    #su-polished-proto .su-growth-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    #su-polished-proto .su-record-filter{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px}
+    #su-polished-proto .su-record-filter button{background:transparent;color:var(--muted);border-radius:999px;padding:6px 9px;font-weight:650;font-size:11px}
+    #su-polished-proto .su-record-filter button[aria-pressed="true"]{background:var(--soft);color:var(--blue)}
+    #su-polished-proto .su-logout{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;background:transparent;color:light-dark(#b43745,#ff9da9);border-top:1px solid var(--line);margin-top:auto;padding:12px 8px 2px;font-weight:700}
+    #su-polished-proto .su-logout svg{width:16px;height:16px}
+    #su-polished-proto .su-guest{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;min-height:350px;padding:24px}
+    #su-polished-proto .su-guest h3{font-size:25px;letter-spacing:-.8px;margin:0}
+    #su-polished-proto .su-guest p{color:var(--muted);margin:0}
+    #su-polished-proto .su-guest-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+    #su-polished-proto .su-confirm-row{display:flex;gap:9px}
+    #su-polished-proto .su-confirm-row button{flex:1}
+    #su-polished-proto .su-confirm-row .su-logout-confirm{border-radius:13px;background:light-dark(#b43745,#ff9da9);color:light-dark(#fff,#3c1620);font-weight:700;padding:12px}
+    /* Dedicated dark palette: keep liquid highlights, remove washed-out surfaces. */
+    #su-polished-proto .su-window.su-dark{
+      color-scheme:dark;--ink:#edf2ff;--muted:#a8b5ce;--canvas:#101827;--panel:#172234;--line:#33425d;--blue:#91b4ff;--onblue:#11244c;--soft:#23334f;--glass:#1b2a42;
+      background:radial-gradient(ellipse at 90% 0%,#2a3c64 0%,transparent 47%),radial-gradient(ellipse at 100% 100%,#202d50 0%,transparent 53%),radial-gradient(ellipse at 2% 85%,#1c3044,transparent 48%),#101827;
+      border-color:#344362;color:var(--ink)
+    }
+    #su-polished-proto .su-dark .su-glass{background:linear-gradient(150deg,#283851c7,#172438cc);border-color:#3d4e68;border-top-color:#6378978a;box-shadow:inset 0 1px 1px #a9c7ff23,inset 0 -1px 2px #0a1227aa,0 7px 22px #050b2070}
+    #su-polished-proto .su-dark .su-surface{background:var(--panel);border-color:#33425b;box-shadow:0 8px 22px #0309153d}
+    #su-polished-proto .su-dark .su-nav button{color:#b2bfd7}
+    #su-polished-proto .su-dark .su-nav button[aria-current="page"],#su-polished-proto .su-dark .su-segment button[aria-pressed="true"]{background:linear-gradient(165deg,#3c537b,#2a3e62);color:#c6d9ff;box-shadow:inset 0 1px 1px #a7c2fa43,0 2px 6px #030c254d}
+    #su-polished-proto .su-dark .su-home-focus{background:radial-gradient(ellipse at 99% 0%,#304a70,transparent 63%),#182337;border-color:#455876;box-shadow:inset 0 1px 1px #a7c4fa1d,0 10px 28px #050b1c6b}
+    #su-polished-proto .su-dark .su-home-focus::before{background:#8cadf01a;box-shadow:inset 0 1px 2px #c1d5ff42,0 0 0 18px #aabff00b}
+    #su-polished-proto .su-dark .su-icon{background:linear-gradient(155deg,#334762,#203047);border:1px solid #4b607779;box-shadow:inset 0 1px 1px #b7ceff27,0 3px 8px #080d1b65}
+    #su-polished-proto .su-dark .su-primary{background:#8eb1ff;color:#122448;box-shadow:inset 0 1px 1px #e7f0ff88,0 4px 12px #0a133c59}
+    #su-polished-proto .su-dark .su-ring{box-shadow:0 0 0 4px #a5c2ff0e,0 11px 24px #060e288a}
+    #su-polished-proto .su-dark .su-ring-inner{background:radial-gradient(circle at 30% 15%,#344971,#17253c 76%);box-shadow:inset 0 1px 3px #a5c6fa39}
+    #su-polished-proto .su-dark .su-general-stage{background:radial-gradient(circle at 50% 44%,#334b74,transparent 68%),#1b2a43}
+    #su-polished-proto .su-dark .su-large-icon{background:#2b3c58;color:#b5cbff;box-shadow:inset 0 1px 1px #a7c2fa43,0 5px 14px #070e2a66}
+    #su-polished-proto .su-dark .su-modal{background:#090f2299}
+    #su-polished-proto .su-dark .su-modal-inner{background:#1b283d;border:1px solid #41516e}
+    @media(max-width:760px){#su-polished-proto .su-growth-layout{grid-template-columns:minmax(0,1fr) minmax(175px,32%)}#su-polished-proto .su-growth-summary{padding:16px}}
+    @media(max-width:570px){#su-polished-proto .su-growth-layout{grid-template-columns:1fr;gap:10px}#su-polished-proto .su-growth-chart .su-chart{height:180px}#su-polished-proto .su-growth-summary{gap:9px;padding:14px}#su-polished-proto .su-growth-value{font-size:25px}#su-polished-proto .su-record-filter{grid-column:1 / -1}#su-polished-proto .su-guest{min-height:280px;padding:16px}}
+    /* Final material hierarchy: optical controls over calm, opaque learning surfaces. */
+    #su-polished-proto .su-window{gap:24px;padding:20px 26px 24px;min-height:620px;--ink:light-dark(#19243a,#eef2f8);--muted:light-dark(#606d85,#a6afbf);--canvas:light-dark(#eff3fa,#111721);--panel:light-dark(#fff,#1b222e);--line:light-dark(#dce3ef,#353f4f);--blue:light-dark(#2458c7,#91b2ff);--onblue:light-dark(#fff,#162544);--soft:light-dark(#e9effa,#283346);--glass:light-dark(#f6f9ff,#222c3b);color:var(--ink);background:linear-gradient(145deg,light-dark(#f7f9fd,#111721),light-dark(#e5edfa,#1a2435) 63%,light-dark(#eff2fa,#141b28));border-color:light-dark(#ffffffd9,#344256)}
+    #su-polished-proto .su-shell{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;justify-content:initial}
+    #su-polished-proto .su-brand{justify-self:start;font-size:18px;padding:5px 0;font-weight:760;letter-spacing:-.7px}
+    #su-polished-proto .su-brand .su-mark{width:30px}
+    #su-polished-proto .su-tools{justify-self:end;gap:7px}
+    #su-polished-proto .su-nav{position:relative;isolation:isolate;justify-self:center;gap:1px;padding:5px;border-radius:999px;min-width:0}
+    #su-polished-proto .su-glass{background:linear-gradient(170deg,light-dark(#ffffffa6,#a5bde714),transparent 72%),color-mix(in srgb,var(--glass) 82%,transparent);border:1px solid light-dark(#fff,#52617880);border-bottom-color:light-dark(#c6d4e9,#273342);box-shadow:inset 0 1px 1px light-dark(#ffffffea,#c4dbff28),inset 0 -1px 2px light-dark(#a0b4d13c,#090d1933),0 5px 19px light-dark(#4e6a9a18,#070c1850);backdrop-filter:blur(17px) saturate(132%)}
+    #su-polished-proto .su-nav-lens{position:absolute;pointer-events:none;z-index:-1;top:5px;bottom:5px;left:0;opacity:0;width:0;border-radius:999px;background:linear-gradient(160deg,light-dark(#fff,#43526b),light-dark(#eef3ff,#303d54));box-shadow:inset 0 1px 1px light-dark(#fff,#d4e4ff33),inset 0 -1px 2px light-dark(#bacbe34d,#121a2a4d),0 2px 7px light-dark(#5b739f28,#05091469);transition:transform .36s cubic-bezier(.22,.8,.24,1),width .36s cubic-bezier(.22,.8,.24,1),opacity .18s ease}
+    #su-polished-proto .su-nav button{position:relative;z-index:1;background:transparent;padding:10px 14px;border-radius:999px;color:var(--muted);font-size:13px;font-weight:650;transition:color .2s,background .2s}
+    #su-polished-proto .su-nav button[aria-current="page"],#su-polished-proto .su-dark .su-nav button[aria-current="page"]{background:transparent;box-shadow:none;color:var(--blue);font-weight:740}
+    #su-polished-proto .su-nav button:not([aria-current="page"]):hover{background:light-dark(#ffffff6c,#a2c0f41b)}
+    #su-polished-proto .su-icon{width:38px;height:38px;background:color-mix(in srgb,var(--glass) 80%,transparent);border:1px solid light-dark(#ffffffee,#52617870);box-shadow:inset 0 1px 1px light-dark(#fff,#a6bdd32b),0 3px 9px light-dark(#556a9b19,#080c1959);backdrop-filter:blur(12px)}
+    #su-polished-proto button{transition:background .18s,color .18s,box-shadow .18s,transform .18s}
+    #su-polished-proto .su-primary:hover,#su-polished-proto .su-quiet:hover,#su-polished-proto .su-icon:hover{transform:translateY(-1px)}
+    #su-polished-proto .su-primary:active,#su-polished-proto .su-quiet:active{transform:translateY(1px)}
+    #su-polished-proto .su-header{padding:3px 5px;align-items:center;gap:12px}
+    #su-polished-proto .su-header h2{font-size:26px;font-weight:750;letter-spacing:-1px}
+    #su-polished-proto .su-sub{font-size:13px;margin:6px 0 0}
+    #su-polished-proto .su-screen{gap:14px}
+    #su-polished-proto .su-home-grid,#su-polished-proto .su-content{gap:14px}
+    #su-polished-proto .su-home-focus,#su-polished-proto .su-surface,#su-polished-proto .su-brief,#su-polished-proto .su-growth-summary{background:var(--panel);border:1px solid light-dark(#ffffffee,#3b4659a3);box-shadow:0 8px 25px light-dark(#506b9a12,#05091133);border-radius:25px;backdrop-filter:none}
+    #su-polished-proto .su-home-focus{padding:24px;gap:19px}
+    #su-polished-proto .su-home-focus::before,#su-polished-proto .su-dark .su-home-focus::before{content:none;display:none}
+    #su-polished-proto .su-home-focus .su-home-main-title{font-size:36px;letter-spacing:-1.3px}
+    #su-polished-proto .su-home-topic p{font-size:16px;line-height:1.65}
+    #su-polished-proto .su-home-start .su-primary{min-height:46px}
+    #su-polished-proto .su-home-right{gap:14px}
+    #su-polished-proto .su-brief{padding:22px;gap:13px}
+    #su-polished-proto .su-home-dday{font-size:28px;letter-spacing:-1px;color:var(--ink)}
+    #su-polished-proto .su-home-review button.su-review-row{padding:12px 0;border-color:var(--line)}
+    #su-polished-proto .su-home-weeks{padding-top:15px}
+    #su-polished-proto .su-day b{width:24px;height:24px}
+    #su-polished-proto .su-main{gap:21px;min-height:375px;padding:23px}
+    #su-polished-proto .su-question h3{font-size:25px;letter-spacing:-.5px;font-weight:750}
+    #su-polished-proto .su-question p{font-size:clamp(15px,2vw,22px);letter-spacing:-.1px;line-height:1.65}
+    #su-polished-proto .su-label{font-size:12px;letter-spacing:.15px}
+    #su-polished-proto .su-progress button{height:29px;border-radius:9px}
+    #su-polished-proto .su-segment{background:color-mix(in srgb,var(--glass) 88%,transparent);border:1px solid light-dark(#fff,#3a4963);border-radius:999px;padding:4px;box-shadow:inset 0 1px 1px light-dark(#fff,#b5caff12)}
+    #su-polished-proto .su-segment button{border-radius:999px;padding:8px 13px}
+    #su-polished-proto .su-segment button[aria-pressed="true"]{background:var(--panel);color:var(--blue);box-shadow:0 2px 5px light-dark(#6076a020,#0004)}
+    #su-polished-proto .su-select{border-radius:12px;padding:8px 11px}
+    #su-polished-proto .su-side{border-radius:25px;padding:22px 17px;gap:15px}
+    #su-polished-proto .su-ring{width:137px;padding:6px;box-shadow:0 8px 22px light-dark(#5479b62d,#080f2559)}
+    #su-polished-proto .su-ring-inner{background:var(--panel);box-shadow:inset 0 1px 3px light-dark(#fff,#b1c6ff14)}
+    #su-polished-proto .su-balance>div{border-radius:13px;padding:9px 7px;background:color-mix(in srgb,var(--panel) 65%,transparent)}
+    #su-polished-proto .su-primary{border-radius:999px;padding:12px 18px;min-height:45px;background:var(--blue);color:var(--onblue);box-shadow:0 4px 12px light-dark(#2956bf29,#080f2c42),inset 0 1px 1px light-dark(#ffffff35,#ffffff5a)}
+    #su-polished-proto .su-quiet{border-radius:999px;padding:9px 13px}
+    #su-polished-proto .su-choice button{border-radius:14px}
+    #su-polished-proto .su-general-stage{border-radius:22px;background:radial-gradient(ellipse at center,light-dark(#d9e5fc,#253d61),transparent 72%),var(--soft)}
+    #su-polished-proto .su-record-layout .su-list{padding:16px}
+    #su-polished-proto .su-list button{border-radius:13px}
+    #su-polished-proto .su-player{border-radius:999px}
+    #su-polished-proto .su-statrow>div{border-radius:14px}
+    #su-polished-proto .su-growth-chart{padding:23px}
+    #su-polished-proto .su-growth-summary{padding:21px}
+    #su-polished-proto .su-settings{gap:14px;padding:22px}
+    #su-polished-proto .su-settings select,#su-polished-proto .su-settings input{border-radius:12px}
+    #su-polished-proto .su-settingrow{border-color:var(--line)}
+    #su-polished-proto .su-modal-inner{border-radius:30px}
+    /* Dark mode is restrained, not tinted with decorative spotlights. */
+    #su-polished-proto .su-window.su-dark{
+      --ink:#eff3fa;--muted:#a6afbf;--canvas:#10151f;--panel:#1a212d;--line:#333e50;--blue:#91b4ff;--onblue:#142849;--soft:#273345;--glass:#212b3a;
+      background:linear-gradient(150deg,#10151e 3%,#192333 72%,#131a26);border-color:#344052;color:var(--ink)
+    }
+    #su-polished-proto .su-dark .su-home-focus,#su-polished-proto .su-dark .su-surface,#su-polished-proto .su-dark .su-brief,#su-polished-proto .su-dark .su-growth-summary{background:var(--panel);border-color:#364154;box-shadow:0 6px 22px #080b1438}
+    #su-polished-proto .su-dark .su-glass:not(.su-brief):not(.su-growth-summary){background:linear-gradient(160deg,#43526a44,transparent 65%),#202a39c4;border-color:#42516a85;border-top-color:#6b7d9688;border-bottom-color:#263141;box-shadow:inset 0 1px 1px #bed5f623,0 5px 18px #060a1660}
+    #su-polished-proto .su-dark .su-icon{background:#273344;border-color:#46536a90;box-shadow:inset 0 1px 1px #b2c9ed22,0 3px 8px #050a1755}
+    #su-polished-proto .su-dark .su-nav button[aria-current="page"]{color:#c1d5ff;background:transparent;box-shadow:none}
+    #su-polished-proto .su-dark .su-home-dday{color:#eff3fa}
+    #su-polished-proto .su-dark .su-ring-inner{background:#192435}
+    #su-polished-proto .su-dark .su-primary{background:#91b4ff;color:#142849;box-shadow:0 4px 13px #04092159}
+    #su-polished-proto .su-dark .su-general-stage{background:radial-gradient(ellipse at center,#263d5b,transparent 72%),#222e40}
+    #su-polished-proto .su-dark .su-large-icon{background:#29394e;box-shadow:0 5px 15px #070c2266}
+    #su-polished-proto .su-dark .su-segment button[aria-pressed="true"]{background:#34445a;color:#d3e2ff}
+    @media(max-width:800px){#su-polished-proto .su-window{padding:15px 17px 19px;gap:17px}#su-polished-proto .su-shell{gap:8px}#su-polished-proto .su-brand{font-size:16px}#su-polished-proto .su-tools{gap:4px}#su-polished-proto .su-icon{width:33px;height:33px}#su-polished-proto .su-nav button{padding:9px 8px;font-size:12px}#su-polished-proto .su-home-focus,#su-polished-proto .su-main,#su-polished-proto .su-growth-chart,#su-polished-proto .su-settings{padding:17px}#su-polished-proto .su-home-focus .su-home-main-title{font-size:30px}#su-polished-proto .su-brief,#su-polished-proto .su-growth-summary{padding:16px}#su-polished-proto .su-side{padding:16px 12px;gap:12px}#su-polished-proto .su-ring{width:127px}}
+    @media(max-width:570px){#su-polished-proto .su-window{padding:12px;gap:12px;min-height:0}#su-polished-proto .su-shell{display:flex;flex-wrap:wrap;justify-content:space-between}#su-polished-proto .su-nav{order:3;width:100%;padding:4px;justify-content:space-around}#su-polished-proto .su-nav-lens{top:4px;bottom:4px}#su-polished-proto .su-nav button{flex:1;padding:9px 3px;font-size:11px}#su-polished-proto .su-header{padding:2px 1px;flex-wrap:wrap}#su-polished-proto .su-header h2{font-size:22px}#su-polished-proto .su-home-grid,#su-polished-proto .su-content{gap:10px}#su-polished-proto .su-home-focus,#su-polished-proto .su-main,#su-polished-proto .su-growth-chart,#su-polished-proto .su-settings{padding:15px;gap:12px;border-radius:22px}#su-polished-proto .su-home-focus .su-home-main-title{font-size:28px}#su-polished-proto .su-home-topic p{font-size:14px}#su-polished-proto .su-brief,#su-polished-proto .su-growth-summary{padding:14px;gap:9px;border-radius:22px}#su-polished-proto .su-home-dday{font-size:23px}#su-polished-proto .su-day b{width:20px;height:20px}#su-polished-proto .su-days{gap:3px}#su-polished-proto .su-main{min-height:0}#su-polished-proto .su-question h3{font-size:20px}#su-polished-proto .su-question p{font-size:15px}#su-polished-proto .su-progress button{height:24px}#su-polished-proto .su-side{padding:13px;border-radius:22px;gap:8px}#su-polished-proto .su-ring{width:86px;padding:4px}#su-polished-proto .su-balance>div{padding:5px 4px}#su-polished-proto .su-segment button{padding:7px 9px}#su-polished-proto .su-home-weeks{gap:8px}}
+    @media(pointer:coarse){#su-polished-proto .su-nav button,#su-polished-proto .su-segment button{min-height:44px}#su-polished-proto .su-tools .su-icon{width:44px;height:44px}}
+    @media(prefers-reduced-motion:reduce){#su-polished-proto *{animation:none!important;transition:none!important}}
+  </style>
+  <div class="su-window su-light">
+    <header class="su-shell">
+      <button type="button" data-screen="home" class="su-brand cursor-interaction" aria-label="SpeakUp 홈" aria-current="page"><span class="su-mark" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span>SpeakUp</button>
+      <nav class="su-nav su-glass" aria-label="주 메뉴">
+        <span class="su-nav-lens" aria-hidden="true"></span>
+        <button type="button" data-screen="general" class="cursor-interaction">자유 연습</button>
+        <button type="button" data-screen="toeic" class="cursor-interaction">토익스피킹</button>
+        <button type="button" data-screen="opic" class="cursor-interaction">오픽</button>
+        <button type="button" data-screen="records" class="cursor-interaction">학습 기록</button>
+      </nav>
+      <div class="su-tools">
+        <button type="button" class="su-icon cursor-interaction" data-tour aria-label="시작 가이드"><i data-lucide="circle-help" aria-hidden="true"></i></button>
+        <button type="button" class="su-icon cursor-interaction" data-screen="profile" aria-label="마이페이지"><i data-lucide="user-round" aria-hidden="true"></i></button>
+      </div>
+    </header>
+
+    <section class="su-screen" data-panel="home">
+      <div class="su-header su-home-heading">
+        <div><h2>오늘의 학습</h2><p class="su-sub" data-home-sub>토익스피킹 준비 · 예시 학습 기록</p></div>
+        <button type="button" class="su-quiet cursor-interaction" data-tour><i data-lucide="circle-help" aria-hidden="true"></i>시작 가이드</button>
+      </div>
+      <div class="su-home-grid" data-home-private>
+        <section class="su-home-focus">
+          <div class="su-topline"><span class="su-label">이어서 연습</span><span class="su-caption">토익스피킹 · Q11</span></div>
+          <div class="su-home-topic">
+            <h3 class="su-home-main-title">의견 제시</h3>
+            <p>지난 답변에서 이유를 조금 더 구체적으로 설명해 보세요.</p>
+            <div class="su-home-exercise"><i data-lucide="clock" aria-hidden="true"></i> 준비 45초 · 답변 60초</div>
+          </div>
+          <div class="su-home-start">
+            <button type="button" class="su-primary cursor-interaction" data-screen="toeic" data-home-question="10"><i data-lucide="play" aria-hidden="true"></i>이어서 연습하기</button>
+            <button type="button" class="su-quiet cursor-interaction" data-screen="toeic" data-home-question="0">다른 문제 연습</button>
+          </div>
+          <div class="su-home-weeks">
+            <div><strong>이번 주 연습</strong><div class="su-caption">3일 학습</div><button type="button" class="su-home-link cursor-interaction" data-screen="records" data-home-growth>성장 분석 보기</button></div>
+            <div class="su-days" aria-label="이번 주 월 수 금 연습 완료">
+              <div class="su-day done">월<b><i data-lucide="check" aria-hidden="true"></i></b></div>
+              <div class="su-day">화<b></b></div>
+              <div class="su-day done">수<b><i data-lucide="check" aria-hidden="true"></i></b></div>
+              <div class="su-day">목<b></b></div>
+              <div class="su-day done">금<b><i data-lucide="check" aria-hidden="true"></i></b></div>
+              <div class="su-day">토<b></b></div>
+              <div class="su-day">일<b></b></div>
+            </div>
+          </div>
+        </section>
+        <div class="su-home-right">
+          <section class="su-brief su-glass">
+            <div class="su-topline"><h3>내 목표</h3><button type="button" class="su-home-link cursor-interaction" data-screen="profile">설정</button></div>
+            <div class="su-home-goal"><div><h4>목표 IH</h4><span class="su-caption">토익스피킹</span></div><div class="su-home-dday">D-14</div></div>
+          </section>
+          <section class="su-brief su-home-review su-glass">
+            <div class="su-topline"><h3>복습할 답변 · 2개</h3><button type="button" class="su-home-link cursor-interaction" data-screen="records">전체 기록</button></div>
+            <button type="button" class="su-review-row cursor-interaction" data-screen="records" data-home-record="0"><div><strong>의견 제시 · Q11</strong><span class="su-caption">토익스피킹 · 표현 교정</span></div><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="su-review-row cursor-interaction" data-screen="records" data-home-record="2"><div><strong>장소 묘사</strong><span class="su-caption">오픽 · 답변 복습</span></div><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+          </section>
+        </div>
+      </div>
+      <div class="su-surface su-guest" data-home-guest hidden>
+        <div class="su-large-icon"><i data-lucide="mic" aria-hidden="true"></i></div>
+        <h3>편하게 말하기를 시작하세요.</h3>
+        <p>로그인하면 연습 기록과 목표를 확인할 수 있어요.</p>
+        <div class="su-guest-actions"><button type="button" class="su-primary cursor-interaction" data-demo-login>로그인 체험</button><button type="button" class="su-quiet cursor-interaction" data-screen="general">자유 연습</button></div>
+      </div>
+    </section>
+
+    <section class="su-screen" data-panel="toeic" hidden>
+      <div class="su-header">
+        <div><h2>토익스피킹</h2><p class="su-sub">준비하고, 말하고, 다시 들어보세요.</p></div>
+        <div class="su-segment" aria-label="연습 유형"><button type="button" data-exam="focus" aria-pressed="true" class="cursor-interaction">집중 연습</button><button type="button" data-exam="mock" aria-pressed="false" class="cursor-interaction">모의고사</button></div>
+      </div>
+      <div class="su-content">
+        <section class="su-main su-surface">
+          <div class="su-topline"><span class="su-label" data-question-label>Question 1 / 11</span><select class="su-select" aria-label="연습 세트"><option>모의 세트 1</option><option>모의 세트 2</option><option>모의 세트 3</option><option>모의 세트 4</option><option>모의 세트 5</option></select></div>
+          <div class="su-progress" aria-label="문항 선택"></div>
+          <div class="su-question">
+            <h3 data-question-title>Read a text aloud</h3>
+            <p data-question-copy>Welcome to the new Riverside Library. Starting this Saturday, visitors can borrow musical instruments as well as books. Please bring your library card to the service desk.</p>
+          </div>
+          <div class="su-question" data-mock-summary hidden>
+            <h3>실전 모의고사</h3>
+            <div class="su-mock-list">
+              <div><strong>Q1–2</strong>지문 읽기<span class="su-caption">2문항</span></div>
+              <div><strong>Q3–4</strong>사진 묘사<span class="su-caption">2문항</span></div>
+              <div><strong>Q5–7</strong>질문 답변<span class="su-caption">3문항</span></div>
+              <div><strong>Q8–10</strong>자료 활용<span class="su-caption">3문항</span></div>
+              <div><strong>Q11</strong>의견 제시<span class="su-caption">1문항</span></div>
+            </div>
+          </div>
+          <div class="su-divider">
+            <span class="su-caption" data-question-instruction>준비 시간 동안 지문을 읽어보세요.</span>
+            <button type="button" class="su-quiet cursor-interaction" data-next><span>다음 문항</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
+          </div>
+        </section>
+        <aside class="su-side su-glass">
+          <h3>연습 조작</h3>
+          <div class="su-ready"><span><span class="su-dot"></span><span data-state>대기 중</span></span><span>음성 모드</span></div>
+          <div class="su-ring"><div class="su-ring-inner"><span class="su-timer">00:45</span><span class="su-caption" data-phase>준비 시간</span></div></div>
+          <div class="su-wave" aria-hidden="true"></div>
+          <div class="su-balance"><div><span class="su-caption">준비</span><strong data-prep>45초</strong></div><div><span class="su-caption">답변</span><strong data-answer>45초</strong></div></div>
+          <button type="button" class="su-primary cursor-interaction" data-start><i data-lucide="play" aria-hidden="true"></i><span>연습 시작</span></button>
+          <div class="su-assist"><i data-lucide="mic" aria-hidden="true"></i> 실제 녹음 없이 체험</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="su-screen" data-panel="general" hidden>
+      <div class="su-header"><div><h2>자유 연습</h2><p class="su-sub">편한 방식으로 나만의 말하기 연습</p></div></div>
+      <div class="su-content">
+        <section class="su-main su-surface">
+          <div class="su-choice" aria-label="입력 모드">
+            <button type="button" data-mode="camera" aria-pressed="false" class="cursor-interaction"><i data-lucide="video" aria-hidden="true"></i>카메라</button>
+            <button type="button" data-mode="avatar" aria-pressed="false" class="cursor-interaction"><i data-lucide="user-round" aria-hidden="true"></i>아바타</button>
+            <button type="button" data-mode="voice" aria-pressed="true" class="cursor-interaction"><i data-lucide="mic" aria-hidden="true"></i>음성</button>
+          </div>
+          <div class="su-general-stage">
+            <div class="su-large-icon" data-mode-icon><i data-lucide="mic" aria-hidden="true"></i></div>
+            <div class="su-wave" aria-hidden="true"></div>
+            <strong data-mode-title>음성으로 연습하기</strong><span class="su-caption" data-mode-desc>카메라 없이 말하기에 집중해 보세요.</span>
+          </div>
+          <div class="su-divider"><span class="su-caption">발표, 면접, 자유 주제</span><span class="su-caption">자동 음성 전사</span></div>
+        </section>
+        <aside class="su-side su-glass">
+          <h3>실시간 코칭</h3>
+          <div class="su-ready"><span><span class="su-dot"></span>대기 중</span><span data-general-mode>음성 모드</span></div>
+          <div class="su-ring"><div class="su-ring-inner"><span class="su-timer">00:00</span><span class="su-caption">연습 시간</span></div></div>
+          <div class="su-wave" aria-hidden="true"></div>
+          <div class="su-balance"><div><span class="su-caption">말하기 속도</span><strong>—</strong></div><div><span class="su-caption">필러</span><strong>—</strong></div></div>
+          <button type="button" class="su-primary cursor-interaction" data-demo-start><i data-lucide="mic" aria-hidden="true"></i><span>연습 시작</span></button>
+          <div class="su-assist">실제 장치는 활성화되지 않아요.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="su-screen" data-panel="opic" hidden>
+      <div class="su-header"><div><h2>오픽</h2><p class="su-sub">질문을 이해하고 내 경험을 이야기하세요.</p></div></div>
+      <div class="su-content">
+        <section class="su-main su-surface">
+          <div class="su-topline"><span class="su-label">주제 연습</span><select class="su-select" aria-label="오픽 주제" data-opic-select><option value="place">장소 묘사</option><option value="experience">과거 경험</option></select></div>
+          <div class="su-question">
+            <div class="su-large-icon"><i data-lucide="messages-square" aria-hidden="true"></i></div>
+            <h3 data-opic-title>Describe your favorite place.</h3>
+            <p data-opic-copy>Where do you like to spend your free time? Describe the place and explain why you enjoy spending time there.</p>
+          </div>
+          <div class="su-divider"><span class="su-caption">키워드가 아닌 자연스러운 이야기로 답변해 보세요.</span><button type="button" class="su-quiet cursor-interaction" data-hint>답변 힌트</button></div>
+          <div class="su-correction" data-hint-text hidden>장소 소개 → 구체적인 모습 → 좋아하는 이유</div>
+        </section>
+        <aside class="su-side su-glass">
+          <h3>답변 녹음</h3><div class="su-ready"><span><span class="su-dot"></span>대기 중</span><span>음성 모드</span></div>
+          <div class="su-ring"><div class="su-ring-inner"><span class="su-timer">00:00</span><span class="su-caption">답변 시간</span></div></div>
+          <div class="su-wave" aria-hidden="true"></div>
+          <div class="su-balance"><div><span class="su-caption">전사</span><strong>—</strong></div><div><span class="su-caption">필러</span><strong>—</strong></div></div>
+          <button type="button" class="su-primary cursor-interaction" data-demo-start><i data-lucide="mic" aria-hidden="true"></i><span>답변 시작</span></button>
+          <div class="su-assist">실제 녹음 없이 체험</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="su-screen" data-panel="records" hidden>
+      <div class="su-header"><div><h2>학습 기록</h2><p class="su-sub">예시 학습 기록</p></div><div class="su-segment"><button type="button" data-record-tab="log" aria-pressed="true" class="cursor-interaction">연습·복습</button><button type="button" data-record-tab="growth" aria-pressed="false" class="cursor-interaction">성장 분석</button></div></div>
+      <div class="su-content su-record-layout" data-record-view="log">
+        <section class="su-surface su-list" aria-label="기록 목록">
+          <div class="su-record-filter"><button type="button" data-rec-filter="all" aria-pressed="true" class="cursor-interaction">전체</button><button type="button" data-rec-filter="review" aria-pressed="false" class="cursor-interaction">복습 필요</button></div>
+          <button type="button" data-record="0" aria-pressed="true" class="cursor-interaction"><strong>의견 제시 · Q11</strong><small>토익스피킹 · 복습 필요 · 예시</small></button>
+          <button type="button" data-record="1" aria-pressed="false" class="cursor-interaction"><strong>지문 읽기 · Q1</strong><small>토익스피킹 · 분석 완료 · 예시</small></button>
+          <button type="button" data-record="2" aria-pressed="false" class="cursor-interaction"><strong>장소 묘사</strong><small>오픽 · 복습 필요 · 예시</small></button>
+        </section>
+        <section class="su-surface su-review">
+          <div class="su-topline"><h3 class="su-section-title" data-record-title>의견 제시 · Q11</h3><span class="su-label">예시 리포트</span></div>
+          <div class="su-player"><button type="button" class="su-icon cursor-interaction" data-preview-play aria-label="재생 UI 체험"><i data-lucide="play" aria-hidden="true"></i></button><div class="su-wave" aria-hidden="true"></div><span class="su-caption">0:00 / 0:54</span></div>
+          <div class="su-statrow"><div><span class="su-caption">말하기 속도</span><strong>112 <small style="font-size:11px">WPM</small></strong></div><div><span class="su-caption">필러</span><strong>3회</strong></div><div><span class="su-caption">무음</span><strong>4.2초</strong></div></div>
+          <div><h3 class="su-section-title">표현 교정</h3><div class="su-correction" style="margin-top:7px"><span class="su-caption">답변에서 확인한 표현 · 예시</span><p data-correction><del>It make</del> <ins>It makes</ins> my life easier.</p></div></div>
+          <button type="button" class="su-primary cursor-interaction" data-screen="toeic"><i data-lucide="rotate-ccw" aria-hidden="true"></i>다시 연습하기</button>
+        </section>
+      </div>
+      <div class="su-content su-growth-layout" data-record-view="growth" hidden>
+        <section class="su-surface su-growth-chart">
+          <div class="su-topline"><div><h3 class="su-section-title">반복 연습 기록</h3><span class="su-caption">토익스피킹 · 의견 제시 · 음성 모드</span></div><span class="su-label">6회 연습</span></div>
+          <div class="su-growth-filters"><select class="su-select" data-growth-metric aria-label="측정 지표"><option value="fill">필러율</option><option value="pace">말하기 속도</option><option value="silence">무음 비율</option></select><span class="su-caption" data-growth-unit>100단어당 필러 횟수</span></div>
+          <svg class="su-chart" role="img" aria-label="예시 연습 지표 추이"></svg>
+          <div class="su-divider"><span class="su-caption">측정된 답변만 비교 · 공식 시험 등급과 별개</span><button type="button" class="su-quiet cursor-interaction" data-screen="toeic" data-home-question="10">재연습</button></div>
+        </section>
+        <section class="su-growth-summary su-glass">
+          <h3>최근 측정</h3>
+          <div class="su-growth-value" data-growth-current>3 <small>회/100단어</small></div>
+          <div class="su-growth-split"><span>첫 연습</span><strong data-growth-first>8회</strong></div>
+          <div class="su-growth-split"><span>최근 연습</span><strong data-growth-latest>3회</strong></div>
+          <p class="su-growth-hint" data-growth-note>같은 유형의 답변에서 필러가 줄어든 예시입니다. 실제 기록에 근거해 비교합니다.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="su-screen" data-panel="profile" hidden>
+      <div class="su-header"><div><h2>마이페이지</h2><p class="su-sub">학습 목표와 환경 관리</p></div></div>
+      <div class="su-content su-profile-layout">
+        <section class="su-surface su-settings">
+          <div class="su-topline"><div style="display:flex;align-items:center;gap:12px"><div class="su-large-icon"><i data-lucide="user-round" aria-hidden="true"></i></div><div><h3 class="su-section-title">내 학습 목표</h3><span class="su-caption">미리보기 설정</span></div></div></div>
+          <label>준비하는 시험<select><option>토익스피킹</option><option>오픽</option><option>자유 연습</option></select></label>
+          <label>목표 등급<select><option>선택 안 함</option><option>IH</option><option>AL</option></select></label>
+          <label>시험 예정일<input type="date"></label>
+          <button type="button" class="su-primary cursor-interaction" data-save>설정 저장</button>
+          <span class="su-caption" data-save-status aria-live="polite"></span>
+        </section>
+        <section class="su-surface su-settings">
+          <h3 class="su-section-title">연습 환경</h3>
+          <label>기본 입력 모드<select><option>음성</option><option>아바타</option><option>카메라</option></select></label>
+          <label class="su-settingrow" style="flex-direction:row;color:var(--ink)">음성 피드백 <input type="checkbox"></label>
+          <div class="su-settingrow"><span>저장 정책</span><span class="su-caption">모드별 적용</span></div>
+          <button type="button" class="su-quiet cursor-interaction" data-tour><i data-lucide="circle-help" aria-hidden="true"></i>시작 가이드 다시 보기</button>
+          <button type="button" class="su-quiet cursor-interaction" data-screen="records"><i data-lucide="chart-no-axes-column" aria-hidden="true"></i>학습 기록</button>
+          <button type="button" class="su-logout cursor-interaction" data-logout><i data-lucide="log-out" aria-hidden="true"></i>로그아웃</button>
+        </section>
+      </div>
+    </section>
+
+    <section class="su-screen" data-panel="guest" hidden>
+      <div class="su-header"><div><h2>로그인</h2><p class="su-sub">학습 목표와 기록을 관리하세요.</p></div></div>
+      <div class="su-surface su-guest"><div class="su-large-icon"><i data-lucide="user-round" aria-hidden="true"></i></div><h3>로그인이 필요해요.</h3><p>이 디자인에서는 로그인 상태만 체험할 수 있어요.</p><button type="button" class="su-primary cursor-interaction" data-demo-login>로그인 체험</button></div>
+    </section>
+
+    <div class="su-modal" data-logout-modal hidden role="dialog" aria-modal="true" aria-label="로그아웃 확인">
+      <div class="su-modal-inner">
+        <h3>로그아웃할까요?</h3><p>저장된 학습 기록은 삭제하지 않습니다.</p>
+        <div class="su-confirm-row"><button type="button" class="su-quiet cursor-interaction" data-logout-cancel>취소</button><button type="button" class="su-logout-confirm cursor-interaction" data-logout-confirm>로그아웃</button></div>
+      </div>
+    </div>
+
+    <div class="su-modal" data-tour-modal hidden role="dialog" aria-modal="true" aria-label="SpeakUp 시작 가이드">
+      <div class="su-modal-inner">
+        <div class="su-topline"><span class="su-label">시작 가이드</span><button type="button" class="su-quiet cursor-interaction" data-tour-close>건너뛰기</button></div>
+        <div class="su-tour-graphic"><div class="su-large-icon" data-tour-icon><i data-lucide="mic" aria-hidden="true"></i></div></div>
+        <h3 data-tour-title>어떻게 연습할까요?</h3>
+        <p data-tour-copy>발표 연습, 토익스피킹, 오픽 중 원하는 학습을 선택하세요.</p>
+        <div class="su-tour-dots" aria-label="가이드 진행"><b class="active"></b><b></b><b></b></div>
+        <button type="button" class="su-primary cursor-interaction" data-tour-next>다음</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const root=document.getElementById('su-polished-proto');
+      const qs=s=>root.querySelector(s), all=s=>Array.from(root.querySelectorAll(s));
+      const icons=()=>{if(typeof lucide!=='undefined') lucide.createIcons({attrs:{width:16,height:16}})};
+      const heights=[7,12,22,14,29,36,21,13,25,40,28,18,9,24,33,39,19,11,26,18,10,6,13];
+      all('.su-wave').forEach(w=>heights.forEach((h,i)=>{const el=document.createElement('span');el.style.setProperty('--h',h+'px');el.style.setProperty('--d',(-i*.07)+'s');w.append(el)}));
+      const screenButtons=all('[data-screen]'), panels=all('[data-panel]');
+      const nav=qs('.su-nav'), navLens=qs('.su-nav-lens');
+      function moveNavLens(){const b=nav.querySelector('[aria-current="page"]');if(!b){navLens.style.opacity='0';return;}const r=b.getBoundingClientRect(),nr=nav.getBoundingClientRect();navLens.style.width=r.width+'px';navLens.style.transform='translateX('+(r.left-nr.left-1)+'px)';navLens.style.opacity='1';}
+      if(typeof ResizeObserver!=='undefined')new ResizeObserver(moveNavLens).observe(nav);
+      let stage='idle', phase='prep', remaining=45, startedAt=0, ticker=null, q=0, exam='focus', mockSetup=false, signedIn=true, recordView='log';
+      const data=[
+        ['Read a text aloud','Welcome to the new Riverside Library. Starting this Saturday, visitors can borrow musical instruments as well as books. Please bring your library card to the service desk.',45,45],
+        ['Read a text aloud','Attention, passengers. The next train to Oakwood will depart from platform three. Please check your ticket before boarding.',45,45],
+        ['Describe a picture','사진 속 사람들과 주변 환경을 묘사하세요. (와이어프레임용 사진 영역)',30,30],
+        ['Describe a picture','사진의 장소와 사람들이 하는 행동을 구체적으로 설명하세요. (사진 영역)',30,30],
+        ['Respond to a question','How often do you visit a library?',3,15],
+        ['Respond to a question','What do you usually do at a library?',3,15],
+        ['Respond to a question','What makes a library a good place to study?',3,30],
+        ['Respond using information','제공된 일정표를 참고해 질문에 답하세요. (자료 영역)',3,15],
+        ['Respond using information','일정표에서 필요한 정보를 찾아 질문에 답하세요. (자료 영역)',3,15],
+        ['Respond using information','일정표에 근거해 필요한 내용을 설명하세요. (자료 영역)',3,30],
+        ['Express an opinion','Do you agree or disagree with the following statement? Students should have more opportunities to work in teams. Give reasons and examples to support your opinion.',45,60]
+      ];
+      const toeic=qs('[data-panel="toeic"]');
+      const start=qs('[data-start]');
+      const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+      function stopClock(){clearInterval(ticker);ticker=null;}
+      function drawTimer(){
+        toeic.querySelector('.su-timer').textContent=fmt(remaining);
+        const total=data[q][phase==='prep'?2:3];
+        toeic.querySelector('.su-ring').style.setProperty('--pct',(remaining/total*100)+'%');
+        qs('[data-phase]').textContent=phase==='prep'?'준비 시간':'답변 시간';
+        qs('[data-state]').textContent=stage==='idle'?'대기 중':stage==='done'?'체험 완료':stage==='paused'?'일시정지':phase==='prep'?'준비 중':'답변 중';
+        start.querySelector('span').textContent=mockSetup?'모의고사 시작':stage==='running'?'일시정지':stage==='paused'?'계속하기':stage==='done'?'다시 연습':'연습 시작';
+        toeic.querySelector('.su-wave').classList.toggle('running',stage==='running'&&phase==='answer');
+      }
+      function resetTimer(){stopClock();stage='idle';phase='prep';remaining=data[q][2];drawTimer();}
+      function runClock(){stage='running';startedAt=Date.now()+remaining*1000;stopClock();ticker=setInterval(()=>{remaining=Math.max(0,Math.ceil((startedAt-Date.now())/1000));if(!remaining){if(phase==='prep'){phase='answer';remaining=data[q][3];startedAt=Date.now()+remaining*1000;}else{stage='done';stopClock();}}drawTimer();},200);drawTimer();}
+      start.addEventListener('click',()=>{if(mockSetup){mockSetup=false;showQuestion();selectQuestion(0);}if(stage==='running'){stopClock();stage='paused';drawTimer();}else{if(stage==='done')resetTimer();runClock();}});
+      function show(screen){if(!signedIn&&(screen==='records'||screen==='profile'))screen='guest';panels.forEach(p=>p.hidden=p.dataset.panel!==screen);screenButtons.forEach(b=>{if(b.closest('nav')||b.classList.contains('su-brand')||b.getAttribute('aria-label')==='마이페이지'){if(b.dataset.screen===screen)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}});if(screen!=='toeic'&&stage==='running'){stopClock();stage='paused';drawTimer();}if(screen==='records'&&recordView==='growth')requestAnimationFrame(drawGrowth);requestAnimationFrame(moveNavLens);}
+      screenButtons.forEach(b=>b.addEventListener('click',()=>show(b.dataset.screen)));
+      const progress=qs('.su-progress');
+      data.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.className='cursor-interaction';b.textContent=i+1;b.setAttribute('aria-label',(i+1)+'번 문항');b.addEventListener('click',()=>selectQuestion(i));progress.append(b)});
+      function showQuestion(){qs('[data-mock-summary]').hidden= !mockSetup;qs('[data-question-title]').parentElement.hidden=mockSetup;progress.hidden=mockSetup;qs('[data-next]').hidden=mockSetup;qs('[data-question-instruction]').textContent=mockSetup?'시험 중 실시간 코칭은 제공하지 않습니다.':'준비 시간이 끝나면 답변하세요.';}
+      function selectQuestion(i){q=i;qs('[data-question-label]').textContent=mockSetup?'11문항 · 모의고사':(exam==='mock'?'Mock ':'Question ')+(i+1)+' / 11';qs('[data-question-title]').textContent=data[i][0];qs('[data-question-copy]').textContent=data[i][1];qs('[data-prep]').textContent=data[i][2]+'초';qs('[data-answer]').textContent=data[i][3]+'초';Array.from(progress.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));if(!mockSetup)qs('[data-question-instruction]').textContent=i<2?'준비 시간 동안 지문을 읽어보세요.':'준비 시간이 끝나면 답변하세요.';resetTimer();}
+      qs('[data-next]').addEventListener('click',()=>selectQuestion((q+1)%data.length));selectQuestion(0);
+      all('[data-home-question]').forEach(b=>b.addEventListener('click',()=>{exam='focus';mockSetup=false;showQuestion();all('[data-exam]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.exam==='focus')));selectQuestion(+b.dataset.homeQuestion)}));
+      all('[data-exam]').forEach(b=>b.addEventListener('click',()=>{all('[data-exam]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));exam=b.dataset.exam;mockSetup=exam==='mock';showQuestion();selectQuestion(0);}));
+      const modeData={camera:['video','카메라 연습','실제 영상으로 표정과 자세를 확인','카메라 모드'],avatar:['user-round','아바타 연습','아바타만 표시되는 연습 공간','아바타 모드'],voice:['mic','음성으로 연습하기','카메라 없이 말하기에 집중해 보세요.','음성 모드']};
+      all('[data-mode]').forEach(b=>b.addEventListener('click',()=>{all('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const d=modeData[b.dataset.mode];qs('[data-mode-icon]').innerHTML='<i data-lucide="'+d[0]+'" aria-hidden="true"></i>';qs('[data-mode-title]').textContent=d[1];qs('[data-mode-desc]').textContent=d[2];qs('[data-general-mode]').textContent=d[3];icons();}));
+      all('[data-demo-start]').forEach(b=>b.addEventListener('click',()=>{const side=b.closest('.su-side'), active=b.dataset.active==='true';b.dataset.active=String(!active);b.querySelector('span').textContent=active?'연습 시작':'체험 종료';side.querySelector('.su-ready span').textContent=active?'대기 중':'체험 중';side.querySelector('.su-wave').classList.toggle('running',!active);}));
+      qs('[data-opic-select]').addEventListener('change',e=>{const exp=e.target.value==='experience';qs('[data-opic-title]').textContent=exp?'Tell me about a memorable experience.':'Describe your favorite place.';qs('[data-opic-copy]').textContent=exp?'Tell me about a memorable day. What happened, who were you with, and why do you remember it?':'Where do you like to spend your free time? Describe the place and explain why you enjoy spending time there.';qs('[data-hint-text]').textContent=exp?'배경 → 있었던 일 → 느낀 점':'장소 소개 → 구체적인 모습 → 좋아하는 이유';});
+      qs('[data-hint]').addEventListener('click',()=>{const hint=qs('[data-hint-text]');hint.hidden=!hint.hidden;});
+      const reviews=[['의견 제시 · Q11','<del>It make</del> <ins>It makes</ins> my life easier.'],['지문 읽기 · Q1','<ins>지문과 전사를 비교</ins>하여 누락 여부를 확인하세요.'],['장소 묘사','<del>There is many</del> <ins>There are many</ins> books.']];
+      all('[data-record]').forEach(b=>b.addEventListener('click',()=>{all('[data-record]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const d=reviews[+b.dataset.record];qs('[data-record-title]').textContent=d[0];qs('[data-correction]').innerHTML=d[1];}));
+      all('[data-home-record]').forEach(b=>b.addEventListener('click',()=>{if(signedIn){selectRecordView('log');qs('[data-record="'+b.dataset.homeRecord+'"]').click();}}));
+      all('[data-rec-filter]').forEach(b=>b.addEventListener('click',()=>{all('[data-rec-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const hide=b.dataset.recFilter==='review';qs('[data-record="1"]').hidden=hide;if(hide&&qs('[data-record="1"]').getAttribute('aria-pressed')==='true')qs('[data-record="0"]').click();}));
+      const series={
+        fill:{name:'필러율',axis:'회/100단어',unit:'100단어당 필러 횟수',v:[8,6,7,4,3,3],suffix:'회',note:'같은 유형의 답변에서 필러가 줄어든 예시입니다. 실제 기록에 근거해 비교합니다.'},
+        pace:{name:'말하기 속도',axis:'WPM',unit:'분당 단어 수',v:[97,105,101,108,109,112],suffix:' WPM',note:'말하는 속도의 변화입니다. 속도가 빨라졌다고 해서 무조건 실력이 향상된 것은 아닙니다.'},
+        silence:{name:'무음 비율',axis:'%',unit:'답변 시간 중 무음 비율',v:[16,14,15,10,9,8],suffix:'%',note:'말하지 않은 시간의 비율입니다. 의미 있는 쉼과 불필요한 침묵을 구분해 복습하세요.'}
+      };
+      const chart=qs('.su-chart'), metricPicker=qs('[data-growth-metric]');
+      const svgNS='http://www.w3.org/2000/svg';
+      function chartNode(tag,attrs={},content=''){const n=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(content)n.textContent=content;chart.append(n);return n;}
+      function drawGrowth(){
+        const d=series[metricPicker.value],values=d.v,last=values[values.length-1],first=values[0];
+        qs('[data-growth-unit]').textContent=d.unit;
+        qs('[data-growth-current]').replaceChildren(document.createTextNode(last+' '),Object.assign(document.createElement('small'),{textContent:d.axis}));
+        qs('[data-growth-first]').textContent=first+d.suffix;
+        qs('[data-growth-latest]').textContent=last+d.suffix;
+        qs('[data-growth-note]').textContent=d.note;
+        chart.setAttribute('aria-label',d.name+' 예시, '+values.join(', ')+' '+d.axis);
+        const w=chart.clientWidth,h=chart.clientHeight;if(w<100||h<100)return;
+        chart.setAttribute('viewBox','0 0 '+w+' '+h);chart.replaceChildren();
+        const l=46,r=w-23,t=29,b=h-35,low=Math.floor((Math.min(...values)-1)/2)*2,high=Math.ceil((Math.max(...values)+1)/2)*2;
+        const x=i=>l+(r-l)*i/(values.length-1),y=v=>b-(v-low)/(high-low)*(b-t);
+        chartNode('text',{x:3,y:13,'font-size':11},d.axis);
+        for(let j=0;j<=4;j++){const v=low+(high-low)*j/4,yy=y(v);chartNode('line',{x1:l,y1:yy,x2:r,y2:yy,stroke:'var(--line)','stroke-width':1});chartNode('text',{x:l-9,y:yy+4,'text-anchor':'end'},String(Math.round(v*10)/10));}
+        chartNode('path',{d:values.map((v,i)=>(i?'L':'M')+' '+x(i)+' '+y(v)).join(' '),stroke:'var(--blue)','stroke-width':2.7,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'});
+        values.forEach((v,i)=>{chartNode('circle',{cx:x(i),cy:y(v),r:4,fill:'var(--blue)',stroke:'var(--panel)','stroke-width':1.5});if(w>340||i===0||i===values.length-1){chartNode('text',{x:x(i),y:y(v)-10,'text-anchor':'middle',class:'su-axis-value'},String(v));chartNode('text',{x:x(i),y:b+18,'text-anchor':'middle'},(i+1)+'회');}});
+        chartNode('text',{x:(l+r)/2,y:h-2,'text-anchor':'middle'},'연습 회차');
+      }
+      function selectRecordView(view){recordView=view;all('[data-record-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.recordTab===view)));all('[data-record-view]').forEach(p=>p.hidden=p.dataset.recordView!==view);if(view==='growth')requestAnimationFrame(drawGrowth);}
+      all('[data-record-tab]').forEach(b=>b.addEventListener('click',()=>selectRecordView(b.dataset.recordTab)));
+      all('[data-home-growth]').forEach(b=>b.addEventListener('click',()=>{if(signedIn)selectRecordView('growth');}));
+      metricPicker.addEventListener('change',drawGrowth);
+      if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(chart.clientWidth>0)drawGrowth();}).observe(chart);
+      qs('[data-preview-play]').addEventListener('click',()=>{const b=qs('[data-preview-play]');const play=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(play));b.innerHTML='<i data-lucide="'+(play?'pause':'play')+'" aria-hidden="true"></i>';b.closest('.su-player').querySelector('.su-wave').classList.toggle('running',play);icons()});
+      qs('[data-save]').addEventListener('click',()=>qs('[data-save-status]').textContent='미리보기에서 설정을 확인했어요. 실제 저장은 하지 않아요.');
+
+      const logoutModal=qs('[data-logout-modal]');
+      qs('[data-logout]').addEventListener('click',()=>{logoutModal.hidden=false;qs('[data-logout-cancel]').focus();});
+      function closeLogout(){logoutModal.hidden=true;qs('[data-logout]').focus();}
+      qs('[data-logout-cancel]').addEventListener('click',closeLogout);
+      logoutModal.addEventListener('keydown',e=>{if(e.key==='Escape')closeLogout();});
+      function setSignedIn(value){signedIn=value;qs('[data-home-private]').hidden=!value;qs('[data-home-guest]').hidden=value;qs('[data-home-sub]').textContent=value?'토익스피킹 준비 · 예시 학습 기록':'연습할 준비가 되셨나요?';if(!value){resetTimer();all('.su-wave.running').forEach(w=>w.classList.remove('running'));all('[data-demo-start]').forEach(b=>{b.dataset.active='false';b.querySelector('span').textContent=b.closest('[data-panel]').dataset.panel==='opic'?'답변 시작':'연습 시작';});selectRecordView('log');}show('home');}
+      qs('[data-logout-confirm]').addEventListener('click',()=>{logoutModal.hidden=true;setSignedIn(false);qs('[data-demo-login]').focus();});
+      all('[data-demo-login]').forEach(b=>b.addEventListener('click',()=>setSignedIn(true)));
+      const tour=qs('[data-tour-modal]');let step=0;let previous=null;
+      const tourSteps=[['mic','어떻게 연습할까요?','발표 연습, 토익스피킹, 오픽 중 원하는 학습을 선택하세요.'],['audio-lines','편한 입력 모드를 선택하세요.','음성만 사용하거나 카메라와 아바타를 이용해 연습할 수 있어요.'],['chart-no-axes-column','답변을 복습해 보세요.','학습 기록에서 녹음과 전사를 확인하고 다시 연습해 보세요.']];
+      function tourDraw(){const d=tourSteps[step];qs('[data-tour-icon]').innerHTML='<i data-lucide="'+d[0]+'" aria-hidden="true"></i>';qs('[data-tour-title]').textContent=d[1];qs('[data-tour-copy]').textContent=d[2];all('.su-tour-dots b').forEach((x,i)=>x.classList.toggle('active',i===step));qs('[data-tour-next]').textContent=step===2?'연습하러 가기':'다음';icons();}
+      function closeTour(){tour.hidden=true;if(previous)previous.focus();}
+      all('[data-tour]').forEach(b=>b.addEventListener('click',()=>{previous=b;step=0;tourDraw();tour.hidden=false;qs('[data-tour-next]').focus()}));
+      qs('[data-tour-close]').addEventListener('click',closeTour);qs('[data-tour-next]').addEventListener('click',()=>{if(step===2){closeTour();show('toeic')}else{step++;tourDraw()}});
+      tour.addEventListener('keydown',e=>{if(e.key==='Escape')closeTour();});
+    })();
+  </script>
+</div>
+
+<script>window.lucide.createIcons({attrs:{width:16,height:16}});</script>
+</body>
+</html>
