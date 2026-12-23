@@ -41,7 +41,8 @@
 #live-hud .hud-card :is(span,strong) { font-size: 14px; }
 #live-hud .hud-card strong { font-size: 17px; }
 #live-controls { display: flex; gap: 8px; }
-#live-controls .btn { flex: 1; padding-inline: 8px; }
+/* Labels stay on one line. The longer one takes room from its neighbour, then moves to its own row. */
+#live-controls .btn { flex: 1 0 auto; padding-inline: 8px; white-space: nowrap; }
 #btn-start:enabled { background: var(--accent); color: white; }
 #btn-pause:disabled,#btn-stop:disabled,body:is([data-state=paused],[data-state=recording],[data-state=error]) #btn-start { display: none; }
 #rescue { align-self: center; color: var(--accent); }
