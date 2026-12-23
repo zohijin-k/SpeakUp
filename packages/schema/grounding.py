@@ -4,6 +4,7 @@ No prose, times, scores, user quotes or diagnoses are accepted from the model.
 The coach and the aggregator independently resolve IDs against the same inputs.
 """
 
+import re
 from dataclasses import dataclass
 from math import isfinite
 
@@ -19,6 +20,19 @@ from .report import (
 
 PACE_RANGE = (110, 170)
 LONG_PAUSE_S = 3.0
+# Below this many words a slow average says how little was said, not how fast.
+FEW_WORDS = 20
+GREETING = re.compile(
+    r"(안녕(하세요|하십니까|히\S*)?|반갑\S*|반가\S*|여러분|모두|하이|헬로|네|예|음+|어+|아+|저기|그|자)"
+)
+NEXT_WORDS = {
+    "interview": "질문에 대한 답을 먼저 한 문장으로 말하고, 직접 한 일과 그 결과를 한 문장씩 이어 보세요.",
+    "customer_service": "상대의 용건을 확인한 뒤 도울 수 있는 일과 다음 순서를 한 문장씩 이어 말해 보세요.",
+}
+STORY = (
+    "이야기할 일 하나를 정하고 무슨 일이 있었는지, 왜 그랬는지, 그래서 어땠는지를 한 문장씩 이어 말해 보세요. "
+    "예: “오늘 친구와 점심을 먹었어요. 오랜만에 만나서 할 말이 많았어요. 다음 주에 또 보기로 했어요.”"
+)
 
 
 @dataclass
@@ -73,7 +87,20 @@ def catalog(bundle: SessionBundle) -> Catalog:
         or sum(probabilities) / len(probabilities) < 0.6
     )
     audio = "delivery" in axes and bool(segments)
-    measured = audio and not uncertain and counts >= 6 and duration >= 8
+    rate = bundle.aggregates.avg_wpm
+    low, high = PACE_RANGE
+    said = [re.sub(r"[^\w]", "", w) for s in segments for w in s.text.split()]
+    content = [w for w in said if w and not GREETING.fullmatch(w)]
+    greeting = len(content) <= 3 and len(content) < len(said)
+    # A brief answer at a normal pace is still read as speech. Only a sparse one is not.
+    sparse = (
+        audio
+        and not uncertain
+        and duration >= 8
+        and counts < FEW_WORDS
+        and (greeting or not isfinite(rate) or rate < low)
+    )
+    measured = audio and not uncertain and not sparse and counts >= 6 and duration >= 8
     if not audio:
         limits.append(
             "유효한 전사와 음성 지표를 함께 확인할 수 없어 말 전달 평가는 보류했습니다."
@@ -82,13 +109,27 @@ def catalog(bundle: SessionBundle) -> Catalog:
         limits.append(
             "전사 신뢰도가 낮아 음성 해석을 보류했습니다. 원본과 전사를 대조하세요."
         )
+    elif sparse:
+        limits.append(
+            f"말한 양이 {FEW_WORDS}어절보다 적어 평균 속도와 필러는 평가하지 않았습니다."
+        )
+        offer(
+            "content",
+            "stt_segments",
+            (0, duration),
+            counts,
+            "count",
+            f"분석 구간 {duration:.1f}초 동안 자동 전사된 말 {counts}어절",
+            "인사말이 대부분이고 주제에 대한 이야기는 거의 없습니다. 속도보다 할 말을 늘리는 것이 먼저입니다."
+            if greeting
+            else "말한 내용이 짧아 전달 방식을 평가하기 어렵습니다. 속도보다 할 말을 늘리는 것이 먼저입니다.",
+            {"continue": NEXT_WORDS.get(bundle.scenario, STORY)},
+        )
     elif not measured:
         limits.append(
             "발표가 8초 미만이거나 전사가 6어절 미만이어서 평균 속도와 필러 해석을 보류했습니다."
         )
 
-    rate = bundle.aggregates.avg_wpm
-    low, high = PACE_RANGE
     if measured and isfinite(rate) and rate > 0:
         # Near a boundary, rounding must not put an out-of-band reading inside the range.
         displayed = f"{rate:.1f}"

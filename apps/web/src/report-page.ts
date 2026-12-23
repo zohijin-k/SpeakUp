@@ -411,7 +411,7 @@ function renderCoachingSummary(session: CompletedSession) {
       if (!item) return;
       card.dataset.evidence = item.source;
       setCoachingCard(card, '측정 · ' + item.observation, '해석 · ' + item.interpretation,
-        'AI가 선택한 연습 · ' + item.suggestion);
+        (item.id.startsWith('content.') ? '다음 연습 · ' : 'AI가 선택한 연습 · ') + item.suggestion);
     });
     return;
   }
