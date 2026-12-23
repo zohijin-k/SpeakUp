@@ -14,9 +14,9 @@ class LearningSession(unittest.TestCase):
 
     def test_pid_reuse_is_not_ownership(self):
         (app.STATE / 'web.pid').write_text('1234\nold start\n')
-        with patch.object(app, 'output', return_value='new start'):
+        with patch.object(app, 'same_process', return_value=False):
             self.assertFalse(app.managed('web'))
-        with patch.object(app, 'output', side_effect=['old start', 'another app']):
+        with patch.object(app, 'same_process', return_value=True), patch.object(app, 'output', return_value='another app'):
             with self.assertRaises(app.Problem):
                 app.managed('web')
 
@@ -31,7 +31,7 @@ class LearningSession(unittest.TestCase):
         with patch.object(app, "ROOT", root):
             for folder, port in [(alias, 8000), (root, 8000), (alias, 80001), (app.STATE, 8000)]:
                 command = f"python {folder}/.venv/bin/uvicorn main:app --port {port}"
-                with patch.object(app, "output", side_effect=["start", command]):
+                with patch.object(app, "same_process", return_value=True), patch.object(app, "output", return_value=command):
                     if port == 8000 and folder in (alias, root):
                         self.assertTrue(app.managed("web"))
                     else:
@@ -66,3 +66,45 @@ class LearningSession(unittest.TestCase):
         (app.STATE / 'mode').write_text('docker\n')
         with self.assertRaises(app.Problem):
             app.session('stop')
+
+    def test_stop_reconciles_last_dead_marker_after_cli_cleanup_error(self):
+        pid = app.STATE / "coach.pid"
+        pid.write_text("2345\nstart\n")
+        mode = app.STATE / "mode"
+        mode.write_text("host\n")
+        log = app.STATE / "coach.log"
+        log.write_text("keep")
+        with patch.object(app, "same_process", return_value=False), \
+             patch.object(app, "run_cli", side_effect=app.Problem("permission denied")) as cli:
+            app.stop_host({"coach": ("2345", "start")})
+        cli.assert_called_once_with("stop")
+        self.assertFalse(pid.exists())
+        self.assertFalse(mode.exists())
+        self.assertEqual(log.read_text(), "keep")
+
+    def test_failed_stop_with_missing_ledger_and_live_process_stays_failed(self):
+        with patch.object(app, "same_process", return_value=True), \
+             patch.object(app, "run_cli", side_effect=app.Problem("still running")):
+            with self.assertRaisesRegex(app.Problem, "still running"):
+                app.stop_host({"web": ("3456", "start")})
+
+    def test_no_cleanup_during_new_launch(self):
+        (app.STATE / "mode").write_text("host")
+        (app.STATE / "lock").write_text("6789")
+        with self.assertRaises(app.Problem):
+            app.stop_host({})
+        self.assertTrue((app.STATE / "mode").exists())
+
+    def test_process_inspection_failure_is_not_a_shutdown(self):
+        with patch.object(app.subprocess, "run", return_value=app.subprocess.CompletedProcess(
+                args=[], returncode=1, stdout="", stderr="permission denied")):
+            with self.assertRaises(app.Problem):
+                app.same_process("1234", "start")
+
+    def test_cannot_delete_dead_pid_is_not_a_live_service(self):
+        (app.STATE / "coach.pid").write_text("2345\nold\n")
+        with patch.object(app, "same_process", return_value=False), \
+             patch.object(Path, "unlink", side_effect=PermissionError), \
+             patch.object(app.sys, "stderr") as warning:
+            app.stop_host({})
+            warning.write.assert_called()

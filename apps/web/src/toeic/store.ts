@@ -128,3 +128,25 @@ export async function annotate(run: Run, take: Take, patch: Pick<Take, 'result' 
   });
   Object.assign(take, patch);
 }
+
+// The whole import commits once. A collision on an audio key aborts the batch.
+export async function mergeHistory(runs: Run[], clips: Map<string, Blob>) {
+  const connection = await db;
+  return new Promise<number>((resolve, reject) => {
+    const tx = connection.transaction(['runs', 'audio'], 'readwrite');
+    const records = tx.objectStore('runs');
+    const sound = tx.objectStore('audio');
+    let added = 0;
+    tx.oncomplete = () => resolve(added);
+    tx.onabort = () => reject(tx.error);
+    for (const run of runs) {
+      const existing = records.getKey(run.id);
+      existing.onsuccess = () => {
+        if (existing.result !== undefined) return;
+        records.add(run);
+        for (const take of run.takes) sound.add(clips.get(take.id)!, take.id);
+        added++;
+      };
+    }
+  });
+}

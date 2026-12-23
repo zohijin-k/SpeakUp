@@ -26,6 +26,15 @@ def output(*args, timeout=12):
     return subprocess.run(args, capture_output=True, text=True, timeout=timeout).stdout.strip()
 
 
+def same_process(pid, birth):
+    result = subprocess.run(["/bin/ps", "-p", pid, "-o", "lstart="], capture_output=True, text=True, timeout=12)
+    if result.returncode == 1 and not result.stdout.strip() and not result.stderr.strip():
+        return False
+    if result.returncode or not result.stdout.strip():
+        raise Problem("SpeakUp 프로세스 상태를 확인할 수 없어요.")
+    return " ".join(result.stdout.split()) == birth
+
+
 def managed(name):
     """Require the same birth stamp and command as the learner CLI."""
     file = STATE / (name + ".pid")
@@ -35,8 +44,7 @@ def managed(name):
     if len(lines) != 2 or not lines[0].isdigit() or int(lines[0]) < 2:
         raise Problem("실행 기록이 올바르지 않아요. 서버 상태를 확인해 주세요.")
     pid, birth = lines
-    current = output("/bin/ps", "-p", pid, "-o", "lstart=")
-    if not current or " ".join(current.split()) != birth:
+    if not same_process(pid, birth):
         return False
     command = output("/bin/ps", "-ww", "-p", pid, "-o", "command=")
     # The Dock launcher can start a venv through a symlink. ps keeps its
@@ -51,7 +59,7 @@ def managed(name):
                     for arg in args[:2] if arg.endswith("/uvicorn"))
     if not owned or ("--port", port) not in zip(args, args[1:]):
         raise Problem("다른 프로그램의 실행 기록이 있어요. 기존 프로세스를 유지했어요.")
-    return True
+    return pid, birth
 
 
 def request(path):
@@ -125,6 +133,41 @@ def run_cli(action):
         raise Problem("서버를 " + ("시작" if action == "start" else "종료") + "하지 못했어요. 실행 기록을 확인해 주세요.")
 
 
+def forget_inactive(path):
+    try:
+        path.unlink(missing_ok=True)
+    except PermissionError:
+        # A dead PID or host marker cannot keep the server running. Preserve
+        # the diagnostic rather than treating this as a failed shutdown.
+        print(f"SpeakUp 종료 후 실행 기록 정리 권한 없음 ({path.name})", file=sys.stderr)
+
+
+def stop_host(active):
+    # Keep the verified identities even if the CLI removes a PID file before
+    # reporting a cleanup error. A missing file alone never proves a shutdown.
+    problem = None
+    if active:
+        try:
+            run_cli("stop")
+        except Problem as error:
+            problem = error
+    if any(same_process(*identity) for identity in active.values()):
+        raise problem or Problem("일부 서비스가 아직 실행 중이에요.")
+    if (STATE / "lock").exists() or any(managed(name) for name in PORTS):
+        raise Problem("다른 실행 작업이 감지되어 데이터베이스를 유지했어요.")
+    mode = STATE / "mode"
+    if mode.exists() and mode.read_text().strip() != "host":
+        raise Problem("실행 방식이 바뀌어 데이터베이스를 유지했어요.")
+    # An interrupted CLI can leave a dead coach.pid and host marker. Only
+    # reconcile the known local metadata, never logs, recordings or DB data.
+    for name in PORTS:
+        path = STATE / (name + ".pid")
+        if path.is_file() and not managed(name):
+            forget_inactive(path)
+    if mode.exists():
+        forget_inactive(mode)
+
+
 def session(action):
     mode = STATE / "mode"
     if mode.exists() and mode.read_text().strip() != "host":
@@ -133,7 +176,7 @@ def session(action):
         owner = (STATE / "lock").read_text().strip()
         if owner.isdigit() and output("/bin/ps", "-p", owner, "-o", "pid="):
             raise Problem("다른 창에서 서버를 시작하고 있어요. 잠시 후 다시 시도해 주세요.")
-    active = {name for name in PORTS if managed(name)}
+    active = {name: identity for name in PORTS if (identity := managed(name))}
     if action == "start":
         if "web" not in active:
             if active:
@@ -142,10 +185,7 @@ def session(action):
             run_cli("start")
         ready()
     elif action == "stop":
-        if active:
-            run_cli("stop")
-        if any(managed(name) for name in PORTS):
-            raise Problem("일부 서비스가 아직 실행 중이에요.")
+        stop_host(active)
         # Keep Docker Desktop, other apps, and shared databases running.
         db = db_info()
         if db and db[0] == "running":

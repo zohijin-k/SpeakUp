@@ -29,112 +29,94 @@ private func runSession(_ action: String) -> String? {
 
 @MainActor
 final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    let window = NSWindow(contentRect:NSRect(x:0,y:0,width:394,height:259),
-                          styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
-    private let title = NSTextField(labelWithString:"토익스피킹")
-    private let status = NSTextField(labelWithString:"")
-    private let hint = NSTextField(wrappingLabelWithString:"")
-    private let progress = NSProgressIndicator()
-    private let start = NSButton(title:"연습 열기",target:nil,action:nil)
-    private let stop = NSButton(title:"서버 종료…",target:nil,action:nil)
-    private let secondary = NSButton(title:"모의고사",target:nil,action:nil)
-    private let history = NSButton(title:"복습 기록",target:nil,action:nil)
+    private let study = StudyWindow(site: site)
+    private var window: NSWindow { study.window }
     private var busy = false
     private var launched = false
     private var checking = false
     private var confirming = false
     private var timer: Timer?
     private var failed = false
+    private var retryShutdown = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let main = NSMenu()
-        let app = NSMenuItem()
-        main.addItem(app)
-        let actions = NSMenu()
-        actions.addItem(withTitle:"SpeakUp 가리기",action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
-        actions.addItem(withTitle:"SpeakUp 종료…",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
-        app.submenu = actions
-        NSApp.mainMenu = main
-        window.title = "SpeakUp"
-        window.isReleasedWhenClosed = false
         window.delegate = self
-        let icon = NSImageView()
-        icon.image = NSApp.applicationIconImage
-        icon.imageScaling = .scaleProportionallyUpOrDown
-        title.font = .systemFont(ofSize:21,weight:.bold)
-        status.font = .systemFont(ofSize:13,weight:.semibold)
-        hint.textColor = .secondaryLabelColor
-        hint.font = .systemFont(ofSize:13)
-        hint.maximumNumberOfLines = 3
-        progress.style = .bar
-        progress.isIndeterminate = true
-        progress.controlSize = .small
-        func place(_ view:NSView,_ x:Int,_ y:Int,_ w:Int,_ h:Int) {
-            view.frame = NSRect(x:x,y:y,width:w,height:h)
-            window.contentView!.addSubview(view)
+        study.retry = { [weak self] in
+            guard let self else { return }
+            if self.retryShutdown { self.end() } else { self.begin() }
         }
-        place(icon,20,175,68,68)
-        place(title,99,209,260,27)
-        place(status,99,184,277,21)
-        place(hint,25,108,344,54)
-        place(progress,25,102,344,6)
-        for (i, button) in [start,secondary,history].enumerated() {
-            button.bezelStyle = .rounded
-            button.target = self
-            button.tag = i
-            button.action = #selector(choose(_:))
-            place(button,18+i*120,54,117,36)
-        }
-        start.keyEquivalent = "\r"
-        stop.target = self
-        stop.action = #selector(end)
-        stop.bezelStyle = .rounded
-        place(stop,253,12,123,34)
-        let local = NSTextField(labelWithString:"이 Mac에서만 실행")
-        local.font = .systemFont(ofSize:12)
-        local.textColor = .secondaryLabelColor
-        place(local,25,19,207,18)
-        window.center()
-        show()
+        study.openLogs = { NSWorkspace.shared.open(run) }
+        study.onFailure = { [weak self] in self?.mark("error") }
+        installMenus()
+        study.show()
         begin()
     }
 
-    func show() {
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps:true)
+    private func installMenus() {
+        let main = NSMenu()
+        func menu(_ name:String) -> NSMenu {
+            let result = NSMenu(title:name)
+            main.addItem(withTitle:name,action:nil,keyEquivalent:"").submenu = result
+            return result
+        }
+        let app = menu("SpeakUp")
+        app.addItem(withTitle:"SpeakUp 가리기",action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
+        app.addItem(withTitle:"서버 및 SpeakUp 종료…",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        let edit = menu("편집")
+        for (title, action, key) in [("실행 취소","undo:","z"),("실행 복귀","redo:","Z"),
+                                     ("오려두기","cut:","x"),("복사","copy:","c"),
+                                     ("붙여넣기","paste:","v"),("전체 선택","selectAll:","a")] {
+            edit.addItem(withTitle:title,action:NSSelectorFromString(action),keyEquivalent:key)
+        }
+        let lesson = menu("학습")
+        for (i,title) in ["토익스피킹 연습","모의고사","복습 기록","학습 기록"].enumerated() {
+            let entry = lesson.addItem(withTitle:title,action:#selector(choose(_:)),keyEquivalent:String(i+1))
+            entry.target = self
+            entry.tag = i
+        }
+        lesson.addItem(.separator())
+        lesson.addItem(withTitle:"다시 불러오기",action:#selector(reloadPage),keyEquivalent:"r").target = self
+        lesson.addItem(withTitle:"Chrome에서 연습 열기",action:#selector(chrome(_:)),keyEquivalent:"").target = self
+        let transfer = menu("기록 이전")
+        let export = transfer.addItem(withTitle:"Chrome에서 토스 기록 내보내기…",action:#selector(chrome(_:)),keyEquivalent:"")
+        export.target = self
+        export.tag = 1
+        let restore = transfer.addItem(withTitle:"토스 기록 가져오기…",action:#selector(choose(_:)),keyEquivalent:"")
+        restore.target = self
+        restore.tag = 4
+        let windows = menu("윈도우")
+        windows.addItem(withTitle:"최소화",action:#selector(NSWindow.performMiniaturize(_:)),keyEquivalent:"m")
+        windows.addItem(withTitle:"창 닫기…",action:#selector(NSWindow.performClose(_:)),keyEquivalent:"w")
+        NSApp.windowsMenu = windows
+        NSApp.mainMenu = main
+    }
+
+    private func mark(_ phase:String) {
+        busy = phase == "starting" || phase == "stopping"
+        failed = phase == "error"
+        let value = "\(ProcessInfo.processInfo.processIdentifier) \(phase)"
+        try? value.write(to:stateFile,atomically:true,encoding:.utf8)
     }
 
     private func display(_ phase:String, _ text:String, _ detail:String) {
-        busy = phase == "starting" || phase == "stopping"
-        failed = phase == "error"
-        status.stringValue = text
-        status.textColor = failed ? .systemOrange : phase == "ready" ? .systemGreen : .secondaryLabelColor
-        hint.stringValue = detail
-        for button in [start,secondary,history,stop] { button.isEnabled = !busy }
-        start.title = failed ? "다시 시도" : "연습 열기"
-        secondary.title = failed ? "실행 기록" : "모의고사"
-        history.isHidden = failed
-        stop.title = !launched && failed ? "앱 닫기" : "서버 종료…"
-        progress.isHidden = !busy
-        if busy { progress.startAnimation(nil) } else { progress.stopAnimation(nil) }
-        let mark = "\(ProcessInfo.processInfo.processIdentifier) \(phase)"
-        try? mark.write(to:stateFile,atomically:true,encoding:.utf8)
+        mark(phase)
+        study.display(failed ? .error : .waiting,text,detail)
     }
 
     private func begin() {
-        guard !busy else { return }
-        display("starting","학습 서버 준비 중","데이터베이스와 음성 분석을 확인하고 있어요. 준비되면 Chrome에서 연습 화면이 열려요.")
+        guard !busy, !confirming else { return }
+        retryShutdown = false
+        timer?.invalidate()
+        display("starting","SpeakUp","학습 서버와 음성 분석을 준비하고 있어요.")
         Task {
-            let problem = await Task.detached { runSession("start") }.value
-            if let problem {
+            while checking { try? await Task.sleep(nanoseconds:100_000_000) }
+            if let problem = await Task.detached(operation:{ runSession("start") }).value {
                 display("error","연결을 확인해 주세요",problem)
-                show()
                 return
             }
             launched = true
-            display("ready","연습 가능 · 음성 분석 준비 완료","연습이 끝나면 이 창에서 ‘서버 종료’를 누르세요. 녹음과 복습 기록은 같은 Chrome 프로필에 남아요.")
-            open(0)
-            timer?.invalidate()
+            mark("ready")
+            study.navigate(study.target)
             timer = Timer.scheduledTimer(withTimeInterval:60,repeats:true) { [weak self] _ in
                 Task { @MainActor in self?.check() }
             }
@@ -147,41 +129,51 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate {
         Task {
             let problem = await Task.detached { runSession("status") }.value
             checking = false
-            if let problem, !busy, !confirming { display("error","연결 확인 필요",problem) }
-        }
-    }
-
-    private func open(_ index:Int) {
-        let url = URL(string:["toeic.html","toeic.html?mock=1","toeic.html#history"][index],relativeTo:site)!.absoluteURL
-        guard let chrome = NSWorkspace.shared.urlForApplication(withBundleIdentifier:"com.google.Chrome") else {
-            hint.stringValue = "Google Chrome을 설치한 뒤 연습 열기를 눌러 주세요."
-            return
-        }
-        NSWorkspace.shared.open([url],withApplicationAt:chrome,configuration:.init()) { [weak self] _, error in
-            if error != nil {
-                Task { @MainActor in self?.hint.stringValue = "Chrome을 열지 못했어요. 연습 열기를 다시 눌러 주세요." }
+            // A transient health failure must never hide an active take.
+            if let problem, !busy, !confirming, !study.capturing {
+                display("error","연결 확인 필요",problem)
             }
         }
     }
 
-    @objc private func choose(_ button:NSButton) {
-        if !failed { open(button.tag); return }
-        if button.tag == 0 { begin() }
-        else { NSWorkspace.shared.open(run) }
+    private func visit(_ url:URL) {
+        guard !busy, !confirming else { return }
+        if study.capturing { study.recordingNotice(); return }
+        if failed { begin(); return }
+        study.navigate(url)
+    }
+
+    @objc private func choose(_ item:NSMenuItem) {
+        let pages = ["toeic.html","toeic.html?mock=1","toeic.html?view=history#history",
+                     "dashboard.html","transfer.html"]
+        visit(study.links.url(pages[item.tag]))
+    }
+
+    @objc private func reloadPage() { visit(study.web.url ?? study.target) }
+
+    @objc private func chrome(_ item:NSMenuItem) {
+        guard !busy, !failed else { return }
+        guard let chrome = NSWorkspace.shared.urlForApplication(withBundleIdentifier:"com.google.Chrome") else {
+            let alert = NSAlert()
+            alert.messageText = "이 기능에는 Google Chrome이 필요해요."
+            alert.beginSheetModal(for:window)
+            return
+        }
+        let destination = item.tag == 1 ? study.links.url("transfer.html?export=1") : site
+        NSWorkspace.shared.open([destination],withApplicationAt:chrome,configuration:NSWorkspace.OpenConfiguration()) { _, _ in }
     }
 
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool) -> Bool {
-        show()
-        return true
+        study.show()
+        return false
     }
-
     @objc private func end() { NSApp.terminate(nil) }
     func windowShouldClose(_ sender:NSWindow) -> Bool { end(); return false }
 
     func applicationShouldTerminate(_ sender:NSApplication) -> NSApplication.TerminateReply {
-        if busy || confirming { show(); return .terminateCancel }
+        if busy || confirming { study.show(); return .terminateCancel }
         guard launched else { return .terminateNow }
-        show()
+        study.show()
         confirming = true
         let alert = NSAlert()
         alert.messageText = "SpeakUp 학습 서버를 종료할까요?"
@@ -196,7 +188,8 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate {
             while checking { try? await Task.sleep(nanoseconds:100_000_000) }
             let problem = await Task.detached { runSession("stop") }.value
             if let problem {
-                display("error","종료 확인 필요",problem)
+                retryShutdown = true
+                display("error","서버 종료를 마치지 못했어요",problem + " 다시 시도를 누르면 종료를 재시도합니다.")
                 sender.reply(toApplicationShouldTerminate:false)
             } else {
                 timer?.invalidate()

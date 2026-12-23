@@ -37,5 +37,6 @@ services/audio-pipeline/app/static/*
 
 # Local macOS launcher builds
 /build/SpeakUp.app/
+/build/StudyWindowTest
 /build/SpeakUp.iconset/
 /build/swift-modules/
