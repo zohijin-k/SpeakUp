@@ -50,6 +50,18 @@
 
 합성 음성에서 문장부호·공백을 제외한 평균 문자 오류율은 11.4%였다. 두 행은 서로 다른 기준으로 채점한다. 실제 즉흥 답변, 다른 장치, 공식 면접 합격 가능성을 평가하지 않았다.
 
+## 이야기 내용 검사
+
+자유 말하기와 발표의 내용 검사에는 [가상 이야기](eval/stories.json) 46건을 사용했다. 문장별로 사람이 근거를 지정했다. dev 34건으로 규칙을 맞추고, test 12건은 그 뒤에 써서 채점했다. 모델은 qwen3:4b다.
+
+| 입력 | 결과 |
+| --- | --- |
+| test 첫 채점(처음 보는 이야기) | 30/36 일치. 없는 내용을 찾았다고 한 사례 0건, 놓친 항목 6건 |
+| test 놓친 표현을 규칙에 반영한 뒤 | 34/36 일치. 규칙에 참고했으므로 새로운 이야기의 정확도 추정에는 사용할 수 없다. |
+| test를 macOS 음성과 고정 잡음으로 만들어 Whisper base로 전사, 항목 유무만 검사 | 28/36 일치. 없는 내용을 찾았다고 한 사례 0건. 7건은 전사가 비었거나 다른 말로 바뀐 음성 3개에서 나왔다. |
+
+실제 사람의 즉흥 발화는 평가하지 않았다. 놓치는 쪽의 오류가 더 많으므로 화면에 놓칠 수 있다고 안내하고 받아쓴 글을 고칠 수 있게 했다.
+
 ## 재현
 
 저장소 루트에서 실행한다. 기본 검사에는 웹 의존성, Python 의존성, Chrome 및 Playwright가 필요하다. Playwright를 따로 설치했다면 PLAYWRIGHT_MODULE에 index.mjs의 절대 경로를 지정한다.
@@ -78,6 +90,8 @@ bash artifacts/phase4.3/tests/run.sh artifacts/interview/tests/flow.mjs services
 ~~~sh
 export OLLAMA_MODEL=qwen3:4b OLLAMA_BASE_URL=http://127.0.0.1:11434/v1
 .venv/bin/python artifacts/interview/eval/run.py test
+.venv/bin/python artifacts/interview/eval/story.py test
+.venv/bin/python artifacts/interview/eval/story_spoken.py base "$(mktemp -d)"
 .venv/bin/python artifacts/interview/eval/spoken.py small "$(mktemp -d)"
 ~~~
 

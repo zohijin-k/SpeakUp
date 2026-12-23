@@ -62,9 +62,9 @@ export interface AnswerReview {
   mismatch: string;
 }
 
-export async function reviewAnswer(input: Record<string, string>) {
+export async function reviewAnswer(input: Record<string, string>, action: 'review' | 'story' = 'review') {
   return answer<AnswerReview>(
-    await fetch('/api/interview/review', {
+    await fetch('/api/interview/' + action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),

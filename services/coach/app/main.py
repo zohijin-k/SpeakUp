@@ -13,7 +13,7 @@ from packages.schema import (
     SignalWindow,
 )
 
-from . import answer, evaluation, interview, llm, local
+from . import answer, evaluation, interview, llm, local, story
 from .agent import AgentFeedbackResponse, AgentTriggerRequest, generate_agent_feedback
 from .llm import PROVIDER, provider_info
 from .rules import evaluate as evaluate_window
@@ -94,6 +94,11 @@ async def interview_questions(req: interview.InterviewRequest, request: Request)
 @app.post("/answer-review", response_model=answer.Review)
 async def answer_review(req: answer.ReviewRequest, request: Request):
     return await infer(request, req, answer.review, None, 120)
+
+
+@app.post("/story-review", response_model=answer.Review)
+async def story_review(req: story.StoryRequest, request: Request):
+    return await infer(request, req, story.review, None, 120)
 
 
 @app.post("/agent-feedback", response_model=AgentFeedbackResponse)

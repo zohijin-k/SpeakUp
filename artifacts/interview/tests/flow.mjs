@@ -20,9 +20,9 @@ const kept = {
   interview: { company: '한강배달', role: '백엔드', questions: [{ question: '자기소개를 해 주세요.', source: '', basis: 'common' }, ...made()] },
 };
 
-async function open(b, { write, resume, review, sessions = [], guest = false } = {}) {
+async function open(b, { write, resume, review, story, sessions = [], guest = false } = {}) {
   const c = await b.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['microphone'] });
-  const calls = { write: [], review: [], saved: [], removed: 0 };
+  const calls = { write: [], review: [], story: [], saved: [], removed: 0 };
   await c.route('**/*', async (r) => {
     const u = new URL(r.request().url());
     const post = r.request().method() === 'POST';
@@ -36,6 +36,10 @@ async function open(b, { write, resume, review, sessions = [], guest = false } =
     if (u.pathname === '/api/interview/review') {
       calls.review.push(r.request().postDataJSON());
       return review(json, calls.review.length);
+    }
+    if (u.pathname === '/api/interview/story' && story) {
+      calls.story.push(r.request().postDataJSON());
+      return story(json, calls.story.length);
     }
     if (u.pathname === '/api/interview/resume') return resume(json);
     if (u.pathname === '/api/sessions' && post) {
@@ -561,6 +565,48 @@ const checks = {
     await p.reload();
     await card.locator('q').waitFor();
     assert.equal(await card.locator('textarea').inputValue(), '저는 색인을 추가했습니다.');
+    assert.equal(calls.error, undefined);
+  },
+  async 'free talk and presentation content without a question'(b) {
+    const text = '어제 한강에 갔어요. 버스를 잘못 타서 늦었어요.';
+    const result = { status: 'checked', follow_up: '그때 어떤 기분이 들었나요?', follow_id: 'feeling', mismatch: '', items: [
+      { id: 'event', label: '있었던 일', found: true, quote: '어제 한강에 갔어요.', tip: '' },
+      { id: 'feeling', label: '느낌이나 생각', found: false, quote: '', tip: '그때 어떤 기분이었는지 덧붙여 보세요.' }] };
+    const { p, calls } = await open(b, { story: (json, n) => (n === 2 ? json({ detail: 'busy' }, 503) : json(result)), review: json => json(checked) });
+    const row = (attempt, type, text) => ({ ...said(1, text), sessionId: 's-' + attempt, attempt, type, project: '오늘 있었던 일', question: undefined });
+    const long = '가'.repeat(5000) + ' ' + '나'.repeat(5000) + ' 끝입니다.';
+    await p.goto(base + 'home.html');
+    await seed(p, [row('f1', 'free', text), row('p1', 'presentation', long), row('i1', 'interview', text)]);
+    const card = p.locator('#answer-card');
+    await p.goto(base + 'report.html?session=f1');
+    await card.locator('q', { hasText: '어제 한강에 갔어요.' }).waitFor();
+    assert.deepEqual(calls.story, [{ kind: 'free', text }]);
+    assert.equal(await card.locator('h2').textContent(), '이야기 내용');
+    assert.ok(await card.getByText('표현에 따라 놓칠 수도 있어요').isVisible());
+    const link = new URL(await card.getByRole('link', { name: '다시 말하기' }).getAttribute('href'), base);
+    assert.deepEqual([link.pathname, link.searchParams.get('sessionId'), link.searchParams.get('type')], ['/practice.html', 's-f1', 'free']);
+    // Kept with the report. A failure keeps the corrected text and the last result.
+    await p.reload();
+    await card.locator('q').waitFor();
+    assert.equal(calls.story.length, 1);
+    await card.locator('summary').click();
+    await card.locator('textarea').fill('어제 한강에 갔어요. 즐거웠어요.');
+    await card.locator('#answer-again').click();
+    await card.getByText('이야기 내용을 확인하지 못했어요').waitFor();
+    await card.locator('#answer-again:enabled').click();
+    await p.waitForFunction(() => localStorage.getItem('speakup-completed-sessions:t1').includes('즐거웠어요'));
+    // Both ends of a very long talk are checked, and the card says so.
+    await p.goto(base + 'report.html?session=p1');
+    await card.getByText('앞부분과 끝부분만 확인했어요').waitFor();
+    assert.equal(await card.locator('h2').textContent(), '발표 내용');
+    const sent = calls.story.at(-1);
+    assert.ok(sent.kind === 'presentation' && sent.text.length <= 6000 && sent.text.startsWith('가') && sent.text.endsWith('끝입니다.'));
+    // An interview whose question was erased is not checked as a story.
+    await p.goto(base + 'report.html?session=i1');
+    await p.waitForSelector('#ai-summary:has-text("요약")');
+    assert.ok(await card.isHidden());
+    assert.equal(calls.story.length, 4);
+    assert.equal(calls.review.length, 0);
     assert.equal(calls.error, undefined);
   },
   async 'follow-up question'(b) {

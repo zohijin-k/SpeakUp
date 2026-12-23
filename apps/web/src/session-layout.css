@@ -695,10 +695,12 @@
 .answer-body { display: grid; gap: 12px; }
 .answer-body p { margin: 0; word-break: keep-all; }
 .answer-body ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 10px; }
+.answer-body ul:has(li:nth-child(3)) { grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); }
 .answer-body li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 10px; align-content: start; padding: 14px; background: var(--card-strong); border-radius: 8px; }
 .answer-body li > :is(q,p) { grid-column: 1/-1; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
 .answer-body li > span { font-size: 14px; color: var(--ink-muted); }
 .answer-body li.found > span { color: var(--positive); font-weight: 600; }
+.answer-body .note { font-size: 14px; color: var(--ink-muted); }
 .answer-body .mismatch { font-size: 15px; color: var(--warning); }
 .answer-body .follow { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 14px; align-items: center; padding: 14px; border: 1px solid var(--border); border-radius: 8px; }
 .answer-body .follow small { color: var(--accent); font-size: 14px; font-weight: 600; }

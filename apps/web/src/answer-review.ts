@@ -1,6 +1,7 @@
 // What the learner said, next to what an interviewer listens for. No score: each item shows the
 // sentence it was found in, or a suggestion when none was found.
 import { access, reviewAnswer, type AnswerReview } from './interview';
+import { kindOf } from './coaching-kinds';
 import { transcriptPrefix } from './app-api';
 import { mockSummary } from './mock-interview';
 import { findPreviousSession } from './report-utils';
@@ -28,6 +29,18 @@ export function followUpLink(session: CompletedSession) {
       follow: session.attempt ?? session.sessionId,
     })
   );
+}
+
+const LIMIT = 6000;
+
+// A free talk or a presentation has no question. Its topic is only a title, so nothing is compared with it.
+async function checkStory(session: CompletedSession, text: string): Promise<AnswerReview> {
+  if (!text) return { status: 'short', items: [], follow_up: '', follow_id: '', mismatch: '' };
+  // The opening states the topic and the ending sums it up. Keep both of a very long talk.
+  const half = LIMIT / 2 - 1;
+  const sent = text.length > LIMIT ? text.slice(0, half) + ' ' + text.slice(-half) : text;
+  const review = await reviewAnswer({ kind: kindOf(session.type), text: sent }, 'story');
+  return sent === text ? review : { ...review, mismatch: '이야기가 길어서 앞부분과 끝부분만 확인했어요.' };
 }
 
 export async function checkAnswer(session: CompletedSession, answer: string): Promise<AnswerReview> {
@@ -86,8 +99,14 @@ function comparison(session: CompletedSession, review: AnswerReview) {
 export function answerCard(session: CompletedSession) {
   const card = document.getElementById('answer-card')!;
   const question = session.question;
-  if (!question) return;
+  // An interview without its question was erased, or comes from an older version.
+  const story = !question && kindOf(session.type) !== 'interview';
+  if (!question && !story) return;
   card.hidden = false;
+  if (story) {
+    card.querySelector('h2')!.textContent = kindOf(session.type) === 'free' ? '이야기 내용' : '발표 내용';
+    card.querySelector('textarea')!.setAttribute('aria-label', '받아쓴 이야기');
+  }
   const body = card.querySelector<HTMLElement>('.answer-body')!;
   const text = card.querySelector('textarea')!;
   const again = card.querySelector<HTMLButtonElement>('#answer-again')!;
@@ -114,7 +133,9 @@ export function answerCard(session: CompletedSession) {
     original.textContent = auto && auto !== text.value.trim() ? '자동 전사 · ' + auto : '';
     original.hidden = !original.textContent;
     const parts: HTMLElement[] = [];
-    if (review.status === 'short') parts.push(el('p', '답변이 짧아 내용을 확인하지 못했어요. 두세 문장으로 다시 말해 보세요.'));
+    if (story && !text.value.trim()) parts.push(el('p', '받아쓴 글이 없어요. 녹음을 들어 보고 아래에 직접 적으면 확인할 수 있어요.'));
+    else if (review.status === 'short' && story) parts.push(el('p', '말한 내용이 짧아 확인하지 못했어요. 두세 문장으로 이어서 말해 보세요.'));
+    else if (review.status === 'short') parts.push(el('p', '답변이 짧아 내용을 확인하지 못했어요. 두세 문장으로 다시 말해 보세요.'));
     if (review.status === 'unrelated')
       parts.push(el('p', '질문과 이어지는 내용을 찾지 못했어요. 첫 문장에서 질문에 바로 답해 보세요.'));
     if (review.items.length) {
@@ -126,16 +147,18 @@ export function answerCard(session: CompletedSession) {
         list.append(row);
       }
       parts.push(list);
+      if (story && review.items.some(item => !item.found))
+        parts.push(el('p', '말했는데 찾지 못했다면 받아쓴 글을 확인해 주세요. 표현에 따라 놓칠 수도 있어요.', 'note'));
     }
     if (review.mismatch) parts.push(el('p', review.mismatch, 'mismatch'));
     if (saved && review.follow_up) {
       const next = el('div', '', 'follow');
-      const link = el('a', '꼬리 질문에 답하기', 'btn btn-ghost');
-      link.href = followUpLink(session);
-      next.append(el('small', '이어질 수 있는 질문'), el('strong', review.follow_up), link);
+      const link = el('a', story ? '다시 말하기' : '꼬리 질문에 답하기', 'btn btn-ghost');
+      link.href = story ? document.querySelector<HTMLAnchorElement>('#retry-link')!.href : followUpLink(session);
+      next.append(el('small', story ? '다음에는 이 질문의 답도 넣어 보세요' : '이어질 수 있는 질문'), el('strong', review.follow_up), link);
       parts.push(next);
     }
-    const compare = saved && comparison(session, review);
+    const compare = saved && !story && comparison(session, review);
     if (compare) parts.push(compare);
     const summary = saved && mockSummary(session);
     if (summary) parts.unshift(summary);
@@ -144,7 +167,7 @@ export function answerCard(session: CompletedSession) {
 
   function syncDraft() {
     const changed = text.value.trim() !== spokenText(session).trim();
-    again.textContent = changed ? '수정한 답변 분석하기' : '다시 확인';
+    again.textContent = changed ? story ? '고친 내용으로 다시 확인' : '수정한 답변 분석하기' : '다시 확인';
     try {
       if (changed) sessionStorage.setItem(key, text.value);
       else sessionStorage.removeItem(key);
@@ -168,14 +191,14 @@ export function answerCard(session: CompletedSession) {
 
   async function check() {
     const request = ++sequence;
-    body.replaceChildren(el('p', '답변 내용을 확인하고 있어요.'));
+    body.replaceChildren(el('p', story ? '이야기 내용을 확인하고 있어요.' : '답변 내용을 확인하고 있어요.'));
     again.disabled = true;
     const answer = text.value.trim();
     try {
-      const review = await checkAnswer(session, answer);
+      const review = await (story ? checkStory : checkAnswer)(session, answer);
       if (request !== sequence || answer !== text.value.trim() || interviewErased(session.sessionId)) return;
       const latest = getCompletedSessions().find(r => r.sessionId === session.sessionId && (r.attempt ?? r.sessionId) === attempt);
-      if (!latest?.question || latest.question.text !== question!.text) {
+      if (!latest || latest.question?.text !== question?.text) {
         body.replaceChildren(el('p', '이전 연습을 찾지 못했어요. 학습 기록에서 다시 확인해 주세요.'));
         return;
       }
@@ -200,11 +223,11 @@ export function answerCard(session: CompletedSession) {
         location.reload();
         return;
       }
-      body.replaceChildren(el('p', '답변 내용을 확인하지 못했어요. 녹음과 전달력 리포트는 그대로 있어요.'));
+      body.replaceChildren(el('p', (story ? '이야기' : '답변') + ' 내용을 확인하지 못했어요. 녹음과 전달력 리포트는 그대로 있어요.'));
       const summary = answer === spokenText(session).trim() && mockSummary(session);
       if (summary) body.prepend(summary);
       editor.open = true;
-      again.textContent = '답변 분석 다시 시도';
+      again.textContent = story ? '다시 시도' : '답변 분석 다시 시도';
     } finally {
       if (request === sequence) again.disabled = false;
     }

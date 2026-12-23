@@ -31,7 +31,7 @@ export function bindReading(mock = false) {
     if (!small.matches) summary[0].sections += ',#answer-card,.coaching-summary-card,#transcript';
     else {
       if (mock) summary.unshift({ name: '모의면접 종합', sections: '#answer-card' });
-      else if (pane.querySelector('#answer-card:not([hidden])')) summary.push({ name: '답변 내용', sections: '#answer-card' });
+      else if (pane.querySelector('#answer-card:not([hidden])')) summary.push({ name: pane.querySelector('#answer-card h2')!.textContent!, sections: '#answer-card' });
       cards.forEach((item, i) =>
         summary.push({ name: '코칭 ' + (i + 1), sections: '.coaching-summary-card', item }),
       );
