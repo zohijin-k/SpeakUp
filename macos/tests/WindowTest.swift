@@ -28,6 +28,119 @@ import WebKit
             study.navigate(links.url(path))
             try await wait(test)
         }
+        // A camera and a voice-only report. The light flashes and the tone sounds together once a second.
+        func reports() async throws {
+            let clips = try await js("""
+            const canvas = document.createElement('canvas'); canvas.width = 320; canvas.height = 240;
+            const paint = canvas.getContext('2d');
+            const ctx = new AudioContext(); await ctx.resume();
+            const out = ctx.createMediaStreamDestination();
+            const gain = ctx.createGain(); gain.gain.value = 0;
+            const tone = ctx.createOscillator(); tone.connect(gain).connect(out); tone.start();
+            const started = performance.now();
+            const timer = setInterval(() => {
+              const on = (performance.now() - started) % 1000 < 200;
+              paint.fillStyle = on ? '#fff' : '#000'; paint.fillRect(0,0,320,240);
+              gain.gain.setValueAtTime(on ? .5 : 0,ctx.currentTime);
+            },33);
+            const video = canvas.captureStream(30).getVideoTracks();
+            const sound = out.stream.getAudioTracks();
+            const take = async (tracks,type) => {
+              const recorder = new MediaRecorder(new MediaStream(tracks),{mimeType:type});
+              const parts = []; recorder.ondataavailable = e => parts.push(e.data);
+              const end = new Promise(r => recorder.onstop = r);
+              recorder.start(1000);
+              await new Promise(r => setTimeout(r,2600));
+              recorder.pause(); await new Promise(r => setTimeout(r,500)); recorder.resume();
+              await new Promise(r => setTimeout(r,3000));
+              recorder.stop(); await end;
+              return new Blob(parts,{type});
+            };
+            const [camera,voice] = await Promise.all([
+              take([...video,...sound],'video/webm;codecs=vp8,opus'),take(sound,'audio/webm;codecs=opus')]);
+            clearInterval(timer); await ctx.close();
+            const open = indexedDB.open('speakup-media:fixture',1);
+            open.onupgradeneeded = () => open.result.createObjectStore('pending-media',{keyPath:'id'});
+            const db = await new Promise((resolve,reject) => {
+              open.onsuccess = () => resolve(open.result); open.onerror = reject;
+            });
+            const tx = db.transaction('pending-media','readwrite');
+            const rows = [['camera','original',camera],['voice','audio',voice]].map(([mode,kind,blob]) => {
+              tx.objectStore('pending-media').put({id:mode,blob,filename:mode+'.webm',mimeType:blob.type,
+                createdAt:new Date().toISOString(),binding:{attempt:mode,mode,kind}});
+              return {sessionId:mode,attempt:mode,mode,mediaId:mode,project:'Synthetic',type:'free',goal:[],source:'live',
+                createdAt:new Date().toISOString(),report:{session_id:mode,rubric:null,overall_summary:'',accuracy_overall:0,
+                accuracy_per_axis:[],score_timeline:[],training_prescriptions:[],annotated_moments:[],evidence_clips:[],
+                top_priorities:[],strengths:[],improvements:[]}};
+            });
+            await new Promise((resolve,reject) => {tx.oncomplete = resolve; tx.onabort = reject});
+            db.close();
+            localStorage.setItem('speakup-completed-sessions:fixture',JSON.stringify(rows));
+            return camera.size > 0 && voice.size > 0;
+            """) as? Bool
+            precondition(clips == true)
+            // Listen to what the page sends to the speakers, whichever way it plays the answer.
+            web.configuration.userContentController.addUserScript(WKUserScript(source:"""
+            const connect = AudioNode.prototype.connect;
+            AudioNode.prototype.connect = function(to,...rest) {
+              if (to instanceof AudioDestinationNode) {
+                window.meter ??= new AnalyserNode(to.context,{fftSize:512});
+                connect.call(this,window.meter);
+              }
+              return connect.call(this,to,...rest);
+            };
+            """,injectionTime:.atDocumentStart,forMainFrameOnly:true))
+            for mode in ["camera","voice"] {
+                try await visit("report.html?session=\(mode)","document.querySelector('#replay') && document.querySelector('#modal-video')?.readyState > 0")
+                let result = try await js("""
+                document.querySelector('#replay').click();
+                const player = document.querySelector('#modal-video');
+                const pixel = document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+                const wave = new Float32Array(512);
+                const watch = async ms => {
+                  const heard = [], seen = []; let peak = 0, loud = false, lit = false;
+                  for (const end = performance.now() + ms; performance.now() < end;) {
+                    await new Promise(r => setTimeout(r,4));
+                    const now = performance.now();
+                    let level = 0;
+                    if (window.meter) { window.meter.getFloatTimeDomainData(wave); level = Math.max(...wave.map(Math.abs)); }
+                    if (level > .2 && !loud) heard.push(now);
+                    loud = level > .2; peak = Math.max(peak,level);
+                    if (player instanceof HTMLVideoElement) {
+                      pixel.drawImage(player,0,0,1,1);
+                      const on = pixel.getImageData(0,0,1,1).data[0] > 120;
+                      if (on && !lit) seen.push(now);
+                      lit = on;
+                    }
+                  }
+                  const apart = seen.map(v => Math.min(9999,...heard.map(a => Math.abs(a - v))));
+                  return {peak,beeps:heard.length,apart:apart.map(Math.round)};
+                };
+                const started = new Promise(r => player.addEventListener('playing',r));
+                void player.play().catch(() => {}); await started;
+                const play = await watch(2700);
+                player.currentTime = 1.5; await new Promise(r => player.addEventListener('seeked',r,{once:true}));
+                const seek = await watch(2400);
+                player.muted = true; await new Promise(r => setTimeout(r,120));
+                const muted = await watch(1100);
+                player.muted = false; player.pause(); await new Promise(r => setTimeout(r,120));
+                const paused = await watch(1100);
+                // The meter cannot see the player's own audio. Left on, it doubles the answer as an echo.
+                const own = [...player.audioTracks].filter(t => t.enabled).length;
+                return JSON.stringify({play,seek,muted:muted.peak,paused:paused.peak,own});
+                """) as! String
+                struct Part: Decodable { let peak: Double; let beeps: Int; let apart: [Double] }
+                struct Heard: Decodable { let play: Part; let seek: Part; let muted: Double; let paused: Double; let own: Int }
+                let heard = try JSONDecoder().decode(Heard.self,from:Data(result.utf8))
+                let video = mode == "camera"
+                guard heard.play.peak > 0.1, heard.seek.peak > 0.1, heard.play.beeps > 1, heard.seek.beeps > 1,
+                      heard.muted < 0.01, heard.paused < 0.01, heard.own == 0,
+                      // Ignore a flash cut off by the start or end of the listening window.
+                      !video || (heard.play.apart.filter { $0 < 120 }.count > 1 && heard.seek.apart.filter { $0 < 120 }.count > 1)
+                else { print("FAIL \(mode) report sound",result); exit(1) }
+                print("PASS \(mode) report is audible once, in step, silent when muted or paused",result)
+            }
+        }
         let remote = URL(string:"https://example.org/doc")!
         precondition(links.action(remote,clicked:false) == .reject)
         precondition(links.action(remote,clicked:true) == .external)
@@ -171,6 +284,7 @@ import WebKit
         """) as? Bool
         precondition(restored == true)
         print("PASS import, audio playback, duplicates, wrong account, truncation, history")
+        try await reports()
         window.close()
     }
 

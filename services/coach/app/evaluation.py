@@ -52,6 +52,10 @@ async def evaluate(bundle):
     evidence = catalog(bundle)
     if not evidence.choices:
         return render(bundle, [], evidence.limits)
+    # With almost nothing said, what to say next comes before any other advice.
+    lead = [key for key in evidence.choices if key.startswith("content.")]
+    if len(lead) == len(evidence.choices):
+        return render(bundle, *select(evidence, {"choices": lead})[:1], evidence.limits)
     data = {
         "scenario": load_rubric(bundle.scenario).display_name,
         "goals": bundle.focus_goals,
@@ -97,7 +101,10 @@ async def evaluate(bundle):
             try:
                 if llm.PROVIDER == "ollama":
                     content = response.json()["message"]["content"]
-                choices, rejected = select(evidence, json.loads(content))
+                answer = json.loads(content)
+                if lead and isinstance(answer, dict) and isinstance(answer.get("choices"), list):
+                    answer["choices"] = lead + [key for key in answer["choices"] if key not in lead]
+                choices, rejected = select(evidence, answer)
                 return render(bundle, choices, evidence.limits, rejected)
             except (KeyError, TypeError, ValueError):
                 if attempt:
