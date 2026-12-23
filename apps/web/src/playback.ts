@@ -1,6 +1,6 @@
-// WebKit (Safari and the Mac app) advances a WebM/Opus recording made by its own MediaRecorder without
-// producing any sound, although the same file decodes correctly. Play a WAV copy there instead. The
-// stored recording is not changed, so this also covers answers recorded before the fix.
+// In the Mac app (WebKit) a WebM/Opus answer could play without any sound, although the same file decodes
+// correctly. Play a WAV copy there instead. The stored recording is not changed, so this also covers
+// answers recorded before the fix.
 const webkit = 'GestureEvent' in window;
 const rate = 24000;
 
@@ -35,6 +35,7 @@ export async function playable(blob: Blob): Promise<Blob> {
   }
 }
 
+type WebKitPlayer = HTMLMediaElement & { audioTracks?: Iterable<{ enabled: boolean }> };
 let output: AudioContext | undefined;
 
 /**
@@ -47,8 +48,6 @@ export function soundtrack(player: HTMLMediaElement): (recording: Blob) => void 
   const ctx = (output ??= new AudioContext());
   const gain = ctx.createGain();
   gain.connect(ctx.destination);
-  // Taking over the player's own output keeps the answer from doubling if WebKit starts to play it.
-  const own = ctx.createMediaElementSource(player);
   let sound: AudioBuffer | undefined;
   let node: AudioBufferSourceNode | undefined;
   let loading: Blob | undefined;
@@ -72,6 +71,12 @@ export function soundtrack(player: HTMLMediaElement): (recording: Blob) => void 
     since = ctx.currentTime;
     node.start(0, from);
   };
+  // The player's own audio can still reach the speakers, and Web Audio cannot see it. Heard together with
+  // the decoded sound it echoes, so switch its track off rather than muting the player's controls.
+  const single = () => {
+    if (!sound) return;
+    for (const track of (player as WebKitPlayer).audioTracks ?? []) track.enabled = false;
+  };
   const level = () => {
     gain.gain.value = player.muted ? 0 : player.volume;
   };
@@ -84,6 +89,7 @@ export function soundtrack(player: HTMLMediaElement): (recording: Blob) => void 
   });
   for (const event of ['playing', 'seeked', 'ratechange']) player.addEventListener(event, follow);
   for (const event of ['pause', 'waiting', 'seeking', 'ended', 'emptied']) player.addEventListener(event, stop);
+  player.addEventListener('loadedmetadata', single);
   player.addEventListener('volumechange', level);
   player.addEventListener('timeupdate', () => {
     const at = from + (ctx.currentTime - since) * player.playbackRate;
@@ -95,12 +101,8 @@ export function soundtrack(player: HTMLMediaElement): (recording: Blob) => void 
     stop();
     sound = undefined;
     waiting = false;
-    own.disconnect();
-    if (!/^(audio|video)\/webm/.test(recording.type)) {
-      loading = undefined;
-      own.connect(ctx.destination); // already follows the player's volume
-      return;
-    }
+    loading = undefined;
+    if (!/^(audio|video)\/webm/.test(recording.type)) return;
     loading = recording;
     void recording
       .arrayBuffer()
@@ -110,6 +112,7 @@ export function soundtrack(player: HTMLMediaElement): (recording: Blob) => void 
         if (loading !== recording) return;
         loading = undefined;
         sound = decoded;
+        single();
         if (waiting) void player.play().catch(() => {});
         waiting = false;
       });

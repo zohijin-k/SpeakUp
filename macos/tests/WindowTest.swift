@@ -125,18 +125,20 @@ import WebKit
                 const muted = await watch(1100);
                 player.muted = false; player.pause(); await new Promise(r => setTimeout(r,120));
                 const paused = await watch(1100);
-                return JSON.stringify({play,seek,muted:muted.peak,paused:paused.peak});
+                // The meter cannot see the player's own audio. Left on, it doubles the answer as an echo.
+                const own = [...player.audioTracks].filter(t => t.enabled).length;
+                return JSON.stringify({play,seek,muted:muted.peak,paused:paused.peak,own});
                 """) as! String
                 struct Part: Decodable { let peak: Double; let beeps: Int; let apart: [Double] }
-                struct Heard: Decodable { let play: Part; let seek: Part; let muted: Double; let paused: Double }
+                struct Heard: Decodable { let play: Part; let seek: Part; let muted: Double; let paused: Double; let own: Int }
                 let heard = try JSONDecoder().decode(Heard.self,from:Data(result.utf8))
                 let video = mode == "camera"
                 guard heard.play.peak > 0.1, heard.seek.peak > 0.1, heard.play.beeps > 1, heard.seek.beeps > 1,
-                      heard.muted < 0.01, heard.paused < 0.01,
+                      heard.muted < 0.01, heard.paused < 0.01, heard.own == 0,
                       // Ignore a flash cut off by the start or end of the listening window.
                       !video || (heard.play.apart.filter { $0 < 120 }.count > 1 && heard.seek.apart.filter { $0 < 120 }.count > 1)
                 else { print("FAIL \(mode) report sound",result); exit(1) }
-                print("PASS \(mode) report is audible, in step, silent when muted or paused",result)
+                print("PASS \(mode) report is audible once, in step, silent when muted or paused",result)
             }
         }
         let remote = URL(string:"https://example.org/doc")!
