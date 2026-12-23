@@ -46,4 +46,4 @@ Dock에 고정하려면 앱을 종료한 뒤 Finder에서 `build/SpeakUp.app`을
 
 ## 검사
 
-웹 빌드 후 저장소 루트에서 `python3 -m unittest discover -s macos`와 `bash macos/test-window.sh`를 실행합니다. 창 테스트에는 macOS 14 이상의 로그인된 데스크톱이 필요합니다. 별도 WebKit 저장소와 임시 로컬 서버에서 합성 음원과 모의 피드백으로 녹음, 복습, 기록 이전, 재생을 검사합니다. 실제 마이크, 계정, 모델은 사용하지 않습니다.
+웹 빌드 후 저장소 루트에서 `python3 -m unittest discover -s macos`와 `bash macos/test-window.sh`를 실행합니다. 창 테스트에는 macOS 14 이상의 로그인된 데스크톱이 필요합니다. 별도 WebKit 저장소와 임시 로컬 서버에서 합성 음원과 모의 피드백으로 녹음, 복습, 기록 이전, 재생 음량을 검사합니다. 실제 마이크, 계정, 모델은 사용하지 않습니다.

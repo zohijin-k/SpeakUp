@@ -194,7 +194,7 @@ export function check(
     '<a class="link" href="' + route + '">나가기</a>',
     true,
   );
-  player(clip?.blob);
+  void player(clip?.blob);
 }
 
 export async function start(bank: Question[], setup: Setup, practice?: Question, remember = false) {

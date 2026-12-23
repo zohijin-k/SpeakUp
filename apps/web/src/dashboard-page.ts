@@ -1,5 +1,6 @@
 import { records, rowLabel, type Entry } from './recent-practice';
 import { getActiveUser, scoped } from './app-api';
+import { playable } from './playback';
 import { onInterviewErased, unfinishedAnalyses } from './session-store';
 
 const el = (id: string) => document.getElementById(id)!;
@@ -126,7 +127,10 @@ async function show(row?: Entry) {
     add('blockquote', row.suggestion);
   }
 
-  const blob = await row.media().catch(() => undefined);
+  const blob = await row
+    .media()
+    .then((x) => x && playable(x))
+    .catch(() => undefined);
   if (!player.isConnected || current !== row || !getActiveUser()) return;
   if (!blob) {
     player.textContent = '저장된 미디어를 열 수 없습니다.';

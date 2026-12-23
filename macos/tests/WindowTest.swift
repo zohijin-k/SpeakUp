@@ -42,6 +42,9 @@ import WebKit
           window.testSource = [ctx,out,tone]; return out.stream;
         }}});
         """
+        // A covered window counts as hidden and would interrupt the recording.
+        window.level = .floating
+        window.collectionBehavior = [.canJoinAllSpaces,.fullScreenAuxiliary]
         study.show()
         study.navigate(links.url("offline.html"))
         for _ in 0..<80 where study.mode != .error { try await Task.sleep(nanoseconds:50_000_000) }
@@ -87,6 +90,25 @@ import WebKit
         try await wait("document.body.dataset.state === 'result' && document.querySelector('audio')")
         try await wait("!document.body.innerText.includes('분석 중')")
         print("PASS synthetic recording and player")
+        try await wait("document.querySelector('.replay audio')?.readyState > 0")
+        let peak = try await js("""
+        const a = document.querySelector('.replay audio');
+        const ctx = new AudioContext(); await ctx.resume();
+        const meter = ctx.createAnalyser();
+        ctx.createMediaElementSource(a).connect(meter);
+        await a.play();
+        const buffer = new Float32Array(meter.fftSize);
+        let peak = 0;
+        for (let i = 0; i < 16; i++) {
+          await new Promise(r => setTimeout(r,50));
+          meter.getFloatTimeDomainData(buffer);
+          for (const v of buffer) peak = Math.max(peak,Math.abs(v));
+        }
+        a.pause(); await ctx.close();
+        return peak;
+        """) as? Double ?? 0
+        guard peak > 0.1 else { print("FAIL recorded answer plays silently",peak); exit(1) }
+        print("PASS recorded answer is audible, peak",peak)
         try await visit("transfer.html?export=1","document.querySelector('#action')?.hidden === false")
         _ = try await js("""
         HTMLAnchorElement.prototype.click = function() {

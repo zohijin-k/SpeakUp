@@ -1,4 +1,5 @@
 import './desk.css';
+import { playable } from '../playback';
 export const root = document.querySelector('main')!;
 root.id = 'interview';
 export function esc(value: unknown) {
@@ -67,7 +68,9 @@ export function page(title: string, content: string, side = '', stage = false, f
   );
   for (const key of handlers.keys()) if (!current.has(key)) handlers.delete(key);
 }
-export function player(blob?: Blob, id = 'answer') {
+export async function player(blob?: Blob, id = 'answer') {
   const el = byId(id) as HTMLAudioElement;
-  if (el && blob) objectUrls.push((el.src = URL.createObjectURL(blob)));
+  if (!el || !blob) return;
+  const sound = await playable(blob);
+  if (el.isConnected) objectUrls.push((el.src = URL.createObjectURL(sound)));
 }

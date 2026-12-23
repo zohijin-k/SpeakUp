@@ -1,4 +1,5 @@
 import { guidance, recurring } from '../review-guidance';
+import { playable } from '../playback';
 import { chips, listen as replayRegions, marked, regions, wordTable } from '../transcript';
 import { visit } from '../preferences';
 import { getActiveUser, scoped } from '../app-api';
@@ -520,9 +521,10 @@ async function player(take: Take, container: HTMLElement) {
   container.append(a);
   try {
     const blob = await audio(take.id);
-    if (!a.isConnected) return;
     if (!blob) throw Error();
-    a.src = URL.createObjectURL(blob);
+    const sound = await playable(blob);
+    if (!a.isConnected) return;
+    a.src = URL.createObjectURL(sound);
     urls.push(a.src);
   } catch {
     a.replaceWith(el('p', '저장된 녹음을 열지 못했습니다.'));
