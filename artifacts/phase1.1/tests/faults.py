@@ -77,18 +77,20 @@ try:
         18101,
         """
 import main
+from speech import stt
+from routes import recordings
 from unittest.mock import Mock
-original=main.stt.transcribe
+original=stt.transcribe
 def fail(*a,**kw):
     if mock.call_count==1:raise RuntimeError('STT outage')
     if mock.call_count>2:raise AssertionError('repeated STT')
     return original(*a,**kw)
-mock=main.stt.transcribe=Mock(side_effect=fail)
-original_signals=main.analyze_prosody
+mock=stt.transcribe=Mock(side_effect=fail)
+original_signals=recordings.analyze_prosody
 def signals(*a,**kw):
-    if main.analyze_prosody.call_count==1:raise RuntimeError('prosody outage')
+    if recordings.analyze_prosody.call_count==1:raise RuntimeError('prosody outage')
     return original_signals(*a,**kw)
-main.analyze_prosody=Mock(side_effect=signals)
+recordings.analyze_prosody=Mock(side_effect=signals)
 """,
     )
     client = httpx.Client(base_url=os.environ["AUDIO_URL"], timeout=60)

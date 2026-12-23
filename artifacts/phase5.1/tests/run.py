@@ -27,6 +27,8 @@ os.environ.update(
 sys.path.insert(0, str(app))
 with chdir(app):
     import main
+    import opic
+    import toeic
 client = TestClient(main.app)
 
 
@@ -102,7 +104,7 @@ with (
         row["sha"] = sha
         q = row["q"]
         r = send(q, data)
-        question = main.opic.BANK.get(q) or main.toeic.BANK[q]
+        question = opic.BANK.get(q) or toeic.BANK[q]
         row.update(
             kind=question.get("question_type", question.get("kind")),
             tasks=question.get("expected_communicative_tasks"),

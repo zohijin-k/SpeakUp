@@ -7,6 +7,8 @@ import uvicorn
 
 sys.path.insert(0, str(Path.cwd()))
 import main
+from routes import recordings
+from speech import stt
 
 
 def observe(fn):
@@ -26,7 +28,7 @@ def observe(fn):
     return wrapped
 
 
-main._webm_to_wav = observe(main._webm_to_wav)
-main._video_to_mp4 = observe(main._video_to_mp4)
-main.stt.transcribe = observe(main.stt.transcribe)
+recordings._webm_to_wav = observe(recordings._webm_to_wav)
+recordings._video_to_mp4 = observe(recordings._video_to_mp4)
+stt.transcribe = observe(stt.transcribe)
 uvicorn.run(main.app, host="127.0.0.1", port=18001)

@@ -44,7 +44,7 @@
               </label>
               <label class="field">
                 <span>비밀번호</span>
-                <input id="password" type="password" placeholder="4자 이상" autocomplete="current-password" />
+                <input id="password" type="password" placeholder="" autocomplete="current-password" />
               </label>
               <label class="field" id="signup-name" hidden>
                 <span>이름 <small>선택</small></span>
@@ -594,6 +594,7 @@
         signupButton.hidden = document.getElementById('signup-name').hidden = !signingUp;
         switchAuth.textContent = signingUp ? '로그인으로 돌아가기' : '회원가입';
         passwordInput.autocomplete = signingUp ? 'new-password' : 'current-password';
+        passwordInput.placeholder = signingUp ? '8자 이상' : '';
         if (!signingUp) displayNameInput.value = '';
         setError();
         render();

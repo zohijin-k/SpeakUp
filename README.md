@@ -98,6 +98,8 @@ flowchart LR
 | 아바타 | 카메라·마이크 | 브라우저에서 얼굴과 동작을 추적해 아바타를 녹화합니다. 음성 분석에는 마이크 녹음을, MP4 변환에는 아바타 영상을 보냅니다. |
 | 음성 | 마이크 | 음성만 녹음합니다. 측정하지 않은 시선과 동작은 평가에서 제외합니다. |
 
+녹화 분석과 MP4 변환은 파일당 2GB까지 받습니다. 브라우저 기본 화질(약 2.5Mbps)로 60분을 녹화하면 약 1.1GB입니다. 변환이 30분을 넘으면 중단합니다. 새 계정의 비밀번호는 8자 이상이며, 로그인을 10번 틀리면 최대 5분 동안 기다려야 합니다. [제한값](services/audio-pipeline/app/uploads.py) · [검사](services/audio-pipeline/tests/test_limits.py)
+
 이력서 파일과 전체 원문은 따로 저장하지 않습니다. 선택한 질문과 근거 문장, 지원 정보는 서버의 면접 세션에 남습니다. **지원 정보와 질문 지우기**를 실행해도 녹음이나 리포트에 직접 말한 정보가 남을 수 있습니다.
 
 녹음과 시험 기록을 다시 열려면 **같은 주소, 브라우저 프로필, 계정**을 사용하세요. 기기 간 자동 동기화는 지원하지 않습니다. 사이트 데이터를 지우기 전에 필요한 녹음과 영상을 별도로 내려받으세요. [미디어 처리와 검증 범위](artifacts/phase2/PRIVACY.md)
@@ -115,6 +117,8 @@ flowchart LR
 
 ### 영어 답변을 어디까지 판정할 수 있나요?
 
+[12월 21일 문항별 판정](artifacts/phase5.1/evidence/20261221.tsv) · [집계 코드](artifacts/phase5.1/tests/current_results.py) · [12월 19일 이전 기록](artifacts/phase5.1/evidence/final-after.log)
+
 [기준 표본](artifacts/phase5.1/tests/final.tsv)에서 무음 대조군 2건은 판정을 보류했습니다. 나머지 48건은 음성을 그대로 분석한 결과와 정확한 기준 전사를 입력한 결과를 각각 비교했습니다.
 
 | 검사 항목 | 자동 음성 분석 | 기준 전사로 재검토 |
@@ -122,6 +126,12 @@ flowchart LR
 | 토익스피킹 요구 충족 여부 일치 | 19/23 | 23/23 |
 | 오픽 수행 과제 목록 일치 | 24/25 | 25/25 |
 | 문법 오류 발견 | 4/8 | 8/8 |
+
+저장소 루트에서 `python3 artifacts/phase5.1/tests/current_results.py`로 기존 결과를 다시 집계합니다. 음성에서 불일치한 문항은 t06·t15·t16·t20·o21이며, 문법 오류는 4건을 놓쳤고 오탐은 없었습니다. 같은 표본을 사용한 회귀 평가입니다. 12월 19일 기록과의 차이를 새 교정 규칙의 성능 향상으로 해석할 수 없습니다.
+
+[실행 스크립트](artifacts/phase5.1/tests/run.py)의 기본 설정은 Whisper base, CPU int8입니다. [검토한 코드](https://github.com/zohijin-k/SpeakUp/commit/9001adaf0bc3f35702c00755f89a021e58186790)와 별도로 당시 실행 파일의 커밋, 문항별 보조 모델과 재시도 횟수는 원본에 남아 있지 않습니다. 표의 state는 전사 검토 결과, status는 과제 판정입니다. 원본 로그가 있으면 `python3 artifacts/phase5.1/tests/score.py final current`로 음원 지문과 질문을 대조한 뒤 집계 명령에 `artifacts/phase5.1/evidence`를 인자로 추가해 표를 다시 생성합니다.
+
+[수량 표현 검사](artifacts/phase5.1/tests/quantities.py)는 별도입니다. 세 교정 경로에서 “discussed about twelve options” 등 근삿값 50건을 보존하고 “discussed about the plan” 등 4건을 교정합니다.
 
 자동 전사가 불확실하면 판정을 보류하거나 일부 근거만 표시합니다. 이 수치는 합성 답변에 대한 자체 기준과의 일치 건수입니다. 공식 시험 등급 예측이나 발음 채점은 제공하지 않습니다.
 
