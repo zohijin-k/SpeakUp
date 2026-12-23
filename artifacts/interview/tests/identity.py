@@ -4,7 +4,7 @@ import sys
 from contextlib import ExitStack
 from pathlib import Path
 from threading import get_ident
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "services/audio-pipeline/app"), str(ROOT)]
@@ -12,6 +12,8 @@ from fastapi import Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 from psycopg.errors import ConnectionTimeout  # noqa: E402
 
+# Neither the speech model nor librosa is used here.
+sys.modules["prosody"] = MagicMock()
 with patch("stt.STT"), patch("fastapi.staticfiles.StaticFiles"):
     import main
 
@@ -42,7 +44,7 @@ async def test_storage_threads():
     async def receive():
         return {"type": "http.request", "body": (
             b'{"title":"demo","scenario":"presentation","role":"user","content":"demo",'
-            b'"email":"qa@example.test","password":"test"}'
+            b'"email":"qa@example.test","password":"test-only"}'
         )}
 
     for handler, args, kwargs, expected in [

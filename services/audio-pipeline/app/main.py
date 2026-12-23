@@ -58,6 +58,8 @@ import english
 import interview
 import toeic
 import opic
+import uploads
+from attempts import Attempts
 from prosody import analyze_prosody
 from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
@@ -116,35 +118,16 @@ def _db_error_response(error: Exception) -> JSONResponse:
 def _webm_to_wav(src: str, dst: str) -> None:
     """16kHz mono WAV — what both faster-whisper and librosa want. ffmpeg is
     already in the container (Dockerfile installs ffmpeg + libsndfile1)."""
-    subprocess.run(
-        ["ffmpeg", "-y", "-i", src, "-map", "0:a:0", "-ar", "16000", "-ac", "1", dst],
-        check=True,
-        capture_output=True,
-    )
+    uploads.ffmpeg("-i", src, "-map", "0:a:0", "-ar", "16000", "-ac", "1", dst)
 
 
 def _video_to_mp4(src: str, dst: str) -> None:
     """Convert a browser-recorded video into a broadly shareable MP4 file."""
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-y",
-            "-i",
-            src,
-            "-c:v",
-            "libx264",
-            "-preset",
-            "veryfast",
-            "-pix_fmt",
-            "yuv420p",
-            "-c:a",
-            "aac",
-            "-movflags",
-            "+faststart",
-            dst,
-        ],
-        check=True,
-        capture_output=True,
+    uploads.ffmpeg(
+        "-i", src,
+        "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-movflags", "+faststart",
+        dst, timeout=uploads.CONVERT_SECONDS,
     )
 
 
@@ -231,6 +214,10 @@ async def guard(request: Request, call_next):
                 return JSONResponse({"error": "login required"}, 401)
             request.state.uid = user["id"]
             request.state.user = user
+        refused = uploads.refusal(request)
+        if refused:
+            message, status = refused
+            return JSONResponse({"error": message}, status, headers={"Cache-Control": "no-store"})
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         return response
@@ -402,14 +389,19 @@ async def relay(ws: WebSocket, channel: str):
         pass
 
 
+# New accounts only. Accounts made with a shorter password can still sign in.
+MIN_PASSWORD = 8
+login_attempts = Attempts()
+
+
 @app.post("/api/auth/signup")
 async def signup(request: Request):
     payload = await _json_payload(request)
     email = _require_text(payload, "email", "email")
     password = _require_text(payload, "password", "password")
     display_name = _display_name(payload.get("display_name") or email.split("@")[0][:40])
-    if len(password) < 4:
-        raise HTTPException(status_code=400, detail="password must be at least 4 characters")
+    if len(password) < MIN_PASSWORD:
+        raise HTTPException(status_code=400, detail=f"비밀번호는 {MIN_PASSWORD}자 이상으로 입력해 주세요.")
     try:
         user = await run_in_threadpool(create_user, email, password, display_name)
         return await run_in_threadpool(signed_in, request, user)
@@ -422,12 +414,19 @@ async def login(request: Request):
     payload = await _json_payload(request)
     email = _require_text(payload, "email", "email")
     password = _require_text(payload, "password", "password")
+    key = (request.client.host if request.client else "", email.lower())
+    wait = login_attempts.wait(key)
+    if wait:
+        return JSONResponse({"error": "로그인 시도가 너무 많습니다. 잠시 뒤 다시 시도하세요."},
+                            429, headers={"Retry-After": str(wait)})
     try:
         user = await run_in_threadpool(authenticate_user, email, password)
     except Exception as e:
         return _db_error_response(e)
     if not user:
+        login_attempts.fail(key)
         raise HTTPException(status_code=401, detail="invalid email or password")
+    login_attempts.clear(key)
     return await run_in_threadpool(signed_in, request, user)
 
 
@@ -590,7 +589,7 @@ def english_answer(request: Request, question: str = Form(...), owner: str = For
     with tempfile.TemporaryDirectory() as folder:
         src = Path(folder) / "answer.webm"
         wav = Path(folder) / "answer.wav"
-        src.write_bytes(audio.file.read())
+        uploads.save(audio, src)
         try:
             subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-protocol_whitelist",
                             "file,pipe", "-f", "webm", "-i", str(src), "-map", "0:a:0",
@@ -669,9 +668,9 @@ def transcribe(request: Request, audio: UploadFile = File(...), language: str = 
     """Legacy PoC — raw STT result. Kept for ad-hoc verification."""
     suffix = Path(audio.filename or "rec.webm").suffix or ".webm"
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
-        tmp.write(audio.file.read())
         path = tmp.name
     try:
+        uploads.save(audio, path)
         t0 = time.perf_counter()
         result = stt.transcribe(path, language=request.query_params.get("language", language))
         result["server_elapsed_s"] = time.perf_counter() - t0
@@ -688,7 +687,6 @@ def convert_mp4(video: UploadFile = File(...)):
     """Convert a stored practice video to MP4 for easier sharing/download."""
     suffix = Path(video.filename or "rec.webm").suffix or ".webm"
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as src_tmp:
-        src_tmp.write(video.file.read())
         src_path = src_tmp.name
     mp4_path = src_path + ".mp4"
 
@@ -700,6 +698,7 @@ def convert_mp4(video: UploadFile = File(...)):
                 pass
 
     try:
+        uploads.save(video, src_path)
         _video_to_mp4(src_path, mp4_path)
         return FileResponse(
             mp4_path,
@@ -707,18 +706,13 @@ def convert_mp4(video: UploadFile = File(...)):
             filename=f"{_safe_download_stem(video.filename)}.mp4",
             background=BackgroundTask(cleanup),
         )
-    except subprocess.CalledProcessError as e:
+    except subprocess.SubprocessError as e:
         cleanup()
-        return JSONResponse(
-            {"error": f"ffmpeg failed: {e.stderr.decode(errors='ignore')[:500]}"},
-            status_code=400,
-        )
-    except Exception as e:
+        error = uploads.failed(e)
+        return JSONResponse({"error": error.detail}, error.status_code)
+    except Exception:
         cleanup()
-        return JSONResponse(
-            {"error": f"{type(e).__name__}: {e}"},
-            status_code=500,
-        )
+        raise
 
 
 # Bounded, process-local checkpoints. Keep only mono PCM until prosody succeeds.
@@ -775,19 +769,18 @@ def analyze(
                 if audio is None:
                     raise HTTPException(410, "media required")
                 src = Path(tmp) / "recording"
-                src.write_bytes(audio.file.read())
+                uploads.save(audio, src)
                 try:
                     _webm_to_wav(str(src), str(wav))
                 except subprocess.CalledProcessError as exc:
                     if b"matches no streams" not in exc.stderr:
                         raise
                     # Only a decodable video with no audio stream may skip STT.
-                    video = subprocess.run(
-                        ["ffmpeg", "-v","error","-i",str(src),"-map","0:v:0","-frames:v","1",
-                         "-vf","scale=1:1","-pix_fmt","gray","-f","rawvideo","-"],
-                        capture_output=True,check=True,
+                    video = uploads.ffmpeg(
+                        "-v", "error", "-i", str(src), "-map", "0:v:0", "-frames:v", "1",
+                        "-vf", "scale=1:1", "-pix_fmt", "gray", "-f", "rawvideo", "-",
                     )
-                    if not video.stdout:
+                    if not video:
                         raise
                     job.output = dict(session_id=session_id,language=language,full_transcript="",
                                       stt_segments=[],prosody_frames=[],audio_status="no_track",
