@@ -9,11 +9,13 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path("services/audio-pipeline/app").resolve()))
 import stt
 import english
+import toeic
 
 with chdir("services/audio-pipeline/app"), patch.object(stt, "STT"):
     import main
+    import speech
 client = TestClient(main.app)
-main.stt.provider = "local"
+speech.stt.provider = "local"
 data = {"owner": "A", "question": "s5q5"}
 files = {
     "audio": ("sample.webm", Path(".venv/q41/h00.webm").read_bytes(), "audio/webm")
@@ -51,8 +53,8 @@ with (
     patch.object(english, "acoustic", return_value=metrics),
 ):
     original = result(weak=1)
-    main.stt.transcribe.return_value = original
-    retry = main.stt.recheck_english
+    speech.stt.transcribe.return_value = original
+    retry = speech.stt.recheck_english
     for other in (result("I never swim."), result(weak=1), result("I swim daily!")):
         retry.return_value = other
         r = post()
@@ -69,8 +71,8 @@ with (
     assert r["task"]["status"] == "checked" and r["metrics"] == metrics
     sentence = "I swim at the pool every day."
     strong = result(sentence, weak=1)
-    main.stt.transcribe.return_value = strong
-    main.stt.has_english_verifier = True
+    speech.stt.transcribe.return_value = strong
+    speech.stt.has_english_verifier = True
     retry.reset_mock()
     retry.side_effect = [result(sentence)]
     assert post()["task"]["status"] == "checked"
@@ -81,7 +83,7 @@ with (
     assert post()["task"]["status"] == "checked"
     assert retry.call_count == 2 and retry.call_args.kwargs == {"use_verifier": True}
     for available in (True, False):
-        main.stt.has_english_verifier = available
+        speech.stt.has_english_verifier = available
         retry.reset_mock()
         retry.side_effect = [strong] * (1 + int(available)) + [result("I never swim at the pool.")]
         rejected = post()
@@ -91,9 +93,9 @@ with (
     retry.side_effect = None
     retry.reset_mock()
     for raw in (result(weak=2), out_of_range, result("")):
-        main.stt.transcribe.return_value = raw
+        speech.stt.transcribe.return_value = raw
         assert post()["task"]["status"] == "withheld"
-    main.stt.transcribe.return_value = original
+    speech.stt.transcribe.return_value = original
     metrics["volume"] = None
     assert post()["task"]["status"] == "withheld"
     retry.assert_not_called()
@@ -108,10 +110,10 @@ with (
 
 for hour in ["10-0-0-AM", "10 0 0 a.m.", "10-0-0-A-M"]:
     text = "No, the session begins at " + hour + "."
-    task = main.toeic.assess("s1q9", text, text, {}, [])
+    task = toeic.assess("s1q9", text, text, {}, [])
     assert task["coverage"] and all(c["quote"] in text for c in task["checks"])
 for hour in ["10-0-0-PM", "10 0 0 p.m.", "10-3-0-A-M", "10 1 5 AM"]:
     text = "No, the session begins at " + hour + "."
-    task = main.toeic.assess("s1q9", text, text, {}, [])
+    task = toeic.assess("s1q9", text, text, {}, [])
     assert not task["coverage"] and not task["spoken"], hour
 print("PASS split minute digits, quoted evidence, AM/PM reversals and nonzero minutes")

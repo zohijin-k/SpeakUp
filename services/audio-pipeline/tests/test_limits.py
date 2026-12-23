@@ -13,11 +13,15 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 # The speech model and librosa are not needed for these rules.
-with patch.dict(sys.modules, {"stt": MagicMock(), "prosody": MagicMock()}), \
-        patch("fastapi.staticfiles.StaticFiles"):
+sys.modules.update(stt=MagicMock(), prosody=MagicMock())
+with patch("fastapi.staticfiles.StaticFiles"):
     import main
-# Use the copies main loaded. patch.dict removed them from sys.modules again.
-uploads, Attempts = main.uploads, main.Attempts
+import attempts  # noqa: E402
+import common  # noqa: E402
+import uploads  # noqa: E402
+from attempts import Attempts  # noqa: E402
+from routes import auth, recordings  # noqa: E402
+from speech import stt  # noqa: E402
 
 USER = {"id": "qa"}
 
@@ -25,13 +29,13 @@ USER = {"id": "qa"}
 class Base(unittest.TestCase):
     def setUp(self):
         for target in (patch.object(main, "identity", return_value=USER),
-                       patch.object(main, "owned", return_value=True),
-                       patch.object(main, "rotate_token", return_value="token"),
-                       patch.object(main, "login_attempts", Attempts())):
+                       patch.object(common, "owned", return_value=True),
+                       patch.object(common, "rotate_token", return_value="token"),
+                       patch.object(auth, "login_attempts", Attempts())):
             target.start()
             self.addCleanup(target.stop)
-        main.jobs.clear()
-        self.addCleanup(main.jobs.clear)
+        recordings.jobs.clear()
+        self.addCleanup(recordings.jobs.clear)
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
@@ -107,13 +111,13 @@ class Analysis(Base):
 
     def test_audio_reaches_the_speech_model(self):
         transcript = {"language": "ko", "full_text": "안녕하세요", "segments": []}
-        with patch.object(main.stt, "transcribe", return_value=transcript), \
-                patch.object(main, "analyze_prosody", return_value=[]):
+        with patch.object(stt, "transcribe", return_value=transcript), \
+                patch.object(recordings, "analyze_prosody", return_value=[]):
             response = self.send(self.video("-f", "lavfi", "-i", "sine=d=1", "-c:a", "libopus"))
         self.assertEqual((response.status_code, response.json()["full_transcript"]), (200, "안녕하세요"))
 
     def test_video_without_sound_skips_the_speech_model(self):
-        with patch.object(main.stt, "transcribe") as transcribe:
+        with patch.object(stt, "transcribe") as transcribe:
             response = self.send(self.video())
         self.assertEqual((response.status_code, response.json()["audio_status"]), (200, "no_track"))
         transcribe.assert_not_called()
@@ -126,7 +130,7 @@ class Analysis(Base):
 
 class Login(Base):
     def login(self, email, user=None):
-        with patch.object(main, "authenticate_user", return_value=user) as check:
+        with patch.object(auth, "authenticate_user", return_value=user) as check:
             response = self.client.post("/api/auth/login", json={"email": email, "password": "guess"})
         return response, check
 
@@ -148,21 +152,20 @@ class Login(Base):
         self.assertEqual(self.login("a@example.test", USER)[0].status_code, 200)
 
     def test_failures_expire_and_stay_bounded(self):
-        attempts = Attempts(limit=2, window=60, keys=3)
-        with patch.dict(Attempts.wait.__globals__, monotonic=MagicMock()):
-            clock = Attempts.wait.__globals__["monotonic"]
+        guesses = Attempts(limit=2, window=60, keys=3)
+        with patch.object(attempts, "monotonic") as clock:
             clock.return_value = 0
-            attempts.fail(("a",))
-            attempts.fail(("a",))
-            self.assertGreater(attempts.wait(("a",)), 0)
+            guesses.fail(("a",))
+            guesses.fail(("a",))
+            self.assertGreater(guesses.wait(("a",)), 0)
             clock.return_value = 60
-            self.assertEqual(attempts.wait(("a",)), 0)
+            self.assertEqual(guesses.wait(("a",)), 0)
             for n in range(10):
-                attempts.fail((n,))
-        self.assertEqual(len(attempts.failures), 3)
+                guesses.fail((n,))
+        self.assertEqual(len(guesses.failures), 3)
 
     def test_new_password_needs_eight_characters(self):
-        with patch.object(main, "create_user", return_value=USER) as create:
+        with patch.object(auth, "create_user", return_value=USER) as create:
             for password, status in (("1234567", 400), ("12345678", 200)):
                 response = self.client.post("/api/auth/signup", json={"email": "a@example.test", "password": password})
                 self.assertEqual(response.status_code, status)

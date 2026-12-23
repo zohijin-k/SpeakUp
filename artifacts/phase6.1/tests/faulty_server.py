@@ -13,9 +13,10 @@ from pathlib import Path
 os.chdir("services/audio-pipeline/app")
 sys.path.insert(0, ".")
 import main  # noqa: E402
+import speech  # noqa: E402
 import uvicorn  # noqa: E402
 
-real = main.stt._transcribe_local
+real = speech.stt._transcribe_local
 
 
 def transcribe(*args, **kwargs):
@@ -28,5 +29,5 @@ def transcribe(*args, **kwargs):
     return real(*args, **kwargs)
 
 
-main.stt._transcribe_local = transcribe
+speech.stt._transcribe_local = transcribe
 uvicorn.run(main.app, host="127.0.0.1", port=int(sys.argv[1]))

@@ -12,8 +12,9 @@ import english
 
 with chdir("services/audio-pipeline/app"), patch.object(stt, "STT"):
     import main
+    import speech
 
-main.stt.provider = "local"
+speech.stt.provider = "local"
 client = TestClient(main.app)
 url = "/api/english"
 data = {"question": "office", "owner": "A"}
@@ -25,15 +26,15 @@ with patch.object(main, "identity", return_value={"id": "A"}):
         client.post(url, data=dict(data, question="unknown"), files=audio).status_code
         == 422
     )
-    main.stt.provider = "jeonbuk"
+    speech.stt.provider = "jeonbuk"
     assert client.post(url, data=data, files=audio).status_code == 503
-    main.stt.provider = "local"
+    speech.stt.provider = "local"
     print("PASS signed in only, owner mismatch, unknown question and paid STT blocked")
     words = [
         dict(word=t, start=i * 0.3, end=i * 0.3 + 0.2, prob=0.96)
         for i, t in enumerate("I think we should work from home.".split())
     ]
-    main.stt.transcribe.return_value = {
+    speech.stt.transcribe.return_value = {
         "segments": [{"words": words}],
         "full_text": "I think we should work from home.",
     }
@@ -63,8 +64,8 @@ with patch.object(main, "identity", return_value={"id": "A"}):
     with patch.object(english, "semantic", return_value={"의견": retry["text"]}):
         result = client.post(url + "/retry", data=retry).json()
         assert result["status"] == "complete" and result["ai"]["의견"] == r["text"]
-        main.stt.transcribe.assert_called_once()
-        assert main.stt.transcribe.call_args.kwargs == dict(language="en")
+        speech.stt.transcribe.assert_called_once()
+        assert speech.stt.transcribe.call_args.kwargs == dict(language="en")
         print(
             "PASS model failure retains observations, signed retry, tamper and account rejection, STT calls = 1"
         )
