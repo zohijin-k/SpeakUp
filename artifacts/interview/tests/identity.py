@@ -16,6 +16,7 @@ from psycopg.errors import ConnectionTimeout  # noqa: E402
 sys.modules["prosody"] = MagicMock()
 with patch("stt.STT"), patch("fastapi.staticfiles.StaticFiles"):
     import main
+    from routes import auth, sessions
 
 
 async def test_lookup():
@@ -48,13 +49,13 @@ async def test_storage_threads():
         )}
 
     for handler, args, kwargs, expected in [
-        (main.signup, (), {}, ["create_user", "signed_in"]),
-        (main.login, (), {}, ["authenticate_user", "signed_in"]),
-        (main.api_list_sessions, (), {}, ["list_sessions"]),
-        (main.api_create_session, (), {"request_id": None}, ["upsert_session"]),
-        (main.api_update_session, ("demo",), {}, ["require_owner", "upsert_session"]),
-        (main.api_list_messages, ("demo",), {}, ["require_owner", "list_messages"]),
-        (main.api_save_message, ("demo",), {}, ["require_owner", "save_message"]),
+        (auth.signup, (), {}, ["create_user", "signed_in"]),
+        (auth.login, (), {}, ["authenticate_user", "signed_in"]),
+        (sessions.api_list_sessions, (), {}, ["list_sessions"]),
+        (sessions.api_create_session, (), {"request_id": None}, ["upsert_session"]),
+        (sessions.api_update_session, ("demo",), {}, ["require_owner", "upsert_session"]),
+        (sessions.api_list_messages, ("demo",), {}, ["require_owner", "list_messages"]),
+        (sessions.api_save_message, ("demo",), {}, ["require_owner", "save_message"]),
     ]:
         request = Request({"type": "http", "headers": []}, receive)
         request.state.uid = "qa"
@@ -68,7 +69,7 @@ async def test_storage_threads():
 
         with ExitStack() as stack:
             for name in expected:
-                stack.enter_context(patch.object(main, name, record(name)))
+                stack.enter_context(patch.object(sys.modules[handler.__module__], name, record(name)))
             await handler(*args, request, **kwargs)
         assert calls == [(name, True) for name in expected], (handler.__name__, calls)
 

@@ -52,6 +52,7 @@ SpeakUp의 코칭 시나리오는 `services/coach/rubrics/*.yaml`에 정의되�
 
 - TypeScript: 기존 코드의 모듈 구조를 따릅니다 (`apps/web/src/` 하위 도메인별 폴더)
 - Python: FastAPI 서비스별로 독립적인 `app/` 패키지 구조를 유지합니다
+- 웹 서버(`services/audio-pipeline/app/`)의 API는 `routes/`의 해당 영역 파일에 추가하고, 여러 영역에서 쓰는 요청 검사는 `common.py`에 둡니다. `main.py`는 로그인 확인과 라우터 연결을 담당합니다
 - 공유 데이터 형태를 바꿀 때는 `packages/schema/`의 Python/TypeScript 스키마를
   함께 수정해주세요.
 
