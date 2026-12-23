@@ -34,3 +34,84 @@ export async function playable(blob: Blob): Promise<Blob> {
     return blob;
   }
 }
+
+let output: AudioContext | undefined;
+
+/**
+ * Sound for a replay that keeps its original file: a video cannot be swapped for a WAV copy. The player
+ * stays the clock, and its decoded sound follows it through Web Audio. Call the result with each recording
+ * loaded into the player. Browsers that already play WebM aloud are left alone.
+ */
+export function soundtrack(player: HTMLMediaElement): (recording: Blob) => void {
+  if (!webkit) return () => {};
+  const ctx = (output ??= new AudioContext());
+  const gain = ctx.createGain();
+  gain.connect(ctx.destination);
+  // Taking over the player's own output keeps the answer from doubling if WebKit starts to play it.
+  const own = ctx.createMediaElementSource(player);
+  let sound: AudioBuffer | undefined;
+  let node: AudioBufferSourceNode | undefined;
+  let loading: Blob | undefined;
+  let waiting = false;
+  let from = 0;
+  let since = 0;
+
+  const stop = () => {
+    node?.stop();
+    node?.disconnect();
+    node = undefined;
+  };
+  const follow = () => {
+    stop();
+    if (!sound || player.paused || player.seeking || player.currentTime >= sound.duration) return;
+    node = ctx.createBufferSource();
+    node.buffer = sound;
+    node.playbackRate.value = player.playbackRate;
+    node.connect(gain);
+    from = player.currentTime;
+    since = ctx.currentTime;
+    node.start(0, from);
+  };
+  const level = () => {
+    gain.gain.value = player.muted ? 0 : player.volume;
+  };
+  player.addEventListener('play', () => {
+    void ctx.resume();
+    if (!loading) return;
+    // Do not let the picture run ahead of a long answer that is still being decoded.
+    waiting = true;
+    player.pause();
+  });
+  for (const event of ['playing', 'seeked', 'ratechange']) player.addEventListener(event, follow);
+  for (const event of ['pause', 'waiting', 'seeking', 'ended', 'emptied']) player.addEventListener(event, stop);
+  player.addEventListener('volumechange', level);
+  player.addEventListener('timeupdate', () => {
+    const at = from + (ctx.currentTime - since) * player.playbackRate;
+    if (node && Math.abs(at - player.currentTime) > 0.05) follow();
+  });
+  level();
+
+  return (recording) => {
+    stop();
+    sound = undefined;
+    waiting = false;
+    own.disconnect();
+    if (!/^(audio|video)\/webm/.test(recording.type)) {
+      loading = undefined;
+      own.connect(ctx.destination); // already follows the player's volume
+      return;
+    }
+    loading = recording;
+    void recording
+      .arrayBuffer()
+      .then((data) => new OfflineAudioContext(1, 1, rate).decodeAudioData(data))
+      .catch(() => undefined) // A video without a sound track still plays.
+      .then((decoded) => {
+        if (loading !== recording) return;
+        loading = undefined;
+        sound = decoded;
+        if (waiting) void player.play().catch(() => {});
+        waiting = false;
+      });
+  };
+}

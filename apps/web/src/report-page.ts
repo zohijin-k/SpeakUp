@@ -1,6 +1,7 @@
 import { bindReading } from './report-reading';
 import { answerCard } from './answer-review';
 import { modes } from './practice/mode';
+import { soundtrack } from './playback';
 import {
   average,
   deliveryAggregate,
@@ -43,6 +44,7 @@ const modalPlay = document.getElementById('modal-play') as HTMLButtonElement | n
 const modalForward = document.getElementById('modal-forward') as HTMLButtonElement | null;
 
 let modalVideoUrl: string | null = null;
+let modalSound: ReturnType<typeof soundtrack> | undefined;
 let reportMediaBlob: Blob | null = null;
 let reportMediaFilename = 'speakup-video.webm';
 let reportMediaMimeType = 'video/webm';
@@ -559,6 +561,8 @@ async function attachModalVideo(
   modalVideoUrl = URL.createObjectURL(media.blob);
   modalVideo.src = modalVideoUrl;
   modalVideo.load();
+  modalSound ??= soundtrack(modalVideo);
+  modalSound(media.blob);
   setModalVideoAvailable(true);
 }
 

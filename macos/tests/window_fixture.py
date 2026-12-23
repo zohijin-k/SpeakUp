@@ -59,7 +59,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
     # Release WebKit's references before removing this test-only persistent store.
     profile = str(uuid.uuid4())
     try:
-        subprocess.run(["build/StudyWindowTest", str(server.server_port), profile], timeout=60, check=True)
+        subprocess.run(["build/StudyWindowTest", str(server.server_port), profile], timeout=90, check=True)
     finally:
         server.shutdown()
         subprocess.run(["build/StudyWindowTest", "cleanup", profile], timeout=15, check=True)

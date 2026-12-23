@@ -1,6 +1,6 @@
 import { records, rowLabel, type Entry } from './recent-practice';
 import { getActiveUser, scoped } from './app-api';
-import { playable } from './playback';
+import { playable, soundtrack } from './playback';
 import { onInterviewErased, unfinishedAnalyses } from './session-store';
 
 const el = (id: string) => document.getElementById(id)!;
@@ -141,6 +141,7 @@ async function show(row?: Entry) {
   media.preload = 'metadata';
   media.src = url = URL.createObjectURL(blob);
   player.append(media);
+  if (media instanceof HTMLVideoElement) soundtrack(media)(blob);
 }
 function filter() {
   const list = el('recent-sessions');
