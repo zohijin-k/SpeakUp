@@ -42,7 +42,7 @@ async def test_storage_threads():
     async def receive():
         return {"type": "http.request", "body": (
             b'{"title":"demo","scenario":"presentation","role":"user","content":"demo",'
-            b'"email":"qa@example.test","password":"test"}'
+            b'"email":"qa@example.test","password":"test-only"}'
         )}
 
     for handler, args, kwargs, expected in [
