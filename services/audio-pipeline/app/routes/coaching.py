@@ -24,8 +24,8 @@ def interview_resume(file: UploadFile = File(...)):
 
 @router.post("/api/interview/{action}")
 async def interview_model(action: str, request: Request):
-    """"questions" writes them from a résumé, "review" looks for evidence in one answer."""
-    path = {"questions": "/interview-questions", "review": "/answer-review"}.get(action)
+    """"questions" writes them from a résumé, "review" looks for evidence in one answer, "story" in a free talk or a presentation."""
+    path = {"questions": "/interview-questions", "review": "/answer-review", "story": "/story-review"}.get(action)
     if not path:
         raise HTTPException(404)
     data = await json_payload(request)
