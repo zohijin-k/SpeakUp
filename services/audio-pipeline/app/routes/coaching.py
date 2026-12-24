@@ -13,6 +13,31 @@ from starlette.concurrency import run_in_threadpool
 router = APIRouter()
 
 
+async def ask_coach(request: Request, path: str, data: dict, timeout: float) -> httpx.Response:
+    """Ask the coach, and hang up on it when the learner hangs up on us.
+
+    The coach drops a queued request only if its own caller has gone. Its caller is this server, so
+    waiting for an answer nobody will read would keep the shared model busy. The JSON body must
+    already be read: after it, the next message can only be the disconnect.
+    """
+    async def learner_left():
+        while (await request.receive())["type"] != "http.disconnect":
+            pass
+
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        answer = asyncio.create_task(client.post(COACH + path, json=data))
+        left = asyncio.create_task(learner_left())
+        try:
+            await asyncio.wait((answer, left), return_when=asyncio.FIRST_COMPLETED)
+            if not answer.done():
+                raise HTTPException(499)
+            return answer.result()
+        finally:
+            for task in (answer, left):
+                task.cancel()
+            await asyncio.gather(answer, left, return_exceptions=True)
+
+
 @router.post("/api/interview/resume")
 def interview_resume(file: UploadFile = File(...)):
     """PDF to text for the learner to check. Neither is kept."""
@@ -30,8 +55,7 @@ async def interview_model(action: str, request: Request):
         raise HTTPException(404)
     data = await json_payload(request)
     try:
-        async with httpx.AsyncClient(timeout=160) as client:
-            r = await client.post(COACH + path, json=data)
+        r = await ask_coach(request, path, data, 160)
     except httpx.HTTPError:
         raise HTTPException(502, "service unavailable")
     if r.status_code != 200:
@@ -45,20 +69,17 @@ async def interview_model(action: str, request: Request):
 async def gateway(action: str, request: Request):
     data = await json_payload(request)
     await run_in_threadpool(require_owner, request, data.get("session_id"))
-    if action == "agent-feedback":
-        url = COACH + "/agent-feedback"
-    elif action in ("start", "end"):
-        url = AGG + "/session/" + action
-    else:
-        raise HTTPException(404)
     try:
-        async with httpx.AsyncClient(timeout=260) as client:
-            r = await client.post(
-                url,
-                json=data,
-                cookies={COOKIE: request.cookies[COOKIE]} if action != "agent-feedback" else {},
-            )
-            return JSONResponse(r.json(), r.status_code)
+        if action == "agent-feedback":
+            r = await ask_coach(request, "/agent-feedback", data, 260)
+        elif action in ("start", "end"):
+            # Never tied to the learner's connection: a report must be saved even if the page is closed.
+            async with httpx.AsyncClient(timeout=260) as client:
+                r = await client.post(AGG + "/session/" + action, json=data,
+                                      cookies={COOKIE: request.cookies[COOKIE]})
+        else:
+            raise HTTPException(404)
+        return JSONResponse(r.json(), r.status_code)
     except (httpx.HTTPError, ValueError):
         raise HTTPException(502, "service unavailable")
 
